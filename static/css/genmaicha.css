@@ -303,4 +303,142 @@
       box-shadow: none;
     }
   }
+
+  /* ----------------------------------------------------------------------
+     Tabs, after Cloud Portal's. The open page's tab is the page showing
+     through the bar: the bar's rule runs up over it and round its flared
+     corners. Each corner is a quarter of the bar ruled along its curve,
+     the page's colour (a shadow, clipped to the corner's square) filling
+     the rest and hiding the foot of the tab's own side. The fill runs a
+     pixel below the rule, since on a display scaled by a fraction two
+     things drawn to the same edge can land a device pixel apart.
+
+     They stack. The top bar's tab opens onto whatever is under it, which
+     where a page has tabs of its own is their band, the page's colour
+     too; on that band a tab is drawn by the line alone, the band's rule
+     running up over the open one in the same way. The settings rail and
+     the sidebar keep the selected wash.
+     ---------------------------------------------------------------------- */
+  --subnav-divider: transparent;
+
+  .subnav:not(.subnav-vertical) {
+    align-items: flex-end;
+    border-bottom: 0;
+    padding-top: 0.5rem;
+  }
+
+  /* The band's rule is one line along the foot of the row, which the
+     open tab and its corners cover */
+  .subnav:not(.subnav-vertical) ul {
+    box-shadow: inset 0 -1px 0 var(--genmaicha-line);
+    box-sizing: border-box;
+    display: flex;
+    flex: 1 0 auto;
+    margin: 0;
+    /* As wide as its tabs where they run off a phone's screen, so the
+       rule runs under all of them */
+    min-width: 100%;
+    padding: 0 1rem;
+    width: max-content;
+  }
+
+  .subnav:not(.subnav-vertical) li {
+    border: 1px solid transparent;
+    border-bottom: 0;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    flex: none;
+    padding: 0.5rem 1rem 0.75rem;
+    position: relative;
+  }
+
+  .subnav:not(.subnav-vertical) li.active {
+    background: var(--stone-125);
+    border-color: var(--genmaicha-line);
+  }
+
+  /* The words sit a pixel low, toward the open foot of the tab */
+  .subnav:not(.subnav-vertical) li a,
+  &[data-nav="horizontal"] .sidebar-nav-main li a {
+    position: relative;
+    top: 1px;
+  }
+
+  .subnav:not(.subnav-vertical) li.active::before,
+  .subnav:not(.subnav-vertical) li.active::after {
+    bottom: 0;
+  }
+
+  :is(.subnav:not(.subnav-vertical), .sidebar-nav) li.active::before,
+  :is(.subnav:not(.subnav-vertical), .sidebar-nav) li.active::after {
+    border-bottom: 1px solid var(--genmaicha-line);
+    box-shadow: 0 0 0 var(--radius-lg) var(--stone-125);
+    box-sizing: border-box;
+    height: var(--radius-lg);
+    pointer-events: none;
+    position: absolute;
+    width: var(--radius-lg);
+  }
+
+  :is(.subnav:not(.subnav-vertical), .sidebar-nav) li.active::before {
+    border-bottom-right-radius: var(--radius-lg);
+    border-right: 1px solid var(--genmaicha-line);
+    clip-path: inset(1px -1px -1px 1px);
+    left: calc(-1 * var(--radius-lg));
+  }
+
+  :is(.subnav:not(.subnav-vertical), .sidebar-nav) li.active::after {
+    border-bottom-left-radius: var(--radius-lg);
+    border-left: 1px solid var(--genmaicha-line);
+    clip-path: inset(1px 1px -1px -1px);
+    right: calc(-1 * var(--radius-lg));
+  }
+
+  .subnav:not(.subnav-vertical) li.active::before,
+  .subnav:not(.subnav-vertical) li.active::after {
+    content: "";
+  }
+
+  /* The top bar, where the nav is laid across the page: the items stand
+     on the bar's foot, and the open one is the tab */
+  @media (width > 768px) {
+    &[data-nav="horizontal"] .sidebar-nav {
+      align-items: flex-end;
+      align-self: stretch;
+    }
+
+    &[data-nav="horizontal"] .sidebar-nav-main,
+    &[data-nav="horizontal"] .sidebar-nav-utils {
+      align-items: flex-end;
+    }
+
+    &[data-nav="horizontal"] .sidebar-nav li {
+      border: 1px solid transparent;
+      border-bottom: 0;
+      border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+      padding-bottom: calc(0.5rem - 1px);
+      position: relative;
+    }
+
+    &[data-nav="horizontal"] .sidebar-nav li a,
+    &[data-nav="horizontal"] .sidebar-nav li a:hover,
+    &[data-nav="horizontal"] .sidebar-nav li.active a {
+      background: none;
+      border: 0;
+    }
+
+    &[data-nav="horizontal"] .sidebar-nav li a:hover {
+      color: var(--stone-700);
+    }
+
+    &[data-nav="horizontal"] .sidebar-nav li.active {
+      background: var(--stone-125);
+      border-color: var(--genmaicha-line);
+    }
+
+    &[data-nav="horizontal"] .sidebar-nav li.active::before,
+    &[data-nav="horizontal"] .sidebar-nav li.active::after {
+      bottom: 0;
+      content: "";
+    }
+  }
 }
