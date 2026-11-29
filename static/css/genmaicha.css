@@ -8,9 +8,16 @@
    The rules live together here rather than at the foot of each
    component's file, as Matcha's gradient's do (matcha-gradient.css):
    they are one look, and read as one.
+
+   The look has a light side and a dark. The light is the theme
+   data-theme="genmaicha"; the dark is Gruvbox, data-theme="dark", marked
+   data-look="genmaicha" (theme.js), so every dark rule in the component
+   files reaches it. The rules here name the look's own colours
+   (--genmaicha-page, -card, -line and the rest), which each side's token
+   block in colors.css sets, so one set of rules serves both.
    ========================================================================== */
 
-[data-theme="genmaicha"] {
+:is([data-theme="genmaicha"], [data-look="genmaicha"]) {
   /* ----------------------------------------------------------------------
      Type: headings in bold
      ---------------------------------------------------------------------- */
@@ -87,7 +94,7 @@
   .total,
   tr.total th,
   tr.total td {
-    background: var(--stone-125);
+    background: var(--genmaicha-page);
     font-weight: 700;
   }
 
@@ -101,7 +108,7 @@
      the card's.
      ---------------------------------------------------------------------- */
   .card {
-    background: var(--stone-50);
+    background: var(--genmaicha-card);
     border-color: var(--genmaicha-line);
     border-radius: 0.75rem;
   }
@@ -110,7 +117,7 @@
   .table,
   .modal-content,
   .confirm-modal-dialog {
-    --input-background: var(--stone-125);
+    --input-background: var(--genmaicha-page);
   }
 
   /* ----------------------------------------------------------------------
@@ -121,9 +128,17 @@
     font-weight: 600;
   }
 
+  /* The open item in the sidebar and the settings rail is the selected
+     wash inside its line on both sides; the dark themes drop the line */
+  .sidebar-nav li.active a,
+  .subnav-vertical .active {
+    background: var(--genmaicha-selected);
+    border: 1px solid var(--selected-border);
+  }
+
   .detail-header .toolbar a,
   .detail-header .toolbar button {
-    background: var(--stone-50);
+    background: var(--genmaicha-card);
     border-color: var(--genmaicha-line);
   }
 
@@ -143,7 +158,7 @@
   .fc .fc-button-primary:not(:disabled).fc-button-active {
     background: var(--color-primary);
     border-color: var(--color-primary);
-    color: var(--stone-125);
+    color: var(--genmaicha-page);
     font-weight: 600;
   }
 
@@ -161,11 +176,22 @@
     font-weight: 600;
   }
 
+  /* Filled on both sides: the dark themes outline these (buttons.css),
+     so the fill is said here and not left to the tokens */
+  .btn-primary,
+  .btn-primary:focus,
   .btn-success,
-  .btn-success:hover,
   .btn-success:focus {
+    background: var(--genmaicha-green);
     border-color: var(--genmaicha-green);
-    color: var(--stone-50);
+    color: var(--genmaicha-on-green);
+  }
+
+  .btn-primary:hover,
+  .btn-success:hover {
+    background: var(--genmaicha-green-mid);
+    border-color: var(--genmaicha-green-mid);
+    color: var(--genmaicha-on-green);
   }
 
   .btn-secondary,
@@ -231,7 +257,7 @@
 
   .modal-header button:hover,
   .confirm-modal-close:hover {
-    background: var(--stone-125);
+    background: var(--genmaicha-page);
   }
 
   /* ----------------------------------------------------------------------
@@ -241,7 +267,7 @@
   input[type="checkbox"],
   input[type="radio"] {
     appearance: none;
-    background: var(--stone-125) center / 0.875rem no-repeat;
+    background: var(--genmaicha-page) center / 0.875rem no-repeat;
     border: 1px solid var(--genmaicha-line-strong);
     border-radius: 0.25rem;
     cursor: pointer;
@@ -259,14 +285,14 @@
 
   input[type="checkbox"]:checked {
     background-color: var(--genmaicha-green);
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E");
+    background-image: var(--genmaicha-tick);
     border-color: var(--genmaicha-green);
   }
 
   input[type="radio"]:checked {
     background: var(--genmaicha-green);
     border-color: var(--genmaicha-green);
-    box-shadow: inset 0 0 0 0.25rem var(--stone-125);
+    box-shadow: inset 0 0 0 0.25rem var(--genmaicha-page);
   }
 
   .toggle-switch .toggle-track {
@@ -287,7 +313,7 @@
   .fc .fc-day-today .fc-daygrid-day-number {
     background-color: var(--genmaicha-green);
     box-shadow: none;
-    color: var(--stone-50);
+    color: var(--genmaicha-on-green);
   }
 
   /* ----------------------------------------------------------------------
@@ -296,7 +322,7 @@
      ---------------------------------------------------------------------- */
   @media (width <= 768px) {
     .card-table tbody tr {
-      background: var(--stone-50);
+      background: var(--genmaicha-card);
       border-bottom-color: var(--genmaicha-line);
       border-right-color: var(--genmaicha-line);
       border-top-color: var(--genmaicha-line);
@@ -352,7 +378,7 @@
   }
 
   .subnav:not(.subnav-vertical) li.active {
-    background: var(--stone-125);
+    background: var(--genmaicha-page);
     border-color: var(--genmaicha-line);
   }
 
@@ -371,7 +397,7 @@
   :is(.subnav:not(.subnav-vertical), .sidebar-nav) li.active::before,
   :is(.subnav:not(.subnav-vertical), .sidebar-nav) li.active::after {
     border-bottom: 1px solid var(--genmaicha-line);
-    box-shadow: 0 0 0 var(--radius-lg) var(--stone-125);
+    box-shadow: 0 0 0 var(--radius-lg) var(--genmaicha-page);
     box-sizing: border-box;
     height: var(--radius-lg);
     pointer-events: none;
@@ -427,11 +453,11 @@
     }
 
     &[data-nav="horizontal"] .sidebar-nav li a:hover {
-      color: var(--stone-700);
+      color: var(--genmaicha-ink-strong);
     }
 
     &[data-nav="horizontal"] .sidebar-nav li.active {
-      background: var(--stone-125);
+      background: var(--genmaicha-page);
       border-color: var(--genmaicha-line);
     }
 
