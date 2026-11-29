@@ -966,8 +966,10 @@
   color-scheme: light;
 
   /* The ladder — Paper's, with the ink steps Booklist's warm ink */
-  --stone-25: var(--paper-25);
-  --stone-50: var(--paper-50);
+  /* The card is a step lighter than Paper's (and Booklist's), so the tab,
+     the cards and the fields hollowed in them stand clear of the page */
+  --stone-25: var(--genmaicha-card);
+  --stone-50: var(--genmaicha-card);
   --stone-75: var(--paper-75);
   --stone-100: var(--paper-100);
   --stone-125: var(--paper-125);
