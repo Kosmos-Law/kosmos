@@ -966,8 +966,10 @@
   color-scheme: light;
 
   /* The ladder — Paper's, with the ink steps Booklist's warm ink */
-  --stone-25: var(--paper-25);
-  --stone-50: var(--paper-50);
+  /* The card is a step lighter than Paper's (and Booklist's), so the tab,
+     the cards and the fields hollowed in them stand clear of the page */
+  --stone-25: var(--genmaicha-card);
+  --stone-50: var(--genmaicha-card);
   --stone-75: var(--paper-75);
   --stone-100: var(--paper-100);
   --stone-125: var(--paper-125);
@@ -1028,6 +1030,12 @@
 
   /* The brand: the green into the gold, tea and toasted rice */
   --brand-grad-to: var(--genmaicha-gold);
+
+  /* The look's two grounds by name, what is written on the green, and the
+     tick in a ticked box: genmaicha.css draws with these on both sides */
+  --genmaicha-page: var(--stone-125);
+  --genmaicha-on-green: var(--genmaicha-card);
+  --genmaicha-tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E");
 
   /* The line, and the same at a little over half strength on the card */
   --genmaicha-line-soft: color-mix(in srgb, var(--genmaicha-line) 55%, var(--stone-50));
@@ -1368,4 +1376,105 @@
   --gb-bright-green:  var(--ef-green);
   --gb-bright-purple: var(--ef-purple);
   --gb-bright-yellow: var(--ef-yellow);
+}
+
+/* ==========================================================================
+   Genmaicha's dark side — Booklist's dark, which is Gruvbox. It is the
+   Gruvbox theme (data-theme="dark") marked data-look="genmaicha", so it
+   takes every dark rule there is and this block only says where it
+   differs: the two grounds are Gruvbox's dark and the step above it, one
+   line rules everything, the ink is Gruvbox's light sand, and the bright
+   aqua does all the accent's work, as the green does by day. The look's
+   own names (--genmaicha-*) are reset to their dark values first, so
+   genmaicha.css draws the same rules in them.
+   ========================================================================== */
+[data-theme="dark"][data-look="genmaicha"] {
+  --genmaicha-page: var(--gb-dark);
+  --genmaicha-card: var(--gb-dark1);
+  --genmaicha-ink: oklch(0.829 0.052 89.8);          /* gb light1, 88% on the page */
+  --genmaicha-ink-strong: oklch(0.894 0.057 89.2);   /* gb light1 */
+  --genmaicha-muted: var(--gb-light4);
+  --genmaicha-muted-light: var(--gb-gray);
+  --genmaicha-line: var(--gb-dark2);
+  --genmaicha-green: var(--gb-bright-aqua);
+  --genmaicha-green-ink: var(--gb-bright-aqua);
+  --genmaicha-green-mid: var(--gb-aqua);
+  --genmaicha-green-light: var(--gb-aqua);
+  --genmaicha-gold: var(--gb-bright-yellow);
+  --genmaicha-red: var(--gb-bright-red);
+  --genmaicha-on-green: var(--gb-dark);
+  --genmaicha-tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23282828' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E");
+  --genmaicha-line-soft: color-mix(in srgb, var(--genmaicha-line) 55%, var(--genmaicha-card));
+  --genmaicha-line-strong: var(--gb-dark3);
+  --genmaicha-hover: color-mix(in srgb, var(--genmaicha-green) 7%, var(--genmaicha-card));
+  --genmaicha-selected: color-mix(in srgb, var(--genmaicha-green) 14%, var(--genmaicha-card));
+
+  /* The strong violets are the aqua, as they are the green by day */
+  --violet-400: var(--gb-bright-aqua);
+  --violet-500: var(--gb-bright-aqua);
+  --violet-600: var(--gb-aqua);
+  --violet-700: var(--gb-aqua);
+  --violet-800: var(--gb-faded-aqua);
+
+  --radius-sm: 0.5rem;
+  --radius-md: 0.5rem;
+
+  /* Type */
+  --color-primary: var(--genmaicha-ink);
+  --color-darker: var(--genmaicha-ink-strong);
+  --color-muted: var(--genmaicha-muted);
+
+  /* Grounds */
+  --background-body: var(--genmaicha-page);
+  --background-nav: var(--genmaicha-card);
+  --background-subnav: var(--genmaicha-page);
+  --background-subnav-contrast: var(--genmaicha-hover);
+  --background-control: var(--genmaicha-card);
+  --background-section: var(--genmaicha-card);
+  --background-td: var(--genmaicha-card);
+  --background-sidebar: var(--genmaicha-card);
+  --background-sidebar-hover: var(--genmaicha-hover);
+  --background-sidebar-active: var(--genmaicha-selected);
+  --background-subnav-tab-active: var(--genmaicha-page);
+
+  /* Rules */
+  --border-light: var(--genmaicha-line-soft);
+  --border-medium: var(--genmaicha-line-soft);
+  --border-medium-dark: var(--genmaicha-line);
+  --border-dark: var(--genmaicha-line-strong);
+  --button-border: var(--genmaicha-line);
+  --input-border: var(--genmaicha-line);
+  --input-background: var(--genmaicha-card);
+
+  /* Buttons */
+  --button-primary-background: var(--genmaicha-green);
+  --button-primary-color: var(--genmaicha-on-green);
+  --button-secondary-color: var(--genmaicha-ink);
+  --btn-secondary-bg: var(--genmaicha-card);
+  --btn-success-bg: var(--genmaicha-green);
+  --btn-danger-bg: var(--genmaicha-card);
+
+  /* Selection */
+  --selected-background: var(--genmaicha-selected);
+  --selected-border: color-mix(in srgb, var(--genmaicha-green) 40%, var(--genmaicha-line));
+  --selected-color: var(--genmaicha-ink-strong);
+
+  /* Status */
+  --urgent: var(--genmaicha-red);
+  --warning: var(--genmaicha-red);
+  --icon-violet: var(--genmaicha-green);
+  --icon-violet-muted: var(--gb-aqua);
+  --icon-yellow: var(--genmaicha-gold);
+  --label-gray: var(--genmaicha-page);
+  --hl-gray: var(--genmaicha-page);
+
+  /* Calendar entries, as by day */
+  --calendar-chip: var(--genmaicha-page);
+  --calendar-allday: color-mix(in srgb, var(--genmaicha-green) 20%, var(--genmaicha-card));
+  --calendar-task: var(--genmaicha-page);
+  --calendar-task-icon: var(--genmaicha-muted);
+  --calendar-chip-border: color-mix(in srgb, var(--genmaicha-green) 30%, var(--genmaicha-line));
+  --calendar-dot: var(--genmaicha-green);
+  --calendar-allday-dot: var(--genmaicha-green);
+  --calendar-today: color-mix(in srgb, var(--genmaicha-gold) 12%, var(--genmaicha-card));
 }

@@ -35,9 +35,25 @@
     localStorage.setItem(STORAGE_KEY, LEGACY[stored]);
   }
 
+  // Genmaicha has two sides. The light is its own theme; the dark is
+  // Gruvbox (data-theme="dark") marked data-look="genmaicha", so it takes
+  // every dark rule and adds Genmaicha's own (colors.css, genmaicha.css).
+  // The device says which, unless this device is held to one.
+  var SCHEME_KEY = 'genmaicha-scheme';
+
+  function genmaichaScheme() {
+    var value = localStorage.getItem(SCHEME_KEY);
+    return value === 'light' || value === 'dark' ? value : 'adapt';
+  }
+
   function resolve(setting) {
     if (setting === 'auto') {
       return media.matches ? 'dark' : 'light';
+    }
+    if (setting === 'genmaicha') {
+      var scheme = genmaichaScheme();
+      var dark = scheme === 'dark' || (scheme === 'adapt' && media.matches);
+      return dark ? 'dark' : 'genmaicha';
     }
     return setting;
   }
@@ -142,6 +158,11 @@
 
   function apply(setting) {
     var resolved = resolve(setting);
+    if (setting === 'genmaicha') {
+      document.documentElement.setAttribute('data-look', 'genmaicha');
+    } else {
+      document.documentElement.removeAttribute('data-look');
+    }
     document.documentElement.setAttribute('data-theme', resolved);
     applyGradient(resolved);
     paintFavicon();
@@ -157,6 +178,11 @@
   };
 
   window.getThemeSetting = current;
+
+  window.setGenmaichaScheme = function (value) {
+    localStorage.setItem(SCHEME_KEY, value);
+    apply(current());
+  };
 
   // Kosmic's sky can be stilled, per device like the theme. The inline
   // script in base.html sets data-sky-motion before first paint; this keeps
@@ -186,6 +212,8 @@
     if (sky) sky.value = skyMotion();
     var wash = document.getElementById('gradient');
     if (wash) wash.value = gradient();
+    var scheme = document.getElementById('genmaicha-scheme');
+    if (scheme) scheme.value = genmaichaScheme();
   }
 
   syncRadios();
@@ -193,8 +221,8 @@
   document.body.addEventListener('htmx:afterSwap', syncRadios);
 
   media.addEventListener('change', function () {
-    if (current() === 'auto') {
-      apply('auto');
+    if (current() === 'auto' || current() === 'genmaicha') {
+      apply(current());
     }
   });
 })();

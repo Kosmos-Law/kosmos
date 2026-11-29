@@ -19,7 +19,7 @@
       </label>
       <label class="theme-option">
         <input type="radio" name="theme" value="genmaicha">
-        <span>Genmaicha <small>(light)</small></span>
+        <span>Genmaicha <small>(light and dark)</small></span>
       </label>
       <label class="theme-option">
         <input type="radio" name="theme" value="dark">
@@ -55,6 +55,18 @@
       <select id="sky-motion" onchange="setSkyMotion(this.value)">
         <option value="on">Yes</option>
         <option value="off">No</option>
+      </select>
+    </div>
+    {% comment %}
+      Genmaicha only (settings.css shows it under that look): its light side,
+      its dark, or whichever the device is set to. Outside the fieldset, as above.
+    {% endcomment %}
+    <div class="genmaicha-option">
+      <label for="genmaicha-scheme">Light or dark</label>
+      <select id="genmaicha-scheme" onchange="setGenmaichaScheme(this.value)">
+        <option value="adapt">Adapt</option>
+        <option value="light">Light</option>
+        <option value="dark">Dark</option>
       </select>
     </div>
     {% comment %}

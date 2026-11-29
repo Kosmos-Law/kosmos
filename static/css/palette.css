@@ -508,6 +508,7 @@
      its own: a warm ink, one warm line, a muted green that does all the
      accent's work, a gold and a red. The theme block in colors.css
      repoints the stone, lime and violet steps onto these. */
+  --genmaicha-card: oklch(0.967 0.008 91.5);         /* a step lighter than Booklist's card */
   --genmaicha-ink: oklch(0.427 0.006 48.6);          /* gb dark1, 88% on the card */
   --genmaicha-ink-strong: oklch(0.344 0.007 48.4);   /* gb dark1 */
   --genmaicha-muted: oklch(0.5 0.023 62.5);

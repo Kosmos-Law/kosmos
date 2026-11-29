@@ -22,7 +22,18 @@ everything Matcha gives the lavender. What its tokens cannot reach is in
 `matcha-gradient.css` is for the gradient: heads and form labels in
 small capitals at 1rem, names in tables in the ink, a lit switch turned
 inside out, the finishing button filled green, dialogs without rules
-across them, tick boxes drawn in the theme's colours). Four are dark:
+across them, tick boxes drawn in the theme's colours; the open page is
+a tab, and the tabs stack). Genmaicha alone has a dark side as well,
+Booklist's dark, which is Gruvbox: it is not a theme of its own but
+`data-theme="dark"` marked `data-look="genmaicha"`, so it takes every
+dark rule there is, and its block in `colors.css`
+(`[data-theme="dark"][data-look="genmaicha"]`) says only where it
+differs. `genmaicha.css` is scoped to the look on either side and draws
+in the look's own names (`--genmaicha-page`, `-card`, `-line`, ...),
+which each side's block sets. Appearance offers Adapt, Light or Dark
+under Genmaicha, kept per device in `localStorage` as
+`genmaicha-scheme`; `theme.js` and every template's pre-paint script
+resolve it. Four are dark:
 `dark` (Gruvbox), `cosmic` (Nord), `kosmic` (Nord under the landing
 page's animated night sky) and `everforest` (green-gray surfaces, cream
 text, signature-green links).
