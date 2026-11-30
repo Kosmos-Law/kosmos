@@ -170,7 +170,7 @@ instead, so none is lost to an outage.
 ## Users
 
 **Settings → Users** opens **User Management**, the list of accounts, ten
-to a page. Click a **Username** for **Edit**, **Switch to Inactive** and,
+to a page. Click a **Username** for **Edit**, **Hours Alert...**, **Switch to Inactive** and,
 for a user with an authenticator app, **Reset Authenticator**; or click a
 **Role** to change it. The **Attorney** column shows the user's
 title and, where there is none, "Attorney" or "Staff". The **App** column
@@ -197,6 +197,30 @@ password yourself. Each time they sign in, Kosmos emails a code to their
 email address, until they set up an authenticator app under **Settings →
 Security**. Next, edit the user to fill in the remaining fields, and
 check their row under [Permissions](#permissions).
+
+### Get an email when someone's hours are low
+
+1. Click the user's **Username**, then **Hours Alert...**.
+2. Enter a minimum in any of **Hours per day**, **Hours per week** and
+   **Hours per month**. Leave one blank to leave it off.
+3. Click **Save**.
+
+A bell beside the username marks a user you are watching. Every morning
+at 7:30, Kosmos checks the periods that have just ended against your
+minimums and emails you the ones that came in short, all in one message:
+
+- **Day**: the last court day (a weekday that is not a federal holiday).
+  Monday's email covers Friday, and weekends and holidays are never
+  checked.
+- **Week**: on Monday, Monday through Sunday of the week before.
+- **Month**: on the 1st, the month before.
+
+All recorded time counts, comp entries and time on non-billable matters
+included. Each alert belongs to the administrator who saved it, and the
+email goes to that administrator alone: another administrator does not
+see your alert and can set their own. Clear all three minimums and click
+**Save** to turn it off. No email is sent while you are not an active
+administrator or the user is inactive.
 
 ### Edit a user
 

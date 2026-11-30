@@ -74,3 +74,39 @@ class AbbreviationCode(AuditMixin, models.Model):
     class Meta:
         db_table = "abbreviation_codes"
         ordering = ["code"]
+
+
+class HoursAlert(AuditMixin, models.Model):
+    """An administrator's watch on one employee's recorded hours: a minimum
+    per day, per week and per month, each optional. When the employee's
+    time for a finished period comes in under its minimum, the
+    administrator who set the alert, and no one else, gets an email
+    (apps/activity/time/alerts.py). Two administrators watching the same
+    employee each keep their own alert. All recorded time counts: comp
+    entries and time on non-billable matters included."""
+
+    employee = models.ForeignKey(
+        CustomUser, on_delete=models.CASCADE, related_name="hours_alerts"
+    )
+    recipient = models.ForeignKey(
+        CustomUser, on_delete=models.CASCADE, related_name="hours_alerts_set"
+    )
+    min_daily = models.DecimalField(
+        max_digits=4, decimal_places=1, null=True, blank=True
+    )
+    min_weekly = models.DecimalField(
+        max_digits=5, decimal_places=1, null=True, blank=True
+    )
+    min_monthly = models.DecimalField(
+        max_digits=5, decimal_places=1, null=True, blank=True
+    )
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["employee", "recipient"], name="one_hours_alert_per_pair"
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.employee} hours alert for {self.recipient}"

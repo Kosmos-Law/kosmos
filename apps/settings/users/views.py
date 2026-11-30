@@ -4,10 +4,11 @@ from django.shortcuts import get_object_or_404, render
 from django.views.decorators.http import require_POST
 
 from apps.accounts.models import ROLE_OPTIONS, Authenticator, CustomUser
+from apps.activity.time.models import HoursAlert
 from apps.management.filter_manager import filter_data_from_post
 from apps.matters.models import Matter
 from apps.settings.users.filters import UserFilter
-from apps.settings.users.forms import CreateUserForm, UserForm
+from apps.settings.users.forms import CreateUserForm, HoursAlertForm, UserForm
 from apps.settings.users.users import DEFAULT_USER_FILTER, get_user_list
 from utils.toasts import toast_error, toast_success
 
@@ -170,6 +171,47 @@ def edit_user(request, user_id):
     }
 
     return render(request, "settings/users/form.html", context)
+
+
+MINIMUMS = ("min_daily", "min_weekly", "min_monthly")
+
+
+@login_required
+def hours_alert(request, user_id):
+    """The signed-in administrator's low-hours alert on one employee: the
+    minimums, and the email that goes to them alone when time comes in
+    under one (apps/activity/time/alerts.py). All blank removes it."""
+    if not request.user.is_admin:
+        return HttpResponseForbidden()
+    employee = get_object_or_404(CustomUser, id=user_id)
+    alert = HoursAlert.objects.filter(employee=employee, recipient=request.user).first()
+
+    if request.method == "POST":
+        form = HoursAlertForm(request.POST)
+        if form.is_valid():
+            minimums = {name: form.cleaned_data[name] for name in MINIMUMS}
+            if all(value is None for value in minimums.values()):
+                if alert:
+                    alert.delete()
+                message = f"Hours alert for {employee.full_name} turned off."
+            else:
+                HoursAlert.objects.update_or_create(
+                    employee=employee, recipient=request.user, defaults=minimums
+                )
+                message = f"Hours alert for {employee.full_name} saved."
+            response = HttpResponse(
+                status=204, headers={"HX-Trigger": "userListReload"}
+            )
+            return toast_success(response, message)
+    else:
+        initial = {name: getattr(alert, name) for name in MINIMUMS} if alert else {}
+        form = HoursAlertForm(initial=initial)
+
+    return render(
+        request,
+        "settings/users/hours-alert.html",
+        {"form": form, "employee": employee},
+    )
 
 
 @login_required

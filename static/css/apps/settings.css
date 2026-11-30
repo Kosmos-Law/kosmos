@@ -467,6 +467,12 @@ Event notifications and push (templates/settings/notifications/push.html)
   width: 7rem;
 }
 
+/* Beside a username: the viewer gets a low-hours email for this user */
+.hours-alert-mark {
+  color: var(--color-muted);
+  margin-left: 0.25rem;
+}
+
 /* Permissions */
 /* Muted aside in the permissions matrix (the admin tag) */
 .perm-limited-hint {
