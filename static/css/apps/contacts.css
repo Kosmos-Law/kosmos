@@ -7,8 +7,14 @@
   border-radius: var(--radius-md);
 }
 
+/* The header band lines the top of its card, so its corners are the
+   card's, less the card's 1px border: any rounder and the band's ground
+   covers the curve of the card's line (a theme may round cards apart
+   from --radius-md, as Genmaicha does, through --card-radius) */
 .contacts-page .detail-header {
-  border-radius: var(--radius-md) var(--radius-md) 0 0;
+  --header-radius: calc(var(--card-radius, var(--radius-md)) - 1px);
+
+  border-radius: var(--header-radius) var(--header-radius) 0 0;
 }
 
 .contacts-page .card > .detail-header,
