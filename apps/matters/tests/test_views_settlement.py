@@ -52,3 +52,47 @@ def test_delete(client, matter, entry):
     assert response.status_code == 204
     found = SettlementEntry.objects.filter(pk=entry.id).exists()
     assert not found
+
+
+def test_an_entry_keeps_the_time_it_was_made(client, matter):
+    from datetime import time
+
+    data = {
+        "date": "2020-08-12",
+        "time": "14:30",
+        "medium": "Phone",
+        "type": "Offer",
+        "amount": "25000",
+        "notes": "",
+    }
+    response = client.post(f"/matters/{matter.id}/settlement/add", data)
+    assert response.status_code == 204
+    assert SettlementEntry.objects.get(matter=matter).time == time(14, 30)
+
+
+def test_the_time_is_optional(client, matter):
+    data = {"date": "2020-08-12", "medium": "Email", "type": "Demand", "amount": "1"}
+    response = client.post(f"/matters/{matter.id}/settlement/add", data)
+    assert response.status_code == 204
+    assert SettlementEntry.objects.get(matter=matter).time is None
+
+
+def test_the_list_orders_one_dates_entries_by_time(client, matter, user):
+    from datetime import date, time
+    from decimal import Decimal
+
+    day = date(2020, 8, 12)
+    for hour, kind in ((16, "Offer"), (9, "Demand")):
+        SettlementEntry.objects.create(
+            user=user,
+            matter=matter,
+            date=day,
+            time=time(hour, 0),
+            type=kind,
+            amount=Decimal("1"),
+        )
+
+    html = client.get(f"/matters/{matter.id}/settlement/list/").content.decode()
+
+    assert "9:00 AM" in html and "4:00 PM" in html
+    assert html.index("9:00 AM") < html.index("4:00 PM")

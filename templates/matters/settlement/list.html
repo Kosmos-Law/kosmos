@@ -5,6 +5,7 @@
       <thead>
         <tr>
           <th class="date">Date</th>
+          <th class="time">Time</th>
           <th class="medium">Medium</th>
           <th class="type">Type</th>
           <th class="notes">Notes</th>
@@ -15,6 +16,7 @@
         {% for entry in entries %}
           <tr>
             <td class="date {% if entry.type == 'Authorization' %}strong{% endif %}">{{ entry.date|date:'Y-m-d' }}</td>
+            <td class="time {% if entry.type == 'Authorization' %}strong{% endif %}">{{ entry.time|time:'g:i A' }}</td>
             <td class="medium {% if entry.type == 'Authorization' %}strong{% endif %}">{{ entry.medium }}</td>
             <td class="type card-desc {% if entry.type == 'Authorization' %}strong{% endif %}">
               <a href="#"
@@ -35,7 +37,7 @@
           </tr>
         {% empty %}
           <tr>
-            <td colspan="5" class="empty-message">No settlement entries found for this matter.</td>
+            <td colspan="6" class="empty-message">No settlement entries found for this matter.</td>
           </tr>
         {% endfor %}
       </tbody>
