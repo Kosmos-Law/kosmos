@@ -1,0 +1,10 @@
+Low Hours
+=========
+
+Hi {{ recipient.first_name|default:recipient.username }},
+
+Recorded time came in under the minimums you set:
+{% for s in shortfalls %}
+  {{ s.employee.full_name }}, {{ s.period.label }}: {{ s.hours }} hours (minimum {{ s.minimum }} per {{ s.period.unit }})
+{% endfor %}
+Change or turn these alerts off under Settings > Users.

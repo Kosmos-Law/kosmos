@@ -89,12 +89,22 @@
                     x-ref="button"
                     @click="toggle()"
                     :aria-expanded="open">{{ user.username }}</button>
+            {% if user.id in alerted_ids %}
+              <i class="icon-bell hours-alert-mark"
+                 title="You get an email when their hours drop below a minimum"></i>
+            {% endif %}
             <ul class="dropdown-menu" x-ref="menu" x-show="open">
               <li>
                 <a class="dropdown-item"
                    hx-get="{% url 'settings:edit-user' user.id %}"
                    hx-target="#htmx-modal-container"
                    hx-trigger="click"><i class="icon-pencil"></i> Edit</a>
+              </li>
+              <li>
+                <a class="dropdown-item"
+                   hx-get="{% url 'settings:hours-alert' user.id %}"
+                   hx-target="#htmx-modal-container"
+                   hx-trigger="click"><i class="icon-bell"></i> Hours Alert...</a>
               </li>
               <li>
                 <a class="dropdown-item"

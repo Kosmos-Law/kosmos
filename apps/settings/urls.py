@@ -145,6 +145,11 @@ urlpatterns = [
         name="edit-user",
     ),
     path(
+        "settings/users/hours-alert/<int:user_id>/",
+        user_urls.hours_alert,
+        name="hours-alert",
+    ),
+    path(
         "settings/users/reset-authenticator/<int:user_id>/",
         user_urls.reset_authenticator,
         name="reset-authenticator",

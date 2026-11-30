@@ -75,3 +75,37 @@ class CreateUserForm(UniqueEmailMixin, forms.ModelForm):
             user.save()
 
         return user
+
+
+class HoursAlertForm(forms.Form):
+    """The signed-in administrator's minimums for one employee. A blank
+    minimum is off; all three blank removes the alert."""
+
+    min_daily = forms.DecimalField(
+        label="Hours per day",
+        required=False,
+        min_value=0,
+        max_value=24,
+        decimal_places=1,
+        widget=forms.NumberInput(attrs={"step": "0.5", "placeholder": "Off"}),
+    )
+    min_weekly = forms.DecimalField(
+        label="Hours per week",
+        required=False,
+        min_value=0,
+        max_value=168,
+        decimal_places=1,
+        widget=forms.NumberInput(attrs={"step": "0.5", "placeholder": "Off"}),
+    )
+    min_monthly = forms.DecimalField(
+        label="Hours per month",
+        required=False,
+        min_value=0,
+        max_value=744,
+        decimal_places=1,
+        widget=forms.NumberInput(attrs={"step": "0.5", "placeholder": "Off"}),
+    )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.renderer = CustomFormRendererCompact()

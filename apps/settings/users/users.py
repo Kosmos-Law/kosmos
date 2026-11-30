@@ -1,5 +1,6 @@
 from django.core.paginator import Paginator
 
+from apps.activity.time.models import HoursAlert
 from apps.settings.users.filters import UserFilter
 
 # Default filter settings for user list
@@ -33,6 +34,12 @@ def get_user_list(request):
         "users": pagination.object_list,
         "pagination": pagination,
         "current_order": current_order,
+        # The employees the viewer watches with a low-hours alert.
+        "alerted_ids": set(
+            HoursAlert.objects.filter(recipient=request.user).values_list(
+                "employee_id", flat=True
+            )
+        ),
     }
 
     return context

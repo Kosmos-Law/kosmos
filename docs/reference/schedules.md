@@ -13,6 +13,7 @@ Times are in the firm's time zone, the `TIME_ZONE` variable in
 | Job | When | What it does |
 |---|---|---|
 | `daily-digest` | Daily at 07:00 (`0 7 * * *`) | Emails each active user who has the digest switched on a summary of overdue, today's and upcoming items. |
+| `hours-alerts` | Daily at 07:30 (`30 7 * * *`) | Emails each administrator the employees whose recorded hours for the day, week or month just finished came in under a minimum that administrator set under Settings > Users. |
 | `event-reminders` | Every minute (`* * * * *`) | Sends the event notifications that have come due, by email or pushed to the ntfy app, as each one says. |
 | `google-contacts-auto` | Every 15 minutes (`*/15 * * * *`) | Copies the clients (or Client groups) of open matters to the Google Contacts of each user who chose automatic copies, and removes the ones it added once their matter is no longer open. |
 | `gmail-sync` | Every 2 minutes (`*/2 * * * *`) | Syncs labelled Gmail messages onto their mapped matters, across every connected mailbox. Does nothing until a mailbox is connected and a label is linked to a matter. |
@@ -26,6 +27,7 @@ Times are in the firm's time zone, the `TIME_ZONE` variable in
 | Job | Function |
 |---|---|
 | `daily-digest` | `apps.tasks.digest.send_daily_digest` |
+| `hours-alerts` | `apps.activity.time.alerts.send_hours_alerts` |
 | `event-reminders` | `apps.calendar.reminders.send_due` |
 | `google-contacts-auto` | `apps.contacts.google.scheduled_sync_automatic` |
 | `gmail-sync` | `apps.mail.google.scheduled_sync` |

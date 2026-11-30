@@ -35,6 +35,16 @@ def schedule_specs():
             ),
         ),
         ScheduleSpec(
+            "hours-alerts",
+            "apps.activity.time.alerts.send_hours_alerts",
+            "30 7 * * *",
+            description=(
+                "Emails each administrator the employees whose recorded hours "
+                "for the day, week or month just finished came in under a "
+                "minimum that administrator set under Settings > Users."
+            ),
+        ),
+        ScheduleSpec(
             "event-reminders",
             "apps.calendar.reminders.send_due",
             "* * * * *",
