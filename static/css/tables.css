@@ -344,12 +344,14 @@ tr.total td {
   /* first-of-type, not first-child: the tasks matters-panel layout prefixes
      the cell with an inline matter span, and the stretched link must still
      land on the description link behind it. */
-  .card-table td.card-desc > a:first-of-type {
+  .card-table td.card-desc > a:first-of-type,
+  .card-table td.card-desc > .row-primary {
     color: inherit;
     text-decoration: none;
   }
 
-  .card-table td.card-desc > a:first-of-type::after {
+  .card-table td.card-desc > a:first-of-type::after,
+  .card-table td.card-desc > .row-primary::after {
     content: "";
     inset: 0;
     position: absolute;
@@ -468,4 +470,27 @@ td.empty-message {
 [data-theme="basic"] .table a:not(.btn):hover,
 [data-theme="basic"] .table .button-link:hover {
   color: var(--link-hover);
+}
+
+/* ==========================================================================
+   The row is the target (docs/decisions/2026-11-30-the-row-is-the-target.md)
+   A body row of a .row-targets table opens its item from anywhere that is
+   not a control (js/row-targets.js clicks the row's .row-primary). The
+   pointer and a wash under it say so; the empty-list row has no primary
+   and takes neither.
+   ========================================================================== */
+
+.row-targets > tbody > tr:has(.row-primary) {
+  cursor: pointer;
+}
+
+.row-targets > tbody > tr:has(.row-primary):hover > td {
+  background-color: var(--row-hover);
+}
+
+/* The primary is the row's name: in the theme's name colour, aligned
+   with the cell's text like the link it replaces */
+.row-targets .row-primary {
+  font: inherit;
+  text-align: inherit;
 }

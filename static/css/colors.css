@@ -116,6 +116,10 @@
      (toolbars, buttons, chips) repoint this alone. */
   --background-th: var(--background-control);
   --background-td: var(--stone-125);
+  /* A row that opens under the pointer (tables.css, .row-targets): a
+     breath of the link hue in the cell ground. Derived, so every theme
+     has one; a theme may point it at its own hover instead. */
+  --row-hover: color-mix(in oklch, var(--link) 7%, var(--background-td));
   --background-medium-light: var(--stone-75);
   --background-light: var(--stone-50);
   /* AI chat standalone surface ramp — its own light palette (frame darker than
@@ -1053,6 +1057,7 @@
   --background-section: var(--stone-50);
   --background-th: var(--stone-50);
   --background-td: var(--stone-50);
+  --row-hover: var(--genmaicha-hover);
   --background-sidebar: var(--stone-50);
   --background-sidebar-hover: var(--genmaicha-hover);
   --background-sidebar-active: var(--genmaicha-selected);
@@ -1432,6 +1437,7 @@
   --background-control: var(--genmaicha-card);
   --background-section: var(--genmaicha-card);
   --background-td: var(--genmaicha-card);
+  --row-hover: var(--genmaicha-hover);
   --background-sidebar: var(--genmaicha-card);
   --background-sidebar-hover: var(--genmaicha-hover);
   --background-sidebar-active: var(--genmaicha-selected);

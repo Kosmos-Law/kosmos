@@ -28,6 +28,7 @@ to write one is in [Writing documentation](../dev/writing-docs.md#decision-recor
 - [A list's sort key is checked on write and again on read (2026-10-02)](2026-10-02-sort-keys-validated-twice.md)
 - [How a modal closes and how toasts stack (2026-10-05)](2026-10-05-modal-and-toast-rules.md)
 - [Yes/No selects, not checkboxes, over one `YESNO_CHOICES` (2026-10-05)](2026-10-05-yes-no-selects.md)
+- [The row is the target (2026-11-30)](2026-11-30-the-row-is-the-target.md)
 
 ## Access, matters and contacts
 

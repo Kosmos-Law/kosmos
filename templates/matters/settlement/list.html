@@ -1,7 +1,7 @@
 {% block subcontent %}
   {% load humanize %}
   <div class="overflow-x">
-    <table class="table settlement-list card-table">
+    <table class="table settlement-list card-table row-targets">
       <thead>
         <tr>
           <th class="date">Date</th>
@@ -19,12 +19,10 @@
             <td class="time {% if entry.type == 'Authorization' %}strong{% endif %}">{{ entry.time|time:'g:i A' }}</td>
             <td class="medium {% if entry.type == 'Authorization' %}strong{% endif %}">{{ entry.medium }}</td>
             <td class="type card-desc {% if entry.type == 'Authorization' %}strong{% endif %}">
-              <a href="#"
-                 hx-get="/matters/{{ entry.matter.id }}/settlement/{{ entry.id }}/edit"
-                 hx-target="#htmx-modal-container"
-                 hx-trigger="click"
-                 data-bs-toggle="modal"
-                 data-bs-target="#htmx-modal-container">{{ entry.type }}</a>
+              <button type="button"
+                      class="button-link row-primary"
+                      hx-get="{% url 'matters:settlement-edit' entry.matter.id entry.id %}"
+                      hx-target="#htmx-modal-container">{{ entry.type }}</button>
             </td>
             <td class="notes {% if entry.type == 'Authorization' %}strong{% endif %}">{{ entry.notes }}</td>
             <td class="amount {% if entry.type == 'Authorization' %}strong{% endif %}">

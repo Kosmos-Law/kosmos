@@ -10,9 +10,13 @@ Display
 }
 
 .settlement-list .date,
-.settlement-list .type,
 .settlement-list .medium {
   width: 7.5rem;
+}
+
+/* Wide enough for "Authorization" in the weight its rows are set in */
+.settlement-list .type {
+  width: 9rem;
 }
 
 .settlement-list .time {
