@@ -9,15 +9,18 @@
   <td class="date">{{ invoice.date_issued|date:"Y-m-d" }}</td>
   <td class="matter">
     <div class="badge-flag-row">
-      {% if invoice.matter %}
-        <a href="{% url 'matters:ledger' id=invoice.matter.id %}"
-           title="Go to the matter's ledger">{{ invoice.matter.name }}</a>
-      {% endif %}
+      <span>{{ invoice.matter.name|default:"" }}</span>
       {% if invoice.annotated_has_pending_payment %}
         <span class="app-badge badge-yellow"
               title="An eCheck/ACH payment is still clearing — provisional until it settles">Pending</span>
       {% endif %}
     </div>
+    {% if invoice.matter %}
+      <a class="row-go"
+         href="{% url 'matters:ledger' id=invoice.matter.id %}"
+         title="Go to {{ invoice.matter.name }}"
+         aria-label="Go to {{ invoice.matter.name }}"><i class="icon-arrow-right"></i></a>
+    {% endif %}
   </td>
   <td class="status dropdown-cell">
     <div class="badge-flag-row">
