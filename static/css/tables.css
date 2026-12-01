@@ -509,9 +509,6 @@ td.empty-message {
    - Edit (.row-edit): where the primary opens something else (a page, a
      read-only view), a pen opens the edit dialog. Hidden on a phone: the
      card opens the item, which has Edit.
-   - Go (.row-go): an arrow to a page the row belongs to (an invoice's
-     matter), where the row itself opens the item. Hidden on a phone
-     like the pen.
    - A cell's action (.row-act): one thing a cell's figure is for (a
      payment's Apply, in its Unapplied cell); the cell places it. Shown
      on a phone, like the menu.
@@ -519,13 +516,12 @@ td.empty-message {
      (Delete, Deactivate), behind an ellipsis. Shown on a phone, which has
      no pointer to reveal it, and while its menu is open. A row with
      nothing to open (no primary) may still have one. */
-td:has(> .row-edit, > .row-go, > .row-menu) {
+td:has(> .row-edit, > .row-menu) {
   padding-right: 2.5rem;
   position: relative;
 }
 
 .row-edit,
-.row-go,
 .row-menu {
   position: absolute;
   right: 0.75rem;
@@ -533,7 +529,6 @@ td:has(> .row-edit, > .row-go, > .row-menu) {
 }
 
 .row-edit,
-.row-go,
 .row-act,
 .row-menu-btn {
   background: none;
@@ -547,20 +542,19 @@ td:has(> .row-edit, > .row-go, > .row-menu) {
   transition: opacity 0.2s;
 }
 
-tbody > tr:hover :is(.row-edit, .row-go, .row-act, .row-menu-btn),
-:is(.row-edit, .row-go, .row-act, .row-menu-btn):focus-visible,
+tbody > tr:hover :is(.row-edit, .row-act, .row-menu-btn),
+:is(.row-edit, .row-act, .row-menu-btn):focus-visible,
 .row-menu-btn[aria-expanded="true"] {
   opacity: 1;
 }
 
-:is(.row-edit, .row-go, .row-act, .row-menu-btn):hover,
+:is(.row-edit, .row-act, .row-menu-btn):hover,
 .row-menu-btn[aria-expanded="true"] {
   color: var(--color-muted);
 }
 
 @media (width <= 768px) {
-  .row-edit,
-  .row-go {
+  .row-edit {
     display: none;
   }
 
