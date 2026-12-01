@@ -50,9 +50,10 @@ Further, an element that does something rather than goes somewhere is a
 
 ## Rollout
 
-Piloted on the settlement table. Then, in batches: the tasks list (the
-hard case: nearly every cell is a control), the matters list (the
-primary moves to the name, fixing the phone card), the other
+Piloted on the settlement table. Done since: the tasks list and the
+matter's Tasks tab (the hard case: nearly every cell is a control) and
+the matters list (the primary moved to the name, fixing the phone
+card; work status is a control). Still to come, in batches: the other
 `card-desc` tables, the tables that hide a row menu behind the name
 (Settings > Users among them), which get a menu button instead, and
 over time the `<a href="#">` actions, which become buttons.
