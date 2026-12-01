@@ -22,6 +22,18 @@ def derive_client_status(statuses, has_intake=False):
     return "Pending" if has_intake else "Nonclient"  # no matters
 
 
+def status_from_flags(has_active, has_pending, has_matter, has_intake=False):
+    """derive_client_status from ContactQuerySet.with_status_flags's
+    annotations, for a list of contacts without a query a row."""
+    if has_active:
+        return "Current"
+    if has_pending:
+        return "Pending"
+    if has_matter:
+        return "Former"
+    return "Pending" if has_intake else "Nonclient"
+
+
 class ContactQuerySet(models.QuerySet):
     """DB-level filters mirroring derive_client_status, so the client
     dropdowns/reports can select by derived status without a stored field."""
@@ -37,6 +49,10 @@ class ContactQuerySet(models.QuerySet):
             _has_pending=models.Exists(matters.filter(status="Pending")),
             _has_matter=models.Exists(matters),
         )
+
+    def with_status_flags(self):
+        """Annotated for status_from_flags (the Contacts table's badges)."""
+        return self._with_status_flags()
 
     def current_clients(self):
         return self._with_status_flags().filter(_has_active=True)

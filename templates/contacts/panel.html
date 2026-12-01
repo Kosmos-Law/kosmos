@@ -1,0 +1,329 @@
+{% load humanize %}
+{% load phone_numbers %}
+{% comment %}
+  A contact's panel, beside the table (contacts/main.html) or alone when a
+  row opens it (contacts:panel). One surface in plain sections, no tabs:
+  the ways to reach them (each a label, the value, and ghost actions on
+  hover), notes, for a client its trust and intake, the matters they are
+  on, and the contacts they are related to.
+
+  Context: contact_context in apps/contacts/contacts.py.
+{% endcomment %}
+<article class="card contact-card" data-contact-id="{{ contact.id }}">
+  {# Adding to or removing from a matter reloads the panel #}
+  <div hidden
+       hx-get="{% url 'contacts:panel' contact.id %}"
+       hx-trigger="contactMattersChanged from:body"
+       hx-target="#contact-panel"
+       hx-swap="innerHTML"></div>
+  {# What Copy all details copies #}
+  {# djlint:off #}
+  <div id="contact-full-details" hidden>
+{% if contact.company %}{{ contact.name }}
+{{ contact.company }}{% else %}{{ contact.name }}{% endif %}
+{% if contact.address %}{{ contact.address }}{% endif %}{% for email in emails %}
+{{ email }}{% endfor %}{% for number, label in phones %}
+{{ number|phone_number }} - {{ label }}{% endfor %}
+{{ contact.website|default:"" }}</div>
+  {# djlint:on #}
+  <header class="contact-card-header">
+    <div class="contact-card-title">
+      <h2>{{ contact.name }}</h2>
+      <p class="contact-card-meta">
+        {% if contact.company and contact.company != contact.name %}<span>{{ contact.company }}</span>{% endif %}
+        {% if contact.folder %}<span>{{ contact.folder.name }}</span>{% endif %}
+        {% if client_status != 'Nonclient' %}
+          <span class="app-badge client-badge {% if client_status == 'Current' %}badge-purple{% elif client_status == 'Pending' %}badge-yellow{% else %}badge-gray{% endif %}">
+            {% if client_status == 'Current' %}
+              Current client
+            {% elif client_status == 'Pending' %}
+              Potential client
+            {% else %}
+              Former client
+            {% endif %}
+          </span>
+        {% endif %}
+      </p>
+    </div>
+    <div class="contact-card-actions">
+      <button type="button"
+              class="btn-icon"
+              title="Edit"
+              aria-label="Edit {{ contact.name }}"
+              hx-get="{% url 'contacts:edit' id=contact.id %}"
+              hx-target="#htmx-modal-container">
+        <i class="icon-square-pen"></i>
+      </button>
+      <div class="dropdown" x-data="dropdown()">
+        <button type="button"
+                class="btn-icon"
+                title="More"
+                aria-label="More for {{ contact.name }}"
+                x-ref="button"
+                @click="toggle()"
+                :aria-expanded="open">
+          <i class="icon-ellipsis"></i>
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end" x-ref="menu" x-show="open">
+          <li>
+            <button type="button"
+                    class="dropdown-item copy-btn"
+                    data-copy-target="#contact-full-details">
+              <i class="icon-copy"></i> Copy all details
+            </button>
+          </li>
+          {% comment %}
+            Copies the contact to your own Google Contacts, or removes your
+            copy. Offered only once you have connected yours.
+          {% endcomment %}
+          {% if google_logged_in %}
+            <li>
+              <button type="button"
+                      class="dropdown-item"
+                      {% if google_copy_automatic %}title="In your Google Contacts automatically, while its matter is open"{% endif %}
+                      hx-post="{% url 'contacts:toggle-google-sync' id=contact.id %}"
+                      hx-swap="none">
+                {% if google_copied %}
+                  <i class="icon-cloud-off"></i> Remove from your Google Contacts
+                {% else %}
+                  <i class="icon-cloud-upload"></i> Copy to your Google Contacts
+                {% endif %}
+              </button>
+            </li>
+          {% endif %}
+        </ul>
+      </div>
+      <a class="btn-icon contact-card-close"
+         href="{% url 'contacts:index' %}"
+         title="Close"
+         aria-label="Close"
+         data-panel-close><i class="icon-x"></i></a>
+    </div>
+  </header>
+  {% if phones or emails or contact.address or contact.website or contact.map %}
+    <dl class="contact-details">
+      {% for number, label in phones %}
+        <div class="contact-detail">
+          <dt>{{ label }}</dt>
+          <dd>
+            <span class="contact-detail-value">{{ number|phone_number }}</span>
+            <span class="contact-detail-actions">
+              <button type="button"
+                      class="row-act copy-btn"
+                      data-copy="{{ number|phone_number }}"
+                      title="Copy"
+                      aria-label="Copy {{ number|phone_number }}">
+                <i class="icon-copy"></i>
+              </button>
+              <a class="row-act"
+                 href="tel:{{ number|phone_tel }}"
+                 title="Call"
+                 aria-label="Call {{ number|phone_number }}"><i class="icon-phone-outgoing"></i></a>
+            </span>
+          </dd>
+        </div>
+      {% endfor %}
+      {% for email in emails %}
+        <div class="contact-detail">
+          <dt>Email</dt>
+          <dd>
+            <a class="contact-detail-value" href="mailto:{{ email }}">{{ email }}</a>
+            <span class="contact-detail-actions">
+              <button type="button"
+                      class="row-act copy-btn"
+                      data-copy="{{ email }}"
+                      title="Copy"
+                      aria-label="Copy {{ email }}">
+                <i class="icon-copy"></i>
+              </button>
+            </span>
+          </dd>
+        </div>
+      {% endfor %}
+      {% if contact.address %}
+        <div class="contact-detail">
+          <dt>Address</dt>
+          <dd>
+            <span class="contact-detail-value">{{ contact.address|linebreaksbr }}</span>
+            <span class="contact-detail-actions">
+              <button type="button"
+                      class="row-act copy-btn"
+                      data-copy="{{ contact.name }}{% if contact.company and contact.company != contact.name %}&#10;{{ contact.company }}{% endif %}&#10;{{ contact.address }}"
+                      title="Copy the mailing address"
+                      aria-label="Copy the mailing address">
+                <i class="icon-copy"></i>
+              </button>
+              <a class="row-act"
+                 href="https://www.google.com/maps/search/?api=1&query={{ contact.address|urlencode }}"
+                 target="_blank"
+                 rel="noopener noreferrer"
+                 title="Open in Google Maps"
+                 aria-label="Open in Google Maps"><i class="icon-map-pin"></i></a>
+              <a class="row-act"
+                 href="https://www.zillow.com/homes/{{ contact.address|zillow_address }}_rb/"
+                 target="_blank"
+                 rel="noopener noreferrer"
+                 title="Search on Zillow"
+                 aria-label="Search on Zillow"><i class="icon-house"></i></a>
+            </span>
+          </dd>
+        </div>
+      {% endif %}
+      {% if contact.website %}
+        <div class="contact-detail">
+          <dt>Website</dt>
+          <dd>
+            <a class="contact-detail-value"
+               href="{{ website_url }}"
+               target="_blank"
+               rel="noopener noreferrer">{{ contact.website }}</a>
+            <span class="contact-detail-actions">
+              <button type="button"
+                      class="row-act copy-btn"
+                      data-copy="{{ contact.website }}"
+                      title="Copy"
+                      aria-label="Copy {{ contact.website }}">
+                <i class="icon-copy"></i>
+              </button>
+            </span>
+          </dd>
+        </div>
+      {% endif %}
+      {% if contact.map %}
+        <div class="contact-detail">
+          <dt>Map</dt>
+          <dd>
+            <a class="contact-detail-value"
+               href="{{ contact.map }}"
+               target="_blank"
+               rel="noopener noreferrer">Open the map</a>
+          </dd>
+        </div>
+      {% endif %}
+    </dl>
+  {% endif %}
+  {% if contact.notes %}
+    <section class="contact-section">
+      <h3>Notes</h3>
+      <div class="contact-notes">{{ contact.notes|urlize|linebreaksbr }}</div>
+    </section>
+  {% endif %}
+  {% if trust or contact.intake %}
+    <section class="contact-section">
+      <h3>Client</h3>
+      <dl class="contact-details">
+        {% if trust %}
+          <div class="contact-detail">
+            <dt>Trust</dt>
+            <dd>
+              <span class="contact-detail-value">
+                ${{ confirmed_balance|floatformat:2|intcomma }}
+                {% if pending_balance != confirmed_balance %}
+                  <span class="contact-muted">(pending ${{ pending_balance|floatformat:2|intcomma }})</span>
+                {% endif %}
+              </span>
+              <a class="contact-detail-link"
+                 href="{% url 'trust:client-index' contact.id %}">Ledger</a>
+            </dd>
+          </div>
+        {% endif %}
+        {% comment %}
+          The intake itself is for users with the Intakes permission: everyone
+          else is told where the contact came from, without a link they would
+          be refused at.
+        {% endcomment %}
+        {% if contact.intake %}
+          <div class="contact-detail">
+            <dt>Intake</dt>
+            <dd>
+              {% if user.is_admin or user.perm_intakes %}
+                <a class="contact-detail-value"
+                   href="{% url 'intakes:detail-index' id=contact.intake.id %}">{{ contact.intake.name|default:"Open the intake" }}</a>
+              {% else %}
+                <span class="contact-detail-value">Made from an intake</span>
+              {% endif %}
+            </dd>
+          </div>
+        {% endif %}
+      </dl>
+    </section>
+  {% endif %}
+  <section class="contact-section">
+    <div class="contact-section-header">
+      <h3>Matters</h3>
+      <button type="button"
+              class="button-link"
+              hx-get="{% url 'contacts:assign' id=contact.id %}"
+              hx-target="#htmx-modal-container">
+        <i class="icon-plus"></i> Add to a matter
+      </button>
+    </div>
+    {% if matter_rows %}
+      {% comment %}
+        One row per part they play: a matter goes to its Contacts tab; the
+        ghost takes them off it (not the matter's own client, which the
+        matter changes).
+      {% endcomment %}
+      <table class="table contact-matters row-targets">
+        <thead>
+          <tr>
+            <th class="name">Matter</th>
+            <th class="role">Role</th>
+            <th class="status">Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in matter_rows %}
+            <tr>
+              <td class="name">
+                <a class="row-primary"
+                   href="{% url 'matters:contacts' id=row.matter.id %}">{{ row.matter.name }}</a>
+              </td>
+              <td class="role">
+                {% if row.role_id %}
+                  {{ row.role.name }}
+                {% else %}
+                  Client
+                {% endif %}
+              </td>
+              <td class="status">
+                {{ row.matter.status }}
+                {% if row.removable %}
+                  <button type="button"
+                          class="row-act contact-matter-remove"
+                          title="Remove from this matter"
+                          aria-label="Remove {{ contact.name }} from {{ row.matter.name }} as {{ row.role.name }}"
+                          hx-post="{% url 'contacts:remove-store' %}"
+                          hx-vals='{"relationship_id": "{{ row.pk }}"}'
+                          hx-confirm="Remove {{ contact.name }} from {{ row.matter.name }} as {{ row.role.name }}?"
+                          data-confirm-title="Remove from matter"
+                          data-confirm-text="Remove"
+                          hx-swap="none">
+                    <i class="icon-circle-minus"></i>
+                  </button>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p class="contact-empty">Not on any matter.</p>
+    {% endif %}
+  </section>
+  <section class="contact-section">
+    <div class="contact-section-header">
+      <h3>Related</h3>
+      <button type="button"
+              class="button-link"
+              hx-get="{% url 'contacts:add-relationship' contact.id %}"
+              hx-target="#htmx-modal-container">
+        <i class="icon-plus"></i> Add
+      </button>
+    </div>
+    <div id="relationship-table"
+         hx-get="{% url 'contacts:relationship-table' contact.id %}"
+         hx-trigger="relationshipChanged from:body"
+         hx-target="this">{% include "contacts/relationships/table.html" %}</div>
+  </section>
+</article>

@@ -20,14 +20,14 @@
     <div class="modal-footer">
       {% if contact_count > 0 %}
         <button hx-delete="{% url 'folders:delete' folder.id %}?keep_contacts=true"
-                hx-target="#folders"
+                hx-target="#htmx-modal-container"
                 class="btn btn-success">Keep Contacts</button>
         <button hx-delete="{% url 'folders:delete' folder.id %}?delete_contacts=true"
-                hx-target="#folders"
+                hx-target="#htmx-modal-container"
                 class="btn btn-danger">Delete Folder and Contacts</button>
       {% else %}
         <button hx-delete="{% url 'folders:delete' folder.id %}"
-                hx-target="#folders"
+                hx-target="#htmx-modal-container"
                 class="btn btn-success">Delete</button>
       {% endif %}
     </div>

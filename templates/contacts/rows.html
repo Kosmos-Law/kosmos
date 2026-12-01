@@ -1,0 +1,48 @@
+{% load phone_numbers %}
+{% comment %}
+  The table's rows. A row opens its contact into the panel (the name is
+  the row's primary: a link to the contact's address that loads only the
+  panel); the pen edits it. A client carries its list's badge.
+{% endcomment %}
+{% for item in contacts %}
+  <tr id="contact-{{ item.id }}">
+    <td class="name card-title">
+      <a class="row-primary"
+         href="{% url 'contacts:select' item.id %}"
+         hx-get="{% url 'contacts:panel' item.id %}"
+         hx-target="#contact-panel"
+         hx-swap="innerHTML"
+         hx-push-url="{% url 'contacts:select' item.id %}">{{ item.name }}</a>
+      {% if item.list_status != 'Nonclient' %}
+        <span class="app-badge app-badge-sm client-badge {% if item.list_status == 'Current' %}badge-purple{% elif item.list_status == 'Pending' %}badge-yellow{% else %}badge-gray{% endif %}">{{ item.list_status }}</span>
+      {% endif %}
+      <button type="button"
+              class="row-edit"
+              title="Edit {{ item.name }}"
+              aria-label="Edit {{ item.name }}"
+              hx-get="{% url 'contacts:edit' id=item.id %}"
+              hx-target="#htmx-modal-container">
+        <i class="icon-square-pen"></i>
+      </button>
+    </td>
+    <td class="company">{{ item.company|default:"" }}</td>
+    <td class="phone">
+      {% firstof item.phone1 item.phone2 item.phone3 as phone %}
+      {{ phone|phone_number|default:"" }}
+    </td>
+    <td class="email">
+      {% if item.email %}<a href="mailto:{{ item.email }}">{{ item.email }}</a>{% endif %}
+    </td>
+    <td class="folder">{{ item.folder.name|default:"" }}</td>
+  </tr>
+{% empty %}
+  <tr>
+    <td colspan="5" class="empty-message">
+      {% if query %}
+        No contacts match &ldquo;{{ query }}&rdquo;.
+      {% else %}
+        No contacts here.
+      {% endif %}
+    </td>
+  </tr>
+{% endfor %}

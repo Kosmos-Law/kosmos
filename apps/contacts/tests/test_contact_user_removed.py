@@ -25,7 +25,7 @@ def test_a_contact_with_no_editor_still_lists_and_opens(client, contact):
     contact.save()
 
     assert client.get("/contacts/").status_code == 200
-    page = client.get(f"/contacts/{contact.id}/details")
+    page = client.get(f"/contacts/{contact.id}")
     assert page.status_code == 200
     assert contact.name in page.content.decode()
 

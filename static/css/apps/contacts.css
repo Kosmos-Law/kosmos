@@ -1,136 +1,364 @@
 /* ==========================================================================
-   Contacts Page - Restore padding and contrast
-   ========================================================================== */
+   Contacts page (templates/contacts/main.html)
 
-.contacts-page .contacts-detail > .detail {
-  border: solid 1px var(--border-medium);
-  border-radius: var(--radius-md);
-}
-
-/* The header band lines the top of its card, so its corners are the
-   card's, less the card's 1px border: any rounder and the band's ground
-   covers the curve of the card's line (a theme may round cards apart
-   from --radius-md, as Genmaicha does, through --card-radius) */
-.contacts-page .detail-header {
-  --header-radius: calc(var(--card-radius, var(--radius-md)) - 1px);
-
-  border-radius: var(--header-radius) var(--header-radius) 0 0;
-}
-
-.contacts-page .card > .detail-header,
-.contacts-page .card > .folders > .detail-header {
-  margin: -1.25rem -1rem 0;
-  padding: 0.75rem 1rem;
-}
-
-.contacts-page .card > .folders > .detail-header .toolbar-left::after {
-  content: "";
-  height: calc(1.25rem + 1rem + 2px);
-  width: 0;
-}
-
-.contacts-page .detail-header.toolbar button {
-  background: var(--background-body);
-  border-color: var(--border-medium-dark);
-}
-
-/* ==========================================================================
-   Contacts Layout (Bootstrap grid replacement)
+   The table, full width, and beside it the panel of the contact that is
+   open. With a contact open, the table keeps its Name and Company and the
+   panel takes the right: sticky, scrolling on its own. On a phone the
+   table is a stack of cards and the panel covers it.
    ========================================================================== */
 
 .contacts-layout {
+  align-items: start;
+  display: grid;
+  gap: 1.25rem;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* Empty (its template leaves whitespace, so not :empty) until a contact
+   opens */
+.contact-panel:not(:has(> *)) {
+  display: none;
+}
+
+@media (width > 768px) {
+  .contacts-layout:has(.contact-panel > *) {
+    grid-template-columns: minmax(0, 1fr) minmax(24rem, 34rem);
+  }
+
+  .contacts-layout:has(.contact-panel > *) .contacts-table :is(.phone, .email, .folder) {
+    display: none;
+  }
+
+  .contacts-layout:has(.contact-panel > *) .contacts-table .name {
+    width: 55%;
+  }
+
+  .contact-panel {
+    max-height: calc(100vh - 2rem);
+    overflow-y: auto;
+    position: sticky;
+    top: 1rem;
+  }
+}
+
+/* Toolbar: the folder and client-list menus, and the search */
+.contacts-search {
+  width: 24rem;
+}
+
+.contacts-menu-chevron {
+  color: var(--icon-muted);
+  margin-left: 0.25rem;
+}
+
+/* The folder menu lists every folder, so it scrolls */
+.contacts-folder-menu {
+  max-height: min(70vh, 32rem);
+  overflow-y: auto;
+}
+
+.contacts-menu .dropdown-item {
+  align-items: baseline;
   display: flex;
-  flex-direction: column-reverse;
   gap: 1rem;
+  justify-content: space-between;
+  white-space: nowrap;
 }
 
-@media (width >= 768px) {
-  .contacts-layout {
-    flex-direction: row;
-    gap: 1.25rem;
-  }
-
-  .contacts-layout > .contacts-sidebar {
-    flex: 0 0 calc(25% - 0.625rem);
-    max-width: calc(25% - 0.625rem);
-  }
-
-  .contacts-layout > .contacts-list {
-    flex: 0 0 calc(25% - 0.625rem);
-    max-width: calc(25% - 0.625rem);
-  }
-
-  .contacts-layout > .contacts-detail {
-    flex: 0 0 calc(50% - 1.25rem);
-    max-width: calc(50% - 1.25rem);
-  }
+.contacts-menu .dropdown-item.active {
+  background: var(--selected-background);
+  color: var(--selected-color);
 }
 
-/* ==========================================================================
-   Contacts Styles
-   ========================================================================== */
-
-.contacts {
-  padding-bottom: 1.25rem;
+.contacts-menu-count {
+  color: var(--color-muted);
+  font-variant-numeric: tabular-nums;
 }
 
-.contact .detail-body {
-  padding-top: 1rem;
+.contacts-menu-divider {
+  border-top: solid 1px var(--border-medium);
 }
 
-.contact-tab-content {
-  padding-top: 0.5rem;
+/* Table */
+.contacts-table .name {
+  width: 30%;
 }
 
-.contact-tab-content > *:last-child {
-  margin-bottom: 0;
-}
-
-.contact-top-right a {
-  margin-left: 0.5rem;
-}
-
-.contact-item {
-  margin-bottom: 0.75rem;
-  position: relative;
-}
-
-.contact-item-left {
+.contacts-table .phone {
+  white-space: nowrap;
   width: 12.5rem;
 }
 
-.contact-copy-button {
-  padding-left: 3rem;
+.contacts-table .folder,
+.contacts-table .company {
+  color: var(--color-muted);
 }
 
-.contact-address-block {
-  margin-bottom: 0.75rem;
-  position: relative;
+/* The row whose contact is open (js/contacts.js) */
+.contacts-table tbody tr.is-open > td,
+.contacts-table tbody tr.is-open > td a {
+  background: var(--selected-background);
+  color: var(--selected-color);
 }
 
-.contacts-related {
-  font-weight: 600;
-}
-
-#contact-matters {
-  margin: 1.25rem 0 0;
-}
-
-#contact-matters ul {
-  padding: 0;
-}
-
-#contact-matters ul li {
-  padding: 0.25rem 0;
-}
-
-.contacts-assignment {
-  margin-top: 1rem;
+/* A client's list, after its name */
+.client-badge {
+  margin-left: 0.375rem;
+  vertical-align: middle;
 }
 
 /* ==========================================================================
- Contacts form
-========================================================================== */
+   The panel: one surface, sections divided by a rule, no cards within
+   ========================================================================== */
+
+.contact-card {
+  margin-bottom: 0;
+  padding: 1.25rem 1.25rem 1.5rem;
+}
+
+.contact-card-header {
+  align-items: flex-start;
+  display: flex;
+  gap: 1rem;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+
+.contact-card-title {
+  min-width: 0;
+}
+
+.contact-card-title h2 {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.contact-card-meta {
+  align-items: center;
+  color: var(--color-muted);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  margin: 0.25rem 0 0;
+}
+
+.contact-card-actions {
+  align-items: center;
+  display: flex;
+  flex: none;
+  gap: 0.5rem;
+}
+
+.contact-card-actions .btn-icon {
+  background: none;
+  border-color: transparent;
+  color: var(--color-muted);
+}
+
+.contact-card-actions .btn-icon:hover,
+.contact-card-actions .btn-icon[aria-expanded="true"] {
+  background: var(--background-control);
+  border-color: var(--border-medium-dark);
+}
+
+/* The ways to reach them, and the client's trust and intake: a label
+   column and the value, the value's ghost actions on hover */
+.contact-details {
+  display: grid;
+  gap: 0.5rem 1rem;
+  grid-template-columns: 5.5rem minmax(0, 1fr);
+  margin: 0;
+}
+
+.contact-detail {
+  display: contents;
+}
+
+.contact-detail dt {
+  color: var(--color-muted);
+  font-weight: normal;
+}
+
+.contact-detail dd {
+  align-items: flex-start;
+  display: flex;
+  gap: 0.75rem;
+  justify-content: space-between;
+  margin: 0;
+  min-width: 0;
+}
+
+.contact-detail-value {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.contact-detail-actions {
+  display: flex;
+  flex: none;
+  gap: 0.625rem;
+}
+
+.contact-detail:hover .row-act,
+.contact-detail .row-act:focus-visible {
+  opacity: 1;
+}
+
+.contact-muted {
+  color: var(--color-muted);
+}
+
+.contact-section {
+  border-top: solid 1px var(--border-medium);
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+}
+
+.contact-section h3 {
+  font-size: 1rem;
+  margin: 0 0 0.5rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-muted);
+}
+
+.contact-section-header {
+  align-items: baseline;
+  display: flex;
+  justify-content: space-between;
+}
+
+.contact-section-header .button-link i {
+  margin-left: 0;
+}
+
+.contact-notes {
+  overflow-wrap: anywhere;
+}
+
+.contact-empty {
+  color: var(--color-muted);
+  margin: 0;
+}
+
+/* The panel's tables (matters, related): rows on the panel's ground,
+   divided by a hairline, not a bordered table within it; columns sized
+   to their content, and the words wrap */
+.contact-card .table {
+  background: none;
+  border: 0;
+  border-radius: 0;
+  margin: 0;
+  table-layout: auto;
+}
+
+.contact-card .table th {
+  background: none;
+  border-right: 0;
+  color: var(--color-muted);
+  padding: 0.25rem 0.75rem 0.375rem 0;
+}
+
+.contact-card .table td {
+  background: none;
+  border-right: 0;
+  padding: 0.5rem 0.75rem 0.5rem 0;
+  white-space: normal;
+}
+
+.contact-card .table :is(th, td):last-child {
+  padding-right: 0;
+}
+
+.contact-card .table .name {
+  width: auto;
+}
+
+.contact-card .table tbody tr:hover td {
+  background: var(--row-hover);
+}
+
+.contact-card .table-container {
+  margin: 0;
+}
+
+.contact-matters .role,
+.contact-matters .status {
+  color: var(--color-muted);
+}
+
+/* Role and status as wide as their words; the matter takes the rest */
+.contact-card .contact-matters :is(.role, .status) {
+  white-space: nowrap;
+  width: 1%;
+}
+
+.contact-matter-remove {
+  margin-left: 0.5rem;
+}
+
+/* Manage folders: Unsorted is the folder that is not one */
+.folders-manage-unsorted td {
+  color: var(--color-muted);
+}
+
+/* ==========================================================================
+   Phone: the table is cards; the panel covers it, with its × to go back
+   ========================================================================== */
+
+@media (width <= 768px) {
+  .contacts-toolbar .toolbar-right {
+    display: none;
+  }
+
+  .contacts-search {
+    flex: 1 1 100%;
+    width: auto;
+  }
+
+  .contacts-table tbody td {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  .contacts-table td.company {
+    order: 1;
+  }
+
+  .contacts-table td.phone {
+    order: 2;
+  }
+
+  .contacts-table td.email {
+    order: 3;
+  }
+
+  .contacts-table td.folder {
+    order: 4;
+  }
+
+  .contact-panel {
+    background: var(--background-body);
+    inset: 0;
+    overflow-y: auto;
+    padding: 0.75rem;
+    position: fixed;
+    z-index: 900;
+  }
+
+  .contact-card {
+    border: none;
+    padding: 0.5rem 0.25rem 1.5rem;
+  }
+
+  .contact-details {
+    grid-template-columns: 4.75rem minmax(0, 1fr);
+  }
+}
+
+/* ==========================================================================
+   Contact form and the add-to-matter dialog
+   ========================================================================== */
 
 .contacts-form-grid {
   display: flex;
@@ -163,330 +391,4 @@
 
 .contacts-assignment-select {
   width: 21.875rem;
-}
-
-/* ==========================================================================
- Contact Detail Tabs
-========================================================================== */
-
-/* Active Tab - uses default subnav styling */
-
-/* Contact Cards (Address and Email) */
-.contact-card {
-  border: 1px solid var(--border-medium);
-  border-radius: var(--radius-sm);
-  line-height: 1.6;
-  margin-bottom: 1rem;
-  padding: 1.25rem;
-  position: relative;
-}
-
-.contact-card-content-with-copy {
-  align-items: flex-start;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  justify-content: space-between;
-}
-
-.contact-card-text {
-  align-items: center;
-  display: flex;
-  flex: 1;
-  gap: 0.5rem;
-}
-
-.contact-card-text-vertical {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: 0;
-}
-
-.contact-phone-list {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
-.contact-phone-item {
-  align-items: center;
-  display: flex;
-  gap: 0.75rem;
-  justify-content: space-between;
-}
-
-.contact-phone-text {
-  align-items: center;
-  display: flex;
-  flex: 1;
-  gap: 0.5rem;
-}
-
-.contact-phone-buttons {
-  display: flex;
-  flex-shrink: 0;
-  gap: 0.5rem;
-}
-
-.contact-call-btn {
-  flex-shrink: 0;
-}
-
-/* Hide call buttons on desktop, show only on mobile */
-@media (width >= 769px) {
-  .contact-call-btn {
-    display: none;
-  }
-}
-
-.contact-tab-content .contact-card {
-  /* margin-bottom: 0; */
-}
-
-.contact-phone-list .contact-item:last-child {
-  margin-bottom: 0;
-  padding-bottom: 0;
-}
-
-.card-copy-btn-right {
-  align-self: flex-start;
-  flex-shrink: 0;
-}
-
-.contact-card-buttons {
-  display: flex;
-  flex-direction: row;
-  flex-shrink: 0;
-  gap: 1rem;
-}
-
-/* Mobile: the contact detail now shows a single action button per card
-   (Map / Call), so keep it inline to the right of its content — the base row
-   layout — instead of stacking it full-width above (which looked stranded). */
-@media (width <= 768px) {
-  /* Pin the header actions (cloud / edit) to the top-right so they sit beside
-     or under the name. */
-  .contacts-detail .detail-header .toolbar {
-    align-items: flex-start;
-  }
-
-  /* Drop the client-status badge on phones — it only forced extra wrapping. */
-  .contacts-detail .detail-header .toolbar-left .filter-tools {
-    display: none;
-  }
-
-  /* The <=1000px rules force each title onto its own full-width row with a 1rem
-     margin, and the folders headers carry a desktop-only height spacer — these
-     made the detail headers very tall on phones. Let titles size to content
-     (badge/button sit beside them) and drop the spacer. */
-  .contacts-page .detail-header .toolbar-left h1 {
-    flex: 0 1 auto;
-    margin-bottom: 0;
-  }
-
-  .contacts-page .card > .folders > .detail-header .toolbar-left::after {
-    content: none;
-  }
-}
-
-.contact-tab-content .contact-item {
-  align-items: center;
-  display: flex;
-  gap: 0.5rem;
-  padding: 0;
-}
-
-/* Notes Section */
-.contact-notes {
-  border: 1px solid var(--border-medium);
-  border-radius: var(--radius-sm);
-  line-height: 1.6;
-  padding: 1rem;
-}
-
-.contact-notes :last-child {
-  margin-bottom: 0;
-}
-
-/* Matters Tab */
-
-.contact-matters-list {
-  min-width: 31rem;
-}
-
-.contact-matters-list th.status,
-.contact-matters-list td.status {
-  width: 8rem;
-}
-
-.contact-matters-list .name {
-  min-width: 18rem;
-}
-
-.contact-matters-list th.id {
-  text-align: right;
-}
-
-.contact-matters-list td.id {
-  text-align: right;
-  width: 5rem;
-}
-
-/* Open Matters section on the Details tab */
-
-.contact-open-matters {
-  margin-top: 1.5rem;
-}
-
-.contact-open-matters thead th {
-  background: transparent;
-}
-
-.action-buttons {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  margin-top: 1.25rem;
-}
-
-.action-buttons .btn {
-  align-items: center;
-  display: inline-flex;
-  gap: 0.5rem;
-}
-
-.action-buttons .btn-outline-primary:hover {
-  background-color: transparent;
-  border-color: var(--border-medium);
-  color: var(--color-darker);
-}
-
-.action-buttons .btn-outline-secondary {
-  background-color: transparent;
-  border-color: var(--border-medium);
-  color: var(--color-primary);
-}
-
-.action-buttons .btn-outline-secondary:hover {
-  border-color: var(--border-medium);
-  color: var(--color-primary);
-}
-
-.action-buttons .btn:focus {
-  box-shadow: none;
-  outline: none;
-}
-
-.intake-description {
-  color: var(--color-primary);
-}
-
-/* Empty State */
-.contact-empty-state {
-  border: 1px solid var(--border-medium);
-  border-radius: var(--radius-md);
-  color: var(--color-muted);
-  display: grid;
-  min-height: 100%;
-  padding: 2.5rem 1.25rem;
-  place-items: center;
-}
-
-.btn-delete-contacts {
-  margin-right: 1rem;
-}
-
-
-/* ==========================================================================
-   Mobile — declutter convenience buttons + Clients/Folders drawer
-
-   On phones the contact detail keeps only the useful actions (Add to Cloud,
-   Edit, Map pin, Call); the copy buttons and Zillow are hidden. The
-   Clients & Folders sidebar (#folders) becomes a right-hand off-canvas drawer
-   opened by a floating folder button (#folders-fab); see contacts-drawer.js.
-   ========================================================================== */
-
-/* FAB + overlay are mobile-only; hidden by default (desktop). */
-.folders-fab,
-.folders-overlay {
-  display: none;
-}
-
-@media (width <= 768px) {
-  /* The drawer rests beyond the right edge when closed; clip the page so it
-     doesn't add a horizontal scrollbar. `clip` (not `hidden`) leaves the
-     sticky mobile top bar's scrolling untouched. Scoped to the contacts page. */
-  html:has(body.contacts-page) {
-    overflow-x: clip;
-  }
-
-  /* Hide the copy buttons (the call button shares .copy-btn, so keep it) and
-     the Zillow link; Map pin, Cloud, Edit, and Call remain. */
-  #contacts .copy-btn:not(.contact-call-btn) {
-    display: none;
-  }
-
-  #contacts .contact-card-buttons a:has(.icon-house) {
-    display: none;
-  }
-
-  /* #folders becomes a right-hand drawer instead of a stacked column. */
-  #folders.contacts-sidebar {
-    background: var(--background-body);
-    bottom: 0;
-    box-shadow: -1px 0 0 var(--border-medium-dark);
-    max-width: 85vw;
-    overflow-y: auto;
-    padding: 0.75rem;
-    position: fixed;
-    right: 0;
-    top: 0;
-    transform: translateX(100%);
-    transition: transform 120ms ease;
-    width: 20rem;
-    z-index: 1000;
-  }
-
-  /* `none`, not translateX(0): a resting transform rasterizes the cards on a
-     composited layer and drops their hairline left border. Still animates the
-     slide (translateX(100%) -> none interpolates through translateX(0)). */
-  #folders.contacts-sidebar.drawer-open {
-    transform: none;
-  }
-
-  .folders-overlay.visible {
-    background: rgb(0 0 0 / 30%);
-    display: block;
-    inset: 0;
-    position: fixed;
-    z-index: 99;
-  }
-
-  /* Floating folder button, bottom-right. */
-  .folders-fab {
-    align-items: center;
-    background: var(--background-sidebar);
-    border: 1px solid var(--border-medium-dark);
-    border-radius: 50%;
-    bottom: 1.25rem;
-    box-shadow: 0 2px 8px rgb(0 0 0 / 20%);
-    color: var(--color-primary);
-    cursor: pointer;
-    display: flex;
-    height: 3.5rem;
-    justify-content: center;
-    position: fixed;
-    right: 1.25rem;
-    width: 3.5rem;
-    z-index: 90;
-  }
-
-  /* margin:0 overrides the global .icon-folder right margin, which otherwise
-     pushes the glyph left of centre in the round button. */
-  .folders-fab i {
-    color: inherit;
-    font-size: 1.5rem;
-    margin: 0;
-  }
 }

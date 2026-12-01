@@ -88,7 +88,7 @@ def _url(contact):
 
 
 def _page(client, contact):
-    return client.get(reverse("contacts:detail-details", args=[contact.id]))
+    return client.get(reverse("contacts:select", args=[contact.id]))
 
 
 # ── The button ───────────────────────────────────────────────────────────

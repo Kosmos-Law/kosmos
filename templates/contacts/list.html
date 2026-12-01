@@ -1,10 +1,140 @@
-<ul class="list-group">
-  {% for contact in contacts %}
-    <li class="list-group-item{% if selected_contact and selected_contact.id == contact.id %} item-selected-highlight{% endif %}">
-      <i class="icon-user"></i>
-      <a href="{% url 'contacts:select' contact_id=contact.id %}">{{ contact.name }}</a>
-    </li>
-  {% empty %}
-    <li class="list-group-item empty-message">No contacts found.</li>
-  {% endfor %}
-</ul>
+{% comment %}
+  The Contacts table and its toolbar: add, the folder and client-list
+  menus (kept in the session; contacts:filter), and a search over name,
+  company, email and phone that swaps the rows (contacts:rows; Enter
+  opens the first match).
+{% endcomment %}
+<div class="toolbar contacts-toolbar">
+  <div class="toolbar-left">
+    <div class="filter-tools">
+      <button type="button"
+              title="Add a contact"
+              aria-label="Add a contact"
+              hx-get="{% url 'contacts:add' %}"
+              hx-target="#htmx-modal-container">
+        <i class="icon-plus"></i>
+      </button>
+      <div class="dropdown contacts-menu" x-data="dropdown()">
+        <button type="button"
+                class="{% if folder != 'all' %}toggle-active{% endif %}"
+                x-ref="button"
+                @click="toggle()"
+                :aria-expanded="open">
+          <i class="icon-folder with-text"></i>
+          {% if folder == 'all' %}
+            All folders
+          {% elif folder == 'unsorted' %}
+            Unsorted
+          {% else %}
+            {{ folder.name }}
+          {% endif %}
+          <i class="icon-chevron-down contacts-menu-chevron"></i>
+        </button>
+        <ul class="dropdown-menu contacts-folder-menu" x-ref="menu" x-show="open">
+          <li>
+            <button type="button"
+                    class="dropdown-item{% if folder == 'all' %} active{% endif %}"
+                    hx-post="{% url 'contacts:filter' %}"
+                    hx-vals='{"folder": "all", "clients": "{{ clients_value }}"}'
+                    hx-target="#contacts-list">
+              All folders <span class="contacts-menu-count">{{ all_count }}</span>
+            </button>
+          </li>
+          {% for item in folders %}
+            <li>
+              <button type="button"
+                      class="dropdown-item{% if folder.id == item.id %} active{% endif %}"
+                      hx-post="{% url 'contacts:filter' %}"
+                      hx-vals='{"folder": "{{ item.id }}", "clients": "{{ clients_value }}"}'
+                      hx-target="#contacts-list">
+                {{ item.name }} <span class="contacts-menu-count">{{ item.count }}</span>
+              </button>
+            </li>
+          {% endfor %}
+          <li>
+            <button type="button"
+                    class="dropdown-item{% if folder == 'unsorted' %} active{% endif %}"
+                    hx-post="{% url 'contacts:filter' %}"
+                    hx-vals='{"folder": "unsorted", "clients": "{{ clients_value }}"}'
+                    hx-target="#contacts-list">
+              Unsorted <span class="contacts-menu-count">{{ unsorted_count }}</span>
+            </button>
+          </li>
+          <li class="contacts-menu-divider">
+            <button type="button"
+                    class="dropdown-item"
+                    hx-get="{% url 'folders:manage' %}"
+                    hx-target="#htmx-modal-container">
+              <i class="icon-settings-2"></i> Manage folders&hellip;
+            </button>
+          </li>
+        </ul>
+      </div>
+      <div class="dropdown contacts-menu" x-data="dropdown()">
+        <button type="button"
+                class="{% if clients %}toggle-active{% endif %}"
+                x-ref="button"
+                @click="toggle()"
+                :aria-expanded="open">
+          <i class="icon-users with-text"></i>
+          {% if clients %}
+            {{ clients }} clients
+          {% else %}
+            All contacts
+          {% endif %}
+          <i class="icon-chevron-down contacts-menu-chevron"></i>
+        </button>
+        <ul class="dropdown-menu" x-ref="menu" x-show="open">
+          <li>
+            <button type="button"
+                    class="dropdown-item{% if not clients %} active{% endif %}"
+                    hx-post="{% url 'contacts:filter' %}"
+                    hx-vals='{"folder": "{{ folder_value }}", "clients": ""}'
+                    hx-target="#contacts-list">All contacts</button>
+          </li>
+          {% for status in client_lists %}
+            <li>
+              <button type="button"
+                      class="dropdown-item{% if clients == status %} active{% endif %}"
+                      hx-post="{% url 'contacts:filter' %}"
+                      hx-vals='{"folder": "{{ folder_value }}", "clients": "{{ status }}"}'
+                      hx-target="#contacts-list">{{ status }} clients</button>
+            </li>
+          {% endfor %}
+        </ul>
+      </div>
+      <input type="search"
+             name="q"
+             class="toolbar-search contacts-search"
+             placeholder="Search name, company, email, phone"
+             aria-label="Search contacts"
+             value="{{ query }}"
+             autocomplete="off"
+             hx-get="{% url 'contacts:rows' %}"
+             hx-trigger="input changed delay:250ms, search"
+             hx-target="#contacts-rows"
+             hx-swap="innerHTML"
+             data-search-url="{% url 'contacts:rows' %}"
+             data-search-target="#contacts-rows">
+    </div>
+  </div>
+  <div class="toolbar-right">
+    <span class="app-badge app-badge-lg">Count: {{ contacts|length }}</span>
+  </div>
+</div>
+<div class="table-container">
+  <table class="table contacts-table card-table row-targets">
+    <thead>
+      <tr>
+        <th class="name">Name</th>
+        <th class="company">Company</th>
+        <th class="phone">Phone</th>
+        <th class="email">Email</th>
+        <th class="folder">Folder</th>
+      </tr>
+    </thead>
+    <tbody id="contacts-rows">
+      {% include "contacts/rows.html" %}
+    </tbody>
+  </table>
+</div>

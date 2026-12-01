@@ -17,7 +17,7 @@
     <div class="modal-body">
       <form id="folder-form"
             hx-post="{{ action }}"
-            hx-target="#folders"
+            hx-target="#htmx-modal-container"
             hx-swap="innerHTML"
             class="form-compact"
             role="form">
@@ -39,7 +39,8 @@
       {% else %}
         <button type="button"
                 class="btn btn-secondary"
-                @click="$dispatch('close-modal')">Cancel</button>
+                hx-get="{% url 'folders:manage' %}"
+                hx-target="#htmx-modal-container">Back</button>
       {% endif %}
       <button type="submit" form="folder-form" class="btn btn-success">Submit</button>
     </div>

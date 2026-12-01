@@ -1,0 +1,58 @@
+{% comment %}
+  Manage folders, from the Contacts page's folder menu: each folder with
+  its number of contacts, a row to rename it (its dialog has Delete), and
+  Add. Each change comes back here and re-renders the page's toolbar and
+  table (foldersChanged).
+{% endcomment %}
+<div class="modal-dialog modal-md">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h1 class="modal-title">Folders</h1>
+      <div>
+        <button type="button" @click="$dispatch('close-modal')">
+          <i class="icon-x"></i>
+        </button>
+      </div>
+    </div>
+    <div class="modal-body folders-manage">
+      <table class="table row-targets">
+        <thead>
+          <tr>
+            <th>Folder</th>
+            <th class="numeric">Contacts</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for folder in folders %}
+            <tr>
+              <td>
+                <button type="button"
+                        class="button-link row-primary"
+                        hx-get="{% url 'folders:edit' folder_id=folder.id %}"
+                        hx-target="#htmx-modal-container">{{ folder.name }}</button>
+              </td>
+              <td class="numeric">{{ folder.count }}</td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="2" class="empty-message">No folders yet.</td>
+            </tr>
+          {% endfor %}
+          <tr class="folders-manage-unsorted">
+            <td>Unsorted</td>
+            <td class="numeric">{{ unsorted_count }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="modal-footer">
+      <button type="button"
+              class="btn btn-secondary"
+              @click="$dispatch('close-modal')">Done</button>
+      <button type="button"
+              class="btn btn-success"
+              hx-get="{% url 'folders:add' %}"
+              hx-target="#htmx-modal-container">Add folder</button>
+    </div>
+  </div>
+</div>

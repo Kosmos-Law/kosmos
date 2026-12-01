@@ -26,7 +26,10 @@ document.addEventListener('keydown', function(event) {
     if (!input.classList.contains('toolbar-search')) return;
     event.preventDefault();
     const url = input.getAttribute('data-search-url');
-    htmx.ajax('GET', url + '?q=' + encodeURIComponent(input.value) + '&enter=1', {target: '#matter-list-body'});
+    // The list the search fills: the Matters list's body unless the input
+    // names its own (the Contacts table's rows)
+    const target = input.getAttribute('data-search-target') || '#matter-list-body';
+    htmx.ajax('GET', url + '?q=' + encodeURIComponent(input.value) + '&enter=1', {target: target});
 });
 
 

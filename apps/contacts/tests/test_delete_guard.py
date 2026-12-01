@@ -86,7 +86,7 @@ def test_deleting_a_folder_and_its_contacts_keeps_the_ones_that_matter(
 
     response = client.delete(f"/folders/delete/{folder.id}?delete_contacts=true")
 
-    assert response.status_code == 204
+    assert response.status_code == 200
     assert not Folder.objects.filter(pk=folder.pk).exists()
     assert not Contact.objects.filter(pk=plain.pk).exists()
     contact.refresh_from_db()
