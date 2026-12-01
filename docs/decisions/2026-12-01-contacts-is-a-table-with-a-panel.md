@@ -58,3 +58,27 @@ nearly 9,000 pixels: the contact, then every folder list below it.
 - The page does not keep htmx's saved copies (`hx-history="false"`): Back
   loads the address afresh, so the panel matches it and contact details
   are not left in the browser's storage.
+
+## Revised: the folders come back as a rail (2026-12-01)
+
+The table drew a complaint on its first day in use: the folders were
+missed on the left, and opening on every contact, forty to a page of
+more than fifty pages, felt overwhelming and slow for finding one. A
+firm files its contacts by folder and finds them there; a table of
+everyone is not how it looks.
+
+- **Three columns again**, as before the table, on the new parts: a
+  rail (Clients: Pending, Current and Former; Folders: All contacts,
+  each folder and Unsorted; each with its count, the one picked marked,
+  + for Manage folders), the names on the one picked, and the panel,
+  about half the width. A pick re-renders the rail and the names as one.
+- **The names are only names**: Phone and Email are gone from the list
+  (they are in the panel), the company muted under the name, a client's
+  badge beside it, and the list's head names the list.
+- **A first visit opens on the current clients**, not on everyone;
+  after that the rail's pick is kept in the session, as before.
+- **A search looks through every contact**, whatever the rail has
+  picked (the rail unmarks its pick while one is typed), and a pick in
+  the rail leaves the search.
+- On a phone the rail folds behind a button naming the list.
+- The toolbar's folder and client-list menus and its count are gone.

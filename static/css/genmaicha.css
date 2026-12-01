@@ -41,7 +41,8 @@
   th,
   .table > :not(caption) > * > th,
   .form-compact .form-group > label,
-  .form-spacious > label {
+  .form-spacious > label,
+  .contact-row-label {
     color: var(--genmaicha-muted);
     font-variant-caps: all-small-caps;
     font-weight: 700;

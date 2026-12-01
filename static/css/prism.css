@@ -42,7 +42,8 @@
   }
 
   th,
-  .table > :not(caption) > * > th {
+  .table > :not(caption) > * > th,
+  .contact-row-label {
     color: var(--color-muted);
     font-weight: 600;
   }

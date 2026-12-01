@@ -203,6 +203,12 @@
   --selected-color: var(--stone-700);
   --selected-border: var(--border-medium-dark);
 
+  /* A tooltip (the sidebar's, collapsed or across the top): the ink's
+     darkest step, lettered in its lightest. The lights repoint the stone
+     steps, so it follows them; the darks set their own below. */
+  --tooltip-background: var(--stone-700);
+  --tooltip-color: var(--stone-100);
+
   /* ==========================================================================
      Status & Feedback
      ========================================================================== */
@@ -1145,6 +1151,11 @@
   /* Selection & Active States */
   --selected-background: var(--background-control);
   --selected-color: var(--gb-bright-purple);
+  /* A tooltip: a step lifted off the dark ground, in the light ink; the
+     ramp is repointed by Cosmic, the night sky and Prism's dark, so it
+     follows each */
+  --tooltip-background: var(--gb-dark3);
+  --tooltip-color: var(--gb-light);
   --selected-border: var(--gb-dark3);
 
   /* Status & Feedback */

@@ -254,10 +254,12 @@
         {% if matter_count %}<span class="contact-row-count">{{ matter_count }}</span>{% endif %}
       </h2>
       <button type="button"
-              class="button-link"
+              class="btn-icon contact-row-add"
+              title="Add to a matter"
+              aria-label="Add to a matter"
               hx-get="{% url 'contacts:assign' id=contact.id %}"
               hx-target="#htmx-modal-container">
-        <i class="icon-plus"></i> Add to a matter
+        <i class="icon-plus"></i>
       </button>
     </div>
     {% if matter_rows %}
@@ -310,18 +312,18 @@
         </tbody>
       </table>
       {% include "pagination.html" with pagination=matter_pages session_key=matters_page_key trigger_key=matters_trigger %}
-    {% else %}
-      <p class="contact-empty">Not on any matter.</p>
     {% endif %}
   </section>
   <section class="contact-row" aria-label="Related">
     <div class="contact-row-header">
       <h2 class="contact-row-label">Related</h2>
       <button type="button"
-              class="button-link"
+              class="btn-icon contact-row-add"
+              title="Add a related contact"
+              aria-label="Add a related contact"
               hx-get="{% url 'contacts:add-relationship' contact.id %}"
               hx-target="#htmx-modal-container">
-        <i class="icon-plus"></i> Add
+        <i class="icon-plus"></i>
       </button>
     </div>
     <div id="relationship-table"
