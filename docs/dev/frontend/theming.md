@@ -137,7 +137,9 @@ lets the page through. The sky itself is `templates/components/kosmic-sky.html`
 changes rather than editing the output.
 
 **The dawn is Cosmic's light side plus a sky.** `templates/components/cosmic-dawn.html`
-(hand-made: a handful of stars and the morning star) and
+(hand-made: a handful of stars, the morning star, two low clouds, and,
+only while the sky moves, a shooting star either way every 7 minutes, a
+satellite every 4 and a half and a few birds every 12) and
 `static/css/cosmic-dawn.css` draw Nord's frost blue high up, lightening
 into Snow Storm, with Aurora's orange and yellow faint at the foot.
 `[data-theme="nord-light"][data-sky="dawn"]` in `colors.css` sets the
