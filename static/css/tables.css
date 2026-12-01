@@ -512,6 +512,9 @@ td.empty-message {
    - Go (.row-go): an arrow to a page the row belongs to (an invoice's
      matter), where the row itself opens the item. Hidden on a phone
      like the pen.
+   - A cell's action (.row-act): one thing a cell's figure is for (a
+     payment's Apply, in its Unapplied cell); the cell places it. Shown
+     on a phone, like the menu.
    - The row menu (.row-menu, a dropdown): what the row does besides open
      (Delete, Deactivate), behind an ellipsis. Shown on a phone, which has
      no pointer to reveal it, and while its menu is open. A row with
@@ -531,24 +534,26 @@ td:has(> .row-edit, > .row-go, > .row-menu) {
 
 .row-edit,
 .row-go,
+.row-act,
 .row-menu-btn {
   background: none;
   border: 0;
   color: var(--color-muted-more);
   cursor: pointer;
-  line-height: 1.25;
+  /* the cell's line, so the icon sits centred on the text's first line */
+  line-height: inherit;
   opacity: 0;
   padding: 0;
   transition: opacity 0.2s;
 }
 
-tbody > tr:hover :is(.row-edit, .row-go, .row-menu-btn),
-:is(.row-edit, .row-go, .row-menu-btn):focus-visible,
+tbody > tr:hover :is(.row-edit, .row-go, .row-act, .row-menu-btn),
+:is(.row-edit, .row-go, .row-act, .row-menu-btn):focus-visible,
 .row-menu-btn[aria-expanded="true"] {
   opacity: 1;
 }
 
-:is(.row-edit, .row-go, .row-menu-btn):hover,
+:is(.row-edit, .row-go, .row-act, .row-menu-btn):hover,
 .row-menu-btn[aria-expanded="true"] {
   color: var(--color-muted);
 }
@@ -559,6 +564,7 @@ tbody > tr:hover :is(.row-edit, .row-go, .row-menu-btn),
     display: none;
   }
 
+  .row-act,
   .row-menu-btn {
     opacity: 1;
   }

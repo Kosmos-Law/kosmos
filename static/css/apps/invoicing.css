@@ -419,9 +419,20 @@ Payments
   min-width: 74rem;
 }
 
-/* The number and, at its right, the row's menu */
 .payments .id {
-  width: 7rem;
+  width: 5rem;
+}
+
+/* Apply, a ghost at the left of the Unapplied figure (tables.css
+   .row-act), clear of the right-aligned amount */
+.payments td.unapplied {
+  position: relative;
+}
+
+.payments .payment-apply {
+  left: 1rem;
+  position: absolute;
+  top: 0.625rem;
 }
 
 .payments .date {
