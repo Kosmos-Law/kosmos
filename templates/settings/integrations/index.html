@@ -1,7 +1,7 @@
 {% extends "settings/main.html" %}
 {% block subcontent %}
   {% if user.role == 'ADMIN' %}
-    <section class="card settings-card">
+    <section class="card settings-card settings-cards-wide">
       <h2>AI</h2>
       <p class="detail-text">
         AI features are optional and stay hidden until a provider key is set:
@@ -15,7 +15,7 @@
       {% include "settings/integrations/quickbooks.html" %}
     {% endif %}
   {% endif %}
-  <section class="card settings-card">
+  <section class="card settings-card settings-cards-wide">
     <h2>Case Email</h2>
     {% if not google_oauth_ready and user.role == 'ADMIN' %}
       <p class="detail-text">
@@ -114,7 +114,7 @@
       </div>
     </div>
   </section>
-  <section class="card settings-card">
+  <section class="card settings-card settings-cards-wide">
     <h2>Google Contacts</h2>
     <p class="detail-text">
       Connect your own Google account to copy contacts to it, one at a time,
