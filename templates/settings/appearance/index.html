@@ -1,81 +1,83 @@
 {% extends "settings/main.html" %}
 {% block subcontent %}
-  <h2 class="settings-section">Theme</h2>
-  <hr />
-  <p class="detail-text">Theme is stored per device.</p>
-  <div class="theme-settings">
-    <fieldset class="theme-options" onchange="setTheme(event.target.value)">
-      <label class="theme-option">
-        <input type="radio" name="theme" value="cosmic">
-        <span>Cosmic <small>(light and dark)</small></span>
-      </label>
-      <label class="theme-option">
-        <input type="radio" name="theme" value="genmaicha">
-        <span>Genmaicha <small>(light and dark)</small></span>
-      </label>
-      <label class="theme-option">
-        <input type="radio" name="theme" value="matcha">
-        <span>Matcha <small>(light)</small></span>
-      </label>
-      <label class="theme-option">
-        <input type="radio" name="theme" value="prism">
-        <span>Prism <small>(light)</small></span>
-      </label>
-    </fieldset>
-    {% comment %}
+  <section class="card settings-card">
+    <h2>Theme</h2>
+    <p class="detail-text">Theme is stored per device.</p>
+    <div class="theme-settings">
+      <fieldset class="theme-options" onchange="setTheme(event.target.value)">
+        <label class="theme-option">
+          <input type="radio" name="theme" value="cosmic">
+          <span>Cosmic <small>(light and dark)</small></span>
+        </label>
+        <label class="theme-option">
+          <input type="radio" name="theme" value="genmaicha">
+          <span>Genmaicha <small>(light and dark)</small></span>
+        </label>
+        <label class="theme-option">
+          <input type="radio" name="theme" value="matcha">
+          <span>Matcha <small>(light)</small></span>
+        </label>
+        <label class="theme-option">
+          <input type="radio" name="theme" value="prism">
+          <span>Prism <small>(light)</small></span>
+        </label>
+      </fieldset>
+      {% comment %}
       Genmaicha and Cosmic (settings.css shows it under those settings): their
       light side, their dark, or whichever the device is set to. Outside the
       fieldset, whose onchange would take the value as a theme.
-    {% endcomment %}
-    <div class="scheme-option">
-      <label for="theme-scheme">Light or dark</label>
-      <select id="theme-scheme" onchange="setThemeScheme(this.value)">
-        <option value="adapt">Adapt</option>
-        <option value="light">Light</option>
-        <option value="dark">Dark</option>
-      </select>
-    </div>
-    {% comment %}
+      {% endcomment %}
+      <div class="scheme-option">
+        <label for="theme-scheme">Light or dark</label>
+        <select id="theme-scheme" onchange="setThemeScheme(this.value)">
+          <option value="adapt">Adapt</option>
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+        </select>
+      </div>
+      {% comment %}
       Cosmic only (settings.css shows it under that setting): its dark side
       under the night sky from kosmos.law, still or moving.
-    {% endcomment %}
-    <div class="sky-option">
-      <label for="theme-sky">
-        Night sky <small>(dark)</small>
-      </label>
-      <select id="theme-sky" onchange="setSky(this.value)">
-        <option value="off">Off</option>
-        <option value="still">Still</option>
-        <option value="on">Animated</option>
-      </select>
+      {% endcomment %}
+      <div class="sky-option">
+        <label for="theme-sky">
+          Night sky <small>(dark)</small>
+        </label>
+        <select id="theme-sky" onchange="setSky(this.value)">
+          <option value="off">Off</option>
+          <option value="still">Still</option>
+          <option value="on">Animated</option>
+        </select>
+      </div>
     </div>
-  </div>
-  <h2 class="settings-section">Navigation</h2>
-  <hr />
-  <p class="detail-text">
-    Navigation layout syncs across your devices. On small
-    screens the sidebar layout is always used.
-  </p>
-  <fieldset class="nav-options" onchange="applyNavLayout(event.target.value)">
-    <label class="nav-option">
-      <input type="radio"
-             name="nav-layout"
-             value="vertical"
-             {% if user.nav_layout == 'vertical' %}checked{% endif %}
-             hx-post="{% url 'settings:nav-layout' %}"
-             hx-trigger="change"
-             hx-swap="none">
-      <span>Vertical <small>(sidebar)</small></span>
-    </label>
-    <label class="nav-option">
-      <input type="radio"
-             name="nav-layout"
-             value="horizontal"
-             {% if user.nav_layout == 'horizontal' %}checked{% endif %}
-             hx-post="{% url 'settings:nav-layout' %}"
-             hx-trigger="change"
-             hx-swap="none">
-      <span>Horizontal <small>(top bar)</small></span>
-    </label>
-  </fieldset>
+  </section>
+  <section class="card settings-card">
+    <h2>Navigation</h2>
+    <p class="detail-text">
+      Navigation layout syncs across your devices. On small
+      screens the sidebar layout is always used.
+    </p>
+    <fieldset class="nav-options" onchange="applyNavLayout(event.target.value)">
+      <label class="nav-option">
+        <input type="radio"
+               name="nav-layout"
+               value="vertical"
+               {% if user.nav_layout == 'vertical' %}checked{% endif %}
+               hx-post="{% url 'settings:nav-layout' %}"
+               hx-trigger="change"
+               hx-swap="none">
+        <span>Vertical <small>(sidebar)</small></span>
+      </label>
+      <label class="nav-option">
+        <input type="radio"
+               name="nav-layout"
+               value="horizontal"
+               {% if user.nav_layout == 'horizontal' %}checked{% endif %}
+               hx-post="{% url 'settings:nav-layout' %}"
+               hx-trigger="change"
+               hx-swap="none">
+        <span>Horizontal <small>(top bar)</small></span>
+      </label>
+    </fieldset>
+  </section>
 {% endblock subcontent %}

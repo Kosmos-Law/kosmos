@@ -1,4 +1,6 @@
 {% extends "settings/main.html" %}
 {% block subcontent %}
-  <div id="billing-settings">{% include "settings/billing/form.html" %}</div>
+  <section id="billing-settings" class="card settings-card">
+    {% include "settings/billing/form.html" %}
+  </section>
 {% endblock subcontent %}
