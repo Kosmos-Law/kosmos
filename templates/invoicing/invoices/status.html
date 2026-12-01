@@ -5,15 +5,27 @@
   <div id="status-dropdown-{{ invoice.id }}"
        class="dropdown"
        x-data="dropdown()">
-    <button type="button"
-            id="status-button"
-            class="button-link"
-            x-ref="button"
-            @click="toggle()"
-            :aria-expanded="open">
-      {{ invoice.status_display }}
-      {% if view == 'detail' %}<small><i class="icon-chevron-down"></i></small>{% endif %}
-    </button>
+    {% if view == 'detail' %}
+      <button type="button"
+              id="status-button"
+              class="button-link"
+              x-ref="button"
+              @click="toggle()"
+              :aria-expanded="open">
+        {{ invoice.status_display }}
+        <small><i class="icon-chevron-down"></i></small>
+      </button>
+    {% else %}
+      {# On a list row it is a cell control (tables.css) #}
+      <button type="button"
+              class="cell-control"
+              x-ref="button"
+              @click="toggle()"
+              :aria-expanded="open">
+        <span class="cell-control-label">{{ invoice.status_display }}</span>
+        <i class="icon-chevron-down cell-control-chevron"></i>
+      </button>
+    {% endif %}
     <ul class="dropdown-menu"
         x-ref="menu"
         x-show="open"

@@ -90,8 +90,9 @@ and the amount is right-aligned.
   min-width: 77.5rem;
 }
 
+/* The number and, at its right, the row's menu */
 .requests .id {
-  width: 5rem;
+  width: 7rem;
 }
 
 .requests .date {
@@ -418,8 +419,9 @@ Payments
   min-width: 74rem;
 }
 
+/* The number and, at its right, the row's menu */
 .payments .id {
-  width: 5rem;
+  width: 7rem;
 }
 
 .payments .date {
@@ -451,8 +453,9 @@ Credits
   min-width: 65rem;
 }
 
+/* The number and, at its right, the row's menu */
 .credits .id {
-  width: 5rem;
+  width: 7rem;
 }
 
 .credits .date {

@@ -511,8 +511,9 @@ td.empty-message {
      card opens the item, which has Edit.
    - The row menu (.row-menu, a dropdown): what the row does besides open
      (Delete, Deactivate), behind an ellipsis. Shown on a phone, which has
-     no pointer to reveal it, and while its menu is open. */
-.row-targets td:has(> .row-edit, > .row-menu) {
+     no pointer to reveal it, and while its menu is open. A row with
+     nothing to open (no primary) may still have one. */
+td:has(> .row-edit, > .row-menu) {
   padding-right: 2.5rem;
   position: relative;
 }
@@ -536,7 +537,7 @@ td.empty-message {
   transition: opacity 0.2s;
 }
 
-.row-targets > tbody > tr:hover :is(.row-edit, .row-menu-btn),
+tbody > tr:hover :is(.row-edit, .row-menu-btn),
 :is(.row-edit, .row-menu-btn):focus-visible,
 .row-menu-btn[aria-expanded="true"] {
   opacity: 1;
