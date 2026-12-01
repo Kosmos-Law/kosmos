@@ -5,8 +5,9 @@
 //   swap (a row opening the panel, a search, a filter, a page).
 // - Scrolls the open row into view on a full load (/contacts/<id>) and on
 //   Back or Forward.
-// - The arrow keys move up and down the table, each row's contact opening
-//   in the panel (with no dialog, menu or field in the way).
+// - The arrow keys (with no dialog, menu or field in the way) open the row
+//   before or after the open one; past a page's end they turn the page and
+//   open that page's first (or last) row.
 // - On a phone, the panel's × closes it and puts /contacts/ in the address
 //   bar (the link's href is the fallback); a contact the page opened by
 //   itself (data-auto-opened) is not marked there, as it is not shown.
@@ -49,6 +50,33 @@
     return row;
   }
 
+  // A step past the page's end turns the page (its pagination link), then
+  // opens the new page's first row (a step on) or last (a step back)
+  var turning = 0;
+
+  function openRow(row) {
+    asked = row.id.replace("contact-", "");
+    setOpen(row);
+    reveal(row, "nearest");
+    var link = row.querySelector(".row-primary");
+    if (link) link.click();
+  }
+
+  function step(by) {
+    var list = rows();
+    if (!list.length || turning) return;
+    var at = list.indexOf(document.querySelector(".contacts-table tr.is-open"));
+    if (at === -1) return openRow(list[by > 0 ? 0 : list.length - 1]);
+    var next = list[at + by];
+    if (next) return openRow(next);
+    // Off the page: the pagination's < or > (links: <<, <, >, >>)
+    var links = document.querySelectorAll(".contacts-results .pagination-row a");
+    var turn = links[by > 0 ? 2 : 1];
+    if (!turn || !turn.hasAttribute("hx-get")) return;
+    turning = by;
+    turn.click();
+  }
+
   function close(href) {
     if (!card()) return;
     panel().innerHTML = "";
@@ -69,7 +97,16 @@
   document.addEventListener("DOMContentLoaded", function () {
     reveal(mark());
   });
-  document.addEventListener("htmx:afterSettle", mark);
+  document.addEventListener("htmx:afterSettle", function (e) {
+    var target = e.detail && e.detail.target;
+    if (turning && target && target.id === "contacts-results") {
+      var list = rows();
+      var by = turning;
+      turning = 0;
+      if (list.length) return openRow(list[by > 0 ? 0 : list.length - 1]);
+    }
+    mark();
+  });
   // Back and Forward load the page afresh into the body (hx-history="false")
   document.addEventListener("htmx:historyRestore", function () {
     reveal(mark());
@@ -83,25 +120,16 @@
     close(link.getAttribute("href"));
   });
 
-  // Up and Down: the row above or below opens. Its row is marked at once
-  // and the panel follows; a panel still loading is dropped for the next
-  // (the row link's hx-sync), so holding a key does not queue them up.
+  // Up and Down: the row above or below opens. The row is marked at once and
+  // the panel follows; a panel still loading is dropped for the next (the
+  // row link's hx-sync), so holding a key does not queue them up.
   document.addEventListener("keydown", function (e) {
     if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
     if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
     if (!panel() || phone.matches) return;
     if (document.querySelector("#htmx-modal-container .modal-dialog")) return;
     if (e.target.closest("input, textarea, select, [contenteditable], .dropdown-menu")) return;
-    var list = rows();
-    if (!list.length) return;
-    var at = list.indexOf(document.querySelector(".contacts-table tr.is-open"));
-    var next = at === -1 ? list[0] : list[at + (e.key === "ArrowDown" ? 1 : -1)];
-    if (!next) return;
     e.preventDefault();
-    asked = next.id.replace("contact-", "");
-    setOpen(next);
-    reveal(next, "nearest");
-    var link = next.querySelector(".row-primary");
-    if (link) link.click();
+    step(e.key === "ArrowDown" ? 1 : -1);
   });
 })();

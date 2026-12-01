@@ -216,7 +216,7 @@ def test_the_table_is_paged(client, many):
 
     assert len(response.context["contacts"]) == 40
     assert response.context["pagination"].paginator.num_pages == 3
-    assert response.context["total"] == 95
+    assert response.context["pagination"].paginator.count == 95
 
 
 def test_a_change_of_page_is_kept_and_shown(client, many):

@@ -31,8 +31,8 @@ nearly 9,000 pixels: the contact, then every folder list below it.
   the page. A contact opens in it at its address, `/contacts/<id>`,
   which the rest of Kosmos already links to; `/contacts/` opens the
   table's first. A full-width table showed mostly empty cells, so the
-  panel is not closed or collapsed. The arrow keys move up and down the
-  table, opening each contact. A contact opened at its address that the
+  panel is not closed or collapsed. The arrow keys open the contact before
+  or after, turning the page at a page's end. A contact opened at its address that the
   table does not show moves the table to its folder, on the page its row
   is on. On a phone the panel covers the table and its × goes back; the
   page does not open the first contact there.

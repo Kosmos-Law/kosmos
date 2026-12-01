@@ -170,8 +170,6 @@ def list_context(request, open_contact=None):
         "pagination": pagination,
         "session_key": PAGE_KEY,
         "trigger_key": PAGE_TRIGGER,
-        # The toolbar's count is the folder and client list's
-        "total": filtered_contacts(folder, clients).count(),
         "folders": folder_choices(),
         "unsorted_count": Contact.objects.filter(folder__isnull=True).count(),
         "all_count": Contact.objects.count(),
