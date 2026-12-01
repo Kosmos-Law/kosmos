@@ -86,8 +86,10 @@
         </thead>
         <tbody>
           {# list of transactions -------------------------------------- #}
-          {# An invoice's row goes to the invoice; a payment's or a credit's
-           opens its editor. Each has a menu for the rest. #}
+          {% comment %}
+            An invoice's row goes to the invoice; a payment's or a credit's
+            opens its editor. Each has a menu for the rest.
+          {% endcomment %}
           {% for transaction in transactions %}
             <tr>
               <td class="date">{{ transaction.date|date:'Y-m-d' }}</td>
