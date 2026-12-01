@@ -1399,15 +1399,36 @@
    What lies on the page (the title area, the tab rows, the open tabs,
    the top bar, genmaicha.css) is clear, so an open tab is the sky and
    the page below it, unbroken; only the rules draw them. The vertical
-   sidebar is a little more solid. Tables, cards, fields and dialogs stay
-   solid. */
+   sidebar is a little more solid. A table is one wash and its cells are
+   clear (rows past due or picked out too), and a card is the same wash,
+   so the sky shows through them as it did under Kosmic; fields, menus
+   and dialogs, which float, stay solid.
+
+   And Kosmic's colour: what is open, chosen or on is drawn in the
+   aurora's purple pushed to a pink that glows (--nord15-bright): the
+   open tab's name, the sort, the selection washes and ticks, a switch
+   that is on, lettered and ruled in it, with the frost cyan left to
+   what acts. */
 [data-theme="kosmic"][data-look="genmaicha"] {
   --background-body: color-mix(in oklch, var(--nord0) 64%, transparent);
   --background-subnav: transparent;
   --background-sidebar: color-mix(in oklch, var(--nord1) 85%, transparent);
+  --background-td: transparent;
+  --past-due-bg: transparent;
+  --task-highlight-bg: transparent;
+  --genmaicha-card-wash: var(--background-body);
   --genmaicha-tab: transparent;
   /* The tab rows' rules a step brighter, against the stars' glow */
   --genmaicha-tab-line: var(--nord3-bright);
+  --genmaicha-mark: var(--nord15-bright);
+  --genmaicha-mark-ink: var(--nord15-bright);
+  --selected-color: var(--nord15-bright);
+  --selected-border: var(--genmaicha-on-line);
+  /* A switch that is on: the purple's wash, ruled and lettered in it */
+  --genmaicha-on: color-mix(in oklch, var(--nord15-bright) 22%, transparent);
+  --genmaicha-on-line: color-mix(in oklch, var(--nord15-bright) 75%, var(--genmaicha-line));
+  --genmaicha-chip-line: color-mix(in oklch, var(--nord15-bright) 75%, var(--genmaicha-line));
+  --genmaicha-on-ink: var(--nord15-bright);
 }
 
 /* ==========================================================================

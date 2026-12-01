@@ -22,7 +22,7 @@ Still, Animated), kept as `sky`. On, the dark side is the landing page's
 night sky (`data-theme="kosmic"`) and the light side a cool dawn
 (`nord-light` still); either way `<html>` carries `data-sky` (`night` or
 `dawn`), and Still sets `data-sky-motion="off"`. Under the moving night sky, **Aurora** (On,
-Off), kept as `aurora`, sets `data-aurora`; off, `kosmic.css` hides the
+Off), kept as `aurora`, sets `data-sky-aurora` (not `data-aurora`, which marks the aurora's own display for `kosmic-aurora.js`); off, `kosmic.css` hides the
 aurora and `kosmic-aurora.js` stops drawing it. The setting itself is
 also put on `<html>` as `data-theme-setting`, which `settings.css` reads
 to show Light or dark only under the themes that have two sides, and Sky
@@ -60,6 +60,18 @@ says what the sources are:
   Nord, so only the ink and the tick are its own. Under the night sky
   (`kosmic`) the page is Polar Night let through, and the bars and
   sidebar a little less, so the sky shows round what stands on it.
+  Tables are one wash with clear cells, and cards the same wash
+  (`--genmaicha-card-wash`), so it shows through them too,
+  and what is open, chosen or on (the open tab's name, the sort chip,
+  selection washes and ticks, a switch that is on, through
+  `--genmaicha-mark`, `--selected-color` and `--genmaicha-on*`) is in
+  Kosmic's pink (`--nord15-bright`, Nord15 pushed brighter).
+  The open page in the top bar and the tab rows is a pill in that
+  pink's wash, as under the old Kosmic, not Genmaicha's raised tab
+  (`genmaicha.css`, the `&[data-theme="kosmic"]` rules at its end),
+  in a row ruled above and below; a chosen button in a group is rounded
+  on its own, and nothing open or chosen is set bold, the pink being
+  the emphasis.
 - **Matcha**: the look in true grays (the `:root` ladder and ramps as
   they are), the lime as the accent (the green and the mark both) and
   the violet as the second colour, on the steps the look leaves it

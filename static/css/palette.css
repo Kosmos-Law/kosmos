@@ -333,6 +333,9 @@
   --nord13: oklch(0.855 0.089 84);         /* Aurora — yellow */
   --nord14: oklch(0.768 0.075 131);         /* Aurora — green */
   --nord15: oklch(0.692 0.062 333);         /* Aurora — purple */
+  --nord15-bright: oklch(0.75 0.11 342);    /* purple pushed to a pink that
+                                               glows on Polar Night: the
+                                               night sky's highlights */
 
   /* Nord light extensions — Snow Storm only ships three steps (nord4-6), so
      the light theme's surface ladder needs interpolated steps around them,

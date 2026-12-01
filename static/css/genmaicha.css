@@ -155,7 +155,8 @@
   .card {
     --card-radius: 0.75rem;
 
-    background: var(--genmaicha-card);
+    /* A theme may let the sky through (the night sky, colors.css) */
+    background: var(--genmaicha-card-wash, var(--genmaicha-card));
     border-color: var(--genmaicha-line);
     border-radius: var(--card-radius);
   }
@@ -206,9 +207,10 @@
   .toolbar .mode-pills .mode-pill.active,
   .fc .fc-button-group > .fc-button.fc-button-active,
   .fc .fc-button-primary:not(:disabled).fc-button-active {
-    background: var(--color-primary);
-    border-color: var(--color-primary);
-    color: var(--genmaicha-page);
+    /* A theme may draw it otherwise (the night sky, colors.css) */
+    background: var(--genmaicha-on, var(--color-primary));
+    border-color: var(--genmaicha-on-line, var(--color-primary));
+    color: var(--genmaicha-on-ink, var(--genmaicha-page));
     font-weight: 600;
   }
 
@@ -422,7 +424,8 @@
     width: max-content;
   }
 
-  .subnav:not(.subnav-vertical) ul:not(:has(> li.active)) {
+  .subnav:not(.subnav-vertical) ul:not(:has(> li.active)),
+  &[data-theme="kosmic"] .subnav:not(.subnav-vertical) {
     border-bottom: 1px solid var(--genmaicha-tab-line, var(--genmaicha-line));
   }
 
@@ -497,6 +500,12 @@
      a clear border, not none: with none, Chrome smears a rounded tab's
      sides along the foot where it falls between screen pixels (at 120%).
      The corners hang from the padding box, above that border. */
+  /* Under the night sky the open tab's name is in Kosmic's purple
+     (--selected-color, colors.css) */
+  &[data-theme="kosmic"] :is(.subnav:not(.subnav-vertical), .sidebar-nav) li.active a {
+    color: var(--selected-color);
+  }
+
   &[data-sky] .subnav:not(.subnav-vertical) li.active {
     border-bottom: 1px solid transparent;
     margin-bottom: calc(var(--radius-lg) - 1px);
@@ -596,6 +605,115 @@
     &[data-sky][data-nav="horizontal"] .sidebar-nav li.active::before,
     &[data-sky][data-nav="horizontal"] .sidebar-nav li.active::after {
       bottom: calc(-1 * var(--radius-lg));
+    }
+  }
+
+  /* ----------------------------------------------------------------------
+     Under the night sky the open page is a pill, as under Kosmic, not a
+     tab: the wash of a switch that is on, ruled and lettered in its
+     colour (--genmaicha-on*, colors.css), in a row that keeps its own
+     rule. The tab's corners, and the lift that made room for them, go.
+     ---------------------------------------------------------------------- */
+  &[data-theme="kosmic"] .subnav:not(.subnav-vertical) {
+    align-items: center;
+    /* ruled above as below, a band between the header and the page */
+    border-top: 1px solid var(--genmaicha-tab-line, var(--genmaicha-line));
+    padding-bottom: 0.5rem;
+  }
+
+  &[data-theme="kosmic"] .subnav:not(.subnav-vertical) ul {
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  &[data-theme="kosmic"] .subnav:not(.subnav-vertical) li {
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    margin-bottom: 0;
+    padding: 0.375rem 0.875rem;
+  }
+
+  &[data-theme="kosmic"] .subnav:not(.subnav-vertical) li.active {
+    background: var(--genmaicha-on);
+    border: 1px solid var(--genmaicha-on-line);
+    margin-bottom: 0;
+    padding: 0.375rem 0.875rem;
+  }
+
+  &[data-theme="kosmic"] :is(.subnav:not(.subnav-vertical), .sidebar-nav) li.active::before,
+  &[data-theme="kosmic"] :is(.subnav:not(.subnav-vertical), .sidebar-nav) li.active::after {
+    content: none;
+  }
+
+  &[data-theme="kosmic"] .subnav:not(.subnav-vertical) li a {
+    top: 0;
+  }
+
+  /* A chosen button in a group (the calendar's span, the list or
+     calendar view, a tab's modes, a chart's) is a pill of its own,
+     round at every corner, not a square cut from the group */
+  &[data-theme="kosmic"] :is(
+      .fc .fc-button-group > .fc-button.fc-button-active,
+      .view-toggle button.toggle-active,
+      .mode-pills .mode-pill.active,
+      .chart-toggle button.toggle-active
+    ) {
+    border-radius: var(--radius-sm);
+  }
+
+  /* The pills in a row share their lines, each but the last leaving off
+     its right one (matters.css); the chosen one keeps its own, laid over
+     the next one's left, so it is ruled all round */
+  &[data-theme="kosmic"] .toolbar .mode-pills .mode-pill.active:not(:last-child) {
+    border-right: 1px solid var(--genmaicha-on-line);
+    margin-right: -1px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* The pink is the emphasis, so what is open, on or chosen keeps the
+     weight of what is around it */
+  &[data-theme="kosmic"] :is(.sidebar-nav li.active a, .subnav .active a, .subnav-vertical .active),
+  &[data-theme="kosmic"] :is(
+      .toggle-active:not(.dropdown-menu *),
+      .toolbar .mode-pills .mode-pill.active,
+      .fc .fc-button-group > .fc-button.fc-button-active,
+      .fc .fc-button-primary:not(:disabled).fc-button-active,
+      .dropdown-item.active,
+      .dropdown-menu li.active > a,
+      .dropdown-menu a.toggle-active
+    ) {
+    font-weight: inherit;
+  }
+
+  @media (width > 768px) {
+    &[data-theme="kosmic"][data-nav="horizontal"] .sidebar,
+    &[data-theme="kosmic"][data-nav="horizontal"] .sidebar:has(.sidebar-nav li.active) {
+      border-bottom-color: var(--genmaicha-tab-line, var(--genmaicha-line));
+    }
+
+    &[data-theme="kosmic"][data-nav="horizontal"] :is(.sidebar-nav, .sidebar-nav-main, .sidebar-nav-utils) {
+      align-items: center;
+    }
+
+    /* On the top bar the item is the pill and the link pads it */
+    &[data-theme="kosmic"][data-nav="horizontal"] .sidebar-nav li,
+    &[data-theme="kosmic"][data-nav="horizontal"] .sidebar-nav li.active {
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      margin-bottom: 0;
+      padding: 0;
+    }
+
+    &[data-theme="kosmic"][data-nav="horizontal"] .sidebar-nav li.active {
+      background: var(--genmaicha-on);
+      border-color: var(--genmaicha-on-line);
+    }
+
+    &[data-theme="kosmic"][data-nav="horizontal"] .sidebar-nav li a,
+    &[data-theme="kosmic"][data-nav="horizontal"] .sidebar-nav li.active a {
+      padding: 0.375rem 0.75rem;
+      top: 0;
     }
   }
 }
