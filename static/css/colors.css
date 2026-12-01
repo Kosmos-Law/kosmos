@@ -686,10 +686,12 @@
   /* The washes come from the bright lime, mixed in oklch: the link lime
      mixed in srgb, as the look does, greys out to olive on the white */
   --genmaicha-hover: color-mix(in oklch, var(--lime-400) 24%, var(--stone-50));
-  --genmaicha-selected: color-mix(in oklch, var(--lime-400) 42%, var(--stone-50));
-  --calendar-allday: color-mix(in oklch, var(--lime-400) 48%, var(--stone-50));
-  /* The sorted column's chip, the all-day event's lime and line */
-  --genmaicha-chip: var(--calendar-allday);
+  /* What is chosen is the same wash as what is under the pointer */
+  --genmaicha-selected: var(--genmaicha-hover);
+  --calendar-allday: var(--genmaicha-hover);
+  /* The sorted column's chip is the hover's lime too, in the all-day
+     event's line */
+  --genmaicha-chip: var(--genmaicha-hover);
   --genmaicha-chip-line: var(--calendar-chip-border);
   --calendar-chip-border: color-mix(in oklch, var(--lime-500) 55%, var(--genmaicha-line));
 }
