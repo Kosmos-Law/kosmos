@@ -277,3 +277,28 @@ def test_a_contact_opened_at_its_address_is_on_its_page(client, many):
 
     assert many[85] in response.context["contacts"]
     assert response.context["pagination"].number == 3
+
+
+# -----------------------------------------------------
+# the panel is always there
+# -----------------------------------------------------
+def test_the_page_opens_the_tables_first_contact(client, contact, loose):
+    response = client.get(reverse("contacts:index"))
+
+    first = response.context["contacts"][0]
+    assert response.context["contact"] == first
+    assert response.context["auto_opened"] is True
+    assert b"data-auto-opened" in response.content
+
+
+def test_a_contact_at_its_address_is_not_auto_opened(client, contact):
+    response = client.get(reverse("contacts:select", args=[contact.id]))
+
+    assert "auto_opened" not in response.context
+    assert b"data-auto-opened" not in response.content
+
+
+def test_an_empty_table_leaves_the_panel_empty(client):
+    response = client.get(reverse("contacts:index"))
+
+    assert "contact" not in response.context

@@ -13,9 +13,11 @@ nearly 9,000 pixels: the contact, then every folder list below it.
 
 ## Decision
 
-- **The page is a table**, like Matters: Name (with the client list's
-  badge), Company, Phone, Email, Folder. The row opens the contact (the
-  row is the target); a ghost pen edits it.
+- **The page is a table**, like Matters: Name (the company muted after
+  it, and the client list's badge), Phone, Email (each with a copy
+  ghost). The row opens the
+  contact (the row is the target); a ghost pen edits it. It is paged as
+  Matters is, 40 a page, the page and the search kept in the session.
 - **Search first.** One box matches every word against name, company and
   email, and a number typed with any punctuation against the phones
   (stored as digits). Enter opens the first match.
@@ -24,11 +26,15 @@ nearly 9,000 pixels: the contact, then every folder list below it.
   session, as before; the default is every contact. Adding, renaming and
   deleting folders moved from the sidebar to a Manage folders dialog at
   the foot of the folder menu.
-- **The contact opens in a panel beside the table**, at its address,
-  `/contacts/<id>`, which the rest of Kosmos already links to. The table
-  keeps its Name and Company beside it. A contact opened at its address
-  that the table does not show moves the table to its folder. On a phone
-  the panel covers the table and its × goes back.
+- **The panel is always beside the table**, 36% of the width, scrolling
+  with the page. A contact opens in it at its address, `/contacts/<id>`,
+  which the rest of Kosmos already links to; `/contacts/` opens the
+  table's first. A full-width table showed mostly empty cells, so the
+  panel is not closed or collapsed. The arrow keys move up and down the
+  table, opening each contact. A contact opened at its address that the
+  table does not show moves the table to its folder, on the page its row
+  is on. On a phone the panel covers the table and its × goes back; the
+  page does not open the first contact there.
 - **The panel is one surface with no tabs**: the ways to reach them (a
   label, the value, and copy, call, map and Zillow as ghosts), notes,
   the client's trust balance and intake, the matters they are on (one
@@ -44,6 +50,8 @@ nearly 9,000 pixels: the contact, then every folder list below it.
 - The Remove from Matter dialog, the folder sidebar, the mobile folder
   drawer (`contacts-drawer.js`) and the folder select/client/unsorted
   addresses are gone.
+- Drawing every contact made each panel change re-lay 2,000 rows (a
+  fifth of a second); paging keeps it to 40.
 - The page does not keep htmx's saved copies (`hx-history="false"`): Back
   loads the address afresh, so the panel matches it and contact details
   are not left in the browser's storage.

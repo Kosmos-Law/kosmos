@@ -1,15 +1,13 @@
 /* ==========================================================================
    Contacts page (templates/contacts/main.html)
 
-   The toolbar across the top, the table under it, and beside the table
-   the open contact's panel, level with the table's top and as wide as the
-   intake's sidebar: sticky, scrolling on its own. Beside it the table
-   keeps Name, Company and Phone. The toolbar's toggle collapses the panel
-   (.panel-collapsed, js/contacts.js) and the table takes the width back.
-   The table is paged (contacts/results.html), so a panel opening lays
-   out a page of rows, not every contact (all 2,000 took a fifth of a
-   second each time). On a phone the
-   table is a stack of cards and the panel covers it.
+   The table, with its toolbar over it, and always beside it the open
+   contact's panel: 36% of the width, level with the table's top, and
+   scrolling with the page. The table is Name (the company after it),
+   Phone and Email, and is paged (contacts/results.html). On a phone the
+   table is a stack of cards and a contact's panel covers it, with its ×
+   to go back; the one the page opened by itself (data-auto-opened) stays
+   hidden there.
    ========================================================================== */
 
 .contacts-layout {
@@ -47,59 +45,59 @@
   display: none;
 }
 
-.contacts-layout.panel-collapsed .contact-panel {
-  display: none;
-}
-
-/* The toggle shows only while a contact is open */
-.contacts-layout .toolbar button.contacts-panel-toggle {
-  display: none;
-}
-
 @media (width > 768px) {
-  .contacts-layout:has(.contact-panel > *) .toolbar button.contacts-panel-toggle {
-    display: inline-flex;
-  }
-
-  .contacts-layout:has(.contact-panel > *):not(.panel-collapsed) {
+  /* Narrow, the toolbar runs over the panel too, for room */
+  .contacts-layout {
     grid-template-areas:
       "toolbar toolbar"
       "table panel";
-    grid-template-columns: minmax(0, 1fr) minmax(22rem, 30rem);
+    grid-template-columns: minmax(0, 1fr) 36%;
   }
 
-  .contacts-layout:has(.contact-panel > *):not(.panel-collapsed) .contacts-table :is(.email, .folder) {
+  /* The toolbar keeps to one line: the menus keep their labels whole and
+     the search gives up its width */
+  .contacts-toolbar .filter-tools > .dropdown {
+    flex: none;
+  }
+
+  .contacts-toolbar .filter-tools > .dropdown > button {
+    white-space: nowrap;
+  }
+
+  .contacts-toolbar :is(.toolbar-left, .filter-tools) {
+    flex: 1 1 auto;
+    flex-wrap: nowrap;
+    min-width: 0;
+  }
+
+  .contacts-toolbar .contacts-search {
+    flex: 1 1 auto;
+    max-width: 24rem;
+    min-width: 10rem;
+    width: auto;
+  }
+
+  .contacts-toolbar .toolbar-right {
+    flex: none;
+    margin-left: 1.25rem;
+  }
+
+  /* The panel is always there; the × is the phone's way back */
+  .contact-card .toolbar .contact-card-close {
     display: none;
   }
+}
 
-  /* Phone is the last column then: it takes the table's right edge (no
-     rule, the rounded corners) */
-  .contacts-layout:has(.contact-panel > *):not(.panel-collapsed) .contacts-table .phone {
-    border-right: none;
-  }
-
-  .contacts-layout:has(.contact-panel > *):not(.panel-collapsed) .contacts-table thead th.phone {
-    border-top-right-radius: var(--radius-md);
-  }
-
-  .contacts-layout:has(.contact-panel > *):not(.panel-collapsed) .contacts-table tbody tr:last-child td.phone {
-    border-bottom-right-radius: calc(var(--radius-md) - 1px);
-  }
-
-  .contact-panel {
-    max-height: calc(100vh - 2rem);
-    overflow-y: auto;
-    position: sticky;
-    top: 1rem;
+/* Wide, the toolbar keeps to the table, its count at the table's edge */
+@media (width >= 1280px) {
+  .contacts-layout {
+    grid-template-areas:
+      "toolbar ."
+      "table panel";
   }
 }
 
 /* Toolbar: the folder and client-list menus, and the search */
-/* Over the Matters list's .toolbar-search width, which loads later */
-.contacts-toolbar .contacts-search {
-  width: 24rem;
-}
-
 .contacts-menu-chevron {
   color: var(--icon-muted);
   margin-left: 0.25rem;
@@ -133,9 +131,9 @@
   border-top: solid 1px var(--border-medium);
 }
 
-/* Table */
+/* Table: Name, Phone and Email */
 .contacts-table .name {
-  width: 30%;
+  width: 38%;
 }
 
 .contacts-table .phone {
@@ -143,9 +141,23 @@
   width: 12.5rem;
 }
 
-.contacts-table .folder,
-.contacts-table .company {
+/* Phone and email: a copy ghost at the cell's right, as the pen sits in
+   the name's (tables.css), the cell keeping room for it */
+.contacts-table td:has(> .contact-copy) {
+  padding-right: 2.5rem;
+  position: relative;
+}
+
+.contact-copy {
+  position: absolute;
+  right: 0.75rem;
+  top: 0.625rem;
+}
+
+/* The company, muted after the name */
+.contact-company {
   color: var(--color-muted);
+  margin-left: 0.5rem;
 }
 
 /* The row whose contact is open (js/contacts.js) */
@@ -280,20 +292,27 @@
     overflow-wrap: anywhere;
   }
 
-  .contacts-table td.company {
-    order: 1;
+  /* The card opens the contact, whose panel copies */
+  .contacts-table .contact-copy {
+    display: none;
+  }
+
+  .contacts-table td:has(> .contact-copy) {
+    padding-right: 0;
   }
 
   .contacts-table td.phone {
-    order: 2;
+    order: 1;
   }
 
   .contacts-table td.email {
-    order: 3;
+    order: 2;
   }
 
-  .contacts-table td.folder {
-    order: 4;
+  /* A contact the page chose (the table's first) is not opened over the
+     list */
+  .contact-panel:has(> [data-auto-opened]) {
+    display: none;
   }
 
   .contact-panel {

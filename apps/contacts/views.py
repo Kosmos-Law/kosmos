@@ -40,11 +40,17 @@ PENDING_TOAST_KEY = "contacts_pending_toast"
 
 
 def _page(request, contact=None):
+    """The page: the table and the panel beside it. With no contact named,
+    the panel shows the table's first (marked auto_opened: a phone shows
+    the list, not that contact over it)."""
     # A full load starts without a search (the box would come back filled
     # in and the table narrowed to it)
     if request.session.get(QUERY_KEY):
         set_query(request, "")
     context = list_context(request, open_contact=contact)
+    if contact is None and context["contacts"]:
+        contact = context["contacts"][0]
+        context["auto_opened"] = True
     if contact:
         context.update(contact_context(request, contact))
     context["pending_toast"] = request.session.pop(PENDING_TOAST_KEY, None)
@@ -53,7 +59,7 @@ def _page(request, contact=None):
 
 @login_required
 def index(request):
-    """The table, with no contact open."""
+    """The table, with its first contact in the panel."""
     return _page(request)
 
 

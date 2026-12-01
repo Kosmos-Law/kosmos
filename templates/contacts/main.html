@@ -3,10 +3,11 @@
 {% block content %}
   {% comment %}
     The Contacts page: the table (toolbar and rows, contacts/list.html) and,
-    beside it, the panel of the contact that is open (contacts/panel.html),
-    at /contacts/<id>. A row opens its contact into the panel and puts its
-    address in the bar; js/contacts.js marks the open row and closes the
-    panel. On a phone the panel covers the table.
+    always beside it, the panel of the contact that is open
+    (contacts/panel.html), at /contacts/<id>; at /contacts/ the table's
+    first. A row, or the arrow keys, opens its contact into the panel and
+    puts its address in the bar; js/contacts.js marks the open row. On a
+    phone the panel covers the table, with its × to go back.
   {% endcomment %}
   <div id="content" class="container content">
     {% comment %}

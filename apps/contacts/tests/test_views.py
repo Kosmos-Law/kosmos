@@ -13,9 +13,9 @@ def test_index(client, folder, contact):
 
     assert response.status_code == 200
     assertTemplateUsed(response, "contacts/list.html")
-    # Every contact, and none open
+    # Every contact, and the first open beside them
     assert contact in response.context["contacts"]
-    assert "contact" not in response.context
+    assert response.context["contact"] == contact
 
 
 def test_select_opens_the_contact(client, folder, contact):

@@ -1,8 +1,9 @@
 {% load humanize %}
 {% load phone_numbers %}
 {% comment %}
-  A contact's panel, over the table's right side (contacts/main.html) or
-  alone when a row opens it (contacts:panel). Laid out as the intake's
+  A contact's panel, beside the table (contacts/main.html) or alone when a
+  row opens it (contacts:panel). data-auto-opened: the page chose it (the
+  table's first), not the user; a phone leaves it hidden. Laid out as the intake's
   sidebar is: a card headed by the name and its menu, then label and value
   tables (the ways to reach them, with copy, call, map and Zillow as ghosts
   on the row's hover; the contact's details; notes), then the matters they
@@ -10,7 +11,9 @@
 
   Context: contact_context in apps/contacts/contacts.py.
 {% endcomment %}
-<article class="card contact-card" data-contact-id="{{ contact.id }}">
+<article class="card contact-card"
+         data-contact-id="{{ contact.id }}"
+         {% if auto_opened %}data-auto-opened{% endif %}>
   {# Adding to or removing from a matter reloads the panel #}
   <div hidden
        hx-get="{% url 'contacts:panel' contact.id %}"
