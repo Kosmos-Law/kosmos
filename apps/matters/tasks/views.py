@@ -46,8 +46,10 @@ from apps.tasks.services import (
     quick_add_refusal,
     quick_date_filters,
     refresh_date_preset,
+    set_task_description,
 )
 from apps.tasks.tasks import TASK_CHIPS_CAP, get_user_chips, widen_for_assigned
+from config.helpers import sort_is_desc
 from utils.toasts import toast_warning
 
 TASKS_TRIGGER = "tasksListChanged"
@@ -198,6 +200,7 @@ def get_matter_tasks_data(request, matter_id):
     current_order = (
         filter_data.get("order_by", "date_due") if filter_data else "date_due"
     )
+    sort_desc = sort_is_desc(current_order)
     current_order = current_order.lstrip("-")
 
     # Selection state
@@ -258,6 +261,7 @@ def get_matter_tasks_data(request, matter_id):
             ]
         ),
         "current_order": current_order,
+        "sort_desc": sort_desc,
         "selected_tasks": selected_tasks,
         "all_selected": all_selected,
         "new_task_ids": new_task_ids,
@@ -627,6 +631,19 @@ def tasks_set_status(request, id, task_id, status):
     task.status = status
     task.save()
     return HttpResponse(status=204, headers={"HX-Trigger": "tasksListChanged"})
+
+
+@login_required
+@matter_access_required
+@require_POST
+def tasks_description(request, id, task_id):
+    """Save a description edited in place in the matter's list; the list
+    reloads either way, so a refused edit shows the description as it was."""
+    matter = get_object_or_404(Matter, pk=id)
+    task = get_object_or_404(Task, pk=task_id, matter=matter)
+    refusal = set_task_description(task, request.POST.get("description"))
+    response = HttpResponse(status=204, headers={"HX-Trigger": "tasksListChanged"})
+    return toast_warning(response, refusal) if refusal else response
 
 
 @login_required

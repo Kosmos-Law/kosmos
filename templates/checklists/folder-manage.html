@@ -1,0 +1,69 @@
+{% comment %}
+  Manage folders, from the checklist folder menu: the Contacts page's
+  Folders dialog, for the checklist folders. A New folder field at the top,
+  then every folder with its number of checklists, in two columns, a
+  subfolder under its path; the Inbox last. A folder opens its dialog to
+  rename, move (its parent) or delete it, which comes back here; each
+  change re-renders the page's toolbar and table (checklistsChanged).
+{% endcomment %}
+<div class="modal-dialog modal-lg">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h1 class="modal-title">Folders</h1>
+      <div>
+        <button type="button" @click="$dispatch('close-modal')">
+          <i class="icon-x"></i>
+        </button>
+      </div>
+    </div>
+    <div class="modal-body folders-manage">
+      <form class="folders-add"
+            hx-post="{% url 'checklists:folder-add' %}"
+            hx-target="#htmx-modal-container"
+            hx-swap="innerHTML">
+        {% csrf_token %}
+        <input type="text"
+               id="folders-add-name"
+               name="name"
+               class="form-control"
+               placeholder="New folder"
+               aria-label="New folder"
+               value="{{ form.name.value|default:'' }}"
+               autocomplete="off"
+               maxlength="{{ form.fields.name.max_length|default:'' }}"
+               {% if form.errors %}autofocus aria-invalid="true"{% endif %} />
+        <button type="submit" class="btn btn-success">
+          <i class="icon-plus"></i> Add
+        </button>
+      </form>
+      {% if form.name.errors %}<div class="text-danger folders-add-error">{{ form.name.errors|join:" " }}</div>{% endif %}
+      <ul class="folders-grid">
+        {% for node in folders %}
+          <li>
+            <button type="button"
+                    class="folders-item"
+                    title="Rename, move or delete {{ node.path }}"
+                    hx-get="{% url 'checklists:folder-edit' folder_id=node.folder.id %}"
+                    hx-target="#htmx-modal-container">
+              <span class="folders-item-name"><i class="icon-folder" aria-hidden="true"></i>{{ node.path }}</span>
+              <span class="folders-item-count">{{ node.folder.template_count }}</span>
+            </button>
+          </li>
+        {% empty %}
+          <li class="folders-empty">No folders yet.</li>
+        {% endfor %}
+        <li>
+          <span class="folders-item folders-item-unsorted">
+            <span class="folders-item-name"><i class="icon-inbox" aria-hidden="true"></i>Inbox</span>
+            <span class="folders-item-count">{{ inbox_count }}</span>
+          </span>
+        </li>
+      </ul>
+    </div>
+    <div class="modal-footer">
+      <button type="button"
+              class="btn btn-secondary"
+              @click="$dispatch('close-modal')">Done</button>
+    </div>
+  </div>
+</div>

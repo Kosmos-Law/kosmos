@@ -8,9 +8,14 @@
 
 .filter input[type="date"] {
   box-sizing: border-box;
-  margin-left: 0.25rem;
   max-width: 100%;
   width: 8.5rem;
+}
+
+/* A date range is "from - to": the space after the dash, to match the
+   one before it. The first field keeps the column's left edge. */
+.filter input[type="date"] ~ input[type="date"] {
+  margin-left: 0.25rem;
 }
 
 form .errorlist {
@@ -37,6 +42,43 @@ textarea {
   line-height: 1.5;
   outline: none;
   padding: 0.5rem 0.75rem;
+}
+
+/* A select draws the app's chevron, not the system's: two strokes in
+   the muted ink, so it follows the theme like the menus' chevrons do.
+   Not a list (multiple, or several rows shown) and not the date
+   picker's month menu, which flatpickr draws itself. The open list's
+   options sit on the field's own ground in its ink. */
+select:not([multiple], [size], .flatpickr-monthDropdown-months) {
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  background-image:
+    linear-gradient(
+      45deg,
+      transparent calc(50% - 0.75px),
+      var(--color-muted) calc(50% - 0.75px),
+      var(--color-muted) calc(50% + 0.75px),
+      transparent calc(50% + 0.75px)
+    ),
+    linear-gradient(
+      135deg,
+      transparent calc(50% - 0.75px),
+      var(--color-muted) calc(50% - 0.75px),
+      var(--color-muted) calc(50% + 0.75px),
+      transparent calc(50% + 0.75px)
+    );
+  background-position:
+    right calc(0.75rem + 5px) center,
+    right 0.75rem center;
+  background-repeat: no-repeat;
+  background-size: 5px 5px;
+  padding-right: 2.25rem;
+}
+
+select option {
+  background-color: var(--input-background);
+  color: var(--color-primary);
 }
 
 button {
@@ -191,6 +233,18 @@ textarea:focus {
   border-color: var(--field-focus);
   box-shadow: inset 0 0 0 1px var(--field-focus);
   outline: none;
+}
+
+/* A textarea marked data-autogrow grows with its text, so a long entry
+   is read whole: never shorter than three lines, never taller than most
+   of the screen (it scrolls past that). Browsers without field-sizing
+   get the height from js/main.js. A cell edited in place (tables.css
+   .cell-edit) sizes itself. */
+textarea[data-autogrow]:not(.cell-edit) {
+  field-sizing: content;
+  max-height: 60vh;
+  min-height: calc(3lh + 1rem + 2px);
+  resize: vertical;
 }
 
 

@@ -1,0 +1,63 @@
+{% load phone_numbers %}
+{% comment %}
+  A page of the table's rows. A row opens its contact into the panel (the name is
+  the row's primary: a link to the contact's address that loads only the
+  panel; hx-sync drops a panel still loading when the next is asked for,
+  as the arrow keys do); the panel edits it. Phone and email carry a copy
+  ghost at the cell's right. The company follows the name,
+  muted, and a client carries its list's badge (not when the table is on
+  a client list).
+{% endcomment %}
+{% for item in contacts %}
+  <tr id="contact-{{ item.id }}">
+    <td class="name card-title">
+      <a class="row-primary"
+         href="{% url 'contacts:select' item.id %}"
+         hx-get="{% url 'contacts:panel' item.id %}"
+         hx-target="#contact-panel"
+         hx-swap="innerHTML"
+         hx-push-url="{% url 'contacts:select' item.id %}"
+         hx-sync="#contact-panel:replace">{{ item.name }}</a>
+      {% if item.company and item.company != item.name %}<span class="contact-company">{{ item.company }}</span>{% endif %}
+      {# Not while the table is on a client list: every row would say it #}
+      {% if item.list_status != 'Nonclient' and not clients %}
+        <span class="app-badge app-badge-sm contact-badge client-badge {% if item.list_status == 'Current' %}badge-purple{% elif item.list_status == 'Pending' %}badge-yellow{% else %}badge-gray{% endif %}">{{ item.list_status }} client</span>
+      {% endif %}
+    </td>
+    {% firstof item.phone1 item.phone2 item.phone3 as phone %}
+    <td class="phone">
+      {% if phone %}
+        {{ phone|phone_number }}
+        <button type="button"
+                class="row-act copy-btn contact-copy"
+                data-copy="{{ phone|phone_number }}"
+                title="Copy"
+                aria-label="Copy {{ phone|phone_number }}">
+          <i class="icon-copy"></i>
+        </button>
+      {% endif %}
+    </td>
+    <td class="email">
+      {% if item.email %}
+        <a href="mailto:{{ item.email }}">{{ item.email }}</a>
+        <button type="button"
+                class="row-act copy-btn contact-copy"
+                data-copy="{{ item.email }}"
+                title="Copy"
+                aria-label="Copy {{ item.email }}">
+          <i class="icon-copy"></i>
+        </button>
+      {% endif %}
+    </td>
+  </tr>
+{% empty %}
+  <tr>
+    <td colspan="3" class="empty-message">
+      {% if query %}
+        No contacts match &ldquo;{{ query }}&rdquo;.
+      {% else %}
+        No contacts here.
+      {% endif %}
+    </td>
+  </tr>
+{% endfor %}

@@ -1,6 +1,6 @@
 import pytest
 from django.urls import reverse
-from pytest_django.asserts import assertTemplateUsed
+from pytest_django.asserts import assertTemplateNotUsed, assertTemplateUsed
 
 from apps.contacts.models import Contact
 from apps.matters.models import Relationship, Role
@@ -9,41 +9,44 @@ pytestmark = pytest.mark.django_db
 
 
 def test_index(client, folder, contact):
-    response = client.get("/contacts/")
-    assert response.status_code == 200
-
     response = client.get(reverse("contacts:index"))
+
     assert response.status_code == 200
-
-    # no selected folder
-    response = client.get(reverse("contacts:index"))
-    assertTemplateUsed(response, "contacts/content.html")
-    assert not response.context["contacts"]
-
-    # select redirects to details page
-    response = client.get(reverse("contacts:select", args=[contact.id]))
-    assert response.status_code == 302
+    assertTemplateUsed(response, "contacts/list.html")
+    # Every contact, and the first open beside them
+    assert contact in response.context["contacts"]
+    assert response.context["contact"] == contact
 
 
-def test_select(client, folder, contact):
-    # select now redirects to details page
+def test_select_opens_the_contact(client, folder, contact):
     response = client.get(f"/contacts/{contact.id}")
+
+    assert response.status_code == 200
+    assertTemplateUsed(response, "contacts/panel.html")
+    assert response.context["contact"] == contact
+
+
+def test_the_panel_alone(client, contact):
+    response = client.get(reverse("contacts:panel", args=[contact.id]))
+
+    assert response.status_code == 200
+    assertTemplateUsed(response, "contacts/panel.html")
+    assertTemplateNotUsed(response, "contacts/list.html")
+
+
+@pytest.mark.parametrize("tab", ["details", "matters", "trust", "intake", "related"])
+def test_the_old_tabs_go_to_the_contact(client, contact, tab):
+    response = client.get(f"/contacts/{contact.id}/{tab}")
+
     assert response.status_code == 302
+    assert response["Location"] == reverse("contacts:select", args=[contact.id])
 
 
 def test_add_get(client, folder, contact):
-    # test without a selected folder
     response = client.get("/contacts/add")
+
     assert response.status_code == 200
     assertTemplateUsed(response, "contacts/form.html")
-
-    # select redirects to details page
-    response = client.get(reverse("contacts:select", args=[contact.id]))
-    assert response.status_code == 302
-
-    # add form still works
-    response = client.get("/contacts/add")
-    assert response.status_code == 200
 
 
 def test_add_post(client, folder, contact_data):
@@ -92,12 +95,6 @@ def test_assign_post(client, contact, matter, group, role):
     assert response.status_code == 302
 
 
-def test_remove_get(client, contact):
-    response = client.get(f"/contacts/{contact.id}/remove")
-    assert response.status_code == 200
-    assertTemplateUsed(response, "contacts/remove.html")
-
-
 def test_remove_post(client, contact, matter, group, role):
     data = {"matter_id": matter.id, "group_id": group.id, "role_id": role.id}
     client.post(f"/contacts/{contact.id}/assign/store", data)
@@ -119,14 +116,12 @@ def test_add_intake(client, intake, contact, folder):
 
 
 # -----------------------------------------------------
-# matters tab - one row per matter
+# matters on the panel - one row per part
 # -----------------------------------------------------
-def test_matters_tab_lists_a_matter_once_per_contact(
-    client, contact, matter, group, role
-):
-    """A client carries a Client-role relationship to their own matter (the
-    mirror Matter.save() writes), and may hold a second role besides. The tab
-    shows matters, not roles, so each matter appears exactly once."""
+def test_the_panel_lists_each_part_once(client, contact, matter, group, role):
+    """A client carries a Client-role row on its own matter (the mirror
+    Matter.save() writes), and may hold another role besides. The panel
+    shows each part once: a second Client row would read as a duplicate."""
     matter.client = contact
     matter.save()
     Relationship.objects.create(matter=matter, contact=contact, group=group, role=role)
@@ -135,25 +130,31 @@ def test_matters_tab_lists_a_matter_once_per_contact(
         matter=matter, contact=contact, group=group, role=second_role
     )
 
-    response = client.get(reverse("contacts:detail-matters", args=[contact.id]))
+    response = client.get(reverse("contacts:select", args=[contact.id]))
 
-    assert response.status_code == 200
-    assert [r.matter for r in response.context["relationships"]] == [matter]
-    assert [r.matter for r in response.context["open_matters"]] == [matter]
+    rows = response.context["matter_rows"]
+    assert [(row.matter, row.role.name) for row in rows] == [
+        (matter, "Client"),
+        (matter, "Guardian"),
+    ]
+    # The client's own row is the matter's to change, not the panel's
+    assert [row.removable for row in rows] == [False, True]
 
 
-def test_matters_tab_shows_client_matter_without_a_relationship_row(
+def test_the_panel_shows_a_client_matter_without_a_relationship_row(
     client, contact, matter
 ):
     """Matter.client is canonical: a matter whose client mirror never landed
-    still belongs on the tab."""
+    still belongs on the panel."""
     matter.client = contact
     matter.save()
     Relationship.objects.filter(matter=matter, contact=contact).delete()
 
-    response = client.get(reverse("contacts:detail-matters", args=[contact.id]))
+    response = client.get(reverse("contacts:select", args=[contact.id]))
 
-    assert [r.matter for r in response.context["relationships"]] == [matter]
+    rows = response.context["matter_rows"]
+    assert [row.matter for row in rows] == [matter]
+    assert not rows[0].removable
 
 
 # -----------------------------------------------------
@@ -172,3 +173,18 @@ def test_edit_nonexistent(client):
 def test_delete_nonexistent(client):
     response = client.delete("/contacts/99999/delete")
     assert response.status_code == 404
+
+
+def test_the_address_is_one_block_to_copy(client, contact):
+    """Name, company and address as plain lines in one element, so a
+    selection of it pastes as a mailing block."""
+    contact.company = "Vance Holdings"
+    contact.address = "1 Main St\nAtlanta, GA 30303"
+    contact.save()
+
+    body = client.get(f"/contacts/{contact.id}").content.decode()
+
+    block = body.split('<div class="contact-address-block">', 1)[1].split("</div>", 1)[
+        0
+    ]
+    assert block == f"{contact.name}\nVance Holdings\n1 Main St\nAtlanta, GA 30303"

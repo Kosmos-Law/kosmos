@@ -46,9 +46,11 @@
   color: var(--color-muted);
 }
 
-/* The theme list, with Kosmic's sky animation switch to its right. The
-   switch shows only while Kosmic is the theme (picking it reveals the
-   switch at once). */
+/* The theme list, and to its right a column of the theme's own choices:
+   Light or dark (Genmaicha, Cosmic and Prism), and under it Sky, only
+   under Cosmic (the night sky on its dark side, the dawn on its light),
+   and Aurora, only while the night sky is up and moving.
+   Each shows the moment the setting that offers it is picked. Their labels share a width, so the selects line up. */
 .theme-settings {
   display: flex;
   flex-wrap: wrap;
@@ -56,20 +58,34 @@
   gap: 0 3rem;
 }
 
-.sky-motion-option,
-.gradient-option,
-.genmaicha-option {
+.theme-side-options {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: auto auto;
+  margin: 0 0 2rem 1rem;
+}
+
+.sky-option,
+.scheme-option,
+.aurora-option {
   display: none;
 }
 
-[data-theme="kosmic"] .sky-motion-option,
-[data-theme="light"] .gradient-option,
-[data-theme="paper"] .gradient-option,
-[data-look="genmaicha"] .genmaicha-option {
-  display: flex;
+[data-theme-setting="cosmic"] .sky-option,
+[data-theme="kosmic"][data-sky-motion="on"] .aurora-option,
+:is([data-theme-setting="genmaicha"], [data-theme-setting="cosmic"], [data-theme-setting="prism"]) .scheme-option {
   align-items: center;
+  display: grid;
   gap: 0.75rem;
-  margin: 0 0 2rem 1rem;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+}
+
+/* Phones and tablets have no aurora (kosmic.css), so nothing to switch */
+@media (pointer: coarse) {
+  [data-theme="kosmic"][data-sky-motion="on"] .aurora-option {
+    display: none;
+  }
 }
 
 /* ==========================================================================
@@ -123,6 +139,14 @@ Firm Form
 .firm-form .help-text {
   font-size: 1rem;
   max-width: 23.5rem;
+}
+
+/* The invoice's printed words (Settings > Billing) are paragraphs: wider
+   and taller than an address field, their captions as wide */
+.firm-form #id_payment_terms,
+.firm-form #id_invoice_trust_note,
+.firm-form div:has(> :is(#id_payment_terms, #id_invoice_trust_note)) > .help-text {
+  max-width: 32rem;
 }
 
 /* Separate the standalone logo block from the details form below it. */
@@ -446,8 +470,9 @@ Event notifications and push (templates/settings/notifications/push.html)
   min-width: 16rem;
 }
 
+/* Room for "Admin" and the role control's chevron */
 .users-table .role {
-  width: 6rem;
+  width: 7.5rem;
 }
 
 .users-table .initials {
@@ -564,23 +589,35 @@ Event notifications and push (templates/settings/notifications/push.html)
   cursor: grabbing;
 }
 
-/* Section-heading convention for settings subpages:
-   <h2 class="settings-section"> + <hr />. The heading owns the space above
-   it, so a new section never leans on the previous block's bottom margin
-   (the old Appearance-page pattern). Sibling margins collapse, so blocks
-   that still carry a bottom margin (e.g. .theme-options) don't double the
-   gap; the first section starts flush. */
-h2.settings-section {
-  margin-top: 2rem;
+/* Settings sections are cards, as text and forms are on a lighter ground
+   everywhere else: each major heading on a tab is a card of its own,
+   <section class="card settings-card"> with a plain <h2> at its head, and
+   a tab with one form is one untitled card. The card's border is the
+   section's rule. Inside, the text runs to the card's padding, not
+   indented again, and the last thing in a card adds no space below it. */
+.settings-card > h2 {
+  margin: 0 0 1rem;
 }
 
-/* Only the first section on the page starts flush: a section wrapped in
-   its own div (the security panels, the profile icon) is still a first
-   child of that div, and needs the gap */
-.settings-body > h2.settings-section:first-child,
-.settings-body > .settings > h2.settings-section:first-child,
-.settings-body > :first-child > h2.settings-section:first-child {
-  margin-top: 0;
+/* A card is as wide as its content needs, not the window: a form's labels
+   and fields, a few paragraphs at a reading width. A tab of longer
+   instructions, code and tables (Integrations, Claude) is wider. Every
+   card on a tab is the same width, so their edges line up. */
+.settings-card {
+  max-width: 50rem;
+}
+
+.settings-body:has(.settings-cards-wide) .settings-card {
+  max-width: 64rem;
+}
+
+.settings-card .detail-text {
+  padding: 0;
+}
+
+.settings-card > :last-child,
+.settings-card > :last-child > :last-child {
+  margin-bottom: 0;
 }
 
 /* A field's help text on a settings page reads as text, not a footnote */
@@ -701,10 +738,6 @@ Security: the authenticator app
 Profile: the icon that stands for the user in the sidebar
 ========================================================================== */
 
-.profile-icon {
-  margin-top: 2rem;
-}
-
 .icon-picker {
   display: grid;
   gap: 0.5rem;
@@ -732,4 +765,12 @@ Profile: the icon that stands for the user in the sidebar
   background: var(--selected-background);
   border-color: var(--selected-border);
   color: var(--selected-color);
+}
+
+/* A protected (system) row in a settings table: its name, with a lock
+   for why it has no editor and no menu */
+.settings-table .protected-icon {
+  color: var(--color-muted-more);
+  margin-left: 0.25rem;
+  vertical-align: middle;
 }

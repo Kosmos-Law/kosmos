@@ -23,40 +23,86 @@
         </button>
       </div>
     {% else %}
-      <h2>
-        {% if all_folders_selected %}
-          All Folders
-        {% elif selected_checklist_folder %}
-          {{ selected_checklist_folder.name }}
-        {% else %}
-          Inbox
-        {% endif %}
-      </h2>
+      {% comment %}
+        The Contacts page's toolbar: add, then the folder menu (a folder's
+        checklists, and Manage folders at its foot), then the search; the
+        count stands at the toolbar's right.
+      {% endcomment %}
+      <div class="filter-tools">
+        <button type="button"
+                title="Add a checklist"
+                aria-label="Add a checklist"
+                hx-get="{% url 'checklists:add-checklist-template' %}"
+                hx-target="#htmx-modal-container">
+          <i class="icon-plus"></i>
+        </button>
+        <div class="dropdown contacts-menu" x-data="dropdown()">
+          <button type="button"
+                  id="checklists-folder-filter"
+                  class="{% if selected_checklist_folder or all_folders_selected %}toggle-active{% endif %}"
+                  x-ref="button"
+                  @click="toggle()"
+                  :aria-expanded="open">
+            <i class="icon-folder with-text"></i>
+            {% if all_folders_selected %}
+              All folders
+            {% elif selected_checklist_folder %}
+              {{ selected_checklist_folder.name }}
+            {% else %}
+              Inbox
+            {% endif %}
+            <i class="icon-chevron-down contacts-menu-chevron"></i>
+          </button>
+          <ul class="dropdown-menu contacts-folder-menu checklists-folder-menu"
+              x-ref="menu"
+              x-show="open">
+            <li>
+              <a class="dropdown-item{% if all_folders_selected %} active{% endif %}"
+                 href="{% url 'checklists:folder-all' %}">All folders <span class="contacts-menu-count">{{ all_count }}</span></a>
+            </li>
+            {% for node in checklist_folder_tree %}
+              <li>
+                <a class="dropdown-item folder-depth-{{ node.level }}{% if selected_checklist_folder.id == node.folder.id %} active{% endif %}"
+                   href="{% url 'checklists:folder-select' folder_id=node.folder.id %}">{{ node.folder.name }} <span class="contacts-menu-count">{{ node.folder.template_count }}</span></a>
+              </li>
+            {% endfor %}
+            <li>
+              <a class="dropdown-item{% if not selected_checklist_folder and not all_folders_selected %} active{% endif %}"
+                 href="{% url 'checklists:folder-unsorted' %}">Inbox <span class="contacts-menu-count">{{ inbox_count }}</span></a>
+            </li>
+            {# Pinned to the menu's foot while the folders scroll above it #}
+            <li class="contacts-menu-divider contacts-menu-foot">
+              <button type="button"
+                      class="dropdown-item"
+                      hx-get="{% url 'checklists:folders-manage' %}"
+                      hx-target="#htmx-modal-container">
+                <i class="icon-settings-2"></i> Manage folders&hellip;
+              </button>
+            </li>
+          </ul>
+        </div>
+        <div class="contacts-search-box">
+          <input type="search"
+                 id="checklists-keyword-input"
+                 name="keyword"
+                 class="toolbar-search checklists-search"
+                 placeholder="Search checklists"
+                 aria-label="Search checklists"
+                 value="{{ keyword }}"
+                 autocomplete="off"
+                 hx-get="{% url 'checklists:filter-keyword' %}"
+                 hx-target="#checklists-table"
+                 hx-trigger="input changed delay:250ms, search"
+                 hx-include="this">
+        </div>
+      </div>
     {% endif %}
   </div>
-  {% if not selected_checklists %}
-    <div class="toolbar-center">
-      <input type="text"
-             id="checklists-keyword-input"
-             name="keyword"
-             placeholder="Keyword Search"
-             value="{{ keyword }}"
-             class="filter-input keyword-input {% if keyword %}toggle-active{% endif %}"
-             hx-get="{% url 'checklists:filter-keyword' %}"
-             hx-target="#checklists-table"
-             hx-trigger="keyup changed delay:500ms"
-             hx-include="this"
-             oninput="this.classList.toggle('toggle-active', this.value.trim() !== '')">
-    </div>
-    <div class="toolbar-right">
-      <button type="button"
-              class="btn-icon"
-              hx-get="{% url 'checklists:add-checklist-template' %}"
-              hx-target="#htmx-modal-container"
-              hx-trigger="click">
-        <i class="icon-plus"></i>
-      </button>
-    </div>
-  {% endif %}
+  {# The Intakes list's count; a search keeps it to the table (table.html) #}
+  <div class="toolbar-right">
+    <span id="checklists-count"
+          class="app-badge app-badge-lg"
+          aria-live="polite">Count: {{ templates|length }}</span>
+  </div>
 </div>
 <div id="checklists-table">{% include "checklists/table.html" %}</div>

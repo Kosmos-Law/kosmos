@@ -25,8 +25,9 @@ def _toast(response):
 # practice area
 # -----------------------------------------------------
 def _practice_area_button(body):
+    """The practice area's control's label."""
     cell = body.split('id="intake-practice-area-dropdown-', 1)[1]
-    return cell.split(':aria-expanded="open">', 1)[1].split("</button>", 1)[0]
+    return cell.split('class="cell-control-label">', 1)[1].split("</span>", 1)[0]
 
 
 def test_an_intake_with_no_practice_area_shows_a_dash(client, intake):

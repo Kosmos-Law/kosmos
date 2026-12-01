@@ -1,23 +1,4 @@
 /* ==========================================================================
- Checklist Icon (task list)
-========================================================================== */
-
-.task-checklist-btn {
-  opacity: 0;
-  transition: opacity 0.2s;
-}
-
-.task-checklist-btn.has-checklist {
-  opacity: 1;
-}
-
-.tasks-table td.description:hover .task-checklist-btn {
-  opacity: 1;
-}
-
-
-
-/* ==========================================================================
  Checklist (modal)
 ========================================================================== */
 
@@ -257,38 +238,6 @@
   top: 2px;
 }
 
-/* ==========================================================================
- Checklists Layout
-========================================================================== */
-
-.checklists-layout .card {
-  border: 1px solid var(--border-medium);
-  box-shadow: none;
-}
-
-.checklists-layout {
-  display: flex;
-  flex-direction: column-reverse;
-  gap: 1rem;
-}
-
-@media (width >= 768px) {
-  .checklists-layout {
-    flex-direction: row;
-    gap: 1.5rem;
-  }
-
-  .checklists-layout > .checklists-sidebar {
-    flex: 0 0 calc(25% - 0.75rem);
-    max-width: calc(25% - 0.75rem);
-  }
-
-  .checklists-layout > .checklists-content {
-    flex: 1;
-    min-width: 0;
-  }
-}
-
 /* Checklists table */
 .checklists-list {
   min-width: 40rem;
@@ -307,21 +256,22 @@
   white-space: normal;
 }
 
+/* The name takes what the others leave; they share the rest evenly */
 .checklists-list .items-count {
   text-align: center;
-  width: 4rem;
+  width: 11%;
 }
 
 .checklists-list .user {
-  width: 7rem;
+  width: 15%;
 }
 
 .checklists-list .created {
-  width: 8rem;
+  width: 14%;
 }
 
 .checklists-list .updated {
-  width: 8rem;
+  width: 14%;
 }
 
 .checklists-list td {
@@ -360,20 +310,63 @@
   overflow-y: visible;
 }
 
-/* Checklist folder depth indentation */
-#checklist-folders .folder-depth-1 { padding-left: 1.125rem; }
-#checklist-folders .folder-depth-2 { padding-left: 2rem; }
-#checklist-folders .folder-depth-3 { padding-left: 2.875rem; }
+/* ==========================================================================
+ Toolbar: the Contacts page's (contacts.css draws the folder menu, the
+ search box and the Folders dialog, folders-*): add, the folder menu and
+ the search, and the count at the right
+========================================================================== */
 
-/* Fix dropdown overflow in checklist folders */
-#checklist-folders .list-group {
-  overflow: visible;
+@media (width > 768px) {
+  .checklists-toolbar :is(.toolbar-left, .filter-tools) {
+    flex: 1 1 auto;
+    flex-wrap: nowrap;
+    min-width: 0;
+  }
+
+  .checklists-toolbar .filter-tools > .dropdown {
+    flex: none;
+  }
+
+  .checklists-toolbar .filter-tools > .dropdown > button {
+    white-space: nowrap;
+  }
+
+  /* A sensible width, not the rest of the row */
+  .checklists-toolbar .contacts-search-box {
+    flex: 0 1 26rem;
+    min-width: 12rem;
+  }
+
+  /* Wide enough that a folder's name rarely changes its width */
+  .checklists-toolbar #checklists-folder-filter {
+    align-items: center;
+    display: inline-flex;
+    min-width: 16rem;
+  }
+
+  /* The chevron keeps to the button's far end */
+  .checklists-toolbar #checklists-folder-filter .contacts-menu-chevron {
+    margin-left: auto;
+    padding-left: 0.5rem;
+  }
 }
 
-#checklist-folders .list-group-item {
-  padding-left: 0.125rem;
+@media (width <= 768px) {
+  .checklists-toolbar .contacts-search-box {
+    flex: 1 1 100%;
+  }
 }
 
-#checklist-folders .list-group-item.empty-message {
-  padding-left: 2rem;
+.checklists-toolbar .checklists-search {
+  width: 100%;
 }
+
+/* The folder menu: as wide as its button, a subfolder a step in under
+   its parent */
+.checklists-folder-menu {
+  min-width: 100%;
+}
+
+.checklists-folder-menu .folder-depth-1 { padding-left: 2rem; }
+.checklists-folder-menu .folder-depth-2 { padding-left: 3rem; }
+.checklists-folder-menu .folder-depth-3 { padding-left: 4rem; }

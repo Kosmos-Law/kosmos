@@ -42,6 +42,47 @@ document.addEventListener('alpine:init', () => {
     },
   }));
 
+  /**
+   * Dropdown Select: one choice from a dropdown, in place of a select
+   * (templates/components/dropdown-select.html). A pick goes into the
+   * hidden field and fires its change, as a select's would, so forms and
+   * handlers listening for one hear it; the button reads the choice and
+   * the menu marks it. An input event on the field (a script setting its
+   * value) brings the button and menu up to date without a change.
+   */
+  Alpine.data('dropdownSelect', () => ({
+    label: '',
+    root: null,
+
+    init() {
+      this.root = this.$el;
+      this.sync();
+    },
+
+    field() {
+      return this.root.querySelector('input[type="hidden"]');
+    },
+
+    sync() {
+      const value = this.field().value;
+      let chosen = null;
+      this.root.querySelectorAll('.dropdown-item[data-value]').forEach((item) => {
+        const on = item.dataset.value === value;
+        item.classList.toggle('active', on);
+        if (on) chosen = item;
+      });
+      if (chosen) this.label = chosen.dataset.label;
+    },
+
+    pick(item) {
+      const field = this.field();
+      if (field.value === item.dataset.value) return;
+      field.value = item.dataset.value;
+      this.sync();
+      field.dispatchEvent(new Event('change', { bubbles: true }));
+    },
+  }));
+
   Alpine.data('dropdown', () => ({
     open: false,
 

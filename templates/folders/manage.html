@@ -1,0 +1,70 @@
+{% comment %}
+  Manage folders, from the Contacts page's folder menu: a New folder field
+  at the top, then every folder with its number of contacts, in two
+  columns. A folder opens its dialog to rename or delete it. Each change
+  comes back here and re-renders the page's toolbar and table
+  (foldersChanged).
+{% endcomment %}
+<div class="modal-dialog modal-lg">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h1 class="modal-title">Folders</h1>
+      <div>
+        <button type="button" @click="$dispatch('close-modal')">
+          <i class="icon-x"></i>
+        </button>
+      </div>
+    </div>
+    <div class="modal-body folders-manage">
+      <form class="folders-add"
+            hx-post="{% url 'folders:add' %}"
+            hx-target="#htmx-modal-container"
+            hx-swap="innerHTML">
+        {% csrf_token %}
+        <input type="text"
+               id="folders-add-name"
+               name="name"
+               class="form-control"
+               placeholder="New folder"
+               aria-label="New folder"
+               value="{{ add_form.name.value|default:'' }}"
+               autocomplete="off"
+               maxlength="{{ add_form.fields.name.max_length|default:'' }}"
+               {% if add_form.errors %}autofocus aria-invalid="true"{% endif %} />
+        <button type="submit" class="btn btn-success">
+          <i class="icon-plus"></i> Add
+        </button>
+      </form>
+      {% if add_form.name.errors %}
+        <div class="text-danger folders-add-error">{{ add_form.name.errors|join:" " }}</div>
+      {% endif %}
+      <ul class="folders-grid">
+        {% for folder in folders %}
+          <li>
+            <button type="button"
+                    class="folders-item"
+                    title="Rename or delete {{ folder.name }}"
+                    hx-get="{% url 'folders:edit' folder_id=folder.id %}"
+                    hx-target="#htmx-modal-container">
+              <span class="folders-item-name"><i class="icon-folder" aria-hidden="true"></i>{{ folder.name }}</span>
+              <span class="folders-item-count">{{ folder.count }}</span>
+            </button>
+          </li>
+        {% empty %}
+          <li class="folders-empty">No folders yet.</li>
+        {% endfor %}
+        <li>
+          <span class="folders-item folders-item-unsorted">
+            <span class="folders-item-name"><i class="icon-folder-open" aria-hidden="true"></i>Unsorted</span>
+            <span class="folders-item-count">{{ unsorted_count }}</span>
+          </span>
+        </li>
+      </ul>
+    </div>
+    <div class="modal-footer">
+      <button type="button"
+              class="btn btn-secondary"
+              @click="$dispatch('close-modal')">Done</button>
+    </div>
+  </div>
+</div>

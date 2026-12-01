@@ -100,6 +100,30 @@
   color: inherit;
 }
 
+/* A menu item that does something is a button (the row menus,
+   tables.css .row-menu), drawn as the links beside it */
+.dropdown-menu li > button.dropdown-item {
+  background: none;
+  border: 0;
+  border-radius: 0;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+  width: 100%;
+}
+
+.dropdown-menu li > button.dropdown-item:hover {
+  background: var(--background-control);
+}
+
+/* The chosen one (a dropdown select's current choice) keeps the menus'
+   chosen wash, which the reset above would otherwise clear */
+.dropdown-menu li > button.dropdown-item.active {
+  background: var(--selected-background);
+  color: var(--selected-color);
+}
+
 .table-select {
   background: inherit;
   border: solid 1px var(--border-medium);
@@ -130,7 +154,7 @@
 }
 
 /* Dark mode — alert state as a yellow outline + icon, not a yellow fill. */
-:is([data-theme="dark"], [data-theme="cosmic"], [data-theme="kosmic"], [data-theme="everforest"]) .toolbar .btn-icon.toggle-alert {
+:is([data-theme="dark"], [data-theme="cosmic"], [data-theme="kosmic"]) .toolbar .btn-icon.toggle-alert {
   background: transparent;
   box-shadow: inset 0 0 0 1px var(--yellow-400);
   color: var(--yellow-400);
@@ -174,24 +198,6 @@
 
 i.icon-plus {
   vertical-align: middle;
-}
-
-/* Basic — active controls take the house emphasis pair: azure wash
-   fill inside a rail-azure border, slate text (tokens in colors.css).
-   Borderless dropdown menu rows carry the wash alone, like selected
-   table rows. */
-[data-theme="basic"] .toggle-active,
-[data-theme="basic"] .toolbar button.toggle-active,
-[data-theme="basic"] .toolbar a.toggle-active {
-  background: var(--control-active-bg);
-  border-color: var(--control-active-line);
-  color: var(--control-active-color);
-}
-
-[data-theme="basic"] .dropdown-item.active,
-[data-theme="basic"] .dropdown-menu li.active > a {
-  background: var(--control-active-bg);
-  color: var(--control-active-color);
 }
 
 /* ==========================================================================

@@ -1,12 +1,16 @@
 {% if document.date %}
-  <a href="#"
-     hx-get="{% url 'case:document-date' document.id %}"
-     hx-target="closest td">{{ document.date|date:'Y-m-d' }}</a>
+  <button type="button"
+          class="cell-control"
+          title="Change the date"
+          hx-get="{% url 'case:document-date' document.id %}"
+          hx-target="closest td">{{ document.date|date:'Y-m-d' }}</button>
 {% else %}
-  <a href="#"
-     class="btn-ghost"
-     hx-get="{% url 'case:document-date' document.id %}"
-     hx-target="closest td">
+  <button type="button"
+          class="btn-ghost"
+          title="Add a date"
+          aria-label="Add a date"
+          hx-get="{% url 'case:document-date' document.id %}"
+          hx-target="closest td">
     <i class="icon-calendar-plus"></i>
-  </a>
+  </button>
 {% endif %}

@@ -1,23 +1,23 @@
 from django.urls import path
 
-# Import subfolder views
-from apps.contacts.details import views as details
-from apps.contacts.intake import views as intake
-from apps.contacts.matters import views as matters
 from apps.contacts.relationships import views as relationships
-from apps.contacts.trust import views as trust
-from apps.contacts.views import (  # go_to_contact,
+from apps.contacts.views import (
     add,
     add_intake,
     assign,
     assign_store,
     delete,
+    detail_tab,
     edit,
+    filter_list,
     index,
-    remove,
+    list_region,
+    panel,
     remove_store,
+    results,
     select,
     toggle_google_sync,
+    vcard,
 )
 
 app_name = "contacts"
@@ -25,12 +25,16 @@ app_name = "contacts"
 urlpatterns = [
     path("contacts/", index, name="index"),
     path("contacts/<int:contact_id>", select, name="select"),
+    path("contacts/<int:contact_id>/panel", panel, name="panel"),
+    path("contacts/list", list_region, name="list"),
+    path("contacts/results", results, name="results"),
+    path("contacts/<int:contact_id>/vcard", vcard, name="vcard"),
+    path("contacts/filter", filter_list, name="filter"),
     path("contacts/add", add, name="add"),
     path("contacts/<int:id>/edit", edit, name="edit"),
     path("contacts/<int:id>/delete", delete, name="delete"),
     path("contacts/<int:id>/assign", assign, name="assign"),
     path("contacts/<int:id>/assign/store", assign_store, name="assign-store"),
-    path("contacts/<int:id>/remove", remove, name="remove"),
     path("contacts/remove/store", remove_store, name="remove-store"),
     path("contacts/<int:id>/add_intake", add_intake, name="add-intake"),
     path(
@@ -38,13 +42,13 @@ urlpatterns = [
         toggle_google_sync,
         name="toggle-google-sync",
     ),
-    path("contacts/<int:contact_id>/details", details.index, name="detail-details"),
-    path("contacts/<int:contact_id>/matters", matters.index, name="detail-matters"),
-    path("contacts/<int:contact_id>/trust", trust.index, name="detail-trust"),
-    path("contacts/<int:contact_id>/intake", intake.index, name="detail-intake"),
+    path("contacts/<int:contact_id>/details", detail_tab, name="detail-details"),
+    path("contacts/<int:contact_id>/matters", detail_tab, name="detail-matters"),
+    path("contacts/<int:contact_id>/trust", detail_tab, name="detail-trust"),
+    path("contacts/<int:contact_id>/intake", detail_tab, name="detail-intake"),
     path(
         "contacts/<int:contact_id>/related",
-        relationships.index,
+        detail_tab,
         name="detail-related",
     ),
     path(

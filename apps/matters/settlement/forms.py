@@ -11,6 +11,7 @@ class SettlementEntryForm(forms.ModelForm):
 
         fields = (
             "date",
+            "time",
             "medium",
             "type",
             "amount",
@@ -32,6 +33,7 @@ class SettlementEntryForm(forms.ModelForm):
 
         widgets = {
             "date": forms.DateInput(attrs={"type": "date"}),
+            "time": forms.TimeInput(attrs={"type": "time"}, format="%H:%M"),
             "medium": forms.Select(choices=MEDIA),
             "type": forms.Select(choices=ENTRY_TYPES),
             "notes": forms.Textarea(

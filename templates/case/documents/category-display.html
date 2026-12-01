@@ -1,9 +1,12 @@
 <div class="dropdown" x-data="dropdown()">
-  <button class="button-link"
+  <button class="cell-control"
           type="button"
           x-ref="button"
           @click="toggle()"
-          :aria-expanded="open">{{ document.get_category_display|default:"-" }}</button>
+          :aria-expanded="open">
+    <span class="cell-control-label">{{ document.get_category_display|default:"-" }}</span>
+    <i class="icon-chevron-down cell-control-chevron"></i>
+  </button>
   <ul class="dropdown-menu" x-ref="menu" x-show="open">
     <li>
       <a class="dropdown-item {% if document.category == 'Correspondence' %}active{% endif %}"

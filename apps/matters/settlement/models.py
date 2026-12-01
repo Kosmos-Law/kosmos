@@ -11,6 +11,9 @@ class SettlementEntry(AuditMixin, models.Model):
     )
     matter = models.ForeignKey(Matter, on_delete=models.CASCADE, null=True)
     date = models.DateField(null=True)
+    # When in the day the offer, demand or authorization was made: orders
+    # the entries of one date. Optional.
+    time = models.TimeField(null=True, blank=True)
     medium = models.CharField(max_length=50, blank=True, null=True)
     type = models.CharField(max_length=150, null=True)
     amount = models.DecimalField(max_digits=12, decimal_places=2, null=True)

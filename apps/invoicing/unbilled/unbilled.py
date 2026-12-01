@@ -241,6 +241,7 @@ def get_unbilled_data(request):
     unbilled_data["activity_period"] = activity_period
     unbilled_data["order_by"] = order_by
     unbilled_data["current_order"] = current_order
+    unbilled_data["sort_desc"] = reverse
     unbilled_data["selected_ids"] = selected_ids
     unbilled_data["all_selected"] = all_visible_selected(selected_ids, visible_ids)
     unbilled_data["filter_label"] = filter_data.get("filter_label")

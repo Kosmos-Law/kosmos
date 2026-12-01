@@ -12,7 +12,7 @@
   </div>
 </div>
 <div class="table-container">
-  <table class="table settings-table">
+  <table class="table settings-table row-targets">
     <thead>
       <tr>
         <th>Name</th>
@@ -22,24 +22,29 @@
     <tbody>
       {% for template in email_templates %}
         <tr>
-          <td class="dropdown-cell">
-            <div class="dropdown" x-data="dropdown()">
-              <button class="button-link"
-                      type="button"
+          <td>
+            <button type="button"
+                    class="button-link row-primary"
+                    hx-get="{% url 'settings:edit-intake-email' template.id %}"
+                    hx-target="#htmx-modal-container">{{ template.name }}</button>
+            <div class="dropdown row-menu" x-data="dropdown()">
+              <button type="button"
+                      class="row-menu-btn"
+                      title="More"
+                      aria-label="More for {{ template.name }}"
                       x-ref="button"
                       @click="toggle()"
-                      :aria-expanded="open">{{ template.name }}</button>
-              <ul class="dropdown-menu" x-ref="menu" x-show="open">
+                      :aria-expanded="open">
+                <i class="icon-ellipsis"></i>
+              </button>
+              <ul class="dropdown-menu dropdown-menu-end" x-ref="menu" x-show="open">
                 <li>
-                  <a class="dropdown-item"
-                     hx-get="{% url 'settings:edit-intake-email' template.id %}"
-                     hx-target="#htmx-modal-container"
-                     hx-trigger="click"><i class="icon-pencil"></i> Edit</a>
-                </li>
-                <li>
-                  <a class="dropdown-item"
-                     hx-post="{% url 'settings:delete-intake-email' template.id %}"
-                     hx-confirm="Delete this email template?"><i class="icon-circle-x"></i> Delete</a>
+                  <button type="button"
+                          class="dropdown-item"
+                          hx-post="{% url 'settings:delete-intake-email' template.id %}"
+                          hx-confirm="Delete this email template?">
+                    <i class="icon-circle-x"></i> Delete
+                  </button>
                 </li>
               </ul>
             </div>

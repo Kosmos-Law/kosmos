@@ -2,11 +2,11 @@ from django.contrib.auth.decorators import login_required
 from django.http import HttpResponse, HttpResponseForbidden
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils.http import content_disposition_header
 from django.views.decorators.http import require_http_methods, require_POST
 
 import apps.contacts.google as google
 from apps.contacts.access import (
-    CLIENT_LISTS,
     CLIENT_ROW_GUARD_MSG,
     already_assigned,
     assignable_roles,
@@ -15,70 +15,137 @@ from apps.contacts.access import (
     matters_for_user,
     posted_ids,
     relationship_for_user,
-    relationships_for_user,
 )
-from apps.contacts.contacts import get_list_data
+from apps.contacts.contacts import (
+    ALL,
+    QUERY_KEY,
+    UNSORTED,
+    contact_context,
+    list_context,
+    set_filters,
+    set_query,
+    show_contact_in_list,
+)
 from apps.contacts.forms import ContactForm
 from apps.contacts.models import Contact
+from apps.contacts.vcard import (
+    build as build_vcard,
+    filename as vcard_filename,
+)
 from apps.folders.models import Folder
 from apps.intakes.access import intake_for_new_contact, require_intakes
 from apps.intakes.models import Intake
 from apps.matters.models import Group, Relationship
-from utils.toasts import toast_error, toast_warning
-
-
-def show_list_for(request, contact):
-    """Point the middle list at one the sidebar can show, with this contact
-    in it: its Clients list when the user was on one and the contact is a
-    client, else its folder, else Unsorted.
-
-    A contact that is not a client has no Clients list. Storing its status
-    ("Nonclient") left the page on a list no sidebar entry stands for."""
-    viewing_clients = request.session.get("contacts_client_status") in CLIENT_LISTS
-    status = contact.client_status
-    if viewing_clients and status in CLIENT_LISTS:
-        request.session["contacts_client_status"] = status
-        request.session["contacts_selected_folder_id"] = None
-    else:
-        request.session["contacts_client_status"] = None
-        request.session["contacts_selected_folder_id"] = contact.folder_id
-
+from utils.toasts import toast_error, toast_success, toast_warning
 
 # A toast for the next full load of the Contacts page. HX-Redirect sends
 # the browser elsewhere before HTMX reads the response's toast header, so
-# a view that redirects leaves its message here and index renders it.
+# a view that redirects leaves its message here and the page renders it.
 PENDING_TOAST_KEY = "contacts_pending_toast"
 
 
-@login_required
-def index(request):
-    context = get_list_data(request)
+def _page(request, contact=None):
+    """The page: the table and the panel beside it. With no contact named,
+    the panel shows the table's first (marked auto_opened: a phone shows
+    the list, not that contact over it)."""
+    # A full load starts without a search (the box would come back filled
+    # in and the table narrowed to it)
+    if request.session.get(QUERY_KEY):
+        set_query(request, "")
+    context = list_context(request, open_contact=contact)
+    if contact is None and context["contacts"]:
+        contact = context["contacts"][0]
+        context["auto_opened"] = True
+    if contact:
+        context.update(contact_context(request, contact))
     context["pending_toast"] = request.session.pop(PENDING_TOAST_KEY, None)
     return render(request, "contacts/main.html", context)
 
 
 @login_required
+def index(request):
+    """The table, with its first contact in the panel."""
+    return _page(request)
+
+
+@login_required
 def select(request, contact_id):
-    # select a contact
-    # and adjust the context to match the selected contact
-
-    # identify the contact
+    """The table with one contact open in the panel: the address the rest
+    of Kosmos links a contact to. The table moves to a list that shows the
+    contact when the one it is on does not."""
     contact = get_object_or_404(Contact, pk=contact_id)
+    show_contact_in_list(request, contact)
+    return _page(request, contact)
 
-    # if the contact exists (no 404 error thrown above)
-    # persist the id of the selected contact
-    request.session["selected_contact_id"] = contact.id
 
-    show_list_for(request, contact)
+@login_required
+def detail_tab(request, contact_id):
+    """The old tab addresses (details, matters, trust, intake, related):
+    everything is on the contact's panel now."""
+    return redirect("contacts:select", contact_id=contact_id)
 
-    # Redirect to the contact details tab
-    return redirect("contacts:detail-details", contact_id=contact.id)
+
+@login_required
+def panel(request, contact_id):
+    """The panel alone, for a row opened from the table."""
+    contact = get_object_or_404(Contact, pk=contact_id)
+    return render(request, "contacts/panel.html", contact_context(request, contact))
+
+
+@login_required
+def vcard(request, contact_id):
+    """The contact as a vCard file, for an address book."""
+    contact = get_object_or_404(Contact, pk=contact_id)
+    response = HttpResponse(
+        build_vcard(contact), content_type="text/vcard; charset=utf-8"
+    )
+    response["Content-Disposition"] = content_disposition_header(
+        True, vcard_filename(contact)
+    )
+    return response
+
+
+@login_required
+def list_region(request):
+    """The toolbar and table, re-rendered after the folders change."""
+    return render(request, "contacts/list.html", list_context(request))
+
+
+@login_required
+def results(request):
+    """The table and its pagination: for a search (q, from its first page;
+    Enter opens the first match), or for a change of page (no q: the kept
+    search, at the kept page)."""
+    if "q" in request.GET:
+        set_query(request, request.GET["q"])
+    context = list_context(request)
+    if request.GET.get("enter") and context["contacts"]:
+        url = reverse(
+            "contacts:select", kwargs={"contact_id": context["contacts"][0].id}
+        )
+        return HttpResponse(status=200, headers={"HX-Redirect": url})
+    return render(request, "contacts/results.html", context)
+
+
+@login_required
+@require_POST
+def filter_list(request):
+    """Put the table on a folder and a client list (both posted, as the
+    toolbar's menus send them), and re-render it."""
+    folder = request.POST.get("folder", ALL)
+    if folder not in (ALL, UNSORTED):
+        folder = get_object_or_404(Folder, app="contacts", pk=folder).id
+    set_filters(request, folder, request.POST.get("clients") or None)
+    return render(request, "contacts/list.html", list_context(request))
 
 
 @login_required
 def add(request):
 
-    selected_folder_id = request.session.get("contacts_selected_folder_id")
+    # A new contact goes in the folder the table is on
+    selected_folder_id = request.session.get("contacts_folder")
+    if selected_folder_id in (ALL, UNSORTED):
+        selected_folder_id = None
 
     if request.method == "POST":
         form = ContactForm(request.POST, use_required_attribute=False)
@@ -97,38 +164,15 @@ def add(request):
             # save the contact
             contact.save()
 
-            # For HTMX requests, navigate to the new contact's detail page so
-            # it becomes the selected contact. A plain HX-Refresh would reload
-            # the current URL — and if the user opened the modal from a
-            # /contacts/<id>/details page, that view re-pins selected_contact_id
-            # from the URL on each hit, clobbering the new contact.
+            # Open the new contact (its address moves the table to a list
+            # that shows it).
+            url = reverse("contacts:select", kwargs={"contact_id": contact.id})
             if request.headers.get("HX-Request"):
-                request.session["selected_contact_id"] = contact.id
-                # Show the list the new contact is in: its folder, or with no
-                # folder its Clients list (a contact made from an intake is
-                # Pending), or Unsorted.
-                status = contact.client_status
-                if contact.folder_id or status not in CLIENT_LISTS:
-                    request.session["contacts_selected_folder_id"] = contact.folder_id
-                    request.session["contacts_client_status"] = None
-                else:
-                    request.session["contacts_selected_folder_id"] = None
-                    request.session["contacts_client_status"] = status
-                request.session.modified = True
                 return HttpResponse(
                     status=204,
-                    headers={
-                        "HX-Trigger": "contactChanged",
-                        "HX-Redirect": reverse(
-                            "contacts:detail-details",
-                            kwargs={"contact_id": contact.id},
-                        ),
-                    },
+                    headers={"HX-Trigger": "contactChanged", "HX-Redirect": url},
                 )
-            else:
-                # select newest contact for display
-                new = Contact.objects.all().latest("id")
-                return redirect("contacts:select", contact_id=new.id)
+            return redirect(url)
         else:
             # Form is invalid - need to set up context for re-rendering
             form.fields["folder"].queryset = Folder.objects.filter(
@@ -252,24 +296,20 @@ def delete(request, id):
     # delete from database
     contact.delete()
 
-    # remove as selected contact from session
-    if request.session.get("selected_contact_id", False):
-        del request.session["selected_contact_id"]
-
     # Back to the list. (A refresh would reload the deleted contact's own
     # address, and report that it could not be found.)
     return HttpResponse(status=204, headers={"HX-Redirect": reverse("contacts:index")})
 
 
 def _back_to_matters(request, contact_id, problem=None):
-    """Answer an assign/remove submit: on to the contact's All Matters tab,
-    or, when nothing was done, stay on the dialog and say why."""
-    url = reverse("contacts:detail-matters", kwargs={"contact_id": contact_id})
+    """Answer an add-to or remove-from-matter: the contact's panel reloads
+    its matters (contactMattersChanged), or, when nothing was done, the
+    dialog stays and says why."""
     if not request.headers.get("HX-Request"):
-        return redirect(url)
+        return redirect("contacts:select", contact_id=contact_id)
     if problem:
         return toast_warning(HttpResponse(status=204), problem)
-    return HttpResponse(status=204, headers={"HX-Redirect": url})
+    return HttpResponse(status=204, headers={"HX-Trigger": "contactMattersChanged"})
 
 
 @login_required
@@ -317,30 +357,6 @@ def assign_store(request, id):
     Relationship.objects.create(matter=matter, contact=contact, group=group, role=role)
 
     return _back_to_matters(request, id)
-
-
-def _removable_relationships(contact, user):
-    """The contact's party rows this user may remove: on a matter they can
-    see, and not the row that stands for the matter's own client."""
-    rows = relationships_for_user(
-        Relationship.objects.filter(contact=contact), user
-    ).select_related("matter", "role", "group")
-    return sorted(
-        (row for row in rows if not is_client_mirror(row)),
-        key=lambda row: (row.matter.name, row.role.name),
-    )
-
-
-@login_required
-def remove(request, id):
-    contact = get_object_or_404(Contact, pk=id)
-    context = {
-        "app": "contacts",
-        "action": reverse("contacts:remove-store"),
-        "contact": contact,
-        "relationships": _removable_relationships(contact, request.user),
-    }
-    return render(request, "contacts/remove.html", context)
 
 
 @login_required
@@ -431,5 +447,9 @@ def toggle_google_sync(request, id):
             )
         return redirect("contacts:index")
     if htmx:
-        return HttpResponse(status=204, headers={"HX-Refresh": "true"})
+        # The panel reloads, its cloud lit or not
+        response = HttpResponse(status=204, headers={"HX-Trigger": "contactChanged"})
+        if existing:
+            return toast_success(response, "Removed from your Google Contacts.")
+        return toast_success(response, "Copied to your Google Contacts.")
     return redirect("contacts:index")

@@ -91,13 +91,15 @@
   <link rel="stylesheet" href="{% static_v 'css/apps/ai.css' %}" />
   <link rel="stylesheet" href="{% static_v 'css/apps/checklists.css' %}" />
   <link rel="stylesheet" href="{% static_v 'css/toasts.css' %}" />
-  <link rel="stylesheet" href="{% static_v 'css/matcha-gradient.css' %}" />
   <link rel="stylesheet" href="{% static_v 'css/genmaicha.css' %}" />
+  <link rel="stylesheet" href="{% static_v 'css/prism.css' %}" />
   <link rel="stylesheet" href="{% static_v 'css/kosmic.css' %}" />
   <link rel="stylesheet" href="{% static_v 'css/kosmic-stars.css' %}" />
+  <link rel="stylesheet" href="{% static_v 'css/cosmic-dawn.css' %}" />
   {% if env == 'dev' %}
     <link rel="stylesheet" href="{% static_v 'css/dev.css' %}" />
   {% endif %}
+  <script src="{% static_v 'js/theme-boot.js' %}"></script>
   <script>
     if (localStorage.getItem('sidebar-collapsed') === 'true') {
       document.documentElement.classList.add('sidebar-collapsed');
@@ -105,46 +107,6 @@
     {% if user.is_authenticated and user.nav_layout == 'horizontal' %}
       document.documentElement.setAttribute('data-nav', 'horizontal');
     {% endif %}
-    (function () {
-      var setting = localStorage.getItem('theme') || 'auto';
-      // Retired themes map before first paint so a stored kosmos-dark doesn't
-      // flash light; theme.js repairs the stored value on load.
-      var legacy = {
-        sky: 'light', kosmos: 'light', latte: 'light',
-        'everforest-light': 'light', 'kosmos-dark': 'dark', mocha: 'dark',
-        oxford: 'basic', letterhead: 'paper',
-        'matcha-mist': 'light', 'matcha-lavender': 'light'
-      };
-      // Matcha Lavender became Matcha with a gradient: its wash carries
-      // over, cool from the low intensity, warm otherwise.
-      var gradient = localStorage.getItem('gradient');
-      if (!gradient && (setting === 'matcha-lavender' || setting === 'matcha-mist')) {
-        gradient = localStorage.getItem('mist-intensity') === 'low' ? 'cool' : 'warm';
-      }
-      if (legacy[setting]) setting = legacy[setting];
-      var resolved = setting === 'auto'
-        ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
-        : setting;
-      // Genmaicha has two sides: the light is its own theme, the dark is
-      // Gruvbox marked with Genmaicha's look (colors.css, genmaicha.css).
-      // The device says which, unless this device is held to one.
-      if (resolved === 'genmaicha') {
-        var scheme = localStorage.getItem('genmaicha-scheme');
-        document.documentElement.setAttribute('data-look', 'genmaicha');
-        if (scheme === 'dark' || (scheme !== 'light' &&
-            window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-          resolved = 'dark';
-        }
-      }
-      document.documentElement.setAttribute('data-theme', resolved);
-      if ((resolved === 'light' || resolved === 'paper') && (gradient === 'cool' || gradient === 'warm')) {
-        document.documentElement.setAttribute('data-wash', gradient);
-      }
-      document.documentElement.setAttribute(
-        'data-sky-motion',
-        localStorage.getItem('sky-motion') === 'off' ? 'off' : 'on'
-      );
-    })();
   </script>
 </head>
 <body class="{% if env == 'dev' %}env-dev {% endif %}{% block body_class %}{% endblock body_class %}"
@@ -158,6 +120,7 @@
   {% endif %}
   {% include "components/kosmos-brand-gradients.html" %}
   {% include "components/kosmic-sky.html" %}
+  {% include "components/cosmic-dawn.html" %}
   {% include "sidebar.html" %}
   <div class="main-content" id="main-content">
     <header class="mobile-topbar">
@@ -207,6 +170,7 @@
   <script src="{% static_v 'js/toasts.js' %}"></script>
   <script src="{% static_v 'js/htmx-focus.js' %}"></script>
   <script defer src="{% static_v 'js/kosmic-aurora.js' %}"></script>
+  <script defer src="{% static_v 'js/cosmic-dawn-birds.js' %}"></script>
   <script src="https://unpkg.com/dropzone@5.9.3/dist/min/dropzone.min.js"></script>
   <link rel="stylesheet"
         href="https://unpkg.com/dropzone@5.9.3/dist/min/dropzone.min.css" />
@@ -215,8 +179,9 @@
   <script src="{% static_v 'js/chart-palette.js' %}"></script>
   <script src="{% static_v 'js/activity-chart.js' %}" defer></script>
   <script src="{% static_v 'js/main.js' %}"></script>
+  <script src="{% static_v 'js/row-targets.js' %}"></script>
   <script src="{% static_v 'js/sidebar.js' %}"></script>
-  <script src="{% static_v 'js/contacts-drawer.js' %}"></script>
+  <script src="{% static_v 'js/contacts.js' %}"></script>
   <script src="{% static_v 'js/theme.js' %}"></script>
   <script src="{% static_v 'js/nav-layout.js' %}"></script>
   <script src="{% static_v 'js/daily-dash-check.js' %}"></script>

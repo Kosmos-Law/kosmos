@@ -145,8 +145,9 @@ Activity summary table
 Codes Table Action Icons
 ========================================================================== */
 
+/* The code and, for an admin, the row's menu at its right */
 .codes-table .code-column {
-  width: 7rem;
+  width: 8.5rem;
 }
 
 

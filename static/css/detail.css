@@ -51,35 +51,6 @@ Detail Layout (header / subnav / body)
   border: none;
 }
 
-/* Back-to-list chevron on detail title bars: a bare glyph, exempt from the
-   toolbar button chrome (the .detail-header variant outranks the border+fill
-   rule above; the plain variant beats toolbar.css by loading later). */
-.toolbar a.detail-back,
-.detail-header .toolbar a.detail-back {
-  align-items: center;
-  background: none;
-  border: none;
-  color: var(--color-muted);
-  display: inline-flex;
-  font-size: 1.25rem;
-  /* Optical nudge onto the title's baseline. */
-  position: relative;
-  top: 1px;
-}
-
-/* Tuck the title closer: the icon-only toolbar padding (icons.css) is
-   0.5rem all round; the :has mirrors its specificity to zero the right
-   side. */
-.toolbar a.detail-back:has(> i:only-child) {
-  padding-right: 0;
-}
-
-.toolbar a.detail-back:hover,
-.detail-header .toolbar a.detail-back:hover {
-  background: none;
-  color: var(--color-primary);
-}
-
 .subnav .subnav-back {
   padding-left: 0.5rem;
   margin-right: 0;
@@ -120,7 +91,7 @@ Detail Layout (header / subnav / body)
 
 /* Dark mode — active tab takes the lighter fill with no border; --selected-background
    otherwise matches the subnav's own gb-dark1 surface (no contrast). */
-:is([data-theme="dark"], [data-theme="cosmic"], [data-theme="kosmic"], [data-theme="everforest"]) .subnav .active {
+:is([data-theme="dark"], [data-theme="cosmic"], [data-theme="kosmic"]) .subnav .active {
   background: var(--background-subnav-tab-active);
   border: none;
 }
@@ -184,17 +155,6 @@ Detail Layout (header / subnav / body)
     flex-shrink: 0;
   }
 
-}
-
-/* Basic — active tab takes the house emphasis pair: azure wash inside
-   a rail-azure border, slate text (tokens in colors.css). */
-[data-theme="basic"] .subnav .active {
-  background: var(--control-active-bg);
-  border-color: var(--control-active-line);
-}
-
-[data-theme="basic"] .subnav .active a {
-  color: var(--control-active-color);
 }
 
 /* ==========================================================================

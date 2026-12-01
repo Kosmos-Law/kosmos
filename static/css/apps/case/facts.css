@@ -231,8 +231,12 @@ Fact row layout
 }
 
 .facts-list .add-icon {
+  background: none;
+  border: 0;
   color: var(--icon-muted);
+  cursor: pointer;
   opacity: 0;
+  padding: 0;
   transition: opacity 0.2s;
 }
 

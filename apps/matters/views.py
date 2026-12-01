@@ -447,7 +447,7 @@ def _get_detail_tab_data(request, matter, tab):
         return {
             "tab_template": "matters/settlement/list.html",
             "entries": SettlementEntry.objects.filter(matter=matter.id).order_by(
-                "date"
+                "date", "time", "id"
             ),
         }
 

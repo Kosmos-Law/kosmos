@@ -39,7 +39,8 @@
     </div>
   </div>
   <div class="table-container">
-    <table class="table invoices">
+    <table class="table invoices row-targets"
+           data-sort-dir="{% if sort_desc %}desc{% else %}asc{% endif %}">
       <tr>
         <th class="invoice-id">ID</th>
         <th class="date">

@@ -6,6 +6,7 @@ from apps.calendar.events import annotate_durations, selection_context
 from apps.calendar.models import Event
 from apps.management.sorting import sort_keys, stored_sort_key
 from apps.matters.proceedings.models import Proceeding
+from config.helpers import sort_is_desc
 
 # The columns the matter Events tab sorts by: the list's own sort buttons.
 # The stored key is checked against these on the way in and on the way out,
@@ -51,6 +52,7 @@ def get_event_data(request, matter):
         "events": events,
         "events_filter_status": filter_status,
         "current_order": current_order,
+        "sort_desc": sort_is_desc(order_by),
         "third_day": third_day,
     } | selection_context(request, events, matter.id)
 

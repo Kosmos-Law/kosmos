@@ -1,13 +1,10 @@
 {% extends "settings/main.html" %}
 {% block subcontent %}
-  <div class="settings">
-    <div class="toolbar">
-      <h1>Features</h1>
-    </div>
+  <section class="card settings-card">
     <p class="detail-text">
       The firm's optional modules, on or off for everyone. Turning one off
       hides it everywhere and keeps its data.
     </p>
     <div id="features-settings">{% include "settings/features/form.html" %}</div>
-  </div>
+  </section>
 {% endblock subcontent %}

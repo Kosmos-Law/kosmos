@@ -20,7 +20,7 @@
       </div>
       <div class="dash-split">
         <div class="dashboard-card">
-          <table class="dashboard-table">
+          <table class="dashboard-table row-targets">
             <thead>
               <tr>
                 <th colspan="2">
@@ -34,7 +34,7 @@
                 {% for matter in balance_due_matters %}
                   <tr>
                     <td>
-                      <a href="{% url 'matters:ledger' id=matter.id %}">{{ matter.name }}</a>
+                      <a class="row-primary" href="{% url 'matters:ledger' id=matter.id %}">{{ matter.name }}</a>
                     </td>
                     <td class="numeric">${{ matter.balance_due|floatformat:2|intcomma }}</td>
                   </tr>
@@ -60,7 +60,7 @@
           </table>
         </div>
         <div class="dashboard-card">
-          <table class="dashboard-table">
+          <table class="dashboard-table row-targets">
             <thead>
               <tr>
                 <th colspan="2">
@@ -74,7 +74,7 @@
                 {% for matter in low_trust_available_matters %}
                   <tr {% if matter.trust_available < 0 %}class="hl-yellow"{% endif %}>
                     <td>
-                      <a href="{% url 'matters:ledger' id=matter.id %}">{{ matter.name }}</a>
+                      <a class="row-primary" href="{% url 'matters:ledger' id=matter.id %}">{{ matter.name }}</a>
                     </td>
                     <td class="numeric">${{ matter.trust_available|floatformat:2|intcomma }}</td>
                   </tr>

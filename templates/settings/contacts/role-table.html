@@ -21,7 +21,7 @@
   </div>
 </div>
 <div class="table-container">
-  <table class="table settings-table">
+  <table class="table settings-table row-targets">
     <thead>
       <tr>
         <th>Name</th>
@@ -31,33 +31,39 @@
     <tbody>
       {% for role in roles %}
         <tr>
-          <td class="dropdown-cell">
-            <div class="dropdown" x-data="dropdown()">
-              <button class="button-link"
-                      type="button"
-                      x-ref="button"
-                      @click="toggle()"
-                      :aria-expanded="open">{{ role.name }}</button>
-              <ul class="dropdown-menu" x-ref="menu" x-show="open">
-                {% if role.is_system %}
+          <td>
+            {% if role.is_system %}
+              {{ role.name }}
+              <i class="icon-lock protected-icon" title="Protected"></i>
+            {% else %}
+              <button type="button"
+                      class="button-link row-primary"
+                      hx-get="{% url 'settings:edit-role' role.id %}"
+                      hx-target="#htmx-modal-container">{{ role.name }}</button>
+            {% endif %}
+            {% if not role.is_system %}
+              <div class="dropdown row-menu" x-data="dropdown()">
+                <button type="button"
+                        class="row-menu-btn"
+                        title="More"
+                        aria-label="More for {{ role.name }}"
+                        x-ref="button"
+                        @click="toggle()"
+                        :aria-expanded="open">
+                  <i class="icon-ellipsis"></i>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end" x-ref="menu" x-show="open">
                   <li>
-                    <span class="dropdown-item text-muted">Protected</span>
+                    <button type="button"
+                            class="dropdown-item"
+                            hx-post="{% url 'settings:delete-role' role.id %}"
+                            hx-confirm="Are you sure? This will also delete any contact relationships using this role.">
+                      <i class="icon-circle-x"></i> Delete
+                    </button>
                   </li>
-                {% else %}
-                  <li>
-                    <a class="dropdown-item"
-                       hx-get="{% url 'settings:edit-role' role.id %}"
-                       hx-target="#htmx-modal-container"
-                       hx-trigger="click"><i class="icon-pencil"></i> Edit</a>
-                  </li>
-                  <li>
-                    <a class="dropdown-item"
-                       hx-post="{% url 'settings:delete-role' role.id %}"
-                       hx-confirm="Are you sure? This will also delete any contact relationships using this role."><i class="icon-circle-x"></i> Delete</a>
-                  </li>
-                {% endif %}
-              </ul>
-            </div>
+                </ul>
+              </div>
+            {% endif %}
           </td>
           <td class="status-col center-data">
             {% if role.is_active %}

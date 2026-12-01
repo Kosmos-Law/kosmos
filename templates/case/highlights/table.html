@@ -1,5 +1,7 @@
 <div class="table-container">
-  <table id="highlights-list" class="table highlights-list">
+  <table id="highlights-list"
+         class="table highlights-list row-targets"
+         data-sort-dir="{% if sort_desc %}desc{% else %}asc{% endif %}">
     <tr>
       <th class="col-select">
         {% url 'case:highlights-select-all' matter.id as select_all_url %}

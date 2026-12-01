@@ -6,6 +6,7 @@ from django.db.models.functions import Coalesce
 from apps.invoicing.credits.filters import CreditsFilter
 from apps.invoicing.credits.models import Credit
 from apps.management.pagination import CustomPaginator
+from config.helpers import sort_is_desc
 
 
 def get_credits_data(request):
@@ -42,6 +43,10 @@ def get_credits_data(request):
     current_order = filter_data.get("order_by", "date") if filter_data else "date"
     current_order = current_order.lstrip("-")
 
+    # With no sort stored the list runs newest first (the unfiltered
+    # queryset's -date), though the Date chip's key reads plain "date".
+    sort_desc = sort_is_desc(filter_data.get("order_by") or "-date")
+
     filter_active = bool(
         filter_data
         and any(
@@ -57,6 +62,7 @@ def get_credits_data(request):
         "trigger_key": "creditsChanged",
         "objects": pagination.get_object_list(),
         "current_order": current_order,
+        "sort_desc": sort_desc,
         "filter_active": filter_active,
         "selected_application": selected_application,
     }

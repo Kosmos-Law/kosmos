@@ -1,113 +1,197 @@
 {% extends "settings/main.html" %}
 {% block subcontent %}
-  <h2 class="settings-section">Theme</h2>
-  <hr />
-  <p class="detail-text">Theme is stored per device.</p>
-  <div class="theme-settings">
-    <fieldset class="theme-options" onchange="setTheme(event.target.value)">
-      <label class="theme-option">
-        <input type="radio" name="theme" value="auto">
-        <span>Auto <small>(match system)</small></span>
+  <section class="card settings-card">
+    <h2>Theme</h2>
+    <p class="detail-text">Theme is stored per device.</p>
+    <div class="theme-settings">
+      <fieldset class="theme-options" onchange="setTheme(event.target.value)">
+        <label class="theme-option">
+          <input type="radio" name="theme" value="cosmic">
+          <span>Cosmic <small>(light and dark)</small></span>
+        </label>
+        <label class="theme-option">
+          <input type="radio" name="theme" value="genmaicha">
+          <span>Genmaicha <small>(light and dark)</small></span>
+        </label>
+        <label class="theme-option">
+          <input type="radio" name="theme" value="matcha">
+          <span>Matcha <small>(light)</small></span>
+        </label>
+        <label class="theme-option">
+          <input type="radio" name="theme" value="prism">
+          <span>Prism <small>(light and dark)</small></span>
+        </label>
+      </fieldset>
+      {% comment %}
+      The theme's own choices, in a column beside the list, outside the
+      fieldset (whose onchange would take a value as a theme). Light or
+      dark: Genmaicha, Cosmic and Prism (settings.css shows it under those
+      settings), their light side, their dark, or whichever the device is
+      set to. Under it, Sky: Cosmic only (shown while it is the setting),
+      off, still or moving; its dark side stands under the night sky from
+      kosmos.law, its light side under a cool dawn. Under that, Aurora:
+      the night sky's aurora on or off, shown only while that sky is up
+      and moving. Each is a dropdown
+      select (components/dropdown-select.html, written out here since no
+      form renders them): the hidden field carries the setting and saves
+      it on a pick; theme.js sets it from the stored setting on load.
+      {% endcomment %}
+      <div class="theme-side-options">
+        <div class="scheme-option">
+          <label for="theme-scheme">Light or dark</label>
+          <div class="dropdown-select" x-data="dropdownSelect()">
+            <input type="hidden"
+                   id="theme-scheme-value"
+                   value="adapt"
+                   onchange="setThemeScheme(this.value)"
+                   @input="sync()">
+            <div class="dropdown" x-data="dropdown()">
+              <button type="button"
+                      class="dropdown-select-button"
+                      id="theme-scheme"
+                      x-ref="button"
+                      @click="toggle()"
+                      :aria-expanded="open">
+                <span x-text="label">Adapt</span>
+                <i class="icon-chevron-down"></i>
+              </button>
+              <ul class="dropdown-menu" x-ref="menu" x-show="open" @click="close()">
+                <li>
+                  <button type="button"
+                          class="dropdown-item"
+                          data-value="adapt"
+                          data-label="Adapt"
+                          @click="pick($el)">Adapt</button>
+                </li>
+                <li>
+                  <button type="button"
+                          class="dropdown-item"
+                          data-value="light"
+                          data-label="Light"
+                          @click="pick($el)">Light</button>
+                </li>
+                <li>
+                  <button type="button"
+                          class="dropdown-item"
+                          data-value="dark"
+                          data-label="Dark"
+                          @click="pick($el)">Dark</button>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div class="sky-option">
+          <label for="theme-sky">Sky</label>
+          <div class="dropdown-select" x-data="dropdownSelect()">
+            <input type="hidden"
+                   id="theme-sky-value"
+                   value="off"
+                   onchange="setSky(this.value)"
+                   @input="sync()">
+            <div class="dropdown" x-data="dropdown()">
+              <button type="button"
+                      class="dropdown-select-button"
+                      id="theme-sky"
+                      x-ref="button"
+                      @click="toggle()"
+                      :aria-expanded="open">
+                <span x-text="label">Off</span>
+                <i class="icon-chevron-down"></i>
+              </button>
+              <ul class="dropdown-menu" x-ref="menu" x-show="open" @click="close()">
+                <li>
+                  <button type="button"
+                          class="dropdown-item"
+                          data-value="off"
+                          data-label="Off"
+                          @click="pick($el)">Off</button>
+                </li>
+                <li>
+                  <button type="button"
+                          class="dropdown-item"
+                          data-value="still"
+                          data-label="Still"
+                          @click="pick($el)">Still</button>
+                </li>
+                <li>
+                  <button type="button"
+                          class="dropdown-item"
+                          data-value="on"
+                          data-label="Animated"
+                          @click="pick($el)">Animated</button>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div class="aurora-option">
+          <label for="theme-aurora">Aurora</label>
+          <div class="dropdown-select" x-data="dropdownSelect()">
+            <input type="hidden"
+                   id="theme-aurora-value"
+                   value="on"
+                   onchange="setAurora(this.value)"
+                   @input="sync()">
+            <div class="dropdown" x-data="dropdown()">
+              <button type="button"
+                      class="dropdown-select-button"
+                      id="theme-aurora"
+                      x-ref="button"
+                      @click="toggle()"
+                      :aria-expanded="open">
+                <span x-text="label">On</span>
+                <i class="icon-chevron-down"></i>
+              </button>
+              <ul class="dropdown-menu" x-ref="menu" x-show="open" @click="close()">
+                <li>
+                  <button type="button"
+                          class="dropdown-item"
+                          data-value="on"
+                          data-label="On"
+                          @click="pick($el)">On</button>
+                </li>
+                <li>
+                  <button type="button"
+                          class="dropdown-item"
+                          data-value="off"
+                          data-label="Off"
+                          @click="pick($el)">Off</button>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="card settings-card">
+    <h2>Navigation</h2>
+    <p class="detail-text">
+      Navigation layout syncs across your devices. On small
+      screens the sidebar layout is always used.
+    </p>
+    <fieldset class="nav-options" onchange="applyNavLayout(event.target.value)">
+      <label class="nav-option">
+        <input type="radio"
+               name="nav-layout"
+               value="vertical"
+               {% if user.nav_layout == 'vertical' %}checked{% endif %}
+               hx-post="{% url 'settings:nav-layout' %}"
+               hx-trigger="change"
+               hx-swap="none">
+        <span>Vertical <small>(sidebar)</small></span>
       </label>
-      <label class="theme-option">
-        <input type="radio" name="theme" value="basic">
-        <span>Basic <small>(light)</small></span>
-      </label>
-      <label class="theme-option">
-        <input type="radio" name="theme" value="everforest">
-        <span>Everforest <small>(dark)</small></span>
-      </label>
-      <label class="theme-option">
-        <input type="radio" name="theme" value="genmaicha">
-        <span>Genmaicha <small>(light and dark)</small></span>
-      </label>
-      <label class="theme-option">
-        <input type="radio" name="theme" value="dark">
-        <span>Gruvbox <small>(dark)</small></span>
-      </label>
-      <label class="theme-option">
-        <input type="radio" name="theme" value="kosmic">
-        <span>Kosmic <small>(dark)</small></span>
-      </label>
-      <label class="theme-option">
-        <input type="radio" name="theme" value="light">
-        <span>Matcha <small>(light)</small></span>
-      </label>
-      <label class="theme-option">
-        <input type="radio" name="theme" value="cosmic">
-        <span>Nord <small>(dark)</small></span>
-      </label>
-      <label class="theme-option">
-        <input type="radio" name="theme" value="nord-light">
-        <span>Nord <small>(light)</small></span>
-      </label>
-      <label class="theme-option">
-        <input type="radio" name="theme" value="paper">
-        <span>Paper <small>(light)</small></span>
+      <label class="nav-option">
+        <input type="radio"
+               name="nav-layout"
+               value="horizontal"
+               {% if user.nav_layout == 'horizontal' %}checked{% endif %}
+               hx-post="{% url 'settings:nav-layout' %}"
+               hx-trigger="change"
+               hx-swap="none">
+        <span>Horizontal <small>(top bar)</small></span>
       </label>
     </fieldset>
-    {% comment %}
-      Kosmic only (settings.css shows it under that theme): stills the sky.
-      Outside the fieldset, whose onchange would take the value as a theme.
-    {% endcomment %}
-    <div class="sky-motion-option">
-      <label for="sky-motion">Animate the sky</label>
-      <select id="sky-motion" onchange="setSkyMotion(this.value)">
-        <option value="on">Yes</option>
-        <option value="off">No</option>
-      </select>
-    </div>
-    {% comment %}
-      Genmaicha only (settings.css shows it under that look): its light side,
-      its dark, or whichever the device is set to. Outside the fieldset, as above.
-    {% endcomment %}
-    <div class="genmaicha-option">
-      <label for="genmaicha-scheme">Light or dark</label>
-      <select id="genmaicha-scheme" onchange="setGenmaichaScheme(this.value)">
-        <option value="adapt">Adapt</option>
-        <option value="light">Light</option>
-        <option value="dark">Dark</option>
-      </select>
-    </div>
-    {% comment %}
-      Matcha and Paper only (settings.css shows it under those themes): a wash of
-      light behind the page. Outside the fieldset, as above.
-    {% endcomment %}
-    <div class="gradient-option">
-      <label for="gradient">Gradient</label>
-      <select id="gradient" onchange="setGradient(this.value)">
-        <option value="none">None</option>
-        <option value="cool">Cool</option>
-        <option value="warm">Warm</option>
-      </select>
-    </div>
-  </div>
-  <h2 class="settings-section">Navigation</h2>
-  <hr />
-  <p class="detail-text">
-    Navigation layout syncs across your devices. On small
-    screens the sidebar layout is always used.
-  </p>
-  <fieldset class="nav-options" onchange="applyNavLayout(event.target.value)">
-    <label class="nav-option">
-      <input type="radio"
-             name="nav-layout"
-             value="vertical"
-             {% if user.nav_layout == 'vertical' %}checked{% endif %}
-             hx-post="{% url 'settings:nav-layout' %}"
-             hx-trigger="change"
-             hx-swap="none">
-      <span>Vertical <small>(sidebar)</small></span>
-    </label>
-    <label class="nav-option">
-      <input type="radio"
-             name="nav-layout"
-             value="horizontal"
-             {% if user.nav_layout == 'horizontal' %}checked{% endif %}
-             hx-post="{% url 'settings:nav-layout' %}"
-             hx-trigger="change"
-             hx-swap="none">
-      <span>Horizontal <small>(top bar)</small></span>
-    </label>
-  </fieldset>
+  </section>
 {% endblock subcontent %}

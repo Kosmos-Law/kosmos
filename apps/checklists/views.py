@@ -1,6 +1,7 @@
 import json
 
 from django.contrib.auth.decorators import login_required
+from django.db.models import Count
 from django.http import HttpResponse, HttpResponseBadRequest, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone as tz
@@ -8,7 +9,6 @@ from django.views.decorators.http import require_http_methods, require_POST
 
 from apps.checklists.forms import (
     ChecklistFolderForm,
-    ChecklistFolderMoveForm,
     ChecklistTemplateForm,
 )
 from apps.checklists.models import (
@@ -29,6 +29,7 @@ from apps.management.selection import (
     toggle_id,
 )
 from apps.tasks.access import task_for_user
+from config.helpers import sort_is_desc
 
 CHECKLISTS_TRIGGER = "checklistsChanged"
 # The event the tasks tab and the matter Tasks tab both reload on.
@@ -162,29 +163,45 @@ def build_checklist_folder_tree_flat(folders_qs, expanded_ids):
     return result
 
 
-def get_valid_move_targets(exclude_folder):
-    """Return folders excluding the given folder, its descendants, and depth-3 folders."""
-    descendant_ids = [d.pk for d in exclude_folder.get_descendants()]
-    exclude_ids = [exclude_folder.pk] + descendant_ids
-    return (
-        ChecklistFolder.objects.filter(depth__lt=3)
-        .exclude(pk__in=exclude_ids)
-        .order_by("name")
-    )
-
-
 # ---------------------------------------------------------------------------
 # Data helpers
 # ---------------------------------------------------------------------------
 
 
+def all_folders_tree():
+    """Every folder, as the flat tree with nothing collapsed, each with its
+    number of checklists and its path from the root ("Litigation /
+    Discovery"): the toolbar's folder menu and the Folders dialog both show
+    the whole of it."""
+    folders = ChecklistFolder.objects.annotate(template_count=Count("templates"))
+    tree = build_checklist_folder_tree_flat(
+        folders, set(folders.values_list("pk", flat=True))
+    )
+    paths = {}
+    for node in tree:
+        folder = node["folder"]
+        parent_path = paths.get(folder.parent_id)
+        paths[folder.pk] = (
+            f"{parent_path} / {folder.name}" if parent_path else folder.name
+        )
+        node["path"] = paths[folder.pk]
+    return tree
+
+
+def folder_counts():
+    """The Inbox's and every folder's number of checklists, for the folder
+    menu and the Folders dialog."""
+    return {
+        "inbox_count": ChecklistTemplate.objects.filter(folder__isnull=True).count(),
+        "all_count": ChecklistTemplate.objects.count(),
+    }
+
+
 def get_checklist_folders_data(request):
     """Get checklist folders tree and selected folder from session."""
-    folders = ChecklistFolder.objects.all()
-    expanded_ids = set(request.session.get("checklist_folders_expanded", []))
     selected_folder_id = request.session.get("checklists_selected_folder_id")
 
-    tree = build_checklist_folder_tree_flat(folders, expanded_ids)
+    tree = all_folders_tree()
 
     if selected_folder_id == "all":
         selected_folder = None
@@ -197,7 +214,7 @@ def get_checklist_folders_data(request):
     else:
         selected_folder = None
 
-    return {
+    return folder_counts() | {
         "checklist_folder_tree": tree,
         "selected_checklist_folder": selected_folder,
         "all_folders_selected": selected_folder_id == "all",
@@ -241,6 +258,7 @@ def get_checklists_data(request):
     return {
         "templates": templates_list,
         "current_order": current_order,
+        "sort_desc": sort_is_desc(order_by),
         "keyword": keyword,
         "selected_checklists": selected_checklists,
         "all_selected": all_visible_selected(selected_checklists, visible_ids),
@@ -311,7 +329,8 @@ def checklists_filter_keyword(request):
     request.session[filter_session_key] = filter_data
     request.session.modified = True
 
-    context = get_checklists_data(request)
+    # The toolbar's count follows the table (table.html)
+    context = get_checklists_data(request) | {"search_count": True}
     return render(request, "checklists/table.html", context)
 
 
@@ -577,11 +596,7 @@ def edit_template_item(request, item_id):
 
 @login_required
 def checklist_folder_select(request, folder_id):
-    saved = request.session.get("checklists_selected_folder_id")
-    if folder_id == saved:
-        request.session["checklists_selected_folder_id"] = None
-    else:
-        request.session["checklists_selected_folder_id"] = folder_id
+    request.session["checklists_selected_folder_id"] = folder_id
     return redirect("checklists:index")
 
 
@@ -597,34 +612,33 @@ def checklist_folder_all(request):
     return redirect("checklists:index")
 
 
-@login_required
-def checklist_folder_add(request):
-    if request.method == "POST":
-        form = ChecklistFolderForm(request.POST)
-        if form.is_valid():
-            form.save()
-            context = get_checklist_folders_data(request)
-            response = render(request, "checklists/folder-list.html", context)
-            response.status_code = 202
-            response["HX-Trigger-After-Swap"] = "closeModal"
-            return response
-    else:
-        form = ChecklistFolderForm()
-        selected_folder_id = request.session.get("checklists_selected_folder_id")
-        if selected_folder_id and selected_folder_id != "all":
-            try:
-                selected = ChecklistFolder.objects.get(pk=selected_folder_id)
-                if selected.can_have_children():
-                    form.initial["parent"] = selected.pk
-            except ChecklistFolder.DoesNotExist:
-                pass
-
-    context = {
-        "form": form,
-        "action": "/checklists/folders/add/",
-        "edit": False,
+def folder_manage_response(request, form=None, changed=True):
+    """The Folders dialog: an add row over the whole tree, each folder with
+    its Edit, Move and Delete. Every folder change ends back here, and
+    tells the list (and its folder menu) to reload."""
+    context = folder_counts() | {
+        "form": form or ChecklistFolderForm(),
+        "folders": all_folders_tree(),
     }
-    return render(request, "checklists/folder-form.html", context)
+    response = render(request, "checklists/folder-manage.html", context)
+    if changed:
+        response["HX-Trigger"] = CHECKLISTS_TRIGGER
+    return response
+
+
+@login_required
+def checklist_folders_manage(request):
+    return folder_manage_response(request, changed=False)
+
+
+@login_required
+@require_POST
+def checklist_folder_add(request):
+    form = ChecklistFolderForm(request.POST)
+    if form.is_valid():
+        form.save()
+        return folder_manage_response(request)
+    return folder_manage_response(request, form, changed=False)
 
 
 @login_required
@@ -642,20 +656,11 @@ def checklist_folder_edit(request, folder_id):
             folder = form.save()
             if folder.parent_id != old_parent_id:
                 folder.update_descendant_depths()
-            context = get_checklist_folders_data(request)
-            response = render(request, "checklists/folder-list.html", context)
-            response.status_code = 202
-            response["HX-Trigger-After-Swap"] = "closeModal"
-            return response
+            return folder_manage_response(request)
     else:
         form = ChecklistFolderForm(instance=folder, exclude_folder=folder)
 
-    context = {
-        "form": form,
-        "action": f"/checklists/folders/edit/{folder_id}",
-        "edit": True,
-        "folder": folder,
-    }
+    context = {"form": form, "folder": folder}
     return render(request, "checklists/folder-form.html", context)
 
 
@@ -705,64 +710,7 @@ def checklist_folder_delete(request, folder_id):
 
     folder.delete()
 
-    return HttpResponse(status=204, headers={"HX-Refresh": "true"})
-
-
-@login_required
-def checklist_folder_move(request, folder_id):
-    folder = get_object_or_404(ChecklistFolder, pk=folder_id)
-    valid_targets = get_valid_move_targets(folder)
-
-    if request.method == "POST":
-        form = ChecklistFolderMoveForm(request.POST)
-        form.fields["destination"].queryset = valid_targets
-        if form.is_valid():
-            destination = form.cleaned_data["destination"]
-            folder.parent = destination
-            folder.depth = destination.depth + 1 if destination else 0
-            folder.save(update_fields=["parent", "depth"])
-            folder.update_descendant_depths()
-
-            context = get_checklist_folders_data(request)
-            response = render(request, "checklists/folder-list.html", context)
-            response.status_code = 202
-            response["HX-Trigger-After-Swap"] = "closeModal"
-            return response
-
-    expanded_ids = set(a.pk for a in folder.get_ancestors()) if folder.parent else set()
-    tree = build_checklist_folder_tree_flat(valid_targets, expanded_ids)
-
-    context = {
-        "folder": folder,
-        "move_targets": tree,
-    }
-    return render(request, "checklists/folder-move.html", context)
-
-
-@login_required
-@require_POST
-def checklist_folder_toggle_expand(request, folder_id):
-    expanded = request.session.get("checklist_folders_expanded", [])
-    if folder_id in expanded:
-        expanded.remove(folder_id)
-    else:
-        expanded.append(folder_id)
-    request.session["checklist_folders_expanded"] = expanded
-    request.session.modified = True
-    return HttpResponse(status=204)
-
-
-@login_required
-@require_POST
-def checklist_folder_toggle_all(request):
-    expand = request.GET.get("expand") == "true"
-    if expand:
-        all_ids = list(ChecklistFolder.objects.values_list("pk", flat=True))
-        request.session["checklist_folders_expanded"] = all_ids
-    else:
-        request.session["checklist_folders_expanded"] = []
-    request.session.modified = True
-    return HttpResponse(status=204)
+    return folder_manage_response(request)
 
 
 # ---------------------------------------------------------------------------

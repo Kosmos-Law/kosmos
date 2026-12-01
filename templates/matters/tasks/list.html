@@ -218,7 +218,8 @@
   </div>
 </div>
 <div class="table-container">
-  <table class="table tasks-table card-table">
+  <table class="table tasks-table card-table row-targets"
+         data-sort-dir="{% if sort_desc %}desc{% else %}asc{% endif %}">
     <thead>
       <tr>
         <th class="col-select">
@@ -303,23 +304,33 @@
           <td class="matter card-hide {% if task.status == 'Complete' %}complete{% endif %}"
               data-label="Matter">{% include "matters/tasks/matter.html" %}</td>
           <td class="description card-desc {% if task.status == 'Complete' %}complete{% endif %}"
-              data-label="Description">
-            <a href="#"
-               hx-get="{% url 'matters:tasks-edit' matter.id task.id %}"
-               hx-target="#htmx-modal-container">{{ task.description }}</a>
+              data-label="Description"
+              x-data="{ editing: false }">
+            {% url 'matters:tasks-description' matter.id task.id as save_url %}
+            {% include "tasks/description.html" with save_url=save_url matter_tab=True %}
             <span class="task-decorators">
-              <a href="#"
-                 class="task-checklist-btn {% if task.has_checklist %}has-checklist{% endif %}"
-                 hx-get="{% if task.has_checklist %}{% url 'checklists:checklist-modal' task.id %}?matter_id={{ matter.id }}{% else %}{% url 'checklists:attach-checklist' task.id %}?matter_id={{ matter.id }}{% endif %}"
-                 hx-target="#htmx-modal-container">
+              <button type="button"
+                      class="task-edit-btn row-primary"
+                      title="Edit task"
+                      aria-label="Edit task"
+                      hx-get="{% url 'matters:tasks-edit' matter.id task.id %}"
+                      hx-target="#htmx-modal-container">
+                <i class="icon-square-pen task-edit-icon"></i>
+              </button>
+              <button type="button"
+                      class="task-checklist-btn{% if task.has_checklist %} has-checklist{% endif %}"
+                      title="Checklist"
+                      hx-get="{% if task.has_checklist %}{% url 'checklists:checklist-modal' task.id %}?matter_id={{ matter.id }}{% else %}{% url 'checklists:attach-checklist' task.id %}?matter_id={{ matter.id }}{% endif %}"
+                      hx-target="#htmx-modal-container">
                 <i class="icon-list-checks checklist-badge-icon {% if task.has_unviewed_checklist %}checklist-badge-new{% endif %}"></i>
-              </a>
-              <a href="#"
-                 class="task-notes-btn {% if task.has_notes %}has-notes{% endif %}"
-                 hx-get="{% url 'tasks:detail' id=task.id %}?matter_id={{ matter.id }}"
-                 hx-target="#htmx-modal-container">
+              </button>
+              <button type="button"
+                      class="task-notes-btn{% if task.has_notes %} has-notes{% endif %}"
+                      title="Notes"
+                      hx-get="{% url 'tasks:detail' id=task.id %}?matter_id={{ matter.id }}"
+                      hx-target="#htmx-modal-container">
                 <i class="icon-sticky-note note-badge-icon {% if task.has_new_notes %}note-badge-new{% endif %}"></i>
-              </a>
+              </button>
             </span>
           </td>
           <td class="status dropdown-cell {% if task.status == 'Complete' %}complete{% endif %}"

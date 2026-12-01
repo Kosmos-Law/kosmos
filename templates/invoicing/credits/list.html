@@ -34,7 +34,8 @@
       </div>
     </div>
     <div class="table-container">
-      <table class="table credits">
+      <table class="table credits row-targets"
+             data-sort-dir="{% if sort_desc %}desc{% else %}asc{% endif %}">
         <tr>
           <th class="id">ID</th>
           <th class="date">
@@ -63,33 +64,37 @@
         </tr>
         {% for credit in objects %}
           <tr>
-            <td class="id dropdown-cell">
-              <div class="dropdown" x-data="dropdown()">
-                <button class="button-link"
-                        type="button"
+            <td class="id">
+              <button type="button"
+                      class="button-link row-primary"
+                      hx-get="{% url 'invoicing:credits-edit' credit.id %}"
+                      hx-target="#htmx-modal-container">{{ credit.id }}</button>
+              <div class="dropdown row-menu" x-data="dropdown()">
+                <button type="button"
+                        class="row-menu-btn"
+                        title="More"
+                        aria-label="More for credit {{ credit.id }}"
                         x-ref="button"
                         @click="toggle()"
-                        :aria-expanded="open">{{ credit.id }}</button>
+                        :aria-expanded="open">
+                  <i class="icon-ellipsis"></i>
+                </button>
                 <ul class="dropdown-menu" x-ref="menu" x-show="open">
                   <li>
-                    <a class="dropdown-item"
-                       href="#"
-                       hx-get="{% url 'invoicing:credits-edit' credit.id %}"
-                       hx-target="#htmx-modal-container"
-                       hx-trigger="click"><i class="icon-pencil"></i> Edit</a>
+                    <button type="button"
+                            class="dropdown-item"
+                            hx-get="{% url 'invoicing:credits-apply' credit.id %}"
+                            hx-target="#htmx-modal-container">
+                      <i class="icon-receipt"></i> Apply
+                    </button>
                   </li>
                   <li>
-                    <a class="dropdown-item"
-                       href="#"
-                       hx-get="{% url 'invoicing:credits-apply' credit.id %}"
-                       hx-target="#htmx-modal-container"
-                       hx-trigger="click"><i class="icon-receipt"></i> Apply</a>
-                  </li>
-                  <li>
-                    <a class="dropdown-item"
-                       href="#"
-                       hx-confirm="Are you sure you want to delete this credit?"
-                       hx-delete="{% url 'invoicing:credits-delete' credit.id %}"><i class="icon-circle-x"></i> Delete</a>
+                    <button type="button"
+                            class="dropdown-item"
+                            hx-confirm="Are you sure you want to delete this credit?"
+                            hx-delete="{% url 'invoicing:credits-delete' credit.id %}">
+                      <i class="icon-circle-x"></i> Delete
+                    </button>
                   </li>
                 </ul>
               </div>

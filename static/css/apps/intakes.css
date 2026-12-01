@@ -483,22 +483,29 @@ Value Inline Edit
 Importance flag in the detail header (beside the intake name)
 ========================================================================== */
 
-/* Bare icon: the generic .toolbar button chrome doesn't belong on a flag.
-   The 3px drop is an optical alignment nudge against the name's baseline,
-   not a spacing value. */
-.intake-sidebar .intake-importance .button-link {
+/* The flag is a cell control (tables.css .cell-control): bare at rest, the
+   control's ground and border on hover or while its menu is open. It
+   keeps the control's look over the toolbar's button chrome. The 2px drop
+   is an optical nudge against the name's baseline. */
+.intake-sidebar .intake-importance .cell-control {
   background: none;
-  border: none;
+  border: 1px solid transparent;
   color: var(--color-muted-more);
-  padding: 0;
+  margin: 0;
+  padding: 0.125rem 0.25rem;
   position: relative;
-  top: 3px;
+  top: 2px;
 }
 
-/* The flag trails the name, pulled in close (0.5rem effective) against the
-   toolbar-left 1.25rem gap. */
+.intake-sidebar .intake-importance .cell-control:hover,
+.intake-sidebar .intake-importance .cell-control[aria-expanded="true"] {
+  background: var(--background-control);
+  border-color: var(--border-medium-dark);
+}
+
+/* The flag trails the name at 0.75rem (the toolbar-left gap is 1.25rem) */
 .intake-sidebar .toolbar-left .intake-importance {
-  margin-left: -0.75rem;
+  margin-left: -0.5rem;
 }
 
 /* Level colours, same ramp the list uses (which scopes them to

@@ -10,9 +10,17 @@ Display
 }
 
 .settlement-list .date,
-.settlement-list .type,
 .settlement-list .medium {
   width: 7.5rem;
+}
+
+/* Wide enough for "Authorization" in the weight its rows are set in */
+.settlement-list .type {
+  width: 9rem;
+}
+
+.settlement-list .time {
+  width: 6.5rem;
 }
 
 .settlement-list .notes {
@@ -29,9 +37,10 @@ Display
 @media (width <= 768px) {
   .settlement-list td.type { order: 1; }
   .settlement-list td.date { order: 2; }
-  .settlement-list td.medium { order: 3; }
-  .settlement-list td.amount { order: 4; }
-  .settlement-list td.notes { order: 5; }
+  .settlement-list td.time { order: 3; }
+  .settlement-list td.medium { order: 4; }
+  .settlement-list td.amount { order: 5; }
+  .settlement-list td.notes { order: 6; }
 }
 
 
@@ -39,6 +48,7 @@ Display
 Form
 ------------------------------------------------ */
 
+.settlement-form #id_time,
 .settlement-form #id_medium,
 .settlement-form #id_type,
 .settlement-form #id_amount {

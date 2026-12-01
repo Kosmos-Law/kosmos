@@ -90,8 +90,9 @@ and the amount is right-aligned.
   min-width: 77.5rem;
 }
 
+/* The number and, at its right, the row's menu */
 .requests .id {
-  width: 5rem;
+  width: 7rem;
 }
 
 .requests .date {
@@ -422,6 +423,18 @@ Payments
   width: 5rem;
 }
 
+/* Apply, a ghost at the left of the Unapplied figure (tables.css
+   .row-act), clear of the right-aligned amount */
+.payments td.unapplied {
+  position: relative;
+}
+
+.payments .payment-apply {
+  left: 1rem;
+  position: absolute;
+  top: 0.625rem;
+}
+
 .payments .date {
   width: 7.5rem;
 }
@@ -451,8 +464,9 @@ Credits
   min-width: 65rem;
 }
 
+/* The number and, at its right, the row's menu */
 .credits .id {
-  width: 5rem;
+  width: 7rem;
 }
 
 .credits .date {

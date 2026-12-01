@@ -32,22 +32,6 @@
   min-width: 18rem;
 }
 
-.events-table .duration {
-  width: 8rem;
-}
-
-.events-table .location {
-  width: 8rem;
-}
-
-.events-table .party {
-  width: 8rem;
-}
-
-.events-table .status {
-  width: 8rem;
-}
-
 /* The date cell reads "first", then "to last" on a line of its own for
    an event over several days, in the muted colour, so the cell's own
    ellipsis never cuts the last day short */
@@ -1032,47 +1016,11 @@
      fill), so — like the task cards — show the past-due signal as a rose rail
      instead. Suppress the global hl-row first-cell rail (colors.css), which in
      flex card order would otherwise land on the date cell mid-card. */
-  :is([data-theme="dark"], [data-theme="cosmic"], [data-theme="kosmic"], [data-theme="everforest"]) .events-table tbody tr.hl-yellow {
+  :is([data-theme="dark"], [data-theme="cosmic"], [data-theme="kosmic"]) .events-table tbody tr.hl-yellow {
     border-left-color: var(--past-due-rail);
   }
 
-  :is([data-theme="dark"], [data-theme="cosmic"], [data-theme="kosmic"], [data-theme="everforest"]) .events-table tbody tr[class*="hl-"] > td:first-child {
+  :is([data-theme="dark"], [data-theme="cosmic"], [data-theme="kosmic"]) .events-table tbody tr[class*="hl-"] > td:first-child {
     box-shadow: none;
   }
-}
-
-/* Oxford — the calendar's active view button matches the azure controls. */
-[data-theme="basic"] .fc .fc-button-primary:not(:disabled).fc-button-active {
-  /* !important matches the hover block above, which would otherwise flash
-     the active button back to gray on hover. */
-  background: var(--control-active-bg) !important;
-  border-color: var(--control-active-line) !important;
-  color: var(--control-active-color) !important;
-}
-
-/* Paper — the active view button is a rounded chip lifted out of
-   FullCalendar's button group (as the matters mode pills): its own
-   corners and a z-index lift so its ring paints over the
-   neighbours' edges (FullCalendar already overlaps the group's inner
-   borders with a -1px margin, so the width holds). */
-[data-theme="paper"] .fc .fc-button-group > .fc-button.fc-button-active {
-  border-radius: var(--radius-sm);
-  position: relative;
-  z-index: 1;
-}
-
-/* Paper — the view toggle's active button (list | calendar here, list |
-   board on the tasks page) is the same rounded chip lifted out of its
-   pair: its own corners, the first button's right border restored with
-   the -1px margin holding the pair's width, and a z-index lift so its
-   ring paints over the neighbour's edge. */
-[data-theme="paper"] .view-toggle button.toggle-active {
-  border-radius: var(--radius-sm);
-  position: relative;
-  z-index: 1;
-}
-
-[data-theme="paper"] .view-toggle button.toggle-active:first-child {
-  border-right: 1px solid var(--selected-border);
-  margin-right: -1px;
 }

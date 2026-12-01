@@ -368,14 +368,17 @@ def format_invoice(invoice) -> str:
 
 def format_settlement(matter) -> str:
     """Format settlement information."""
-    entries = SettlementEntry.objects.filter(matter=matter).order_by("-date")
+    entries = SettlementEntry.objects.filter(matter=matter).order_by(
+        "-date", "-time", "-id"
+    )
 
     if not entries:
         return "No settlement information."
 
     lines = []
     for entry in entries:
-        line = f"- [{entry.date}] {entry.type}: ${entry.amount:,.2f}"
+        when = f"{entry.date} {entry.time:%H:%M}" if entry.time else f"{entry.date}"
+        line = f"- [{when}] {entry.type}: ${entry.amount:,.2f}"
         if entry.notes:
             line += f" - {entry.notes}"
         lines.append(line)

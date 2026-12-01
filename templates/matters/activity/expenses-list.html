@@ -1,6 +1,6 @@
 {% load humanize %}
 <div class="table-container">
-  <table class="table matter-activity card-table">
+  <table class="table matter-activity card-table row-targets">
     <thead>
       <tr>
         <th class="date">Date</th>
@@ -20,14 +20,13 @@
               {% if expense.category %}{{ expense.category }} -{% endif %}
               {{ expense.description }}
             {% else %}
-              <a href="#"
-                 hx-get="/activity/expenses/{{ expense.id }}/edit"
-                 hx-target="#htmx-modal-container"
-                 hx-trigger="click"
-                 data-bs-toggle="modal"
-                 data-bs-target="#htmx-modal-container">
+              <button type="button"
+                      class="button-link row-primary"
+                      hx-get="/activity/expenses/{{ expense.id }}/edit"
+                      hx-target="#htmx-modal-container">
                 {% if expense.category %}{{ expense.category }} -{% endif %}
-              {{ expense.description }}</a>
+                {{ expense.description }}
+              </button>
             {% endif %}
           </td>
           <td class="category">

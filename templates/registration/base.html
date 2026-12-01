@@ -30,27 +30,7 @@
 <link rel="stylesheet" href="{% static_v 'css/layout.css' %}" />
 <link rel="stylesheet" href="{% static_v 'css/buttons.css' %}" />
 <link rel="stylesheet" href="{% static_v 'css/apps/accounts.css' %}" />
-<script>
-  /* Apply the user's theme before paint (mirrors base.html). */
-  (function () {
-    var setting = localStorage.getItem('theme') || 'auto';
-    var resolved = setting === 'auto'
-      ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
-      : setting;
-    // Genmaicha has two sides: the light is its own theme, the dark is
-    // Gruvbox marked with Genmaicha's look (colors.css, genmaicha.css).
-    // The device says which, unless this device is held to one.
-    if (resolved === 'genmaicha') {
-      var scheme = localStorage.getItem('genmaicha-scheme');
-      document.documentElement.setAttribute('data-look', 'genmaicha');
-      if (scheme === 'dark' || (scheme !== 'light' &&
-          window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-        resolved = 'dark';
-      }
-    }
-    document.documentElement.setAttribute('data-theme', resolved);
-  })();
-</script>
+<script src="{% static_v 'js/theme-boot.js' %}"></script>
 <div class="container vertical-center">
   {% block content %}
   {% endblock content %}

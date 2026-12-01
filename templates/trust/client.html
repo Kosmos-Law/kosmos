@@ -45,7 +45,7 @@
       </div>
     </div>
     <div class="table-container">
-      <table id="transactions" class="trust-transactions">
+      <table id="transactions" class="trust-transactions row-targets">
         <tr>
           <th>Date</th>
           <th>Description</th>
@@ -58,11 +58,10 @@
           <tr>
             <td class="date">{{ transaction.date|date:'Y-m-d' }}</td>
             <td class="note">
-              <a href="#"
-                 hx-get="{% url 'trust:edit' id=transaction.id %}"
-                 hx-target="#htmx-modal-container"
-                 data-bs-toggle="modal"
-                 data-bs-target="#htmx-modal-container">{{ transaction.description }}</a>
+              <button type="button"
+                      class="button-link row-primary"
+                      hx-get="{% url 'trust:edit' id=transaction.id %}"
+                      hx-target="#htmx-modal-container">{{ transaction.description }}</button>
               {% if transaction.fell_through %}
                 <span class="app-badge badge-red"
                       title="The processor reported this deposit as {{ transaction.processor_status }} after it was confirmed. The money is not in trust: correct the ledger by hand.">Returned</span>
@@ -82,13 +81,17 @@
               {% endif %}
             </td>
             <td class="check">
-              <a href="#" hx-post={% url 'trust:confirmed' id=transaction.id %}>
+              <button type="button"
+                      class="btn-check"
+                      title="{% if transaction.confirmed %}Confirmed{% else %}Not confirmed{% endif %}"
+                      aria-pressed="{% if transaction.confirmed %}true{% else %}false{% endif %}"
+                      hx-post="{% url 'trust:confirmed' id=transaction.id %}">
                 {% if transaction.confirmed %}
                   <i class="icon-square-check"></i>
                 {% else %}
                   <i class="icon-square"></i>
                 {% endif %}
-              </a>
+              </button>
             </td>
           </tr>
         {% empty %}

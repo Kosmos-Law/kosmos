@@ -21,7 +21,7 @@
   </div>
 </div>
 <div class="table-container">
-  <table class="table settings-table groups-table">
+  <table class="table settings-table groups-table row-targets">
     <thead>
       <tr>
         <th>Name</th>
@@ -31,36 +31,42 @@
     <tbody id="groups-sortable">
       {% for group in groups %}
         <tr data-group-id="{{ group.id }}">
-          <td class="dropdown-cell">
+          <td>
             <div class="name-cell-content">
-              <i class="icon-grip-vertical drag-handle"></i>
-              <div class="dropdown" x-data="dropdown()">
-                <button class="button-link"
-                        type="button"
+              <i class="icon-grip-vertical drag-handle" data-row-ignore></i>
+              {% if group.is_system %}
+                {{ group.name }}
+                <i class="icon-lock protected-icon" title="Protected"></i>
+              {% else %}
+                <button type="button"
+                        class="button-link row-primary"
+                        hx-get="{% url 'settings:edit-group' group.id %}"
+                        hx-target="#htmx-modal-container">{{ group.name }}</button>
+              {% endif %}
+            </div>
+            {% if not group.is_system %}
+              <div class="dropdown row-menu" x-data="dropdown()">
+                <button type="button"
+                        class="row-menu-btn"
+                        title="More"
+                        aria-label="More for {{ group.name }}"
                         x-ref="button"
                         @click="toggle()"
-                        :aria-expanded="open">{{ group.name }}</button>
-                <ul class="dropdown-menu" x-ref="menu" x-show="open">
-                  {% if group.is_system %}
-                    <li>
-                      <span class="dropdown-item text-muted">Protected</span>
-                    </li>
-                  {% else %}
-                    <li>
-                      <a class="dropdown-item"
-                         hx-get="{% url 'settings:edit-group' group.id %}"
-                         hx-target="#htmx-modal-container"
-                         hx-trigger="click"><i class="icon-pencil"></i> Edit</a>
-                    </li>
-                    <li>
-                      <a class="dropdown-item"
-                         hx-post="{% url 'settings:delete-group' group.id %}"
-                         hx-confirm="Are you sure? This will also delete any contact relationships using this group."><i class="icon-circle-x"></i> Delete</a>
-                    </li>
-                  {% endif %}
+                        :aria-expanded="open">
+                  <i class="icon-ellipsis"></i>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end" x-ref="menu" x-show="open">
+                  <li>
+                    <button type="button"
+                            class="dropdown-item"
+                            hx-post="{% url 'settings:delete-group' group.id %}"
+                            hx-confirm="Are you sure? This will also delete any contact relationships using this group.">
+                      <i class="icon-circle-x"></i> Delete
+                    </button>
+                  </li>
                 </ul>
               </div>
-            </div>
+            {% endif %}
           </td>
           <td class="status-col center-data">
             {% if group.is_active %}

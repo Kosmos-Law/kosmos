@@ -43,7 +43,8 @@
       </div>
       <div class="toolbar-right"></div>
     </div>
-    <table class="trust-summary">
+    <table class="trust-summary row-targets"
+           data-sort-dir="{% if sort_desc %}desc{% else %}asc{% endif %}">
       <tr>
         <th class="client-id">Client ID</th>
         <th>
@@ -80,7 +81,8 @@
           <tr>
             <td class="client-id">{{ contact.id }}</td>
             <td class="name">
-              <a href={% url 'trust:client-index' id=contact.id %}>{{ contact.name }}</a>
+              <a class="row-primary"
+                 href="{% url 'trust:client-index' id=contact.id %}">{{ contact.name }}</a>
             </td>
             <td class="numeric {% if contact.pending_client_balance != contact.confirmed_client_balance %}urgent{% endif %}">
               ${{ contact.pending_client_balance|intcomma }}

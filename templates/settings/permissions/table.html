@@ -31,13 +31,13 @@
                 <span class="toggle-track"></span>
               </label>
               {% if field == "perm_all_matters" and not granted %}
-                <a href="#"
-                   class="btn-icon perm-manage-link"
-                   title="Manage matter access"
-                   hx-get="{% url 'settings:matter-assignments' row.user.id %}"
-                   hx-target="#htmx-modal-container">
+                <button type="button"
+                        class="btn-icon perm-manage-link"
+                        title="Manage matter access"
+                        hx-get="{% url 'settings:matter-assignments' row.user.id %}"
+                        hx-target="#htmx-modal-container">
                   <i class="icon-square-pen"></i>
-                </a>
+                </button>
               {% endif %}
             </td>
           {% endfor %}
