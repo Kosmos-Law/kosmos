@@ -3,8 +3,9 @@
   The Contacts page's two left columns, re-rendered as one (a pick in the
   rail swaps both, so the rail's mark follows):
 
-  - The rail: the client lists (Pending, Current, Former) and the folders
-    (All contacts, each folder, Unsorted), each with its count; a pick
+  - The rail: two cards, the client lists (Pending, Current, Former) and
+    the folders (All contacts, each folder, Unsorted), each with its
+    count; a pick
     puts the names on it (contacts:filter, kept in the session). + opens
     Manage folders. On a phone the rail folds behind a button that names
     the list the names are on.
@@ -12,11 +13,11 @@
     phone; contacts:results; Enter opens the first match), and the list
     the names are on, a page at a time (contacts/results.html).
 {% endcomment %}
-<nav class="card contacts-rail{% if query %} is-searching{% endif %}"
+<nav class="contacts-rail{% if query %} is-searching{% endif %}"
      aria-label="Contact lists"
      x-data="{ shown: false }">
   <button type="button"
-          class="contacts-rail-toggle"
+          class="card contacts-rail-toggle"
           @click="shown = !shown"
           :aria-expanded="shown">
     <i class="{% if clients %}icon-users{% else %}icon-folder{% endif %} with-text"></i>
@@ -32,7 +33,7 @@
     <i class="icon-chevron-down contacts-menu-chevron"></i>
   </button>
   <div class="contacts-rail-body" :class="{ 'is-shown': shown }">
-    <section class="contacts-rail-section">
+    <section class="card contacts-rail-section">
       <h2 class="contacts-rail-heading">Clients</h2>
       <ul class="contacts-rail-list">
         {% for item in client_counts %}
@@ -50,7 +51,7 @@
         {% endfor %}
       </ul>
     </section>
-    <section class="contacts-rail-section">
+    <section class="card contacts-rail-section">
       <div class="contacts-rail-header">
         <h2 class="contacts-rail-heading">Folders</h2>
         <button type="button"
