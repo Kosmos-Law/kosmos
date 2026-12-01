@@ -66,13 +66,22 @@
 /* --------------------------------------------------------------------------
    The rail: Clients, then Folders, each a list of picks with their counts
    -------------------------------------------------------------------------- */
-.contacts-rail {
-  padding: 0;
+/* Two cards, Clients over Folders, as far apart as the search is from
+   the names */
+.contacts-rail-body {
+  display: grid;
+  gap: 1.25rem;
 }
 
-/* Folders stand apart from the client lists by a stronger rule */
-.contacts-rail-section + .contacts-rail-section {
-  border-top: 1px solid var(--genmaicha-line-strong, var(--border-medium-dark));
+/* (The grid's gap spaces them, not the cards' own margin) */
+.contacts-rail-section,
+.contacts-rail-toggle {
+  margin: 0;
+}
+
+.contacts-rail-section {
+  overflow: hidden;
+  padding: 0;
 }
 
 .contacts-rail-header {
@@ -126,10 +135,6 @@
   width: 100%;
 }
 
-/* The last row's wash keeps to the card's rounded foot */
-.contacts-rail-section:last-child .contacts-rail-list > li:last-child .contacts-rail-item {
-  border-radius: 0 0 var(--card-radius, var(--radius-md)) var(--card-radius, var(--radius-md));
-}
 
 .contacts-rail-item:hover {
   background: var(--background-control);
@@ -165,12 +170,12 @@
   color: inherit;
 }
 
-/* The phone's fold: hidden where the rail is a column */
+/* The phone's fold, a card of its own: hidden where the rail is a
+   column */
 .contacts-rail-toggle {
   align-items: center;
-  background: none;
-  border: 0;
   color: var(--color-primary);
+  cursor: pointer;
   display: none;
   font: inherit;
   padding: 0.75rem 1rem;
@@ -190,8 +195,8 @@
     display: none;
   }
 
-  .contacts-rail-body {
-    border-top: 1px solid var(--border-light);
+  .contacts-rail-body.is-shown {
+    margin-top: 1.25rem;
   }
 }
 
