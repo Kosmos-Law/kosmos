@@ -1,3 +1,4 @@
+{% load humanize %}
 {% comment %}
   The Contacts table and its toolbar: add, the folder and client-list
   menus (kept in the session; contacts:filter; one at a time, each putting
@@ -105,19 +106,26 @@
           {% endfor %}
         </ul>
       </div>
-      <input type="search"
-             name="q"
-             class="toolbar-search contacts-search"
-             placeholder="Search name, company, email, phone"
-             aria-label="Search contacts"
-             value="{{ query }}"
-             autocomplete="off"
-             hx-get="{% url 'contacts:results' %}"
-             hx-trigger="input changed delay:250ms, search"
-             hx-target="#contacts-results"
-             hx-swap="innerHTML"
-             data-search-url="{% url 'contacts:results' %}"
-             data-search-target="#contacts-results">
+      {% comment %}
+        The search, and at its end the number of contacts the table is on
+        (js/contacts.js keeps it to the table after a search or a page).
+      {% endcomment %}
+      <div class="contacts-search-box">
+        <input type="search"
+               name="q"
+               class="toolbar-search contacts-search"
+               placeholder="Search name, company, email, phone"
+               aria-label="Search contacts"
+               value="{{ query }}"
+               autocomplete="off"
+               hx-get="{% url 'contacts:results' %}"
+               hx-trigger="input changed delay:250ms, search"
+               hx-target="#contacts-results"
+               hx-swap="innerHTML"
+               data-search-url="{% url 'contacts:results' %}"
+               data-search-target="#contacts-results">
+        <span class="contacts-search-count" aria-live="polite">{{ pagination.paginator.count|intcomma }}</span>
+      </div>
     </div>
   </div>
 </div>

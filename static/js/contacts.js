@@ -8,6 +8,7 @@
 // - The arrow keys (with no dialog, menu or field in the way) open the row
 //   before or after the open one; past a page's end they turn the page and
 //   open that page's first (or last) row.
+// - Keeps the search box's count to the table's.
 // - On a phone, the panel's × closes it and puts /contacts/ in the address
 //   bar (the link's href is the fallback); a contact the page opened by
 //   itself (data-auto-opened) is not marked there, as it is not shown.
@@ -97,7 +98,17 @@
   document.addEventListener("DOMContentLoaded", function () {
     reveal(mark());
   });
+  // The search box's count follows the table (a search, a page turned)
+  function count() {
+    var label = document.querySelector(".contacts-search-count");
+    var body = document.getElementById("contacts-rows");
+    if (!label || !body) return;
+    var n = parseInt(body.getAttribute("data-count"), 10) || 0;
+    label.textContent = n.toLocaleString("en-US");
+  }
+
   document.addEventListener("htmx:afterSettle", function (e) {
+    count();
     var target = e.detail && e.detail.target;
     if (turning && target && target.id === "contacts-results") {
       var list = rows();

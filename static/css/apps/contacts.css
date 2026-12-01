@@ -72,10 +72,9 @@
   }
 
   /* The search takes the rest of the toolbar, to the table's edge */
-  .contacts-toolbar .contacts-search {
+  .contacts-toolbar .contacts-search-box {
     flex: 1 1 auto;
     min-width: 10rem;
-    width: auto;
   }
 
   /* The panel is always there; the × is the phone's way back */
@@ -94,6 +93,26 @@
 }
 
 /* Toolbar: the folder and client-list menus, and the search */
+
+/* The search, its count at its end */
+.contacts-search-box {
+  position: relative;
+}
+
+.contacts-toolbar .contacts-search-box .contacts-search {
+  padding-right: 4.5rem;
+  width: 100%;
+}
+
+.contacts-search-count {
+  color: var(--color-muted);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+  position: absolute;
+  right: 0.875rem;
+  top: 50%;
+  transform: translateY(-50%);
+}
 .contacts-menu-chevron {
   color: var(--icon-muted);
   margin-left: 0.25rem;
@@ -520,9 +539,8 @@ button.folders-item:hover {
    ========================================================================== */
 
 @media (width <= 768px) {
-  .contacts-toolbar .contacts-search {
+  .contacts-toolbar .contacts-search-box {
     flex: 1 1 100%;
-    width: auto;
   }
 
   .contacts-table tbody td {

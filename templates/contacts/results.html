@@ -11,7 +11,8 @@
         <th class="email">Email</th>
       </tr>
     </thead>
-    <tbody id="contacts-rows">
+    {# How many contacts the table is on: the search box's count (js/contacts.js) #}
+    <tbody id="contacts-rows" data-count="{{ pagination.paginator.count }}">
       {% include "contacts/rows.html" %}
     </tbody>
   </table>
