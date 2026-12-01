@@ -2,8 +2,8 @@
   A page of the names. A row opens its contact into the panel (the name is
   the row's primary: a link to the contact's address that loads only the
   panel; hx-sync drops a panel still loading when the next is asked for,
-  as the arrow keys do). The company is under the name, muted, and a
-  client carries its list's badge (not when the names are a client list).
+  as the arrow keys do). The names alone: the company, the client's list
+  and the rest are in the panel.
 {% endcomment %}
 {% for item in contacts %}
   <tr id="contact-{{ item.id }}">
@@ -15,11 +15,6 @@
          hx-swap="innerHTML"
          hx-push-url="{% url 'contacts:select' item.id %}"
          hx-sync="#contact-panel:replace">{{ item.name }}</a>
-      {# Not while the names are a client list (every row would say it), but a search is of everyone #}
-      {% if item.list_status != 'Nonclient' and not clients or item.list_status != 'Nonclient' and query %}
-        <span class="app-badge app-badge-sm contact-badge client-badge {% if item.list_status == 'Current' %}badge-purple{% elif item.list_status == 'Pending' %}badge-yellow{% else %}badge-gray{% endif %}">{{ item.list_status }} client</span>
-      {% endif %}
-      {% if item.company and item.company != item.name %}<span class="contact-company">{{ item.company }}</span>{% endif %}
     </td>
   </tr>
 {% empty %}
@@ -30,7 +25,6 @@
       {% else %}
         No contacts here.
       {% endif %}
-      {% if item.company and item.company != item.name %}<span class="contact-company">{{ item.company }}</span>{% endif %}
     </td>
   </tr>
 {% endfor %}

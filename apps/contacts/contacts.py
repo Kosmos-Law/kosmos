@@ -22,7 +22,7 @@ from apps.contacts.access import (
     matters_for_user,
     relationships_for_user,
 )
-from apps.contacts.models import Contact, status_from_flags
+from apps.contacts.models import Contact
 from apps.contacts.relationships.views import get_relationship_rows
 from apps.folders.models import Folder
 from apps.management.pagination import CustomPaginator
@@ -109,30 +109,16 @@ def filtered_contacts(folder, clients, query=""):
     through every contact, whatever the rail has picked: it is how one is
     found without knowing where it was filed."""
     if query.strip():
-        return search(Contact.objects.with_status_flags(), query).order_by("name", "id")
+        return search(Contact.objects.all(), query).order_by("name", "id")
     if clients:
         contacts = Contact.objects.by_client_status(clients)
     else:
-        contacts = Contact.objects.with_status_flags()
+        contacts = Contact.objects.all()
     if folder == UNSORTED:
         contacts = contacts.filter(folder__isnull=True)
     elif isinstance(folder, Folder):
         contacts = contacts.filter(folder=folder)
     return search(contacts, query).order_by("name", "id")
-
-
-def with_statuses(rows):
-    """Each row's client status, worked out from the annotations
-    (Contact.client_status would cost a query a row)."""
-    rows = list(rows)
-    for row in rows:
-        row.list_status = status_from_flags(
-            row._has_active,
-            row._has_pending,
-            row._has_matter,
-            has_intake=row.intake_id is not None,
-        )
-    return rows
 
 
 def rows_before(contacts, contact):
@@ -176,7 +162,7 @@ def list_context(request, open_contact=None):
     )
     return {
         "app": "contacts",
-        "contacts": with_statuses(pagination.get_object_list()),
+        "contacts": pagination.get_object_list(),
         "pagination": pagination,
         "session_key": PAGE_KEY,
         "trigger_key": PAGE_TRIGGER,

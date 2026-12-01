@@ -94,7 +94,6 @@ def test_a_folder_and_a_client_list_combine(
     )
 
     assert _names(response) == [contact.name]
-    assert response.context["contacts"][0].list_status == "Current"
 
 
 def test_a_folder_of_another_app_is_not_found(client):
@@ -341,30 +340,21 @@ def test_an_empty_table_leaves_the_panel_empty(client):
 
 
 # -----------------------------------------------------
-# client badges
+# the names alone
 # -----------------------------------------------------
-def test_a_clients_badge_names_its_list(client, contact, practice_area):
+def test_the_names_are_only_names(client, contact, practice_area):
+    contact.company = "Acme Holdings"
+    contact.save()
     Matter.objects.create(
         name="Open One", status="Open", client=contact, practice_area=practice_area
     )
     _everyone(client)
 
-    body = client.get(reverse("contacts:index")).content.decode()
+    rows = client.get(reverse("contacts:results")).content.decode()
 
-    assert 'badge-purple">Current client</span>' in body
-
-
-def test_on_a_client_list_the_badges_are_left_off(client, contact, practice_area):
-    Matter.objects.create(
-        name="Open One", status="Open", client=contact, practice_area=practice_area
-    )
-
-    response = client.post(
-        reverse("contacts:filter"), {"folder": "all", "clients": "Current"}
-    )
-
-    assert _names(response) == [contact.name]
-    assert "client-badge" not in response.content.decode()
+    assert contact.name in rows
+    assert "Acme Holdings" not in rows
+    assert "client-badge" not in rows
 
 
 def test_the_menus_choose_one_at_a_time(client, folder):

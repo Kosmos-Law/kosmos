@@ -254,10 +254,12 @@
         {% if matter_count %}<span class="contact-row-count">{{ matter_count }}</span>{% endif %}
       </h2>
       <button type="button"
-              class="button-link"
+              class="btn-icon contact-row-add"
+              title="Add to a matter"
+              aria-label="Add to a matter"
               hx-get="{% url 'contacts:assign' id=contact.id %}"
               hx-target="#htmx-modal-container">
-        <i class="icon-plus"></i> Add to a matter
+        <i class="icon-plus"></i>
       </button>
     </div>
     {% if matter_rows %}
@@ -318,10 +320,12 @@
     <div class="contact-row-header">
       <h2 class="contact-row-label">Related</h2>
       <button type="button"
-              class="button-link"
+              class="btn-icon contact-row-add"
+              title="Add a related contact"
+              aria-label="Add a related contact"
               hx-get="{% url 'contacts:add-relationship' contact.id %}"
               hx-target="#htmx-modal-container">
-        <i class="icon-plus"></i> Add
+        <i class="icon-plus"></i>
       </button>
     </div>
     <div id="relationship-table"
