@@ -1,14 +1,15 @@
 /* ==========================================================================
    Contacts page (templates/contacts/main.html)
 
-   The table, with its toolbar over it, and always beside it the open
-   contact's panel: 39% of the width (the app's own width is capped, so
-   both grow together on a wide screen), level with the table's top, and
-   scrolling with the page. The table is Name (the company after it),
-   Phone and Email, and is paged (contacts/results.html). On a phone the
-   table is a stack of cards and a contact's panel covers it, with its ×
-   to go back; the one the page opened by itself (data-auto-opened) stays
-   hidden there.
+   Three columns, as the page was before it was a table, on the app's
+   cards: the rail (the client lists and the folders, each with its
+   count), the names on the one picked (add and a search over every
+   contact above them, a page at a time), and the open contact's panel,
+   about half the width, level with the others' tops and scrolling with
+   the page. On a phone the rail folds behind a button that names the
+   list, and a contact's panel covers the names, with its × to go back;
+   the one the page opened by itself (data-auto-opened) stays hidden
+   there.
    ========================================================================== */
 
 .contacts-layout {
@@ -16,23 +17,25 @@
   column-gap: 1.25rem;
   display: grid;
   grid-template-areas:
-    "toolbar"
-    "table";
+    "rail"
+    "names";
   grid-template-columns: minmax(0, 1fr);
+  row-gap: 1rem;
 }
 
-/* The list's toolbar and table are the layout's own rows (the list
-   re-renders as one, contacts/list.html) */
+/* The rail and the names are the layout's own columns (the two re-render
+   as one, contacts/list.html) */
 .contacts-list {
   display: contents;
 }
 
-.contacts-toolbar {
-  grid-area: toolbar;
+.contacts-rail {
+  grid-area: rail;
+  min-width: 0;
 }
 
-.contacts-results {
-  grid-area: table;
+.contacts-names {
+  grid-area: names;
   min-width: 0;
 }
 
@@ -47,66 +50,152 @@
 }
 
 @media (width > 768px) {
-  /* Narrow, the toolbar runs over the panel too, for room */
   .contacts-layout {
-    grid-template-areas:
-      "toolbar toolbar"
-      "table panel";
-    grid-template-columns: minmax(0, 1fr) 39%;
-  }
-
-  /* The toolbar keeps to one line, over the table and the panel both: the
-     menus keep their labels whole, the count stands at the right, and the
-     search gives up its width */
-  .contacts-toolbar .filter-tools > .dropdown {
-    flex: none;
-  }
-
-  .contacts-toolbar .filter-tools > .dropdown > button {
-    white-space: nowrap;
-  }
-
-  .contacts-toolbar :is(.toolbar-left, .filter-tools) {
-    flex: 1 1 auto;
-    flex-wrap: nowrap;
-    min-width: 0;
-  }
-
-  /* The search a sensible width, the count well apart at the right */
-  .contacts-toolbar .contacts-search-box {
-    flex: 0 1 32.5rem;
-    min-width: 10rem;
-  }
-
-  .contacts-toolbar {
-    gap: 1.25rem;
+    grid-template-areas: "rail names panel";
+    grid-template-columns: minmax(11rem, 1fr) minmax(13rem, 1.1fr) minmax(0, 2.1fr);
   }
 }
 
-/* Wide, the toolbar stands on the page's two columns: add, the menus and
-   the search keep to the table, the search to the table's edge, and the
-   count stands at the right over the panel */
+/* Wide, the panel is always there; the × is the phone's way back */
 @media (width >= 1280px) {
-  .contacts-toolbar {
-    display: grid;
-    grid-column: 1 / -1;
-    grid-template-columns: subgrid;
-  }
-
-  .contacts-toolbar .contacts-search-box {
-    flex: 1 1 auto;
-    min-width: 8rem;
-  }
-
-  /* The panel is always there; the × is the phone's way back */
   .contact-head .contact-card-actions .contact-card-close {
     display: none;
   }
 }
 
-/* Toolbar: the folder and client-list menus, and the search */
+/* --------------------------------------------------------------------------
+   The rail: Clients, then Folders, each a list of picks with their counts
+   -------------------------------------------------------------------------- */
+.contacts-rail {
+  padding: 0;
+}
+
+.contacts-rail-section + .contacts-rail-section {
+  border-top: 1px solid var(--border-light);
+}
+
+.contacts-rail-header {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+  padding-right: 0.75rem;
+}
+
+.contacts-rail-heading {
+  font-size: var(--h3-size, 1.125rem);
+  margin: 0;
+  padding: 0.875rem 1rem 0.5rem;
+}
+
+.contacts-rail-manage {
+  align-items: center;
+  border-radius: var(--radius-sm);
+  display: inline-flex;
+  height: 2rem;
+  justify-content: center;
+  width: 2rem;
+}
+
+.contacts-rail-manage:hover {
+  background: var(--background-control);
+}
+
+.contacts-rail-list {
+  list-style: none;
+  margin: 0;
+  padding: 0 0.5rem 0.5rem;
+}
+
+.contacts-rail-item {
+  align-items: center;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  color: var(--color-primary);
+  display: flex;
+  font: inherit;
+  gap: 0.625rem;
+  padding: 0.375rem 0.5rem;
+  text-align: left;
+  width: 100%;
+}
+
+.contacts-rail-item:hover {
+  background: var(--background-control);
+}
+
+.contacts-rail-item i {
+  color: var(--icon-muted);
+  flex: none;
+  margin: 0;
+}
+
+.contacts-rail-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.contacts-rail-count {
+  color: var(--color-muted);
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The list the names are on; not while they are a search of everyone */
+.contacts-rail:not(.is-searching) .contacts-rail-item.active {
+  background: var(--selected-background);
+  border-color: var(--selected-border);
+  color: var(--selected-color);
+}
+
+.contacts-rail:not(.is-searching) .contacts-rail-item.active i {
+  color: inherit;
+}
+
+/* The phone's fold: hidden where the rail is a column */
+.contacts-rail-toggle {
+  align-items: center;
+  background: none;
+  border: 0;
+  color: var(--color-primary);
+  display: none;
+  font: inherit;
+  padding: 0.75rem 1rem;
+  width: 100%;
+}
+
+@media (width <= 768px) {
+  .contacts-rail-toggle {
+    display: flex;
+  }
+
+  .contacts-rail-toggle .contacts-menu-chevron {
+    margin-left: auto;
+  }
+
+  .contacts-rail-body:not(.is-shown) {
+    display: none;
+  }
+
+  .contacts-rail-body {
+    border-top: 1px solid var(--border-light);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   The names: add and the search over them, then the list
+   -------------------------------------------------------------------------- */
+.contacts-toolbar {
+  flex-wrap: nowrap;
+  gap: 0.5rem;
+}
 
 .contacts-search-box {
+  flex: 1 1 auto;
+  min-width: 0;
   position: relative;
 }
 
@@ -114,32 +203,6 @@
   width: 100%;
 }
 
-.contacts-count {
-  font-variant-numeric: tabular-nums;
-}
-
-/* The menus a little wider than their labels (wide screens), the chevron
-   at the far end */
-.contacts-folder-button,
-.contacts-clients-button {
-  align-items: center;
-  display: inline-flex;
-}
-
-@media (width > 1000px) {
-  .contacts-folder-button {
-    min-width: 11.75rem;
-  }
-
-  .contacts-clients-button {
-    min-width: 12.625rem;
-  }
-}
-
-:is(.contacts-folder-button, .contacts-clients-button) .contacts-menu-chevron {
-  margin-left: auto;
-  padding-left: 0.5rem;
-}
 .contacts-menu-chevron {
   color: var(--icon-muted);
   margin-left: 0.25rem;
@@ -186,21 +249,10 @@
   justify-content: flex-start;
 }
 
-/* Table: Name, Phone and Email */
-.contacts-table .name {
-  width: 38%;
-}
-
-/* A ten-digit number and its copy ghost */
-.contacts-table .phone {
-  white-space: nowrap;
-  width: 11.5rem;
-}
-
-/* Phone and email: a copy ghost at the cell's right, as the pen sits in
-   the name's (tables.css), the cell keeping room for it. The matter's
-   Contacts tab (matters/contacts/contact-table.html) has them too. */
-:is(.contacts-table, .matter-contacts) td:has(> .contact-copy) {
+/* The matter's Contacts tab (matters/contacts/contact-table.html): phone
+   and email carry a copy ghost at the cell's right, as the pen sits in
+   the name's (tables.css), the cell keeping room for it */
+.matter-contacts td:has(> .contact-copy) {
   padding-right: 2.5rem;
   position: relative;
 }
@@ -211,10 +263,11 @@
   top: 0.625rem;
 }
 
-/* The company, muted after the name */
+/* The company, muted, under the name */
 .contact-company {
   color: var(--color-muted);
-  margin-left: 0.5rem;
+  display: block;
+  font-weight: normal;
 }
 
 /* The row whose contact is open (js/contacts.js) */

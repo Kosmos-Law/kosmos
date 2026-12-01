@@ -1,5 +1,5 @@
-// Contacts page (templates/contacts/main.html): the table beside the panel
-// of the contact that is open.
+// Contacts page (templates/contacts/main.html): the rail, the names and
+// the panel of the contact that is open.
 //
 // - Marks the open contact's row (.is-open), after a load and after any
 //   swap (a row opening the panel, a search, a filter, a page).
@@ -8,7 +8,7 @@
 // - The arrow keys (with no dialog, menu or field in the way) open the row
 //   before or after the open one; past a page's end they turn the page and
 //   open that page's first (or last) row.
-// - Keeps the toolbar's count to the table's.
+// - Unmarks the rail's pick while a search (of everyone) is typed.
 // - On a phone, the panel is a drawer from the bottom: a swipe down on it,
 //   a tap on the dimmed page round it, or Escape slides it closed and puts /contacts/
 //   in the address bar (the link's href is the fallback); a contact the
@@ -122,6 +122,14 @@
     var n = parseInt(body.getAttribute("data-count"), 10) || 0;
     label.textContent = "Count: " + n.toLocaleString("en-US");
   }
+
+  // While a search is typed the names are of everyone, so the rail does
+  // not mark the list it had picked
+  document.addEventListener("input", function (e) {
+    if (e.target.id !== "contacts-search") return;
+    var rail = document.querySelector(".contacts-rail");
+    if (rail) rail.classList.toggle("is-searching", !!e.target.value.trim());
+  });
 
   document.addEventListener("htmx:afterSettle", function (e) {
     count();

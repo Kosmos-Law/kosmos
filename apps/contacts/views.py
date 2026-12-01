@@ -107,13 +107,13 @@ def vcard(request, contact_id):
 
 @login_required
 def list_region(request):
-    """The toolbar and table, re-rendered after the folders change."""
+    """The rail and the names, re-rendered after the folders change."""
     return render(request, "contacts/list.html", list_context(request))
 
 
 @login_required
 def results(request):
-    """The table and its pagination: for a search (q, from its first page;
+    """The names and their pagination: for a search (q, from its first page;
     Enter opens the first match), or for a change of page (no q: the kept
     search, at the kept page)."""
     if "q" in request.GET:
@@ -130,12 +130,14 @@ def results(request):
 @login_required
 @require_POST
 def filter_list(request):
-    """Put the table on a folder and a client list (both posted, as the
-    toolbar's menus send them), and re-render it."""
+    """Put the names on a folder or a client list (both posted, as the
+    rail sends them), leaving any search, and re-render the rail and the
+    names."""
     folder = request.POST.get("folder", ALL)
     if folder not in (ALL, UNSORTED):
         folder = get_object_or_404(Folder, app="contacts", pk=folder).id
     set_filters(request, folder, request.POST.get("clients") or None)
+    set_query(request, "")
     return render(request, "contacts/list.html", list_context(request))
 
 

@@ -9,11 +9,15 @@ pytestmark = pytest.mark.django_db
 
 
 def test_index(client, folder, contact):
+    session = client.session
+    session["contacts_folder"] = "all"
+    session.save()
+
     response = client.get(reverse("contacts:index"))
 
     assert response.status_code == 200
     assertTemplateUsed(response, "contacts/list.html")
-    # Every contact, and the first open beside them
+    # On All contacts: every contact, and the first open beside them
     assert contact in response.context["contacts"]
     assert response.context["contact"] == contact
 

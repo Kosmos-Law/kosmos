@@ -1,11 +1,12 @@
-"""The Contacts page: a table of contacts, narrowed by folder, by client
-list and by a search, beside a panel for the contact that is open.
+"""The Contacts page: the client lists and folders in a rail, the names
+on the one picked (or on a search of every contact), and a panel for the
+contact that is open.
 
-The folder and client list are kept in the session, so the table comes
-back as it was left (as the Matters list keeps its filter). The page and
-the search are kept too, so a change of page stays on the search, but a
-full load clears the search. The open contact is in the address,
-/contacts/<id>, not the session.
+The folder and client list are kept in the session, so the names come
+back as they were left; a first visit opens on the current clients. The
+page and the search are kept too, so a change of page stays on the
+search, but a full load clears the search. The open contact is in the
+address, /contacts/<id>, not the session.
 """
 
 import re
@@ -35,13 +36,18 @@ UNSORTED = "unsorted"
 FOLDER_KEY = "contacts_folder"
 CLIENTS_KEY = "contacts_client_status"
 
+# What a first visit opens on: the clients the firm is working for
+FIRST_CLIENTS = "Current"
+
 
 def get_filters(request):
     """The folder ("all", "unsorted" or a contacts Folder) and the client
-    list (one of CLIENT_LISTS, or None for everyone) the table is on. A
-    folder that is gone, or a client list the page does not offer, falls
-    back to everything."""
+    list (one of CLIENT_LISTS, or None for everyone) the names are on. A
+    first visit is on the current clients. A folder that is gone, or a
+    client list the page does not offer, falls back to everything."""
     session = request.session
+    if FOLDER_KEY not in session:
+        return ALL, FIRST_CLIENTS
     folder = session.get(FOLDER_KEY, ALL)
     if folder not in (ALL, UNSORTED):
         folder = Folder.objects.filter(app="contacts", pk=folder).first()
@@ -98,8 +104,12 @@ QUERY_KEY = "contacts_query"
 
 
 def filtered_contacts(folder, clients, query=""):
-    """The contacts the table is on, in its order (by name; the id keeps
-    two of the same name in one order from page to page)."""
+    """The contacts the names are on, in their order (by name; the id keeps
+    two of the same name in one order from page to page). A search looks
+    through every contact, whatever the rail has picked: it is how one is
+    found without knowing where it was filed."""
+    if query.strip():
+        return search(Contact.objects.with_status_flags(), query).order_by("name", "id")
     if clients:
         contacts = Contact.objects.by_client_status(clients)
     else:
@@ -171,6 +181,13 @@ def list_context(request, open_contact=None):
         "session_key": PAGE_KEY,
         "trigger_key": PAGE_TRIGGER,
         "folders": folder_choices(),
+        "client_counts": [
+            {
+                "status": status,
+                "count": Contact.objects.by_client_status(status).count(),
+            }
+            for status in CLIENT_LISTS
+        ],
         "unsorted_count": Contact.objects.filter(folder__isnull=True).count(),
         "all_count": Contact.objects.count(),
         "folder": folder,

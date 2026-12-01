@@ -1,7 +1,10 @@
-"""The Contacts table's folder and client list, kept in the session; the
-search over name, company, email and phone; and the rule that a contact
-opened at its address is in the table beside it.
+"""The Contacts page's rail (the client lists and folders, kept in the
+session; a first visit opens on the current clients), the search over
+every contact by name, company, email and phone, and the rule that a
+contact opened at its address is in the names beside it.
 """
+
+import re
 
 import pytest
 from django.urls import reverse
@@ -29,6 +32,11 @@ def _names(response):
     return [contact.name for contact in response.context["contacts"]]
 
 
+def _everyone(client):
+    """The rail on All contacts, as a click on it leaves it."""
+    _set(client, contacts_folder="all", contacts_client_status=None)
+
+
 @pytest.fixture
 def loose(user):
     return Contact.objects.create(user=user, name="Loose Leaf")
@@ -37,12 +45,24 @@ def loose(user):
 # -----------------------------------------------------
 # the filters
 # -----------------------------------------------------
-def test_the_table_starts_on_every_contact(client, contact, loose):
+def test_a_first_visit_opens_on_the_current_clients(
+    client, contact, loose, practice_area
+):
+    Matter.objects.create(
+        name="Open One", status="Open", client=contact, practice_area=practice_area
+    )
+
     response = client.get(reverse("contacts:index"))
 
-    assert set(_names(response)) == {contact.name, loose.name}
+    assert _names(response) == [contact.name]
     assert response.context["folder"] == "all"
-    assert response.context["clients"] is None
+    assert response.context["clients"] == "Current"
+
+
+def test_all_contacts_is_every_contact(client, contact, loose):
+    response = client.post(reverse("contacts:filter"), {"folder": "all"})
+
+    assert set(_names(response)) == {contact.name, loose.name}
 
 
 def test_a_folder_is_chosen_and_kept(client, contact, loose, folder):
@@ -126,12 +146,24 @@ def test_search_matches_a_phone_typed_with_punctuation(client, user):
     assert _names(response) == ["Dee Park"]
 
 
-def test_search_keeps_to_the_folder(client, contact, user, folder):
+def test_search_looks_through_every_contact(client, contact, user, folder):
+    """Whatever the rail has picked: a search is how a contact is found
+    without knowing where it was filed."""
     Contact.objects.create(user=user, name=f"{contact.name} Elsewhere")
-    _set(client, contacts_folder=folder.id)
+    _set(client, contacts_folder=folder.id, contacts_client_status="Former")
 
     response = client.get(reverse("contacts:results"), {"q": contact.name})
 
+    assert set(_names(response)) == {contact.name, f"{contact.name} Elsewhere"}
+    assert "Search results" in response.content.decode()
+
+
+def test_a_pick_in_the_rail_leaves_the_search(client, contact, loose, folder):
+    client.get(reverse("contacts:results"), {"q": loose.name})
+
+    response = client.post(reverse("contacts:filter"), {"folder": folder.id})
+
+    assert response.context["query"] == ""
     assert _names(response) == [contact.name]
 
 
@@ -212,6 +244,7 @@ def many(user):
 
 
 def test_the_table_is_paged(client, many):
+    _everyone(client)
     response = client.get(reverse("contacts:index"))
 
     assert len(response.context["contacts"]) == 40
@@ -228,6 +261,7 @@ def test_a_change_of_page_is_kept_and_shown(client, many):
             "page": 2,
         },
     )
+    _everyone(client)
     assert client.get(change).headers["HX-Trigger"] == "contactsPageChanged"
 
     response = client.get(reverse("contacts:results"))
@@ -263,6 +297,7 @@ def test_a_change_of_folder_starts_at_the_first_page(client, many):
 
 
 def test_a_full_load_drops_the_search(client, many, user):
+    _everyone(client)
     Contact.objects.create(user=user, name="Someone Else")
     client.get(reverse("contacts:results"), {"q": "paged"})
 
@@ -283,6 +318,7 @@ def test_a_contact_opened_at_its_address_is_on_its_page(client, many):
 # the panel is always there
 # -----------------------------------------------------
 def test_the_page_opens_the_tables_first_contact(client, contact, loose):
+    _everyone(client)
     response = client.get(reverse("contacts:index"))
 
     first = response.context["contacts"][0]
@@ -311,6 +347,7 @@ def test_a_clients_badge_names_its_list(client, contact, practice_area):
     Matter.objects.create(
         name="Open One", status="Open", client=contact, practice_area=practice_area
     )
+    _everyone(client)
 
     body = client.get(reverse("contacts:index")).content.decode()
 
@@ -344,9 +381,20 @@ def test_the_menus_choose_one_at_a_time(client, folder):
     )
 
 
-def test_the_toolbar_counts_the_table(client, many):
-    body = client.get(reverse("contacts:index")).content.decode()
-    assert 'aria-live="polite">Count: 95</span>' in body
+def test_the_rail_counts_each_list_and_marks_the_one_picked(client, many, folder):
+    _set(client, contacts_folder=folder.id, contacts_client_status=None)
 
+    body = client.get(reverse("contacts:index")).content.decode()
+
+    assert '<span class="contacts-rail-name">All contacts</span>' in body
+    assert '<span class="contacts-rail-count">95</span>' in body
+    assert body.count("contacts-rail-item active") == 1
+    assert f'"folder": "{folder.id}", "clients": ""}}' in body
+    # The names' head says which list they are
+    assert re.search(rf'<th class="name">\s*{folder.name}\s*</th>', body)
+
+
+def test_a_search_counts_what_it_found(client, many):
     found = client.get(reverse("contacts:results"), {"q": "paged 00"}).content.decode()
+
     assert 'data-count="10"' in found
