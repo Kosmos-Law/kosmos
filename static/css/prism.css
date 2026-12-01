@@ -1,0 +1,87 @@
+/* ==========================================================================
+   Prism — what its tokens cannot reach (the token block is in colors.css,
+   the ramps in palette.css). After Jira today: Inter for the face, a
+   table as a rounded card with a pale grey head, the place you are
+   underlined in the blue, the save button filled with it, and a status
+   lozenge ruled a step darker than its tint. The rules live together
+   here, as Genmaicha's do, because they are one look.
+   ========================================================================== */
+
+/* Inter, self-hosted (static/fonts/inter, SIL Open Font License). A face
+   is fetched only when a rule uses it, so the other themes never load
+   it. */
+@font-face {
+  font-display: swap;
+  font-family: Inter;
+  font-style: normal;
+  font-weight: 100 900;
+  src: url("../fonts/inter/InterVariable.woff2") format("woff2");
+}
+
+@font-face {
+  font-display: swap;
+  font-family: Inter;
+  font-style: italic;
+  font-weight: 100 900;
+  src: url("../fonts/inter/InterVariable-Italic.woff2") format("woff2");
+}
+
+[data-theme="prism"] {
+  body {
+    font-family: Inter, "Noto Sans", sans-serif;
+  }
+
+  /* ----------------------------------------------------------------------
+     Type: headings and a table's heads at 600, the heads in the grey
+     ---------------------------------------------------------------------- */
+  h1,
+  h2 {
+    font-weight: 600;
+  }
+
+  th,
+  .table > :not(caption) > * > th {
+    color: var(--color-muted);
+    font-weight: 600;
+  }
+
+  /* ----------------------------------------------------------------------
+     The place you are: the blue word over a blue underline, no fill, in
+     the top bar, the sidebar and a page's tabs
+     ---------------------------------------------------------------------- */
+  .sidebar-nav li.active a,
+  .subnav .active {
+    background: none;
+    border-color: transparent;
+    border-radius: 0;
+    box-shadow: inset 0 -2px 0 var(--link);
+  }
+
+  .sidebar-nav li.active a,
+  .subnav .active a {
+    color: var(--link);
+  }
+
+  /* The vertical sidebar marks it down the left edge instead */
+  &:not([data-nav="horizontal"]) .sidebar-nav li.active a {
+    background: var(--background-sidebar-active);
+    border-radius: var(--radius-sm);
+    box-shadow: inset 2px 0 0 var(--link);
+  }
+
+  /* ----------------------------------------------------------------------
+     Buttons: the one that finishes the job is filled with the blue
+     ---------------------------------------------------------------------- */
+  .btn-success,
+  .btn-success:focus {
+    background: var(--btn-success-bg);
+    border-color: var(--btn-success-bg);
+    color: var(--prism-neutral-0);
+  }
+
+  .btn-success:hover {
+    background: var(--link-hover);
+    border-color: var(--link-hover);
+    color: var(--prism-neutral-0);
+  }
+}

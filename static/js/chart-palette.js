@@ -38,6 +38,11 @@ window.KosmosChartPalette = (function () {
       hue: 210, hueSpan: 90, chroma: 0.055, lMin: 0.55, lMax: 0.8, otherL: 0.55,
       grid: "oklch(0.37 0.02 250)", tick: "oklch(0.78 0.03 250)",
     },
+    prism: {
+      // A blue arc round Jira's blue; neutral axes on the hairline grey.
+      hue: 259, hueSpan: 60, chroma: 0.09, lMin: 0.55, lMax: 0.82, otherL: 0.9,
+      grid: "oklch(0.901 0.004 271)", tick: "oklch(0.439 0.01 271)",
+    },
     "nord-light": {
       // Cosmic's frost arc at light-theme lightness; cool polar axes.
       hue: 210, hueSpan: 90, chroma: 0.055, lMin: 0.6, lMax: 0.82, otherL: 0.88,
@@ -87,6 +92,7 @@ window.KosmosChartPalette = (function () {
     cosmic: "oklch(0.62 0.006 250)",
     kosmic: "oklch(0.62 0.006 250)",
     "nord-light": "oklch(88.5% 0.008 250)",
+    prism: "oklch(0.901 0.004 271)",
     genmaicha: "oklch(0.88 0.021 88)",
   };
 
@@ -103,6 +109,7 @@ window.KosmosChartPalette = (function () {
     cosmic: "oklch(0.452 0.035 264)",
     kosmic: "oklch(0.452 0.035 264)",
     "nord-light": "oklch(0.815 0.015 250)",
+    prism: "oklch(0.786 0.007 269)",
     genmaicha: "oklch(0.756 0.041 82.3)",
   };
 

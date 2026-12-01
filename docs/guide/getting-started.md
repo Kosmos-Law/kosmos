@@ -209,7 +209,8 @@ Everything here is under **Settings** in the sidebar.
   done. If you lose your phone, ask an administrator to reset it.
 - **Settings → Appearance**: under **Theme**, pick **Genmaicha** (warm
   paper and green, the default), **Matcha** (grays and lime,
-  light only), **Nord** (cool blues) or **Kosmic** (Nord over the
+  light only), **Nord** (cool blues), **Prism** (white
+  and blue, after Jira, light only) or **Kosmic** (Nord over the
   animated night sky from the Kosmos website, dark only). Under
   Genmaicha and Nord, **Light or dark** chooses a side: **Adapt** follows
   your computer. Under

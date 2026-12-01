@@ -4,12 +4,13 @@
 // so the rules live here once; theme.js builds the Appearance settings on
 // window.KosmosTheme.
 //
-// Four themes:
+// Five themes:
 // - genmaicha (the default): light, or dark (Gruvbox's tokens with
 //   Genmaicha's look, data-theme="dark" data-look="genmaicha")
 // - matcha: Genmaicha's look in Matcha's colours (data-theme="matcha"
 //   data-look="genmaicha"), light only
 // - nord: Nord Light (data-theme="nord-light") or Nord dark ("cosmic")
+// - prism: after Jira today (data-theme="prism"), light only
 // - kosmic: Nord dark under the night sky
 //
 // Genmaicha and Nord follow the device's light or dark unless this device
@@ -18,7 +19,7 @@
 (function () {
   var THEME_KEY = 'theme';
   var SCHEME_KEY = 'scheme';
-  var THEMES = ['genmaicha', 'matcha', 'nord', 'kosmic'];
+  var THEMES = ['genmaicha', 'matcha', 'nord', 'prism', 'kosmic'];
   var TWO_SIDED = ['genmaicha', 'nord'];
 
   // Retired and renamed settings, to the theme (and side) nearest them
@@ -100,6 +101,7 @@
     }
     if (value === 'matcha') return { theme: 'matcha', look: 'genmaicha' };
     if (value === 'nord') return { theme: dark() ? 'cosmic' : 'nord-light', look: null };
+    if (value === 'prism') return { theme: 'prism', look: null };
     return { theme: 'kosmic', look: null };
   }
 

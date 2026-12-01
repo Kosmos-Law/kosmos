@@ -435,6 +435,276 @@
 }
 
 /* ==========================================================================
+   Prism — a LIGHT theme after Jira today (the Atlassian Design System's
+   2025 palette, the --prism-* ramps in palette.css). White everywhere a
+   thing sits, a pale grey head on a table, one hairline grey, a
+   near-black ink with two greys below it, and one blue for everything
+   that acts or is chosen: links, the primary button, tabs, ticks,
+   switches, selection, focus. Status is a tinted lozenge in its hue
+   with a line a step darker.
+
+   Structurally a light theme: the block repoints Kosmos's ramps onto
+   Jira's first, as Genmaicha repoints its ladder, so every component
+   that reaches a ramp step directly follows, and then sets the roles.
+   What tokens cannot reach (the face, sentence-case table heads,
+   underline tabs, lozenge lines) is in prism.css.
+   ========================================================================== */
+[data-theme="prism"] {
+  color-scheme: light;
+
+  /* The ladder: white surfaces, the near-neutral greys, the ink */
+--stone-25: var(--prism-neutral-0);
+  --stone-50: var(--prism-neutral-0);
+  --stone-75: var(--prism-neutral-100);
+  --stone-100: var(--prism-neutral-100);
+  --stone-125: var(--prism-neutral-200);
+  --stone-150: var(--prism-neutral-200);
+  --stone-175: var(--prism-neutral-200);
+  --stone-200: var(--prism-neutral-200);
+  --stone-215: var(--prism-neutral-300);
+  --stone-225: var(--prism-neutral-300);
+  --stone-250: var(--prism-neutral-300);
+  --stone-300: var(--prism-neutral-300);
+  --stone-350: var(--prism-neutral-400);
+  --stone-375: var(--prism-neutral-400);
+  --stone-400: var(--prism-neutral-500);
+  --stone-500: var(--prism-neutral-700);
+  --stone-600: var(--prism-neutral-800);
+  --stone-700: var(--prism-neutral-1000);
+  --stone-800: var(--prism-neutral-1000);
+  --stone-900: var(--prism-neutral-1000);
+
+  /* Slate is the ladder too */
+  --slate-50: var(--prism-neutral-100);
+  --slate-100: var(--prism-neutral-200);
+  --slate-300: var(--prism-neutral-300);
+  --slate-400: var(--prism-neutral-500);
+  --slate-500: var(--prism-neutral-700);
+  --slate-600: var(--prism-neutral-800);
+  --slate-800: var(--prism-neutral-1000);
+
+  /* Matcha's violet (filters, sort, switches, ticks, selection) is the blue */
+  --violet-50: var(--prism-blue-100);
+  --violet-75: var(--prism-blue-100);
+  --violet-100: var(--prism-blue-100);
+  --violet-150: var(--prism-blue-200);
+  --violet-200: var(--prism-blue-200);
+  --violet-300: var(--prism-blue-300);
+  --violet-400: var(--prism-blue-400);
+  --violet-500: var(--prism-blue-600);
+  --violet-600: var(--prism-blue-700);
+  --violet-700: var(--prism-blue-700);
+  --violet-800: var(--prism-blue-800);
+  --violet-900: var(--prism-blue-900);
+  --violet-950: var(--prism-blue-1000);
+
+  /* Matcha's lime (success, the add mark, the money greens) is the green */
+  --lime-50: var(--prism-green-100);
+  --lime-100: var(--prism-green-100);
+  --lime-200: var(--prism-green-200);
+  --lime-300: var(--prism-green-300);
+  --lime-400: var(--prism-green-400);
+  --lime-500: var(--prism-green-500);
+  --lime-600: var(--prism-green-600);
+  --lime-700: var(--prism-green-700);
+  --lime-750: var(--prism-green-700);
+  --lime-800: var(--prism-green-800);
+  --lime-900: var(--prism-green-900);
+  --lime-950: var(--prism-green-1000);
+
+  --green-50: var(--prism-green-100);
+  --green-400: var(--prism-green-400);
+  /* The hues, step for step */
+  --blue-50: var(--prism-blue-100);
+  --blue-100: var(--prism-blue-100);
+  --blue-200: var(--prism-blue-200);
+  --blue-300: var(--prism-blue-300);
+  --blue-400: var(--prism-blue-400);
+  --blue-500: var(--prism-blue-500);
+  --blue-600: var(--prism-blue-700);
+  --blue-700: var(--prism-blue-800);
+  --blue-800: var(--prism-blue-800);
+  --blue-900: var(--prism-blue-900);
+  --blue-950: var(--prism-blue-1000);
+
+  --red-50: var(--prism-red-100);
+  --red-100: var(--prism-red-100);
+  --red-200: var(--prism-red-200);
+  --red-300: var(--prism-red-300);
+  --red-400: var(--prism-red-400);
+  --red-500: var(--prism-red-500);
+  --red-600: var(--prism-red-700);
+  --red-700: var(--prism-red-800);
+  --red-800: var(--prism-red-800);
+  --red-900: var(--prism-red-900);
+  --red-950: var(--prism-red-1000);
+  --orange-50: var(--prism-orange-100);
+  --orange-100: var(--prism-orange-100);
+  --orange-200: var(--prism-orange-200);
+  --orange-300: var(--prism-orange-300);
+  --orange-400: var(--prism-orange-400);
+  --orange-500: var(--prism-orange-500);
+  --orange-600: var(--prism-orange-700);
+  --orange-700: var(--prism-orange-800);
+  --orange-800: var(--prism-orange-800);
+  --orange-900: var(--prism-orange-900);
+  --orange-950: var(--prism-orange-1000);
+  --yellow-50: var(--prism-yellow-100);
+  --yellow-100: var(--prism-yellow-100);
+  --yellow-200: var(--prism-yellow-200);
+  --yellow-300: var(--prism-yellow-300);
+  --yellow-400: var(--prism-yellow-400);
+  --yellow-500: var(--prism-yellow-500);
+  --yellow-600: var(--prism-yellow-600);
+  --yellow-700: var(--prism-yellow-700);
+  --yellow-800: var(--prism-yellow-800);
+  --yellow-900: var(--prism-yellow-900);
+  --yellow-950: var(--prism-yellow-1000);
+  --amber-50: var(--prism-yellow-100);
+  --amber-100: var(--prism-yellow-100);
+  --amber-300: var(--prism-yellow-300);
+  --amber-500: var(--prism-yellow-500);
+  --amber-600: var(--prism-yellow-600);
+  --amber-700: var(--prism-yellow-700);
+  --purple-100: var(--prism-purple-100);
+  --purple-400: var(--prism-purple-400);
+
+  /* Corners: Jira's 6px on buttons and fields, 8px on tables and cards */
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+
+  /* Type: the ink, the head grey, the subtlest grey */
+  --color-primary: var(--prism-neutral-1000);
+  --color-darker: var(--prism-neutral-1000);
+  --color-muted: var(--prism-neutral-800);
+  --color-muted-more: var(--prism-neutral-700);
+  --color-lighter: var(--prism-neutral-400);
+
+  /* Links and the brand: the blue, deepening on hover; the brand runs
+     out into Jira's purple */
+  --link: var(--prism-blue-700);
+  --link-hover: var(--prism-blue-800);
+  --brand-grad-to: var(--prism-purple-700);
+
+  /* Focus: the blue itself, not the derivation's grey mix */
+  --focus-ring: var(--prism-blue-700);
+  --field-focus: var(--prism-blue-700);
+
+  /* Grounds: white; the first grey for a table's head and the second
+     for a hover */
+  --background-nav: var(--prism-neutral-0);
+  --background-body: var(--prism-neutral-0);
+  --background-subnav: var(--prism-neutral-0);
+  --background-subnav-contrast: var(--prism-neutral-200);
+  --background-control: var(--prism-neutral-0);
+  --background-section: var(--prism-neutral-0);
+  --background-th: var(--prism-neutral-100);
+  --background-td: var(--prism-neutral-0);
+  --row-hover: var(--prism-neutral-100);
+  --background-medium-light: var(--prism-neutral-100);
+  --background-light: var(--prism-neutral-0);
+  --ai-frame: var(--prism-neutral-200);
+  --ai-surface: var(--prism-neutral-0);
+  --ai-raised: var(--prism-neutral-100);
+  --past-due-bg: var(--prism-yellow-100);
+  --due-soon-bg: var(--prism-yellow-100);
+  --toast-warning-header-bg: var(--prism-yellow-200);
+  --toast-warning-body-bg: var(--prism-yellow-100);
+
+  /* Navigation: one white bar ruled along its foot; the place you are is
+     underlined in the blue (prism.css) */
+  --color-nav: var(--prism-neutral-800);
+  --background-nav-tab-active: var(--prism-neutral-0);
+  --background-subnav-tab-active: var(--prism-neutral-0);
+  --subnav-divider: var(--prism-neutral-300);
+  --background-sidebar: var(--prism-neutral-0);
+  --background-sidebar-hover: var(--prism-neutral-200);
+  --background-sidebar-active: var(--prism-blue-100);
+
+  /* Buttons: the primary is the blue under white; the rest are white in
+     the hairline, the save button too (prism.css fills it) */
+  --button-primary-background: var(--prism-blue-700);
+  --button-primary-color: var(--prism-neutral-0);
+  --button-secondary-background: var(--prism-neutral-0);
+  --button-secondary-color: var(--prism-neutral-800);
+  --button-toolbar: var(--prism-neutral-800);
+  --button-border: var(--prism-neutral-300);
+  --btn-secondary-bg: var(--prism-neutral-0);
+  --btn-success-bg: var(--prism-blue-700);
+  --btn-danger-bg: var(--prism-red-100);
+
+  /* Fields: white in the hairline, the blue when focused */
+  --input-border: var(--prism-neutral-300);
+  --input-background: var(--prism-neutral-0);
+  --input-placeholder: var(--prism-neutral-700);
+
+  /* Rules: one hairline grey; the tick box's darker line for emphasis */
+  --border-light: var(--prism-neutral-200);
+  --border-medium: var(--prism-neutral-300);
+  --border-medium-dark: var(--prism-neutral-300);
+  --border-dark: var(--prism-neutral-500);
+
+  /* Selection: the palest blue under the blue's ink */
+  --selected-background: var(--prism-blue-100);
+  --selected-color: var(--prism-blue-800);
+  --selected-border: var(--prism-blue-300);
+
+  /* Status */
+  --urgent: var(--prism-red-700);
+  --warning: var(--prism-orange-700);
+  --success: var(--prism-green-700);
+  --true: var(--prism-green-700);
+  --error-background: var(--prism-red-100);
+  --status-green-bg: var(--prism-green-100);
+  --status-green-ink: var(--prism-green-800);
+  --status-green-line: var(--prism-green-300);
+  --status-green-hover: var(--prism-green-200);
+
+  /* Labels: the lozenge tints (In Progress's blue is the 200 step) */
+  --label-gray: var(--prism-neutral-200);
+  --label-green: var(--prism-green-200);
+  --label-orange: var(--prism-orange-200);
+  --label-purple: var(--prism-purple-200);
+  --label-red: var(--prism-red-200);
+  --label-yellow: var(--prism-yellow-200);
+
+  /* Icons: the head grey; the blue for what is on */
+  --icon-default: var(--prism-neutral-800);
+  --icon-muted: var(--prism-neutral-700);
+  --icon-muted-more: var(--prism-neutral-500);
+  --icon-violet: var(--prism-blue-700);
+  --icon-violet-muted: var(--prism-blue-400);
+  --icon-yellow: var(--prism-yellow-700);
+  --add: var(--prism-blue-700);
+
+  /* Row highlights: the pale tints */
+  --hl-gray: var(--prism-neutral-200);
+  --hl-blue: var(--prism-blue-100);
+  --hl-slate: var(--prism-neutral-100);
+  --hl-green: var(--prism-green-100);
+  --hl-orange: var(--prism-orange-100);
+  --hl-violet: var(--prism-purple-100);
+  --hl-red: var(--prism-red-100);
+  --hl-yellow: var(--prism-yellow-100);
+
+  /* Calendar: events in the blue tint under the blue's ink, ruled a
+     step darker; tasks in the purple; holidays in the teal; today the
+     palest blue */
+  --calendar-chip: var(--prism-blue-100);
+  --calendar-allday: var(--prism-blue-200);
+  --calendar-allday-color: var(--prism-blue-900);
+  --calendar-task: var(--prism-purple-100);
+  --calendar-task-color: var(--prism-purple-900);
+  --calendar-task-icon: var(--prism-purple-700);
+  --calendar-chip-border: var(--prism-blue-300);
+  --calendar-dot: var(--prism-blue-700);
+  --calendar-allday-dot: var(--prism-blue-700);
+  --calendar-holiday: var(--prism-teal-200);
+  --calendar-holiday-color: var(--prism-teal-900);
+  --calendar-today: var(--prism-blue-100);
+}
+
+/* ==========================================================================
    Utility Classes - Highlights
    ========================================================================== */
 

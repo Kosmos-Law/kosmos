@@ -2,7 +2,7 @@
 
 Theming is **token-first**, with **co-located structural overrides**.
 
-There are **four themes** in Appearance, resolved before first paint by
+There are **five themes** in Appearance, resolved before first paint by
 `static/js/theme-boot.js` (loaded in `<head>` by every page that carries
 the themes; `theme.js` builds the settings and the favicon on it). Each
 puts a `data-theme` on `<html>`, and the Genmaicha look adds
@@ -13,6 +13,7 @@ puts a `data-theme` on `<html>`, and the Genmaicha look adds
 | Genmaicha (the default) | `genmaicha` | `dark` (Gruvbox) |
 | Matcha | `matcha` | none |
 | Nord | `nord-light` | `cosmic` |
+| Prism | `prism` | none |
 | Kosmic | none | `kosmic` (cosmic under the sky) |
 
 Genmaicha and Nord follow the device unless this device is held to one
@@ -49,6 +50,22 @@ says what the sources are:
   (filter and sort icons, priority flags, AI marks, the brand's far
   end). Light only.
 
+**Prism is Jira today.** A light theme after the Atlassian Design
+System's 2025 palette (the `--prism-*` ramps in `palette.css`, each with
+the hex it came from). Its block in `colors.css` first repoints Kosmos's
+ramps onto Jira's (the stone ladder onto the near-neutral greys, the
+violet accent and the blue onto the one interactive blue, the lime onto
+the green, the rest hue for hue), so components that reach a ramp step
+directly follow, then sets the roles: white grounds, a `#F8F8F8` table
+head, one `#DDDEE1` hairline, a `#292A2E` ink, and 6px and 8px corners
+(`--radius-sm`, `--radius-md`). `static/css/prism.css` holds what tokens
+cannot reach, together as `genmaicha.css` does: Inter (self-hosted in
+`static/fonts/inter`, fetched only under Prism), 600 headings and table
+heads in the grey, the place you are underlined in the blue (a left edge
+in the vertical sidebar), and the save button filled blue. An earlier
+Prism (2026-11-08, on a token-layer refactor that never landed) is kept
+on the local branch `archive/prism-theme`.
+
 **Cosmic and kosmic are the dark theme structurally.** They share the
 dark token block and every dark structural rule, and only repoint the
 `--gb-*` ramp (theme blocks in `colors.css`, palettes in `palette.css`).
@@ -64,7 +81,7 @@ get them for free. `:root`'s token set (the old Matcha's) is still the
 default, and `data-theme="light"` re-applies it on a subtree as a light
 island inside a dark page (the viewer's highlight cards); no setting
 resolves to it. Scope to
-`:is([data-theme="nord-light"], [data-theme="genmaicha"], [data-theme="matcha"])`
+`:is([data-theme="nord-light"], [data-theme="genmaicha"], [data-theme="matcha"], [data-theme="prism"])`
 (or the subset that needs it) when a light rule must not reach the darks.
 
 Retired 2026-12-01: `basic` (formerly `oxford`), `paper`, `everforest`,
