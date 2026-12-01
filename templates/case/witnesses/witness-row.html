@@ -7,11 +7,10 @@
   </td>
   <td class="alignment dropdown-cell">{% include "case/witnesses/alignment-display.html" %}</td>
   <td class="name">
-    <a href="#"
-       hx-get="{% url 'case:witnesses-edit' witness.id %}"
-       hx-target="#htmx-modal-container"
-       data-bs-toggle="modal"
-       data-bs-target="#htmx-modal-container">{{ witness.name }}</a>
+    <button type="button"
+            class="button-link row-primary"
+            hx-get="{% url 'case:witnesses-edit' witness.id %}"
+            hx-target="#htmx-modal-container">{{ witness.name }}</button>
   </td>
   <td class="affiliation">{{ witness.affiliation|default:"" }}</td>
   <td class="knowledge">{{ witness.knowledge|default:""|truncatewords:15 }}</td>

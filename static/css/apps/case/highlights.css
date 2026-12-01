@@ -270,13 +270,10 @@ Highlight content (td)
   margin: 0;
 }
 
-.highlights-list .highlight-slug a {
+/* The slug is the row's primary (it opens the highlight's detail) */
+.highlights-list .highlight-slug .row-primary {
   color: var(--color-primary);
-  text-decoration: none;
-}
-
-.highlights-list .highlight-slug a:hover {
-  text-decoration: underline;
+  text-align: left;
 }
 
 .highlights-list .highlight-slug {

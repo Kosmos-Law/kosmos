@@ -6,53 +6,19 @@
     {% include "selection/checkbox.html" with toggle_url=toggle_url obj_id=document.id selected_ids=selected_documents %}
   </td>
   <td class="col-category dropdown-cell">{% include "case/documents/category-display.html" %}</td>
-  <td class="col-document dropdown-cell">
+  <td class="col-document">
     <div class="document-name-row">
       <div class="document-name-content">
-        <div class="dropdown" x-data="dropdown()">
-          <a href="#"
-             class="document-name-link"
-             x-ref="button"
-             @click.prevent="toggle()"
-             :aria-expanded="open">{{ document.name }}</a>
-          <ul class="dropdown-menu" x-ref="menu" x-show="open">
-            {% if document.file.name|slice:"-4:"|lower == ".pdf" %}
-              <li>
-                <a class="dropdown-item"
-                   href="{% url 'case:viewer' document.id %}"
-                   target="_blank"><i class="icon-eye"></i> View Document</a>
-              </li>
-            {% endif %}
-            <li>
-              <a class="dropdown-item"
-                 href="#"
-                 @click="open = false"
-                 hx-get="{% url 'case:documents-edit' document.id %}"
-                 hx-target="#htmx-modal-container"><i class="icon-pencil"></i> Edit Details</a>
-            </li>
-            <li>
-              <a class="dropdown-item"
-                 href="{% url 'case:documents-download' document.id %}"><i class="icon-download"></i> Download</a>
-            </li>
-            <li>
-              <a class="dropdown-item document-link-btn"
-                 href="#"
-                 data-url="{% url 'case:viewer' document.id %}"><i class="icon-link"></i> Copy Link to File</a>
-            </li>
-            <li>
-              <a class="dropdown-item"
-                 href="#"
-                 hx-get="{% url 'case:labels-apply-modal' 'document' document.id %}"
-                 hx-target="#htmx-modal-container"><i class="icon-tag"></i> Add Label</a>
-            </li>
-            {% if document.highlight_count %}
-              <li>
-                <a class="dropdown-item"
-                   href="{% url 'case:highlights-for-document' document.id %}"><i class="icon-highlighter"></i> Review Highlights</a>
-              </li>
-            {% endif %}
-          </ul>
-        </div>
+        {% comment %} The row opens the file: a PDF in the viewer (a new
+        tab), anything else as a download. The rest is in the row's menu. {% endcomment %}
+        {% if document.file.name|slice:"-4:"|lower == ".pdf" %}
+          <a class="row-primary document-name-link"
+             href="{% url 'case:viewer' document.id %}"
+             target="_blank">{{ document.name }}</a>
+        {% else %}
+          <a class="row-primary document-name-link"
+             href="{% url 'case:documents-download' document.id %}">{{ document.name }}</a>
+        {% endif %}
         {% include "case/documents/ocr-badge.html" with hide_on_bypass=True %}
       </div>
     </div>
@@ -78,6 +44,54 @@
         {% endfor %}
       </div>
     {% endif %}
+    <div class="dropdown row-menu" x-data="dropdown()">
+      <button type="button"
+              class="row-menu-btn"
+              title="More"
+              aria-label="More for {{ document.name }}"
+              x-ref="button"
+              @click="toggle()"
+              :aria-expanded="open">
+        <i class="icon-ellipsis"></i>
+      </button>
+      <ul class="dropdown-menu dropdown-menu-end" x-ref="menu" x-show="open">
+        <li>
+          <button type="button"
+                  class="dropdown-item"
+                  hx-get="{% url 'case:documents-edit' document.id %}"
+                  hx-target="#htmx-modal-container">
+            <i class="icon-pencil"></i> Edit Details
+          </button>
+        </li>
+        {% if document.file.name|slice:"-4:"|lower == ".pdf" %}
+          <li>
+            <a class="dropdown-item"
+               href="{% url 'case:documents-download' document.id %}"><i class="icon-download"></i> Download</a>
+          </li>
+        {% endif %}
+        <li>
+          <button type="button"
+                  class="dropdown-item document-link-btn"
+                  data-url="{% url 'case:viewer' document.id %}">
+            <i class="icon-link"></i> Copy Link to File
+          </button>
+        </li>
+        <li>
+          <button type="button"
+                  class="dropdown-item"
+                  hx-get="{% url 'case:labels-apply-modal' 'document' document.id %}"
+                  hx-target="#htmx-modal-container">
+            <i class="icon-tag"></i> Add Label
+          </button>
+        </li>
+        {% if document.highlight_count %}
+          <li>
+            <a class="dropdown-item"
+               href="{% url 'case:highlights-for-document' document.id %}"><i class="icon-highlighter"></i> Review Highlights</a>
+          </li>
+        {% endif %}
+      </ul>
+    </div>
   </td>
   <td class="col-pages">{{ document.page_count|default:"" }}</td>
   <td class="col-date">{% include "case/documents/date-display.html" %}</td>
