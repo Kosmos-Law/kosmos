@@ -1,6 +1,6 @@
 {% if relationship_rows %}
   <div class="table-container">
-    <table class="table contact-relationships-list">
+    <table class="table contact-relationships-list row-targets">
       <thead>
         <tr>
           <th class="relationship">Relationship</th>
@@ -11,30 +11,41 @@
       <tbody>
         {% for row in relationship_rows %}
           <tr id="relationship-{{ row.rel.id }}">
-            <td class="relationship dropdown-cell">
-              <div class="dropdown" x-data="dropdown()">
-                <button class="button-link"
-                        type="button"
+            <td class="relationship">{{ row.label }}</td>
+            {% comment %} The row goes to the other contact; editing or
+            removing the relationship is in the row's menu. {% endcomment %}
+            <td class="name">
+              <a class="row-primary"
+                 href="{% url 'contacts:detail-details' row.other.id %}">{{ row.other.name }}</a>
+              <div class="dropdown row-menu" x-data="dropdown()">
+                <button type="button"
+                        class="row-menu-btn"
+                        title="More"
+                        aria-label="More for {{ row.label }} {{ row.other.name }}"
                         x-ref="button"
                         @click="toggle()"
-                        :aria-expanded="open">{{ row.label }}</button>
-                <ul class="dropdown-menu" x-ref="menu" x-show="open">
+                        :aria-expanded="open">
+                  <i class="icon-ellipsis"></i>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end" x-ref="menu" x-show="open">
                   <li>
-                    <a class="dropdown-item"
-                       hx-get="{% url 'contacts:edit-relationship' selected_contact.id row.rel.id %}"
-                       hx-target="#htmx-modal-container"
-                       hx-trigger="click"><i class="icon-pencil"></i> Edit</a>
+                    <button type="button"
+                            class="dropdown-item"
+                            hx-get="{% url 'contacts:edit-relationship' selected_contact.id row.rel.id %}"
+                            hx-target="#htmx-modal-container">
+                      <i class="icon-pencil"></i> Edit
+                    </button>
                   </li>
                   <li>
-                    <a class="dropdown-item"
-                       hx-post="{% url 'contacts:delete-relationship' selected_contact.id row.rel.id %}"
-                       hx-confirm="Remove this relationship?"><i class="icon-circle-x"></i> Delete</a>
+                    <button type="button"
+                            class="dropdown-item"
+                            hx-post="{% url 'contacts:delete-relationship' selected_contact.id row.rel.id %}"
+                            hx-confirm="Remove this relationship?">
+                      <i class="icon-circle-x"></i> Delete
+                    </button>
                   </li>
                 </ul>
               </div>
-            </td>
-            <td class="name">
-              <a href="{% url 'contacts:detail-details' row.other.id %}">{{ row.other.name }}</a>
             </td>
             <td class="notes">{{ row.rel.notes|default:"" }}</td>
           </tr>

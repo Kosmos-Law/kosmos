@@ -131,8 +131,9 @@
   width: 5rem;
 }
 
+/* The number and, at its right, the row's menu */
 .table.journal .id {
-  width: 5rem;
+  width: 7rem;
 }
 
 .table.journal th:nth-child(6) {

@@ -65,23 +65,10 @@
   white-space: normal;
 }
 
-/* The name is the dropdown's trigger, so it has to wrap like ordinary cell
-   text rather than sit on one line as buttons do by default. */
+/* The name is the row's primary (a link to the form) and wraps like the
+   cell's text, breaking a long unbroken run */
 .intake-form-name-btn {
   overflow-wrap: anywhere;
-  text-align: left;
-  white-space: normal;
-}
-
-/* The status control is a dropdown trigger, but it reports state rather than
-   offering navigation, so it reads as text until hovered. */
-.intake-form-status-text {
-  color: inherit;
-  text-align: left;
-}
-
-.intake-form-status-text:hover {
-  color: var(--link-hover);
 }
 
 /* Status control and send tally on one line, the tally trailing. */

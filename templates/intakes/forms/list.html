@@ -15,7 +15,7 @@
   </div>
 </div>
 <div class="table-container">
-  <table class="table card-table form-template-list">
+  <table class="table card-table form-template-list row-targets">
     <thead>
       <tr>
         <th class="form-template-name">Form</th>
@@ -28,7 +28,8 @@
       {% for template in templates %}
         <tr>
           <td class="form-template-name card-desc">
-            <a href="{% url 'intakes:form-builder' template_id=template.id %}">{{ template.name }}</a>
+            <a class="row-primary"
+               href="{% url 'intakes:form-builder' template_id=template.id %}">{{ template.name }}</a>
             {% if template.description %}<span class="form-template-desc">{{ template.description }}</span>{% endif %}
           </td>
           <td class="form-template-count">{{ template.question_count }}</td>

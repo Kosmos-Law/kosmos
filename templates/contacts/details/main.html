@@ -199,7 +199,7 @@
   {% if open_matters %}
     <div class="contact-matters-section contact-open-matters">
       <div class="table-container">
-        <table class="table contact-matters-list">
+        <table class="table contact-matters-list row-targets">
           <thead>
             <tr>
               <th>Open Matters</th>
@@ -210,7 +210,8 @@
             {% for relationship in open_matters %}
               <tr id="matter-{{ relationship.matter.id }}">
                 <td class="name">
-                  <a href="{% url 'matters:contacts' id=relationship.matter.id %}">{{ relationship.matter.name }}</a>
+                  <a class="row-primary"
+                     href="{% url 'matters:contacts' id=relationship.matter.id %}">{{ relationship.matter.name }}</a>
                 </td>
                 <td class="id">
                   {% if relationship.matter.client_reference_id %}

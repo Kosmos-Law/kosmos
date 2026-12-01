@@ -3,7 +3,7 @@
   {% if relationships %}
     <div class="contact-matters-section">
       <div class="table-container">
-        <table class="table contact-matters-list">
+        <table class="table contact-matters-list row-targets">
           <thead>
             <tr>
               <th class="status">Status</th>
@@ -16,7 +16,8 @@
               <tr id="matter-{{ relationship.matter.id }}">
                 <td class="status">{{ relationship.matter.status }}</td>
                 <td class="name">
-                  <a href="{% url 'matters:contacts' id=relationship.matter.id %}">{{ relationship.matter.name }}</a>
+                  <a class="row-primary"
+                     href="{% url 'matters:contacts' id=relationship.matter.id %}">{{ relationship.matter.name }}</a>
                 </td>
                 <td class="id">
                   {% if relationship.matter.client_reference_id %}

@@ -34,7 +34,7 @@
     </div>
   </div>
   <div class="table-container">
-    <table class="table intake-list card-table">
+    <table class="table intake-list card-table row-targets">
       <thead>
         <tr>
           <th class="intake-importance">
@@ -70,7 +70,8 @@
             <td class="intake-importance dropdown-cell importance card-hide">{% include "intakes/intake-importance.html" %}</td>
             <td class="intake-date">{{ intake.date|date:"Y-m-d" }}</td>
             <td class="intake-name card-desc">
-              <a href={% url 'intakes:detail-index' id=intake.id %}>{{ intake.name }}</a>
+              <a class="row-primary"
+                 href="{% url 'intakes:detail-index' id=intake.id %}">{{ intake.name }}</a>
               {% if intake.has_new_notes %}
                 <a href="{% url 'intakes:detail-index' id=intake.id %}"><i class="icon-sticky-note note-badge-icon note-badge-new"></i></a>
               {% endif %}

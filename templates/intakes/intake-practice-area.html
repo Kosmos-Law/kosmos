@@ -1,11 +1,14 @@
 <div class="dropdown"
      id="intake-practice-area-dropdown-{{ intake.id }}"
      x-data="dropdown()">
-  <button class="button-link"
+  <button class="cell-control"
           type="button"
           x-ref="button"
           @click="toggle()"
-          :aria-expanded="open">{{ intake.practice_area|default:"—" }}</button>
+          :aria-expanded="open">
+    <span class="cell-control-label">{{ intake.practice_area|default:"—" }}</span>
+    <i class="icon-chevron-down cell-control-chevron"></i>
+  </button>
   <ul hx-target="#intake-practice-area-dropdown-{{ intake.id }}"
       hx-swap="outerHTML"
       class="dropdown-menu"
