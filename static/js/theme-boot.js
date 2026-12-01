@@ -4,23 +4,29 @@
 // so the rules live here once; theme.js builds the Appearance settings on
 // window.KosmosTheme.
 //
-// Five themes:
+// Four themes:
 // - genmaicha (the default): light, or dark (Gruvbox's tokens with
 //   Genmaicha's look, data-theme="dark" data-look="genmaicha")
 // - matcha: Genmaicha's look in Matcha's colours (data-theme="matcha"
 //   data-look="genmaicha"), light only
-// - nord: Nord Light (data-theme="nord-light") or Nord dark ("cosmic")
+// - cosmic: Genmaicha's look in Nord's colours, light (data-theme=
+//   "nord-light") or dark ("cosmic"); the dark side can stand under the
+//   landing page's night sky ("kosmic"), still or moving (the sky key)
 // - prism: after Jira today (data-theme="prism"), light only
-// - kosmic: Nord dark under the night sky
 //
-// Genmaicha and Nord follow the device's light or dark unless this device
-// is held to one (the scheme). The setting is also put on <html> as
-// data-theme-setting, which the Appearance page reads.
+// Genmaicha and Cosmic follow the device's light or dark unless this
+// device is held to one (the scheme). The setting is also put on <html>
+// as data-theme-setting, which the Appearance page reads.
 (function () {
   var THEME_KEY = 'theme';
   var SCHEME_KEY = 'scheme';
-  var THEMES = ['genmaicha', 'matcha', 'nord', 'prism', 'kosmic'];
-  var TWO_SIDED = ['genmaicha', 'nord'];
+  var SKY_KEY = 'sky';
+  // Marks a device whose stored settings are in this file's terms
+  var VERSION_KEY = 'theme-version';
+  var VERSION = '4';
+  var THEMES = ['genmaicha', 'matcha', 'cosmic', 'prism'];
+  var TWO_SIDED = ['genmaicha', 'cosmic'];
+  var SKIES = ['off', 'still', 'on'];
 
   // Retired and renamed settings, to the theme (and side) nearest them
   var MOVED = {
@@ -40,8 +46,9 @@
     'kosmos-dark': ['genmaicha', 'dark'],
     mocha: ['genmaicha', 'dark'],
     everforest: ['genmaicha', 'dark'],
-    cosmic: ['nord', 'dark'],
-    'nord-light': ['nord', 'light'],
+    'nord-light': ['cosmic', 'light'],
+    nord: ['cosmic'],
+    kosmic: ['cosmic', 'dark'],
   };
 
   var media = window.matchMedia('(prefers-color-scheme: dark)');
@@ -72,7 +79,22 @@
     // Matcha's gradient is gone
     write('gradient', null);
     write('mist-intensity', null);
-    var moved = MOVED[read(THEME_KEY)];
+    var stored = read(THEME_KEY);
+    // Kosmic became Cosmic's dark side under the sky, moving unless its
+    // motion was turned off
+    if (stored === 'kosmic') {
+      write(SKY_KEY, read('sky-motion') === 'off' ? 'still' : 'on');
+    }
+    // Before the themes were four, a stored "cosmic" was Nord's dark
+    // theme. The name is now the two-sided setting, so the old value is
+    // read once, on a device that has not been through this (VERSION).
+    if (stored === 'cosmic' && read(VERSION_KEY) !== VERSION) {
+      write(SCHEME_KEY, 'dark');
+      write(SKY_KEY, 'off');
+    }
+    write(VERSION_KEY, VERSION);
+    write('sky-motion', null);
+    var moved = MOVED[stored];
     if (moved) {
       write(THEME_KEY, moved[0]);
       if (moved[1]) write(SCHEME_KEY, moved[1]);
@@ -89,6 +111,11 @@
     return value === 'light' || value === 'dark' ? value : 'adapt';
   }
 
+  function sky() {
+    var value = read(SKY_KEY);
+    return SKIES.indexOf(value) === -1 ? 'off' : value;
+  }
+
   function dark() {
     var held = scheme();
     return held === 'dark' || (held === 'adapt' && media.matches);
@@ -100,9 +127,11 @@
       return { theme: dark() ? 'dark' : 'genmaicha', look: 'genmaicha' };
     }
     if (value === 'matcha') return { theme: 'matcha', look: 'genmaicha' };
-    if (value === 'nord') return { theme: dark() ? 'cosmic' : 'nord-light', look: null };
-    if (value === 'prism') return { theme: 'prism', look: null };
-    return { theme: 'kosmic', look: null };
+    if (value === 'cosmic') {
+      if (!dark()) return { theme: 'nord-light', look: 'genmaicha' };
+      return { theme: sky() === 'off' ? 'cosmic' : 'kosmic', look: 'genmaicha' };
+    }
+    return { theme: 'prism', look: null };
   }
 
   function apply() {
@@ -113,7 +142,7 @@
     root.setAttribute('data-theme-setting', value);
     if (resolved.look) root.setAttribute('data-look', resolved.look);
     else root.removeAttribute('data-look');
-    root.setAttribute('data-sky-motion', read('sky-motion') === 'off' ? 'off' : 'on');
+    root.setAttribute('data-sky-motion', sky() === 'still' ? 'off' : 'on');
     return resolved;
   }
 
@@ -123,11 +152,13 @@
   window.KosmosTheme = {
     THEME_KEY: THEME_KEY,
     SCHEME_KEY: SCHEME_KEY,
+    SKY_KEY: SKY_KEY,
     media: media,
     read: read,
     write: write,
     setting: setting,
     scheme: scheme,
+    sky: sky,
     twoSided: function (value) {
       return TWO_SIDED.indexOf(value) !== -1;
     },

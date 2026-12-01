@@ -207,13 +207,13 @@ Everything here is under **Settings** in the sidebar.
   **Confirm**. Your firm may require this; if so, Kosmos brings you to
   this page after you sign in and lets you go nowhere else until it is
   done. If you lose your phone, ask an administrator to reset it.
-- **Settings → Appearance**: under **Theme**, pick **Genmaicha** (warm
-  paper and green, the default), **Matcha** (grays and lime,
-  light only), **Nord** (cool blues), **Prism** (white
-  and blue, after Jira, light only) or **Kosmic** (Nord over the
-  animated night sky from the Kosmos website, dark only). Under
-  Genmaicha and Nord, **Light or dark** chooses a side: **Adapt** follows
-  your computer. Under
+- **Settings → Appearance**: under **Theme**, pick **Cosmic** (cool
+  Nord blues), **Genmaicha** (warm paper and green, the default),
+  **Matcha** (grays and lime, light only) or **Prism** (white and blue,
+  after Jira, light only). Under Cosmic and Genmaicha, **Light or dark**
+  chooses a side: **Adapt** follows your computer. Under Cosmic,
+  **Night sky** puts the dark side under the night sky from the Kosmos
+  website, **Still** or **Animated**. Under
   **Navigation**, pick **Vertical** (the sidebar) or **Horizontal** (a bar
   across the top). Both apply at once. There is no save button.
 - **Settings → Notifications**: click **Enable** beside **Daily Digest

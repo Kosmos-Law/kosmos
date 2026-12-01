@@ -6,14 +6,15 @@
    dark (gb-*) values. Component CSS consumes var(--token) and stays
    theme-agnostic — it flips automatically when the tokens change.
 
-   Six data-theme values behind four settings (static/js/theme-boot.js).
-   Three light — genmaicha (Genmaicha's light: warm paper, one green),
-   matcha (the same look in true grays, lime and violet), nord-light (Nord
-   Snow Storm) — and three dark — dark (Gruvbox, which with
-   data-look="genmaicha" is Genmaicha's dark), cosmic (Nord's dark) and
-   kosmic (Nord under the sky). Genmaicha and Nord each have a light and a
-   dark side; Matcha is light only, Kosmic dark only. Genmaicha and Matcha
-   share one look, genmaicha.css.
+   Seven data-theme values behind four settings (static/js/theme-boot.js).
+   Four light — genmaicha (Genmaicha's light: warm paper, one green),
+   matcha (the same look in true grays and lime), nord-light (Cosmic's
+   light side, Nord's Snow Storm), prism (after Jira) — and three dark —
+   dark (Gruvbox, which with data-look="genmaicha" is Genmaicha's dark),
+   cosmic (Cosmic's dark side, Nord's Polar Night) and kosmic (the same
+   under the night sky). Genmaicha and Cosmic each have a light and a
+   dark side; Matcha and Prism are light only. All but Prism wear one
+   look, genmaicha.css.
    The other darks ARE the dark theme structurally — they share the dark
    token block and every dark structural rule, and only repoint the
    --gb-* ramp (see the blocks after the dark block). So any "dark" rule is
@@ -767,8 +768,8 @@
 }
 
 /* ==========================================================================
-   Genmaicha and Matcha — the two LIGHT themes, after the Booklist app,
-   and one look (genmaicha.css, data-look="genmaicha"). Two grounds and no
+   Genmaicha, Matcha and Nord Light — three LIGHT themes, after the
+   Booklist app, and one look (genmaicha.css, data-look="genmaicha"). Two grounds and no
    more: the page, and a card a little lighter than it, which is what a
    table, a control, the bars and a field on the page are made of. One
    line rules everything, at full strength round a thing and at a little
@@ -784,10 +785,14 @@
      left to its own steps: the filter and sort icons, the priority
      flags, the AI marks, the far end of the brand. It stands on the
      :root ladder and ramps as they are.
+   - Nord Light: the same look on Snow Storm under Polar Night ink, the
+     deep frost blue for what acts and the frost cyan for what is chosen,
+     as Nord's dark side has it. Its block repoints the stone steps the
+     look stands on onto the snow.
    What tokens cannot reach (the small capitals, the inverted switches,
    the dialogs without rules) is in genmaicha.css.
    ========================================================================== */
-:is([data-theme="genmaicha"], [data-theme="matcha"]) {
+:is([data-theme="genmaicha"], [data-theme="matcha"], [data-theme="nord-light"]) {
   color-scheme: light;
 
   /* Corners: rounder than Matcha's, as Booklist's are. Tables, cards
@@ -964,6 +969,44 @@
   --genmaicha-chip: var(--genmaicha-hover);
   --genmaicha-chip-line: var(--calendar-chip-border);
   --calendar-chip-border: color-mix(in oklch, var(--lime-500) 55%, var(--genmaicha-line));
+}
+
+/* Nord Light — the look on the snow: the card is the brightest snow, the
+   page the step below it, the line a dimmed snow; the deep frost blue
+   acts and the frost cyan is chosen. The stone steps the look reads
+   (the card, the page, the chosen ink) are repointed onto the snow, so
+   whatever else reaches them is snow too. */
+[data-theme="nord-light"] {
+  --stone-25: var(--nord-snow-bright);
+  --stone-50: var(--nord-snow-bright);
+  --stone-125: var(--nord5);
+  --stone-700: var(--nord1);
+
+  --genmaicha-card: var(--nord-snow-bright);
+  --genmaicha-ink: var(--nord2);
+  --genmaicha-ink-strong: var(--nord0);
+  --genmaicha-muted: var(--nord3-bright);
+  --genmaicha-muted-light: var(--nord-gray);
+  --genmaicha-line: var(--nord4-mid);
+  --genmaicha-green: var(--nord10);
+  --genmaicha-green-ink: var(--nord10-deep);
+  --genmaicha-green-mid: var(--nord9);
+  --genmaicha-green-light: var(--nord9);
+  --genmaicha-mark: var(--nord8-ink);
+  --genmaicha-mark-ink: var(--nord8-ink);
+  --genmaicha-gold: var(--nord13-ink);
+  --genmaicha-red: var(--nord11-ink);
+
+  /* The washes from the frost cyan itself, mixed in oklch so they stay
+     frost rather than grey */
+  --genmaicha-hover: color-mix(in oklch, var(--nord8) 16%, var(--nord-snow-bright));
+  --genmaicha-selected: color-mix(in oklch, var(--nord8) 30%, var(--nord-snow-bright));
+  --genmaicha-chip: var(--genmaicha-selected);
+
+  /* Nord Light's own block grounds the page on nord6, a step lighter than
+     the look's page; the bars and the open tab are the page, so the page
+     is too */
+  --background-body: var(--genmaicha-page);
 }
 
 /* ==========================================================================
@@ -1215,8 +1258,14 @@
    aqua does all the accent's work, as the green does by day. The look's
    own names (--genmaicha-*) are reset to their dark values first, so
    genmaicha.css draws the same rules in them.
+
+   Cosmic's dark side wears it too, with or without the night sky
+   (cosmic, kosmic): those repoint the --gb-* ramp onto Polar Night, Snow
+   Storm and Frost, so this block draws the look in Nord, and the blocks
+   after it give the two values that are not ramp steps (the ink, the
+   tick) and let the sky through.
    ========================================================================== */
-[data-theme="dark"][data-look="genmaicha"] {
+:is([data-theme="dark"], [data-theme="cosmic"], [data-theme="kosmic"])[data-look="genmaicha"] {
   --genmaicha-page: var(--gb-dark);
   --genmaicha-card: var(--gb-dark1);
   --genmaicha-ink: oklch(0.829 0.052 89.8);          /* gb light1, 88% on the page */
@@ -1308,4 +1357,32 @@
   --calendar-dot: var(--genmaicha-green);
   --calendar-allday-dot: var(--genmaicha-green);
   --calendar-today: color-mix(in srgb, var(--genmaicha-gold) 12%, var(--genmaicha-card));
+}
+
+/* Nord's dark ink is the Snow Storm, a step down for the body; the tick
+   is drawn in Polar Night on the frost cyan */
+:is([data-theme="cosmic"], [data-theme="kosmic"])[data-look="genmaicha"] {
+  --genmaicha-ink: var(--nord4);
+  --genmaicha-ink-strong: var(--nord6);
+  --genmaicha-tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232e3440' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E");
+  /* Polar Night's lightest step for the rules: nord2, the ramp's dark2,
+     is barely off the ground in Nord */
+  --genmaicha-line: var(--nord3);
+  --genmaicha-line-strong: var(--nord3-bright);
+}
+
+/* Under the night sky (Cosmic's dark side with the sky on, data-theme=
+   "kosmic"): the page is Polar Night let through, once, on the body.
+   What lies on the page (the title area, the tab rows, the open tabs,
+   the top bar, genmaicha.css) is clear, so an open tab is the sky and
+   the page below it, unbroken; only the rules draw them. The vertical
+   sidebar is a little more solid. Tables, cards, fields and dialogs stay
+   solid. */
+[data-theme="kosmic"][data-look="genmaicha"] {
+  --background-body: color-mix(in oklch, var(--nord0) 64%, transparent);
+  --background-subnav: transparent;
+  --background-sidebar: color-mix(in oklch, var(--nord1) 85%, transparent);
+  --genmaicha-tab: transparent;
+  /* The tab rows' rules a step brighter, against the stars' glow */
+  --genmaicha-tab-line: var(--nord3-bright);
 }

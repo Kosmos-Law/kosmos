@@ -2,7 +2,7 @@
 
 Theming is **token-first**, with **co-located structural overrides**.
 
-There are **five themes** in Appearance, resolved before first paint by
+There are **four themes** in Appearance, resolved before first paint by
 `static/js/theme-boot.js` (loaded in `<head>` by every page that carries
 the themes; `theme.js` builds the settings and the favicon on it). Each
 puts a `data-theme` on `<html>`, and the Genmaicha look adds
@@ -12,17 +12,19 @@ puts a `data-theme` on `<html>`, and the Genmaicha look adds
 | --- | --- | --- |
 | Genmaicha (the default) | `genmaicha` | `dark` (Gruvbox) |
 | Matcha | `matcha` | none |
-| Nord | `nord-light` | `cosmic` |
+| Cosmic | `nord-light` | `cosmic`, or `kosmic` under the night sky |
 | Prism | `prism` | none |
-| Kosmic | none | `kosmic` (cosmic under the sky) |
 
-Genmaicha and Nord follow the device unless this device is held to one
+Genmaicha and Cosmic follow the device unless this device is held to one
 side: Appearance's **Light or dark** (Adapt, Light, Dark), kept in
-`localStorage` as `scheme`. The setting itself is also put on `<html>`
-as `data-theme-setting`, which `settings.css` reads to show that select
-only under the two-sided themes.
+`localStorage` as `scheme`. Cosmic's dark side can stand under the
+landing page's night sky: **Night sky** (Off, Still, Animated), kept as
+`sky`; on, the dark side is `data-theme="kosmic"`, and Still sets
+`data-sky-motion="off"`. The setting itself is also put on `<html>` as
+`data-theme-setting`, which `settings.css` reads to show those selects
+only under the themes they belong to.
 
-**Genmaicha and Matcha are one look.** After the Booklist app: two
+**Every theme but Prism wears one look, Genmaicha's.** After the Booklist app: two
 grounds only, the page and a lighter card; one line, at full strength
 round a thing and a little over half between its rows. What tokens
 cannot reach is in `static/css/genmaicha.css`, one file for the whole
@@ -34,7 +36,7 @@ the look and draws in the look's own names: `--genmaicha-page`, `-card`,
 `-line`, `-ink`, `-muted`, `-green` (what acts: links, the finishing
 button, today) and `-mark` (what is chosen: ticks, switches, the sorted
 column, selection). The shared block
-`:is([data-theme="genmaicha"], [data-theme="matcha"])` in `colors.css`
+`:is([data-theme="genmaicha"], [data-theme="matcha"], [data-theme="nord-light"])` in `colors.css`
 builds the semantic tokens from those sources; each theme's own block
 says what the sources are:
 
@@ -44,6 +46,16 @@ says what the sources are:
   which is Gruvbox: not a theme of its own but `data-theme="dark"`
   marked `data-look="genmaicha"`, so it takes every dark rule there is,
   and `[data-theme="dark"][data-look="genmaicha"]` resets the sources.
+- **Cosmic**: the look in Nord's colours. By day the card is the brightest
+  snow and the page `nord5`, the ink Polar Night, the deep frost blue
+  acts and the frost cyan is the mark; its block repoints the stone
+  steps the look reads onto the snow. By night it is cosmic marked
+  `data-look="genmaicha"`: the dark block
+  `:is([data-theme="dark"], [data-theme="cosmic"], [data-theme="kosmic"])[data-look="genmaicha"]`
+  is drawn in the `--gb-*` ramp, which cosmic already repoints onto
+  Nord, so only the ink and the tick are its own. Under the night sky
+  (`kosmic`) the page is Polar Night let through, and the bars and
+  sidebar a little less, so the sky shows round what stands on it.
 - **Matcha**: the look in true grays (the `:root` ladder and ramps as
   they are), the lime as the accent (the green and the mark both) and
   the violet as the second colour, on the steps the look leaves it
@@ -85,19 +97,22 @@ resolves to it. Scope to
 (or the subset that needs it) when a light rule must not reach the darks.
 
 Retired 2026-12-01: `basic` (formerly `oxford`), `paper`, `everforest`,
-Gruvbox as a theme of its own, Matcha's gradient, and **Auto**. Earlier:
+Gruvbox as a theme of its own, Matcha's gradient, **Auto**, and Kosmic
+as a theme of its own (now Cosmic's dark side with the sky; Nord took
+the name Cosmic). Earlier:
 `sky`, `kosmos`, `kosmos-dark`, `latte`, `mocha`, `everforest-light`,
 `letterhead`, `matcha-mist`, `matcha-lavender`. `theme-boot.js` moves
 any stored value to the nearest theme and side (the lights to Matcha,
-Auto to Genmaicha, the warm darks to Genmaicha's dark, `cosmic` and
-`nord-light` to Nord's sides) and carries the old `genmaicha-scheme` over
-to `scheme`.
+Auto to Genmaicha, the warm darks to Genmaicha's dark, `nord`,
+`nord-light` and a pre-rename `cosmic` to Cosmic's sides, `kosmic` to
+Cosmic's dark side under the sky, still if its motion was off) and
+carries the old `genmaicha-scheme` over to `scheme`. A stored `cosmic`
+is ambiguous (the old Nord dark, or the new setting), so the old reading
+is applied once per device, marked by `theme-version`.
 
-**Kosmic is cosmic plus the sky.** It shares cosmic's Nord ramp block,
-and its own block in `colors.css` only makes the ground surfaces
-(`--background-body`, `--background-sidebar`) translucent and table cells
-(`--background-td`) clear, so the sky shows through. Raised surfaces
-stay opaque. The sky itself is `templates/components/kosmic-sky.html`
+**Kosmic is cosmic plus the sky.** It shares cosmic's Nord ramp block
+and, as Cosmic's dark side, the look; `[data-theme="kosmic"][data-look="genmaicha"]`
+lets the page through. The sky itself is `templates/components/kosmic-sky.html`
 (included by `base.html`, hidden under every other theme) and
 `static/css/kosmic.css`. The markup and the images in
 `static/images/kosmic/` are generated from the landing page's
@@ -157,7 +172,7 @@ formulas (`color-mix`) and component styles consume tokens as before.
   light and dark story in one file. The only thing centralized is the token
   block in `colors.css`.
 
-Files with co-located dark (shared by all four darks) blocks include `buttons.css`,
+Files with co-located dark (shared by all three darks) blocks include `buttons.css`,
 `badges.css`, `sidebar.css`, `detail.css`, `interface.css`, `viewer.css`,
 `apps/tasks.css`, `apps/calendar.css`, `apps/matters.css`,
 `apps/ai.css`, `apps/case/highlights.css`. Grep

@@ -56,13 +56,13 @@
   gap: 0 3rem;
 }
 
-.sky-motion-option,
+.sky-option,
 .scheme-option {
   display: none;
 }
 
-[data-theme="kosmic"] .sky-motion-option,
-:is([data-theme-setting="genmaicha"], [data-theme-setting="nord"]) .scheme-option {
+[data-theme-setting="cosmic"] .sky-option,
+:is([data-theme-setting="genmaicha"], [data-theme-setting="cosmic"]) .scheme-option {
   display: flex;
   align-items: center;
   gap: 0.75rem;

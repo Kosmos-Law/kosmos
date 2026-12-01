@@ -90,16 +90,16 @@
     apply();
   };
 
-  // Light, dark, or the device's: Genmaicha's and Nord's two sides
+  // Light, dark, or the device's: Genmaicha's and Cosmic's two sides
   window.setThemeScheme = function (value) {
     theme.write(theme.SCHEME_KEY, value === 'adapt' ? null : value);
     apply();
   };
 
-  // Kosmic's sky can be stilled, per device like the theme (theme-boot.js
-  // puts data-sky-motion on the page before first paint)
-  window.setSkyMotion = function (value) {
-    theme.write('sky-motion', value);
+  // Cosmic's dark side under the night sky: off, still or moving, per
+  // device like the theme
+  window.setSky = function (value) {
+    theme.write(theme.SKY_KEY, value);
     apply();
   };
 
@@ -111,8 +111,8 @@
       '.theme-options input[value="' + theme.setting() + '"]'
     );
     if (input) input.checked = true;
-    var sky = document.getElementById('sky-motion');
-    if (sky) sky.value = theme.read('sky-motion') === 'off' ? 'off' : 'on';
+    var sky = document.getElementById('theme-sky');
+    if (sky) sky.value = theme.sky();
     var scheme = document.getElementById('theme-scheme');
     if (scheme) scheme.value = theme.scheme();
   }
