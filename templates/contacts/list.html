@@ -126,6 +126,13 @@
              hx-swap="innerHTML"
              data-search-url="{% url 'contacts:results' %}"
              data-search-target="#contacts-results">
+      {# Shown while there is a search (contacts.css); js/contacts.js clears it #}
+      <button type="button"
+              class="contacts-search-clear"
+              title="Clear the search"
+              aria-label="Clear the search">
+        <i class="icon-x"></i>
+      </button>
     </div>
   </div>
   {% comment %}

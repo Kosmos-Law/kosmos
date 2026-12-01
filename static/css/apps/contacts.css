@@ -210,7 +210,44 @@
 }
 
 .contacts-toolbar .contacts-search-box .contacts-search {
+  padding-right: 2.25rem;
   width: 100%;
+}
+
+/* The search's ×, inside the box at its right, while there is a search;
+   the same in every browser, so the browser's own is hidden */
+.contacts-search::-webkit-search-cancel-button {
+  appearance: none;
+}
+
+/* (Through the toolbar, so its buttons' ground and rule stay off) */
+.contacts-toolbar .contacts-search-box .contacts-search-clear {
+  align-items: center;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  min-height: 0;
+  border-radius: var(--radius-sm);
+  color: var(--icon-muted);
+  cursor: pointer;
+  display: inline-flex;
+  height: 1.75rem;
+  justify-content: center;
+  padding: 0;
+  position: absolute;
+  right: 0.25rem;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 1.75rem;
+}
+
+.contacts-toolbar .contacts-search-box .contacts-search-clear:hover {
+  background: var(--background-control);
+  color: var(--color-primary);
+}
+
+.contacts-toolbar .contacts-search:placeholder-shown + .contacts-search-clear {
+  display: none;
 }
 
 .contacts-menu-chevron {

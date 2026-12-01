@@ -9,7 +9,8 @@
 // - The arrow keys (with no dialog, menu or field in the way) open the row
 //   before or after the open one; past a page's end they turn the page and
 //   open that page's first (or last) row.
-// - Unmarks the rail's pick while a search (of everyone) is typed.
+// - Unmarks the rail's pick while a search (of everyone) is typed, and
+//   clears the search from its ×.
 // - On a phone, the panel is a drawer from the bottom: a swipe down on it,
 //   a tap on the dimmed page round it, or Escape slides it closed and puts /contacts/
 //   in the address bar (the link's href is the fallback); a contact the
@@ -125,6 +126,21 @@
     var n = parseInt(body.getAttribute("data-count"), 10) || 0;
     label.textContent = "Count: " + n.toLocaleString("en-US");
   }
+
+  // The search's ×: empties it, and the names, the rail's mark and the
+  // focus go back as if it had been typed away
+  document.addEventListener("click", function (e) {
+    var clear = e.target.closest(".contacts-search-clear");
+    if (!clear) return;
+    var input = document.getElementById("contacts-search");
+    if (!input) return;
+    input.value = "";
+    var rail = document.querySelector(".contacts-rail");
+    if (rail) rail.classList.remove("is-searching");
+    // The search's own event (hx-trigger): the names come back at once
+    input.dispatchEvent(new Event("search", { bubbles: true }));
+    input.focus();
+  });
 
   // While a search is typed the names are of everyone, so the rail does
   // not mark the list it had picked
