@@ -20,7 +20,8 @@
   </div>
 </div>
 <div class="table-container">
-  <table class="table users-table row-targets">
+  <table class="table users-table row-targets"
+         data-sort-dir="{% if sort_desc %}desc{% else %}asc{% endif %}">
     <thead>
       <tr>
         <th class="username">

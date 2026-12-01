@@ -38,7 +38,8 @@
       </div>
     </div>
     <div class="table-container">
-      <table class="table payments row-targets">
+      <table class="table payments row-targets"
+             data-sort-dir="{% if sort_desc %}desc{% else %}asc{% endif %}">
         <tr>
           <th class="id">ID</th>
           <th class="date">

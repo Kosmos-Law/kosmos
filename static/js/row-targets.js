@@ -26,4 +26,19 @@
     var primary = row.querySelector('.row-primary');
     if (primary) primary.click();
   });
+
+  /* The head cell is the sort's target, as the row is the item's: a click
+     anywhere in a column head that has a sort button sorts by it, unless
+     it lands on another control there (an importance filter's menu). The
+     button stays the one keyboards and screen readers reach. */
+  document.addEventListener('click', function (event) {
+    if (event.defaultPrevented || event.button !== 0) return;
+    if (event.shiftKey || event.metaKey || event.ctrlKey || event.altKey) return;
+
+    var head = event.target.closest('th');
+    if (!head || event.target.closest(CONTROLS)) return;
+
+    var sort = head.querySelector('.btn-sort');
+    if (sort) sort.click();
+  });
 })();

@@ -138,3 +138,16 @@ class MultipleOrderingFilter(django_filters.OrderingFilter):
 
         # Return the queryset with the ordering applied
         return qs.order_by(*ordering)
+
+
+def sort_is_desc(order_by):
+    """True when a stored sort value runs descending (a leading "-").
+
+    Lists' sessions keep ``order_by`` as a field name, with a leading "-"
+    for descending; a few keep a list whose first entry is the active sort.
+    Tables pass the answer to the template as ``sort_desc`` so the sort
+    chip can point its chevron the way the rows run.
+    """
+    if isinstance(order_by, (list, tuple)):
+        order_by = order_by[0] if order_by else ""
+    return str(order_by or "").startswith("-")

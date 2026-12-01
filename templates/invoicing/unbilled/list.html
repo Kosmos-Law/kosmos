@@ -85,7 +85,8 @@
   </div>
 </div>
 <div class="table-container">
-  <table class="table unbilled-list row-targets">
+  <table class="table unbilled-list row-targets"
+         data-sort-dir="{% if sort_desc %}desc{% else %}asc{% endif %}">
     <tr>
       <th class="col-select">
         {% url 'invoicing:unbilled-select-all' as select_all_url %}

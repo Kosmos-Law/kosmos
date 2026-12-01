@@ -49,6 +49,7 @@ from apps.tasks.services import (
     set_task_description,
 )
 from apps.tasks.tasks import TASK_CHIPS_CAP, get_user_chips, widen_for_assigned
+from config.helpers import sort_is_desc
 from utils.toasts import toast_warning
 
 TASKS_TRIGGER = "tasksListChanged"
@@ -199,6 +200,7 @@ def get_matter_tasks_data(request, matter_id):
     current_order = (
         filter_data.get("order_by", "date_due") if filter_data else "date_due"
     )
+    sort_desc = sort_is_desc(current_order)
     current_order = current_order.lstrip("-")
 
     # Selection state
@@ -259,6 +261,7 @@ def get_matter_tasks_data(request, matter_id):
             ]
         ),
         "current_order": current_order,
+        "sort_desc": sort_desc,
         "selected_tasks": selected_tasks,
         "all_selected": all_selected,
         "new_task_ids": new_task_ids,

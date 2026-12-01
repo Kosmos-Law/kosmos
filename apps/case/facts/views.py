@@ -22,6 +22,7 @@ from apps.management.sorting import (
     toggled_sort_key,
     with_valid_sort,
 )
+from config.helpers import sort_is_desc
 
 from .access import label_for_matter, source_for_fact
 from .filters import (
@@ -115,6 +116,7 @@ def get_facts_data(request, matter, matter_id):
         "labels_mode": labels_mode_from(filter_data),
         "fact_colors": [value for value, _ in Fact.COLOR_CHOICES if value],
         "current_order": current_order,
+        "sort_desc": sort_is_desc(current_order),
         "keyword": keyword,
         "importances": list(range(7, 0, -1)),
         "importance_value": importance_value,

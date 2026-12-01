@@ -1,6 +1,7 @@
 {% block subcontent %}
   <div class="table-container">
-    <table class="table activity row-targets">
+    <table class="table activity row-targets"
+           data-sort-dir="{% if sort_desc %}desc{% else %}asc{% endif %}">
       <tr>
         <th class="date">
           Date

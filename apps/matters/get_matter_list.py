@@ -1,6 +1,7 @@
 from apps.accounts.access import filter_matters_for_user
 from apps.management.pagination import CustomPaginator
 from apps.matters.filter import MatterFilter
+from config.helpers import sort_is_desc
 
 
 def get_matter_list(request):
@@ -47,6 +48,7 @@ def get_matter_list(request):
 
     # Get current order and strip leading '-' for comparison
     current_order = filter_data.get("order_by", "name") if filter_data else "name"
+    sort_desc = sort_is_desc(current_order)
     current_order = current_order.lstrip("-")
 
     list_data["pagination"] = pagination
@@ -77,5 +79,6 @@ def get_matter_list(request):
         ]
     )
     list_data["current_order"] = current_order
+    list_data["sort_desc"] = sort_desc
 
     return list_data

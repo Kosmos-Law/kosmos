@@ -28,6 +28,7 @@ from apps.management.selection import (
 )
 from apps.matters.contacts.filters import MatterContactFilter
 from apps.matters.models import Group, Matter, Relationship, Role
+from config.helpers import sort_is_desc
 from utils.toasts import toast_error, toast_warning
 
 DEFAULT_MATTER_CONTACT_FILTER = {"order_by": "group"}
@@ -145,6 +146,7 @@ def get_contact_list(request, matter):
     return {
         "contacts": contact_list,
         "current_order": order_field,
+        "sort_desc": sort_is_desc(current_order),
         "session_key": session_key,
         "groups": Group.objects.for_matter(matter),
         "roles": Role.objects.filter(is_active=True).order_by("name"),

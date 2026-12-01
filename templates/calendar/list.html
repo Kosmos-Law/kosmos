@@ -30,7 +30,8 @@
     </div>
   </div>
   <div class="table-container">
-    <table class="table full-width-table events-table card-table row-targets">
+    <table class="table full-width-table events-table card-table row-targets"
+           data-sort-dir="{% if sort_desc %}desc{% else %}asc{% endif %}">
       <thead>
         <tr>
           <th class="col-select">

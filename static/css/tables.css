@@ -408,6 +408,28 @@ tr.total td {
   color: var(--icon-violet);
 }
 
+/* The head cell is the sort's target (row-targets.js), and shows it */
+th:has(.btn-sort) {
+  cursor: pointer;
+}
+
+th:has(.btn-sort):hover .btn-sort:not(.active) {
+  color: var(--color-muted);
+}
+
+/* The sorted column shows its direction: one chevron, up for ascending,
+   down for descending, from the table's data-sort-dir. The glyph is
+   swapped here rather than in every template; these are Lucide's
+   codepoints for chevron-up and chevron-down (lucide-static, base.html),
+   and need checking if that version changes. */
+.btn-sort.active i::before {
+  content: "\e070";
+}
+
+[data-sort-dir="desc"] .btn-sort.active i::before {
+  content: "\e06d";
+}
+
 
 /* ==========================================================================
  Empty States
