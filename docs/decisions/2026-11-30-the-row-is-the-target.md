@@ -53,7 +53,9 @@ Further, an element that does something rather than goes somewhere is a
 Piloted on the settlement table. Done since: the tasks list and the
 matter's Tasks tab (the hard case: nearly every cell is a control) and
 the matters list (the primary moved to the name, fixing the phone
-card; work status is a control). Still to come, in batches: the other
-`card-desc` tables, the tables that hide a row menu behind the name
+card; work status is a control), and the activity tables (time,
+expenses and flat fees, and the matter's time and expenses; an
+invoiced entry is locked, has no primary and takes no row click).
+Still to come, in batches: the other `card-desc` tables, the tables that hide a row menu behind the name
 (Settings > Users among them), which get a menu button instead, and
 over time the `<a href="#">` actions, which become buttons.

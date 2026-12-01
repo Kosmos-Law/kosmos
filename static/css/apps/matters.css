@@ -797,15 +797,18 @@ Matter Overview tab
   justify-content: space-between;
 }
 
-/* Long category names ellipse instead of stretching the Category column
-   (the picker button is the cell's content, so the cap lives on it:
-   13rem column minus the 1rem cell padding each side). */
-.matter-activity td.category .button-link {
-  display: inline-block;
-  max-width: 11rem;
+/* Long category names ellipse instead of stretching the Category column:
+   the picker is capped at the cell's width (its box reaches 0.375rem into
+   the cell padding each side, as every .cell-control does) and its label
+   gives way, so the chevron stays. */
+.matter-activity td.category .cell-control {
+  max-width: calc(100% + 0.75rem);
+}
+
+.matter-activity td.category .cell-control-label {
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
-  vertical-align: top;
   white-space: nowrap;
 }
 

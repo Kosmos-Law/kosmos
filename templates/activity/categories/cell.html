@@ -6,14 +6,15 @@ button that opens the same picker.
 Context: object, object_type ("time"/"expense"), category (current or None).
 {% endcomment %}
 <div class="dropdown" x-data="dropdown()">
-  <button class="button-link{% if not category %} category-cell-empty{% endif %}"
+  <button class="cell-control{% if not category %} category-cell-empty{% endif %}"
           type="button"
           {% if not category %}title="Set category"{% endif %}
           x-ref="button"
           @click="toggle()"
           :aria-expanded="open">
     {% if category %}
-      {{ category.name }}
+      <span class="cell-control-label">{{ category.name }}</span>
+      <i class="icon-chevron-down cell-control-chevron"></i>
     {% else %}
       <i class="icon-book-plus"></i>
     {% endif %}
