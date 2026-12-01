@@ -108,9 +108,11 @@
      the card's.
      ---------------------------------------------------------------------- */
   .card {
+    --card-radius: 0.75rem;
+
     background: var(--genmaicha-card);
     border-color: var(--genmaicha-line);
-    border-radius: 0.75rem;
+    border-radius: var(--card-radius);
   }
 
   .card,
@@ -136,8 +138,11 @@
     border: 1px solid var(--selected-border);
   }
 
+  /* The header's buttons stand on the card's ground. The matter's name,
+     which opens the matter switcher, is the page's title, not a button,
+     and keeps the header's ground (matters.css) */
   .detail-header .toolbar a,
-  .detail-header .toolbar button {
+  .detail-header .toolbar button:not(.matter-switcher > button) {
     background: var(--genmaicha-card);
     border-color: var(--genmaicha-line);
   }
@@ -354,9 +359,10 @@
   }
 
   /* The band's rule is one line along the foot of the row, which the
-     open tab and its corners cover */
+     open tab and its corners cover: a border, so it stays one screen
+     pixel at any zoom, with each tab let down over it (below) */
   .subnav:not(.subnav-vertical) ul {
-    box-shadow: inset 0 -1px 0 var(--genmaicha-line);
+    border-bottom: 1px solid var(--genmaicha-line);
     box-sizing: border-box;
     display: flex;
     flex: 1 0 auto;
@@ -373,6 +379,8 @@
     border-bottom: 0;
     border-radius: var(--radius-lg) var(--radius-lg) 0 0;
     flex: none;
+    /* down over the band's rule, so the open tab covers it */
+    margin-bottom: -1px;
     padding: 0.5rem 1rem 0.75rem;
     position: relative;
   }
@@ -441,6 +449,9 @@
       border: 1px solid transparent;
       border-bottom: 0;
       border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+      /* down over the bar's rule (a border, sidebar.css), so the open
+         tab covers it */
+      margin-bottom: -1px;
       padding-bottom: calc(0.5rem - 1px);
       position: relative;
     }

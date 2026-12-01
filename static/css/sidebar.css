@@ -371,7 +371,10 @@
   .mobile-topbar {
     align-items: center;
     background: var(--background-sidebar);
-    box-shadow: inset 0 -1px 0 var(--border-medium-dark);
+    /* A border, not an inset shadow: borders are snapped to the screen's
+       pixels, shadows are not, and at 90% or 120% zoom a shadow's line
+       smears over two */
+    border-bottom: 1px solid var(--border-medium-dark);
     display: flex;
     height: var(--topnav-height);
     position: sticky;
@@ -409,7 +412,9 @@
      scrolling up behind a fixed bar on load (htmx show:window:top). */
   [data-nav="horizontal"] .sidebar {
     align-items: center;
-    box-shadow: inset 0 -1px 0 var(--border-medium-dark);
+    /* A border, not an inset shadow, so the line stays one screen pixel
+       at any zoom (see .mobile-topbar) */
+    border-bottom: 1px solid var(--border-medium-dark);
     flex-direction: row;
     height: var(--topnav-height);
     position: static;
