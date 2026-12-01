@@ -3,14 +3,14 @@
    not land on a control acts as a click on the row's primary: the one
    element marked .row-primary, a real link or button that keyboards and
    screen readers reach on their own. A click on a control (a link, a
-   button, a field, a menu) is the control's; a click that ends a text
+   button, a field, an open menu) is the control's; a click that ends a text
    selection or carries a modifier key (shift-click selects, cmd-click
    opens a tab) is left alone. A delegated listener, not a link stretched
    over the row, so the row's text can still be selected and copied. */
 (function () {
   var CONTROLS = [
     'a', 'button', 'input', 'select', 'textarea', 'label', 'summary',
-    '[role="button"]', '[contenteditable]', '.dropdown', '[data-row-ignore]'
+    '[role="button"]', '[contenteditable]', '.dropdown-menu', '[data-row-ignore]'
   ].join(', ');
 
   document.addEventListener('click', function (event) {

@@ -494,3 +494,41 @@ td.empty-message {
   font: inherit;
   text-align: inherit;
 }
+
+/* Controls: a cell's own button that changes one thing in the row (a
+   status, an assignee, a date). In the cell's ink, not the link colour,
+   so the row's name is the one thing that reads as the way in; outlined
+   on the control ground under the pointer and while its menu is open.
+   The outline sits outside the text, so the text keeps its place. A
+   control that opens a menu carries a .cell-control-chevron, shown when
+   the pointer is on the row. */
+.cell-control {
+  align-items: center;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  color: inherit;
+  cursor: pointer;
+  display: inline-flex;
+  font: inherit;
+  gap: 0.25rem;
+  margin: -0.125rem -0.375rem;
+  padding: 0.125rem 0.375rem;
+  text-align: inherit;
+}
+
+.cell-control:hover,
+.cell-control[aria-expanded="true"] {
+  background: var(--background-control);
+  border-color: var(--border-medium-dark);
+}
+
+.cell-control-chevron {
+  color: var(--icon-muted);
+  opacity: 0;
+}
+
+tr:hover .cell-control-chevron,
+.cell-control[aria-expanded="true"] .cell-control-chevron {
+  opacity: 1;
+}

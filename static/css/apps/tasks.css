@@ -340,7 +340,7 @@ tr > td.importance.complete .button-link {
   padding-right: 3.5rem;
 }
 
-.tasks-table td.description > a:first-child {
+.tasks-table td.description > .row-primary {
   min-width: 0;
 }
 
@@ -348,6 +348,14 @@ tr > td.importance.complete .button-link {
   position: absolute;
   right: 0.625rem;
   top: 0.625rem;
+}
+
+/* The checklist and notes buttons are their icons alone */
+.task-decorators button {
+  background: none;
+  border: 0;
+  cursor: pointer;
+  padding: 0;
 }
 
 .tasks-table .status {
@@ -386,18 +394,10 @@ tr > td.importance.complete .button-link {
 }
 
 /* From (who handed the task over; blank for a task nobody did) and To
-   (who holds it, with the reassign dropdown): the same width and the
-   same link colour as To's button, so the pair reads as one. */
+   (who holds it, with the reassign control): the same width and the
+   same ink, so the pair reads as one. */
 .tasks-table .assigned-by {
   width: 7rem;
-}
-
-.tasks-table td.assigned-by {
-  color: var(--link);
-}
-
-[data-theme="basic"] .tasks-table td.assigned-by {
-  color: color-mix(in oklch, var(--color-darker) 65%, var(--color-primary));
 }
 
 .tasks-table .user {
@@ -583,7 +583,8 @@ tr > td.importance.complete .button-link {
 
 /* .tasks-table .complete, */
 .tasks-table .complete > a,
-.tasks-table .complete .button-link {
+.tasks-table .complete .button-link,
+.tasks-table .complete .cell-control {
   color: var(--color-muted);
   text-decoration: line-through;
 }
@@ -796,6 +797,12 @@ tr > td.importance.complete .button-link {
   .tasks-table td.user .dropdown-menu,
   .tasks-table td.date .dropdown-menu {
     display: none !important;
+  }
+
+  /* ...and let a tap on their buttons through to the row, which opens the
+     task (js/row-targets.js), rather than land on a menu that never shows */
+  .tasks-table td:is(.importance, .status, .user) .cell-control {
+    pointer-events: none;
   }
 
   .tasks-table td.importance .button-link,

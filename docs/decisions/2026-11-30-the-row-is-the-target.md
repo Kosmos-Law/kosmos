@@ -33,8 +33,8 @@ Further, an element that does something rather than goes somewhere is a
 ## How it works
 
 - `static/js/row-targets.js` is one delegated click listener. It skips
-  clicks on controls (links, buttons, fields, `.dropdown`, anything
-  marked `data-row-ignore`), clicks with a modifier key (shift-click
+  clicks on controls (links, buttons, fields, an open `.dropdown-menu`,
+  anything marked `data-row-ignore`), clicks with a modifier key (shift-click
   selects tasks; cmd-click opens a link in a tab), and a click that ends
   a text selection. Otherwise it clicks the row's `.row-primary`.
 - A listener, not a link stretched over the row with `::after`, so the

@@ -1,9 +1,12 @@
 <div class="dropdown" x-data="dropdown()">
-  <button class="button-link"
+  <button class="cell-control"
           type="button"
           x-ref="button"
           @click="toggle()"
-          :aria-expanded="open">{{ task.status }}</button>
+          :aria-expanded="open">
+    {{ task.status }}
+    <i class="icon-chevron-down cell-control-chevron"></i>
+  </button>
   <ul class="dropdown-menu" x-ref="menu" x-show="open">
     <li>
       <a class="dropdown-item"
