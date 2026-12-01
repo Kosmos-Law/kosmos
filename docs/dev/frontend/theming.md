@@ -21,8 +21,10 @@ side: Appearance's **Light or dark** (Adapt, Light, Dark), kept in
 landing page's night sky: **Night sky** (Off, Still, Animated), kept as
 `sky`; on, the dark side is `data-theme="kosmic"`, and Still sets
 `data-sky-motion="off"`. The setting itself is also put on `<html>` as
-`data-theme-setting`, which `settings.css` reads to show those selects
-only under the themes they belong to.
+`data-theme-setting`, which `settings.css` reads to show Light or dark
+only under the themes that have two sides; Night sky shows only while
+the page is on Cosmic's dark side (`data-theme` `cosmic` or `kosmic`),
+under Light or dark.
 
 **Every theme but Prism wears one look, Genmaicha's.** After the Booklist app: two
 grounds only, the page and a lighter card; one line, at full strength
