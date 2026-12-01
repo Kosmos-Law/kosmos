@@ -276,7 +276,7 @@
         birds.push({ off: i ? [-(1.5 + r() * 6), (r() - 0.5) * 2.5, (r() - 0.5) * 9] : [0, 0, 0] });
       }
     }
-    const duration = goose ? 18 + r() * 4 : 14 + r() * 3;
+    const duration = goose ? 15 + r() * 3 : 14 + r() * 3;
     for (const b of birds) {
       b.freq = kind.freq * (0.94 + r() * 0.12);
       b.phase = r();
