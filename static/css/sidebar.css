@@ -208,9 +208,9 @@
 }
 
 .sidebar-collapsed .sidebar-nav li a::after {
-  background: var(--stone-700);
+  background: var(--tooltip-background);
   border-radius: var(--radius-md);
-  color: var(--stone-100);
+  color: var(--tooltip-color);
   content: attr(data-tooltip);
   font-size: 0.8125rem;
   font-weight: 400;
@@ -519,9 +519,9 @@
   }
 
   [data-nav="horizontal"] .sidebar-nav-utils li a::after {
-    background: var(--stone-700);
+    background: var(--tooltip-background);
     border-radius: var(--radius-md);
-    color: var(--stone-100);
+    color: var(--tooltip-color);
     content: attr(data-tooltip);
     left: 50%;
     opacity: 0;
