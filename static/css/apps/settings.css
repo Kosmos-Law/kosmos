@@ -48,7 +48,8 @@
 
 /* The theme list, and to its right a column of the theme's own choices:
    Light or dark (Genmaicha, Cosmic and Prism), and under it Sky, only
-   under Cosmic (the night sky on its dark side, the dawn on its light).
+   under Cosmic (the night sky on its dark side, the dawn on its light),
+   and Aurora, only while the night sky is up and moving.
    Each shows the moment the setting that offers it is picked. Their labels share a width, so the selects line up. */
 .theme-settings {
   display: flex;
@@ -65,17 +66,26 @@
 }
 
 .sky-option,
-.scheme-option {
+.scheme-option,
+.aurora-option {
   display: none;
 }
 
 [data-theme-setting="cosmic"] .sky-option,
+[data-theme="kosmic"][data-sky-motion="on"] .aurora-option,
 :is([data-theme-setting="genmaicha"], [data-theme-setting="cosmic"], [data-theme-setting="prism"]) .scheme-option {
   align-items: center;
   display: grid;
   gap: 0.75rem;
   grid-column: 1 / -1;
   grid-template-columns: subgrid;
+}
+
+/* Phones and tablets have no aurora (kosmic.css), so nothing to switch */
+@media (pointer: coarse) {
+  [data-theme="kosmic"][data-sky-motion="on"] .aurora-option {
+    display: none;
+  }
 }
 
 /* ==========================================================================

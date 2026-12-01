@@ -25,6 +25,8 @@
   var THEME_KEY = 'theme';
   var SCHEME_KEY = 'scheme';
   var SKY_KEY = 'sky';
+  // The night sky's aurora, on unless turned off (data-aurora="off")
+  var AURORA_KEY = 'aurora';
   // Marks a device whose stored settings are in this file's terms
   var VERSION_KEY = 'theme-version';
   var VERSION = '5';
@@ -126,6 +128,10 @@
     return SKIES.indexOf(value) === -1 ? 'off' : value;
   }
 
+  function aurora() {
+    return read(AURORA_KEY) === 'off' ? 'off' : 'on';
+  }
+
   function dark() {
     var held = scheme();
     return held === 'dark' || (held === 'adapt' && media.matches);
@@ -162,6 +168,7 @@
     if (resolved.sky) root.setAttribute('data-sky', resolved.sky);
     else root.removeAttribute('data-sky');
     root.setAttribute('data-sky-motion', sky() === 'still' ? 'off' : 'on');
+    root.setAttribute('data-aurora', aurora());
     return resolved;
   }
 
@@ -172,12 +179,14 @@
     THEME_KEY: THEME_KEY,
     SCHEME_KEY: SCHEME_KEY,
     SKY_KEY: SKY_KEY,
+    AURORA_KEY: AURORA_KEY,
     media: media,
     read: read,
     write: write,
     setting: setting,
     scheme: scheme,
     sky: sky,
+    aurora: aurora,
     twoSided: function (value) {
       return TWO_SIDED.indexOf(value) !== -1;
     },

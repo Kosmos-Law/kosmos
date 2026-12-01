@@ -103,6 +103,11 @@
     apply();
   };
 
+  window.setAurora = function (value) {
+    theme.write(theme.AURORA_KEY, value);
+    apply();
+  };
+
   // Reflect the stored settings onto the Appearance page's controls. Runs
   // on load and after every htmx swap, since the settings content arrives
   // via a boosted swap where an inline script would not reliably re-run.
@@ -113,7 +118,11 @@
     if (input) input.checked = true;
     // The dropdown selects' hidden fields: set, and told by an input event
     // (not a change, which would save) so their buttons read the setting
-    [['theme-sky-value', theme.sky()], ['theme-scheme-value', theme.scheme()]].forEach(
+    [
+      ['theme-sky-value', theme.sky()],
+      ['theme-scheme-value', theme.scheme()],
+      ['theme-aurora-value', theme.aurora()],
+    ].forEach(
       function (pair) {
         var field = document.getElementById(pair[0]);
         if (!field || field.value === pair[1]) return;

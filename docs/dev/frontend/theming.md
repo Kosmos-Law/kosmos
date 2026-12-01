@@ -21,7 +21,9 @@ held to one side: Appearance's **Light or dark** (Adapt, Light, Dark), kept in
 Still, Animated), kept as `sky`. On, the dark side is the landing page's
 night sky (`data-theme="kosmic"`) and the light side a cool dawn
 (`nord-light` still); either way `<html>` carries `data-sky` (`night` or
-`dawn`), and Still sets `data-sky-motion="off"`. The setting itself is
+`dawn`), and Still sets `data-sky-motion="off"`. Under the moving night sky, **Aurora** (On,
+Off), kept as `aurora`, sets `data-aurora`; off, `kosmic.css` hides the
+aurora and `kosmic-aurora.js` stops drawing it. The setting itself is
 also put on `<html>` as `data-theme-setting`, which `settings.css` reads
 to show Light or dark only under the themes that have two sides, and Sky
 only under Cosmic, under Light or dark.
@@ -151,8 +153,13 @@ geese or a few gulls in turn: `static/js/cosmic-dawn-birds.js` poses a
 small 3D model of each bird every frame (a spined body, wings jointed at
 shoulder and wrist, a bird's wingbeat with the downstroke longer and the
 hand folding on the upstroke) and draws its silhouette from below on the
-sky's canvas. `cosmicDawnBirds.fly("goose" | "gull")` in the console
-sends one over now. The rules that let either sky
+sky's canvas. The canvas is only as big as the flock and rides across
+the window on a transform, so a frame redraws a small patch, not the
+whole window (a window-sized canvas at twice the pixels made the birds
+hitch where the browser composites without the graphics card).
+`cosmicDawnBirds.fly("goose" | "gull")` in the console sends one over
+now; `?birds` in the address sends them from page load, one after
+another. The rules that let either sky
 through (clear bars, the raised open tab) are keyed on `data-sky` in
 `genmaicha.css`, not on a theme.
 

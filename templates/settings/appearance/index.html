@@ -29,7 +29,9 @@
       settings), their light side, their dark, or whichever the device is
       set to. Under it, Sky: Cosmic only (shown while it is the setting),
       off, still or moving; its dark side stands under the night sky from
-      kosmos.law, its light side under a cool dawn. Each is a dropdown
+      kosmos.law, its light side under a cool dawn. Under that, Aurora:
+      the night sky's aurora on or off, shown only while that sky is up
+      and moving. Each is a dropdown
       select (components/dropdown-select.html, written out here since no
       form renders them): the hidden field carries the setting and saves
       it on a pick; theme.js sets it from the stored setting on load.
@@ -118,6 +120,43 @@
                           data-value="on"
                           data-label="Animated"
                           @click="pick($el)">Animated</button>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div class="aurora-option">
+          <label for="theme-aurora">Aurora</label>
+          <div class="dropdown-select" x-data="dropdownSelect()">
+            <input type="hidden"
+                   id="theme-aurora-value"
+                   value="on"
+                   onchange="setAurora(this.value)"
+                   @input="sync()">
+            <div class="dropdown" x-data="dropdown()">
+              <button type="button"
+                      class="dropdown-select-button"
+                      id="theme-aurora"
+                      x-ref="button"
+                      @click="toggle()"
+                      :aria-expanded="open">
+                <span x-text="label">On</span>
+                <i class="icon-chevron-down"></i>
+              </button>
+              <ul class="dropdown-menu" x-ref="menu" x-show="open" @click="close()">
+                <li>
+                  <button type="button"
+                          class="dropdown-item"
+                          data-value="on"
+                          data-label="On"
+                          @click="pick($el)">On</button>
+                </li>
+                <li>
+                  <button type="button"
+                          class="dropdown-item"
+                          data-value="off"
+                          data-label="Off"
+                          @click="pick($el)">Off</button>
                 </li>
               </ul>
             </div>
