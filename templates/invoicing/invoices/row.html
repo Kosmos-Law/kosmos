@@ -9,10 +9,16 @@
   <td class="date">{{ invoice.date_issued|date:"Y-m-d" }}</td>
   <td class="matter">
     <div class="badge-flag-row">
-      {% if invoice.matter %}
-        <a href="{% url 'matters:ledger' id=invoice.matter.id %}"
-           title="Go to the matter's ledger">{{ invoice.matter.name }}</a>
-      {% endif %}
+      {% comment %}
+        The span takes the row's spare width (.badge-flag-row), so the link
+        is only the name: the rest of the cell opens the invoice.
+      {% endcomment %}
+      <span>
+        {% if invoice.matter %}
+          <a href="{% url 'matters:ledger' id=invoice.matter.id %}"
+             title="Go to the matter's ledger">{{ invoice.matter.name }}</a>
+        {% endif %}
+      </span>
       {% if invoice.annotated_has_pending_payment %}
         <span class="app-badge badge-yellow"
               title="An eCheck/ACH payment is still clearing — provisional until it settles">Pending</span>
