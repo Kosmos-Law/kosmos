@@ -25,7 +25,8 @@
   var THEME_KEY = 'theme';
   var SCHEME_KEY = 'scheme';
   var SKY_KEY = 'sky';
-  // The night sky's aurora, on unless turned off (data-aurora="off")
+  // The night sky's aurora, on unless turned off (data-sky-aurora="off" on <html>; not data-aurora,
+  // which marks the aurora's own display for kosmic-aurora.js)
   var AURORA_KEY = 'aurora';
   // Marks a device whose stored settings are in this file's terms
   var VERSION_KEY = 'theme-version';
@@ -168,7 +169,7 @@
     if (resolved.sky) root.setAttribute('data-sky', resolved.sky);
     else root.removeAttribute('data-sky');
     root.setAttribute('data-sky-motion', sky() === 'still' ? 'off' : 'on');
-    root.setAttribute('data-aurora', aurora());
+    root.setAttribute('data-sky-aurora', aurora());
     return resolved;
   }
 
