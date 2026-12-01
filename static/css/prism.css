@@ -62,6 +62,43 @@
     color: var(--link);
   }
 
+  /* The underline sits on the bar's own bottom line, as Jira's does, not
+     above it: the links and tabs reach the full height of their bar,
+     their words centred in it. */
+  &[data-nav="horizontal"] .sidebar-nav,
+  &[data-nav="horizontal"] .sidebar-nav-main,
+  .subnav:not(.subnav-vertical) > ul {
+    align-items: stretch;
+    align-self: stretch;
+  }
+
+  &[data-nav="horizontal"] .sidebar-nav-main > li {
+    display: flex;
+  }
+
+  .subnav:not(.subnav-vertical) > ul {
+    display: flex;
+    margin-block: 0;
+  }
+
+  .subnav:not(.subnav-vertical) li {
+    align-items: center;
+    display: flex;
+    padding-block: 0;
+  }
+
+  /* The line itself is a border, not a shadow: a border is snapped to the
+     screen's pixels at every zoom, so the two bars' lines are always the
+     same weight (an inset shadow is smoothed where it falls between
+     pixels, a hair thinner in one bar than the other). A clear border
+     above it keeps the words centred. */
+  &[data-nav="horizontal"] .sidebar-nav li.active a,
+  .subnav:not(.subnav-vertical) .active {
+    border-block: 2px solid transparent;
+    border-bottom-color: var(--link);
+    box-shadow: none;
+  }
+
   /* The vertical sidebar marks it down the left edge instead */
   &:not([data-nav="horizontal"]) .sidebar-nav li.active a {
     background: var(--background-sidebar-active);
