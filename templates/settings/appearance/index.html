@@ -6,44 +6,20 @@
   <div class="theme-settings">
     <fieldset class="theme-options" onchange="setTheme(event.target.value)">
       <label class="theme-option">
-        <input type="radio" name="theme" value="auto">
-        <span>Auto <small>(match system)</small></span>
-      </label>
-      <label class="theme-option">
-        <input type="radio" name="theme" value="basic">
-        <span>Basic <small>(light)</small></span>
-      </label>
-      <label class="theme-option">
-        <input type="radio" name="theme" value="everforest">
-        <span>Everforest <small>(dark)</small></span>
-      </label>
-      <label class="theme-option">
         <input type="radio" name="theme" value="genmaicha">
         <span>Genmaicha <small>(light and dark)</small></span>
-      </label>
-      <label class="theme-option">
-        <input type="radio" name="theme" value="dark">
-        <span>Gruvbox <small>(dark)</small></span>
       </label>
       <label class="theme-option">
         <input type="radio" name="theme" value="kosmic">
         <span>Kosmic <small>(dark)</small></span>
       </label>
       <label class="theme-option">
-        <input type="radio" name="theme" value="light">
+        <input type="radio" name="theme" value="matcha">
         <span>Matcha <small>(light)</small></span>
       </label>
       <label class="theme-option">
-        <input type="radio" name="theme" value="cosmic">
-        <span>Nord <small>(dark)</small></span>
-      </label>
-      <label class="theme-option">
-        <input type="radio" name="theme" value="nord-light">
-        <span>Nord <small>(light)</small></span>
-      </label>
-      <label class="theme-option">
-        <input type="radio" name="theme" value="paper">
-        <span>Paper <small>(light)</small></span>
+        <input type="radio" name="theme" value="nord">
+        <span>Nord <small>(light and dark)</small></span>
       </label>
     </fieldset>
     {% comment %}
@@ -58,27 +34,16 @@
       </select>
     </div>
     {% comment %}
-      Genmaicha only (settings.css shows it under that look): its light side,
-      its dark, or whichever the device is set to. Outside the fieldset, as above.
+      Genmaicha and Nord (settings.css shows it under those settings): their
+      light side, their dark, or whichever the device is set to. Outside the
+      fieldset, as above.
     {% endcomment %}
-    <div class="genmaicha-option">
-      <label for="genmaicha-scheme">Light or dark</label>
-      <select id="genmaicha-scheme" onchange="setGenmaichaScheme(this.value)">
+    <div class="scheme-option">
+      <label for="theme-scheme">Light or dark</label>
+      <select id="theme-scheme" onchange="setThemeScheme(this.value)">
         <option value="adapt">Adapt</option>
         <option value="light">Light</option>
         <option value="dark">Dark</option>
-      </select>
-    </div>
-    {% comment %}
-      Matcha and Paper only (settings.css shows it under those themes): a wash of
-      light behind the page. Outside the fieldset, as above.
-    {% endcomment %}
-    <div class="gradient-option">
-      <label for="gradient">Gradient</label>
-      <select id="gradient" onchange="setGradient(this.value)">
-        <option value="none">None</option>
-        <option value="cool">Cool</option>
-        <option value="warm">Warm</option>
       </select>
     </div>
   </div>

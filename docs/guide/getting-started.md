@@ -207,13 +207,12 @@ Everything here is under **Settings** in the sidebar.
   **Confirm**. Your firm may require this; if so, Kosmos brings you to
   this page after you sign in and lets you go nowhere else until it is
   done. If you lose your phone, ask an administrator to reset it.
-- **Settings → Appearance**: under **Theme**, pick **Auto** (follows your
-  computer), a light theme (**Basic**, **Matcha**, **Nord**, **Paper**)
-  or a dark one (**Everforest**, **Gruvbox**, **Kosmic**, **Nord**). Kosmic is
-  Nord over the animated night sky from the Kosmos website. Under Matcha
-  and Paper, **Gradient** lays a wash of light behind the page: **Cool** is
-  green and lavender under Matcha and straw and sage under Paper, **Warm**
-  adds a patch of sun; **None** is the plain page. Under
+- **Settings → Appearance**: under **Theme**, pick **Genmaicha** (warm
+  paper and green, the default), **Matcha** (grays and lime,
+  light only), **Nord** (cool blues) or **Kosmic** (Nord over the
+  animated night sky from the Kosmos website, dark only). Under
+  Genmaicha and Nord, **Light or dark** chooses a side: **Adapt** follows
+  your computer. Under
   **Navigation**, pick **Vertical** (the sidebar) or **Horizontal** (a bar
   across the top). Both apply at once. There is no save button.
 - **Settings → Notifications**: click **Enable** beside **Daily Digest

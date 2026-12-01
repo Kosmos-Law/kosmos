@@ -2,82 +2,79 @@
 
 Theming is **token-first**, with **co-located structural overrides**.
 
-There are **nine themes**. Five are light: `light` (Matcha, with an
-optional gradient: a still wash of green and lavender, warm with sunlit
-yellow, behind the page, see-through cards, veiled chrome), `basic`
-(after the 2017 LawPay UI: white ground, navy buttons, azure accents;
-formerly `oxford`, and the `--oxford-*` palette keeps the source name),
-`nord-light` (Nord's Snow Storm surfaces, Polar Night text, frost blue
-links, frost cyan selection) and `paper` (Matcha on warm paper: the stone ladder
-brought down onto the colours of the Mint-Y-Paper desktop theme, the
-lime turned a few degrees greener and off the paper's yellow, selection a
-deeper step of the paper with its words in the lavender, and the pale
-tints lowered under the ground and set against its warmth, so each
-reads as its own hue on the paper), and `genmaicha` (after the Booklist
-app: Paper's ladder with two grounds only, the page and a lighter card;
-one warm line, at full strength round a thing and a little over half
-between its rows; a warm ink; one muted green for links, selection and
-everything Matcha gives the lavender. What its tokens cannot reach is in
-`static/css/genmaicha.css`, one file for the whole look as
-`matcha-gradient.css` is for the gradient: heads and form labels in
-small capitals at 1rem, names in tables in the ink, a lit switch turned
-inside out, the finishing button filled green, dialogs without rules
-across them, tick boxes drawn in the theme's colours; the open page is
-a tab, and the tabs stack). Genmaicha alone has a dark side as well,
-Booklist's dark, which is Gruvbox: it is not a theme of its own but
-`data-theme="dark"` marked `data-look="genmaicha"`, so it takes every
-dark rule there is, and its block in `colors.css`
-(`[data-theme="dark"][data-look="genmaicha"]`) says only where it
-differs. `genmaicha.css` is scoped to the look on either side and draws
-in the look's own names (`--genmaicha-page`, `-card`, `-line`, ...),
-which each side's block sets. Appearance offers Adapt, Light or Dark
-under Genmaicha, kept per device in `localStorage` as
-`genmaicha-scheme`; `theme.js` and every template's pre-paint script
-resolve it. Four are dark:
-`dark` (Gruvbox), `cosmic` (Nord), `kosmic` (Nord under the landing
-page's animated night sky) and `everforest` (green-gray surfaces, cream
-text, signature-green links).
+There are **four themes** in Appearance, resolved before first paint by
+`static/js/theme-boot.js` (loaded in `<head>` by every page that carries
+the themes; `theme.js` builds the settings and the favicon on it). Each
+puts a `data-theme` on `<html>`, and the Genmaicha look adds
+`data-look="genmaicha"`:
 
-**Cosmic, kosmic and everforest are the dark theme structurally.** They share the
+| Setting | Light side | Dark side |
+| --- | --- | --- |
+| Genmaicha (the default) | `genmaicha` | `dark` (Gruvbox) |
+| Matcha | `matcha` | none |
+| Nord | `nord-light` | `cosmic` |
+| Kosmic | none | `kosmic` (cosmic under the sky) |
+
+Genmaicha and Nord follow the device unless this device is held to one
+side: Appearance's **Light or dark** (Adapt, Light, Dark), kept in
+`localStorage` as `scheme`. The setting itself is also put on `<html>`
+as `data-theme-setting`, which `settings.css` reads to show that select
+only under the two-sided themes.
+
+**Genmaicha and Matcha are one look.** After the Booklist app: two
+grounds only, the page and a lighter card; one line, at full strength
+round a thing and a little over half between its rows. What tokens
+cannot reach is in `static/css/genmaicha.css`, one file for the whole
+look (heads and form labels in small capitals at 1rem, names in tables
+in the ink, a lit switch turned inside out, the finishing button filled,
+dialogs without rules across them, tick boxes drawn in the theme's
+colours; the open page is a tab, and the tabs stack). It is scoped to
+the look and draws in the look's own names: `--genmaicha-page`, `-card`,
+`-line`, `-ink`, `-muted`, `-green` (what acts: links, the finishing
+button, today) and `-mark` (what is chosen: ticks, switches, the sorted
+column, selection). The shared block
+`:is([data-theme="genmaicha"], [data-theme="matcha"])` in `colors.css`
+builds the semantic tokens from those sources; each theme's own block
+says what the sources are:
+
+- **Genmaicha**: Booklist's warm paper (the `--paper-*` ladder in
+  `palette.css`), a warm ink, one muted green that is the mark as well
+  and takes over the violet steps. Its dark side is Booklist's dark,
+  which is Gruvbox: not a theme of its own but `data-theme="dark"`
+  marked `data-look="genmaicha"`, so it takes every dark rule there is,
+  and `[data-theme="dark"][data-look="genmaicha"]` resets the sources.
+- **Matcha**: the look in true grays (the `:root` ladder and ramps as
+  they are), the lime as the accent (the green and the mark both) and
+  the violet as the second colour, on the steps the look leaves it
+  (filter and sort icons, priority flags, AI marks, the brand's far
+  end). Light only.
+
+**Cosmic and kosmic are the dark theme structurally.** They share the
 dark token block and every dark structural rule, and only repoint the
 `--gb-*` ramp (theme blocks in `colors.css`, palettes in `palette.css`).
-Consequence: every "dark" selector is scoped to **all four** themes as
-`:is([data-theme="dark"], [data-theme="cosmic"], [data-theme="kosmic"], [data-theme="everforest"])`.
+Consequence: every "dark" selector is scoped to **all three** themes as
+`:is([data-theme="dark"], [data-theme="cosmic"], [data-theme="kosmic"])`.
 When you add a new dark structural rule, use that `:is(...)` selector so
 all the darks stay in sync.
 
-**The non-Matcha lights are the light theme structurally.** They inherit
-every `:root` (light) default and their blocks in `colors.css` only
-repoint colour tokens. Light structural rules are the unscoped defaults,
-so they get them for free; a rule scoped to `[data-theme="light"]` alone
-does NOT apply to them. Scope to
-`:is([data-theme="light"], [data-theme="nord-light"], [data-theme="basic"], [data-theme="paper"], [data-theme="genmaicha"])`
-(or the subset that needs it) when a light structural rule must reach the
-other light themes. Retired themes: `sky`, `kosmos`, `kosmos-dark`,
-`latte`, `mocha`, `everforest-light`, `letterhead` (stored settings move to
-`paper`), and `matcha-mist` / `matcha-lavender`,
-which became Matcha's gradient; renamed: `oxford` to `basic`
-(`theme.js` migrates stored settings).
+**The lights are the light theme structurally.** They inherit every
+`:root` (light) default and their blocks in `colors.css` only repoint
+colour tokens. Light structural rules are the unscoped defaults, so they
+get them for free. `:root`'s token set (the old Matcha's) is still the
+default, and `data-theme="light"` re-applies it on a subtree as a light
+island inside a dark page (the viewer's highlight cards); no setting
+resolves to it. Scope to
+`:is([data-theme="nord-light"], [data-theme="genmaicha"], [data-theme="matcha"])`
+(or the subset that needs it) when a light rule must not reach the darks.
 
-**Matcha's gradient is Matcha plus an atmosphere.** Appearance's
-**Gradient** (none, cool or warm) is a per-device setting like Kosmic's
-sky motion: `theme.js` keeps it in `localStorage` under `gradient` and,
-under Matcha and Paper alone, sets `data-wash` on `<html>` to `cool` or `warm`
-(before first paint in `base.html`); none, and every other theme, carry
-no attribute. The `[data-theme="light"][data-wash]` block in `colors.css`
-adds the light (`--mist-*`: the wash, the sun, the sheens, the veil, the
-see-through card colour) and darkens text, borders and selection a touch
-to hold against it; `[data-wash="cool"]` swaps in the wash without the
-sun. Paper has its own block of the same tokens,
-`[data-theme="paper"][data-wash]` (straw light and sage shade, after
-cpl's Matcha Paper Sage), and shares the rules. The rules that lay the wash behind the page and clear the surfaces
-over it live together in `static/css/matcha-gradient.css`, scoped the same
-way, rather than spread across the component files: they are one effect,
-and every card surface that lets the light through is listed there.
-Floating surfaces (dialogs, menus, the phone drawer and top bar) stay
-solid and take a sheen instead, so nothing under them shows through. A
-stored `matcha-lavender` (or `matcha-mist`) theme migrates to Matcha with
-the gradient set, cool from the old low intensity and warm otherwise.
+Retired 2026-12-01: `basic` (formerly `oxford`), `paper`, `everforest`,
+Gruvbox as a theme of its own, Matcha's gradient, and **Auto**. Earlier:
+`sky`, `kosmos`, `kosmos-dark`, `latte`, `mocha`, `everforest-light`,
+`letterhead`, `matcha-mist`, `matcha-lavender`. `theme-boot.js` moves
+any stored value to the nearest theme and side (the lights to Matcha,
+Auto to Genmaicha, the warm darks to Genmaicha's dark, `cosmic` and
+`nord-light` to Nord's sides) and carries the old `genmaicha-scheme` over
+to `scheme`.
 
 **Kosmic is cosmic plus the sky.** It shares cosmic's Nord ramp block,
 and its own block in `colors.css` only makes the ground surfaces
@@ -96,7 +93,7 @@ formulas (`color-mix`) and component styles consume tokens as before.
 
 - **Tokens are the primary mechanism.** `static/css/colors.css` defines every
   semantic token in `:root` (light values) and re-defines the same tokens in a
-  single `:is([data-theme="dark"], [data-theme="cosmic"], [data-theme="kosmic"], [data-theme="everforest"]) { … }` block (dark
+  single `:is([data-theme="dark"], [data-theme="cosmic"], [data-theme="kosmic"]) { … }` block (dark
   `gb-*` values). Component stylesheets consume `var(--token)` and are
   theme-agnostic: they flip automatically when the tokens change underneath
   them.
@@ -147,7 +144,7 @@ Files with co-located dark (shared by all four darks) blocks include `buttons.cs
 `badges.css`, `sidebar.css`, `detail.css`, `interface.css`, `viewer.css`,
 `apps/tasks.css`, `apps/calendar.css`, `apps/matters.css`,
 `apps/ai.css`, `apps/case/highlights.css`. Grep
-`:is([data-theme="dark"], [data-theme="cosmic"], [data-theme="kosmic"], [data-theme="everforest"])` for the authoritative list.
+`:is([data-theme="dark"], [data-theme="cosmic"], [data-theme="kosmic"])` for the authoritative list.
 
 Related: never use a new `font-size` below `1rem`. The smaller sizes
 already in the stylesheets are deliberate exceptions (the calendar's month

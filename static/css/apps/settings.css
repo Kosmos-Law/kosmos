@@ -57,15 +57,12 @@
 }
 
 .sky-motion-option,
-.gradient-option,
-.genmaicha-option {
+.scheme-option {
   display: none;
 }
 
 [data-theme="kosmic"] .sky-motion-option,
-[data-theme="light"] .gradient-option,
-[data-theme="paper"] .gradient-option,
-[data-look="genmaicha"] .genmaicha-option {
+:is([data-theme-setting="genmaicha"], [data-theme-setting="nord"]) .scheme-option {
   display: flex;
   align-items: center;
   gap: 0.75rem;

@@ -1,20 +1,21 @@
 /* ==========================================================================
-   Genmaicha — what its tokens cannot reach (the token block is in
-   colors.css). After the Booklist app: heads and labels in small
+   The Genmaicha look — what its tokens cannot reach (the token blocks
+   are in colors.css). After the Booklist app: heads and labels in small
    capitals, names in tables in the ink, a switch that is on turned
    inside out, the finishing button filled with the green, dialogs with
-   no rules across them.
+   no rules across them. The rules live together here rather than at
+   the foot of each component's file: they are one look, and read as one.
 
-   The rules live together here rather than at the foot of each
-   component's file, as Matcha's gradient's do (matcha-gradient.css):
-   they are one look, and read as one.
-
-   The look has a light side and a dark. The light is the theme
-   data-theme="genmaicha"; the dark is Gruvbox, data-theme="dark", marked
-   data-look="genmaicha" (theme.js), so every dark rule in the component
-   files reaches it. The rules here name the look's own colours
-   (--genmaicha-page, -card, -line and the rest), which each side's token
-   block in colors.css sets, so one set of rules serves both.
+   Three themes wear it, each marked data-look="genmaicha" (theme-boot.js):
+   Genmaicha's light (data-theme="genmaicha"), its dark (Gruvbox,
+   data-theme="dark", so every dark rule in the component files reaches
+   it) and Matcha (data-theme="matcha", the look in true grays, the lime
+   its accent and the violet its second colour). The rules here name the look's own colours
+   (--genmaicha-page, -card, -line, -green, -mark and the rest), which each
+   theme's block in colors.css sets, so one set of rules serves all three.
+   The green is what acts and the mark what is chosen; in both lights
+   they are one colour (Genmaicha's green, Matcha's lime), kept apart so
+   a theme can part them.
    ========================================================================== */
 
 :is([data-theme="genmaicha"], [data-look="genmaicha"]) {
@@ -104,9 +105,9 @@
      outshouting the page. The padding is taken back by the margins,
      so the header doesn't move. */
   .btn-sort.active {
-    background: color-mix(in srgb, var(--genmaicha-green) 35%, transparent);
+    background: color-mix(in srgb, var(--genmaicha-mark) 35%, transparent);
     border-radius: var(--radius-sm);
-    color: var(--genmaicha-green-ink);
+    color: var(--genmaicha-mark-ink);
     margin: -0.05rem -0.05rem -0.05rem 0.45rem;
     padding: 0.05rem;
   }
@@ -298,14 +299,14 @@
   }
 
   input[type="checkbox"]:checked {
-    background-color: var(--genmaicha-green);
+    background-color: var(--genmaicha-mark);
     background-image: var(--genmaicha-tick);
-    border-color: var(--genmaicha-green);
+    border-color: var(--genmaicha-mark);
   }
 
   input[type="radio"]:checked {
-    background: var(--genmaicha-green);
-    border-color: var(--genmaicha-green);
+    background: var(--genmaicha-mark);
+    border-color: var(--genmaicha-mark);
     box-shadow: inset 0 0 0 0.25rem var(--genmaicha-page);
   }
 
@@ -314,7 +315,7 @@
   }
 
   .toggle-switch input:checked + .toggle-track {
-    background: var(--genmaicha-green);
+    background: var(--genmaicha-mark);
   }
 
   /* ----------------------------------------------------------------------
