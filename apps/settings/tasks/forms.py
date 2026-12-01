@@ -1,5 +1,6 @@
 from django import forms
 
+from apps.calendar.widgets import DropdownSelect
 from apps.settings.models import Firm
 from config.helpers import YESNO_CHOICES
 
@@ -7,7 +8,7 @@ from config.helpers import YESNO_CHOICES
 class TasksSettingsForm(forms.ModelForm):
     """Firm-wide task entry behaviour (Settings > Tasks)."""
 
-    # Typed coercion: the Select posts "True"/"False" strings, and
+    # Typed coercion: the choice posts "True"/"False" strings, and
     # bool("False") is True — coerce compares instead. Not required so a
     # partial post reads as the safe default (off).
     quick_task_ai = forms.TypedChoiceField(
@@ -15,6 +16,7 @@ class TasksSettingsForm(forms.ModelForm):
         choices=YESNO_CHOICES,
         required=False,
         label="AI Quick Task Entry",
+        widget=DropdownSelect,
         help_text=(
             "Interpret the quick-add line with AI (matter, assignee, date, "
             'and priority from plain language). "No" uses the '
@@ -28,6 +30,7 @@ class TasksSettingsForm(forms.ModelForm):
         labels = {
             "quick_task_ai_model": "Quick Task AI Model",
         }
+        widgets = {"quick_task_ai_model": DropdownSelect}
         help_texts = {
             "quick_task_ai_model": (
                 "Used only when AI quick task entry is on; the provider's "

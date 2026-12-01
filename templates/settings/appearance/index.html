@@ -29,24 +29,99 @@
       settings), their light side, their dark, or whichever the device is
       set to. Under it, Sky: Cosmic only (shown while it is the setting),
       off, still or moving; its dark side stands under the night sky from
-      kosmos.law, its light side under a cool dawn.
+      kosmos.law, its light side under a cool dawn. Each is a dropdown
+      select (components/dropdown-select.html, written out here since no
+      form renders them): the hidden field carries the setting and saves
+      it on a pick; theme.js sets it from the stored setting on load.
       {% endcomment %}
       <div class="theme-side-options">
         <div class="scheme-option">
           <label for="theme-scheme">Light or dark</label>
-          <select id="theme-scheme" onchange="setThemeScheme(this.value)">
-            <option value="adapt">Adapt</option>
-            <option value="light">Light</option>
-            <option value="dark">Dark</option>
-          </select>
+          <div class="dropdown-select" x-data="dropdownSelect()">
+            <input type="hidden"
+                   id="theme-scheme-value"
+                   value="adapt"
+                   onchange="setThemeScheme(this.value)"
+                   @input="sync()">
+            <div class="dropdown" x-data="dropdown()">
+              <button type="button"
+                      class="dropdown-select-button"
+                      id="theme-scheme"
+                      x-ref="button"
+                      @click="toggle()"
+                      :aria-expanded="open">
+                <span x-text="label">Adapt</span>
+                <i class="icon-chevron-down"></i>
+              </button>
+              <ul class="dropdown-menu" x-ref="menu" x-show="open" @click="close()">
+                <li>
+                  <button type="button"
+                          class="dropdown-item"
+                          data-value="adapt"
+                          data-label="Adapt"
+                          @click="pick($el)">Adapt</button>
+                </li>
+                <li>
+                  <button type="button"
+                          class="dropdown-item"
+                          data-value="light"
+                          data-label="Light"
+                          @click="pick($el)">Light</button>
+                </li>
+                <li>
+                  <button type="button"
+                          class="dropdown-item"
+                          data-value="dark"
+                          data-label="Dark"
+                          @click="pick($el)">Dark</button>
+                </li>
+              </ul>
+            </div>
+          </div>
         </div>
         <div class="sky-option">
           <label for="theme-sky">Sky</label>
-          <select id="theme-sky" onchange="setSky(this.value)">
-            <option value="off">Off</option>
-            <option value="still">Still</option>
-            <option value="on">Animated</option>
-          </select>
+          <div class="dropdown-select" x-data="dropdownSelect()">
+            <input type="hidden"
+                   id="theme-sky-value"
+                   value="off"
+                   onchange="setSky(this.value)"
+                   @input="sync()">
+            <div class="dropdown" x-data="dropdown()">
+              <button type="button"
+                      class="dropdown-select-button"
+                      id="theme-sky"
+                      x-ref="button"
+                      @click="toggle()"
+                      :aria-expanded="open">
+                <span x-text="label">Off</span>
+                <i class="icon-chevron-down"></i>
+              </button>
+              <ul class="dropdown-menu" x-ref="menu" x-show="open" @click="close()">
+                <li>
+                  <button type="button"
+                          class="dropdown-item"
+                          data-value="off"
+                          data-label="Off"
+                          @click="pick($el)">Off</button>
+                </li>
+                <li>
+                  <button type="button"
+                          class="dropdown-item"
+                          data-value="still"
+                          data-label="Still"
+                          @click="pick($el)">Still</button>
+                </li>
+                <li>
+                  <button type="button"
+                          class="dropdown-item"
+                          data-value="on"
+                          data-label="Animated"
+                          @click="pick($el)">Animated</button>
+                </li>
+              </ul>
+            </div>
+          </div>
         </div>
       </div>
     </div>

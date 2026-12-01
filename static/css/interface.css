@@ -117,6 +117,13 @@
   background: var(--background-control);
 }
 
+/* The chosen one (a dropdown select's current choice) keeps the menus'
+   chosen wash, which the reset above would otherwise clear */
+.dropdown-menu li > button.dropdown-item.active {
+  background: var(--selected-background);
+  color: var(--selected-color);
+}
+
 .table-select {
   background: inherit;
   border: solid 1px var(--border-medium);

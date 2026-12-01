@@ -111,10 +111,16 @@
       '.theme-options input[value="' + theme.setting() + '"]'
     );
     if (input) input.checked = true;
-    var sky = document.getElementById('theme-sky');
-    if (sky) sky.value = theme.sky();
-    var scheme = document.getElementById('theme-scheme');
-    if (scheme) scheme.value = theme.scheme();
+    // The dropdown selects' hidden fields: set, and told by an input event
+    // (not a change, which would save) so their buttons read the setting
+    [['theme-sky-value', theme.sky()], ['theme-scheme-value', theme.scheme()]].forEach(
+      function (pair) {
+        var field = document.getElementById(pair[0]);
+        if (!field || field.value === pair[1]) return;
+        field.value = pair[1];
+        field.dispatchEvent(new Event('input'));
+      }
+    );
   }
 
   syncControls();
