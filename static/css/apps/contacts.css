@@ -198,8 +198,9 @@
 }
 
 /* Phone and email: a copy ghost at the cell's right, as the pen sits in
-   the name's (tables.css), the cell keeping room for it */
-.contacts-table td:has(> .contact-copy) {
+   the name's (tables.css), the cell keeping room for it. The matter's
+   Contacts tab (matters/contacts/contact-table.html) has them too. */
+:is(.contacts-table, .matter-contacts) td:has(> .contact-copy) {
   padding-right: 2.5rem;
   position: relative;
 }

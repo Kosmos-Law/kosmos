@@ -229,37 +229,31 @@
               </button>
             {% endif %}
           </td>
+          {% comment %} Email and phone carry a copy ghost at the cell's right,
+          as the Contacts page's table does, shown while the pointer is on
+          the row. {% endcomment %}
           <td class="col-email card-hide">
             {% if item.contact.email %}
-              <div class="cell-flex">
-                <a href="mailto:{{ item.contact.email }}">{{ item.contact.email }}</a>
-                <button type="button"
-                        class="btn btn-sm action-btn copy-btn"
-                        data-copy="{{ item.contact.email }}"
-                        title="Copy email">
-                  <i class="icon-copy"></i>
-                </button>
-              </div>
+              <a href="mailto:{{ item.contact.email }}">{{ item.contact.email }}</a>
+              <button type="button"
+                      class="row-act copy-btn contact-copy"
+                      data-copy="{{ item.contact.email }}"
+                      title="Copy"
+                      aria-label="Copy {{ item.contact.email }}">
+                <i class="icon-copy"></i>
+              </button>
             {% endif %}
           </td>
           <td class="col-phone card-hide">
             {% if item.contact.phone1 %}
-              <div class="cell-flex">
-                <span>
-                  {{ item.contact.phone1|phone_number }}
-                  <a href="tel:{{ item.contact.phone1|phone_tel }}"
-                     class="btn btn-sm action-btn copy-btn contact-call-btn"
-                     title="Call">
-                    <i class="icon-phone-outbound"></i>
-                  </a>
-                </span>
-                <button type="button"
-                        class="btn btn-sm action-btn copy-btn"
-                        data-copy="{{ item.contact.phone1|phone_number }}"
-                        title="Copy phone number">
-                  <i class="icon-copy"></i>
-                </button>
-              </div>
+              {{ item.contact.phone1|phone_number }}
+              <button type="button"
+                      class="row-act copy-btn contact-copy"
+                      data-copy="{{ item.contact.phone1|phone_number }}"
+                      title="Copy"
+                      aria-label="Copy {{ item.contact.phone1|phone_number }}">
+                <i class="icon-copy"></i>
+              </button>
             {% endif %}
           </td>
         </tr>

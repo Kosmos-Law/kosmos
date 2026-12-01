@@ -72,13 +72,6 @@ table.matter-contacts {
   position: relative;
 }
 
-/* Hide call buttons on desktop, show only on mobile */
-@media (width >= 769px) {
-  .matter-contacts .contact-call-btn {
-    display: none;
-  }
-}
-
 /* ==========================================================================
  Mobile — contacts as cards (.card-table base in tables.css)
 
