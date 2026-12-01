@@ -152,7 +152,7 @@
    cycle, staggered so that two seldom pass at once:
      a late shooting star, one way or the other, every 7 minutes;
      a satellite, still in the sunlight, every 4 and a half;
-     a few birds, high up, every 12.
+     birds, every 12 (drawn by js/cosmic-dawn-birds.js, not here).
    ========================================================================== */
 
 /* Two long, flat clouds low in the sky, lit from below by the light that
@@ -193,8 +193,7 @@
    white in a frost-blue glow, and the tail is the frost blue thinning to
    nothing behind it, so it shows on the light */
 .cosmic-dawn-shooting-star,
-.cosmic-dawn-satellite,
-.cosmic-dawn-flock {
+.cosmic-dawn-satellite {
   display: none;
   opacity: 0;
   position: absolute;
@@ -287,34 +286,17 @@
   width: 2.5px;
 }
 
-/* The birds: four, loosely together, in the ink's own grey-blue, each
-   beating its wings in its own time. They cross the open sky low and
-   climb a little as they go, not the top bar, where the nav's words
-   would tangle with them; on a full page they show only in its gaps. */
-.cosmic-dawn-flock {
-  height: 48px;
-  right: -8%;
-  top: 58%;
-  width: 96px;
-}
-
-.cosmic-dawn-bird {
-  fill: none;
+/* The birds' canvas (js/cosmic-dawn-birds.js draws them, and only while
+   the sky moves; between crossings it is blank) */
+.cosmic-dawn-birds {
+  height: 100%;
+  inset: 0;
   position: absolute;
-  stroke: color-mix(in oklch, var(--nord1) 78%, transparent);
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 1.4;
-  transform-origin: 50% 75%;
+  width: 100%;
 }
-
-.cosmic-dawn-bird-1 { height: 9px; left: 0; top: 14px; width: 24px; }
-.cosmic-dawn-bird-2 { height: 8px; left: 30px; top: 3px; width: 20px; }
-.cosmic-dawn-bird-3 { height: 8px; left: 36px; top: 30px; width: 21px; }
-.cosmic-dawn-bird-4 { height: 7px; left: 70px; top: 18px; width: 17px; }
 
 @media (prefers-reduced-motion: no-preference) {
-  [data-sky="dawn"][data-sky-motion="on"] :is(.cosmic-dawn-shooting-star, .cosmic-dawn-satellite, .cosmic-dawn-flock) {
+  [data-sky="dawn"][data-sky-motion="on"] :is(.cosmic-dawn-shooting-star, .cosmic-dawn-satellite) {
     display: block;
   }
 
@@ -337,24 +319,10 @@
     animation: cosmic-dawn-shoot-rtl 420s linear 250s infinite;
   }
 
-  /* 4 and a half minutes, 50 seconds of it crossing */
+  /* 4 and a half minutes, 30 seconds of it crossing */
   [data-sky="dawn"][data-sky-motion="on"] .cosmic-dawn-satellite {
     animation: cosmic-dawn-satellite 270s linear 100s infinite;
   }
-
-  /* 12 minutes, 45 seconds of it crossing; the wings beat throughout */
-  [data-sky="dawn"][data-sky-motion="on"] .cosmic-dawn-flock {
-    animation: cosmic-dawn-flock 720s linear 160s infinite;
-  }
-
-  /* A beat raises the wings and lowers them to level, never past it */
-  [data-sky="dawn"][data-sky-motion="on"] .cosmic-dawn-bird {
-    animation: cosmic-dawn-flap 0.7s ease-in-out infinite alternate;
-  }
-
-  [data-sky="dawn"][data-sky-motion="on"] .cosmic-dawn-bird-2 { animation-delay: -0.25s; animation-duration: 0.62s; }
-  [data-sky="dawn"][data-sky-motion="on"] .cosmic-dawn-bird-3 { animation-delay: -0.45s; animation-duration: 0.75s; }
-  [data-sky="dawn"][data-sky-motion="on"] .cosmic-dawn-bird-4 { animation-delay: -0.1s; animation-duration: 0.66s; }
 }
 
 @keyframes cosmic-dawn-drift {
@@ -376,19 +344,20 @@
 
 @keyframes cosmic-dawn-satellite {
   0% { opacity: 0; transform: translate3d(0, 0, 0); }
-  1.2% { opacity: 0.85; }
-  17.3% { opacity: 0.85; }
-  18.5%, 100% { opacity: 0; transform: translate3d(104vw, 9vh, 0); }
+  0.8% { opacity: 0.85; }
+  10.3% { opacity: 0.85; }
+  11.1%, 100% { opacity: 0; transform: translate3d(104vw, 9vh, 0); }
 }
 
-@keyframes cosmic-dawn-flock {
-  0% { opacity: 0; transform: translate3d(0, 0, 0); }
-  0.4% { opacity: 1; }
-  5.9% { opacity: 1; }
-  6.25%, 100% { opacity: 0; transform: translate3d(-118vw, -14vh, 0); }
-}
-
-@keyframes cosmic-dawn-flap {
-  from { scale: 1 1; }
-  to { scale: 1 0.2; }
+/* ==========================================================================
+   Glass. Under the dawn the cards and the tables are snow a little
+   let through (--dawn-glass, colors.css), so the sky shows faintly behind
+   them; their cells are clear there, so a table is one pane, not a pane
+   per cell. No blur behind them: a backdrop filter would hold the menus
+   that open from a table's cells inside the table. Fields, buttons,
+   menus and dialogs stay solid.
+   ========================================================================== */
+[data-sky="dawn"] :is(.card, .table),
+[data-sky="dawn"] .card-table tbody tr {
+  background: var(--dawn-glass);
 }

@@ -138,14 +138,21 @@ changes rather than editing the output.
 
 **The dawn is Cosmic's light side plus a sky.** `templates/components/cosmic-dawn.html`
 (hand-made: a handful of stars, the morning star, two low clouds, and,
-only while the sky moves, a shooting star either way every 7 minutes, a
-satellite every 4 and a half and a few birds every 12) and
+only while the sky moves, a shooting star either way every 7 minutes and a
+satellite every 4 and a half, 30 seconds across) and
 `static/css/cosmic-dawn.css` draw Nord's frost blue high up, lightening
 into Snow Storm, with Aurora's orange and yellow faint at the foot.
 `[data-theme="nord-light"][data-sky="dawn"]` in `colors.css` sets the
 snow wash over it (`--dawn-wash`, drawn inside the sky, since the body's
 own ground would lie beneath it), clears the bars and tab rows, and
-puts a little frost in the tab rules. The rules that let either sky
+puts a little frost in the tab rules. Every 12 minutes by the wall clock
+(so a crossing carries on across page loads) birds cross it, a skein of
+geese or a few gulls in turn: `static/js/cosmic-dawn-birds.js` poses a
+small 3D model of each bird every frame (a spined body, wings jointed at
+shoulder and wrist, a bird's wingbeat with the downstroke longer and the
+hand folding on the upstroke) and draws its silhouette from below on the
+sky's canvas. `cosmicDawnBirds.fly("goose" | "gull")` in the console
+sends one over now. The rules that let either sky
 through (clear bars, the raised open tab) are keyed on `data-sky` in
 `genmaicha.css`, not on a theme.
 

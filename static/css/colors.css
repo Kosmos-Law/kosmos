@@ -1021,6 +1021,12 @@
   --background-subnav: transparent;
   --background-sidebar: color-mix(in oklch, var(--genmaicha-page) 80%, transparent);
   --genmaicha-tab: transparent;
+  /* The cards and tables: snow, a little let through (cosmic-dawn.css),
+     their cells clear so a table is one pane. Opaque enough that the ink
+     keeps its contrast; the sky only tints them. */
+  --dawn-glass: color-mix(in oklch, var(--nord-snow-bright) 80%, transparent);
+  --background-td: transparent;
+  --background-th: transparent;
   /* The tab rows' rules with a little of the frost blue in them, so the
      open tab's outline holds against the pale sky */
   --genmaicha-tab-line: color-mix(in oklch, var(--nord10) 35%, var(--nord4-mid));

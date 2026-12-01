@@ -3,8 +3,8 @@
   lightening into Snow Storm, a hint of warmth at the foot of the window,
   and a few stars left at the top, the morning star the brightest of them.
   Two low clouds lit from below; and, only while the sky moves, now and
-  then a late shooting star, a satellite still in the sunlight, and a few
-  birds crossing high up.
+  then a late shooting star, a satellite still in the sunlight, and birds,
+  geese or gulls, drawn live (js/cosmic-dawn-birds.js).
   Hidden unless data-sky is "dawn" (cosmic-dawn.css), so it costs the
   other themes nothing. Its night counterpart is kosmic-sky.html.
 {% endcomment %}
@@ -59,18 +59,8 @@
   <span class="cosmic-dawn-shooting-star cosmic-dawn-ltr"></span>
   <span class="cosmic-dawn-shooting-star cosmic-dawn-rtl"></span>
   <span class="cosmic-dawn-satellite"></span>
-  <div class="cosmic-dawn-flock">
-    <svg class="cosmic-dawn-bird cosmic-dawn-bird-1" viewBox="0 0 16 6">
-      <path d="M0 4.5 Q4 0 8 4.5 Q12 0 16 4.5" />
-    </svg>
-    <svg class="cosmic-dawn-bird cosmic-dawn-bird-2" viewBox="0 0 16 6">
-      <path d="M0 4.5 Q4 0 8 4.5 Q12 0 16 4.5" />
-    </svg>
-    <svg class="cosmic-dawn-bird cosmic-dawn-bird-3" viewBox="0 0 16 6">
-      <path d="M0 4.5 Q4 0 8 4.5 Q12 0 16 4.5" />
-    </svg>
-    <svg class="cosmic-dawn-bird cosmic-dawn-bird-4" viewBox="0 0 16 6">
-      <path d="M0 4.5 Q4 0 8 4.5 Q12 0 16 4.5" />
-    </svg>
-  </div>
+  {# The birds, drawn live by js/cosmic-dawn-birds.js #}
+  {# djlint:off H020 #}
+  <canvas class="cosmic-dawn-birds"></canvas>
+  {# djlint:on #}
 </div>
