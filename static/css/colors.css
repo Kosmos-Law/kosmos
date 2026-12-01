@@ -682,6 +682,16 @@
   --genmaicha-mark-ink: var(--lime-800);
   --genmaicha-gold: var(--amber-500);
   --genmaicha-red: var(--red-700);
+
+  /* The washes come from the bright lime, mixed in oklch: the link lime
+     mixed in srgb, as the look does, greys out to olive on the white */
+  --genmaicha-hover: color-mix(in oklch, var(--lime-400) 24%, var(--stone-50));
+  --genmaicha-selected: color-mix(in oklch, var(--lime-400) 42%, var(--stone-50));
+  --calendar-allday: color-mix(in oklch, var(--lime-400) 48%, var(--stone-50));
+  /* The sorted column's chip, the all-day event's lime and line */
+  --genmaicha-chip: var(--calendar-allday);
+  --genmaicha-chip-line: var(--calendar-chip-border);
+  --calendar-chip-border: color-mix(in oklch, var(--lime-500) 55%, var(--genmaicha-line));
 }
 
 /* ==========================================================================
