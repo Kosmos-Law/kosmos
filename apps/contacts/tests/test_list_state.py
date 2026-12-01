@@ -344,9 +344,9 @@ def test_the_menus_choose_one_at_a_time(client, folder):
     )
 
 
-def test_the_search_box_counts_the_table(client, many):
+def test_the_toolbar_counts_the_table(client, many):
     body = client.get(reverse("contacts:index")).content.decode()
-    assert '<span class="contacts-search-count" aria-live="polite">95</span>' in body
+    assert 'aria-live="polite">Count: 95</span>' in body
 
     found = client.get(reverse("contacts:results"), {"q": "paged 00"}).content.decode()
     assert 'data-count="10"' in found

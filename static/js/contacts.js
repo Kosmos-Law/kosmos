@@ -8,10 +8,12 @@
 // - The arrow keys (with no dialog, menu or field in the way) open the row
 //   before or after the open one; past a page's end they turn the page and
 //   open that page's first (or last) row.
-// - Keeps the search box's count to the table's.
-// - On a phone, the panel's × closes it and puts /contacts/ in the address
-//   bar (the link's href is the fallback); a contact the page opened by
-//   itself (data-auto-opened) is not marked there, as it is not shown.
+// - Keeps the toolbar's count to the table's.
+// - On a phone, the panel is a drawer from the bottom: a swipe down on it,
+//   a tap on the dimmed page round it, or Escape slides it closed and puts /contacts/
+//   in the address bar (the link's href is the fallback); a contact the
+//   page opened by itself (data-auto-opened) is not marked there, as it is
+//   not shown.
 (function () {
   var phone = window.matchMedia("(width <= 768px)");
 
@@ -80,8 +82,22 @@
 
   function close(href) {
     if (!card()) return;
-    panel().innerHTML = "";
+    var box = panel();
     history.pushState({}, "", href || "/contacts/");
+    // On a phone the drawer slides down first (none when motion is reduced)
+    var still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (phone.matches && !still) {
+      box.classList.add("is-closing");
+      setTimeout(function () {
+        box.classList.remove("is-closing");
+        box.style.transform = "";
+        box.innerHTML = "";
+        mark();
+      }, 200);
+      return;
+    }
+    box.style.transform = "";
+    box.innerHTML = "";
     mark();
   }
 
@@ -98,13 +114,13 @@
   document.addEventListener("DOMContentLoaded", function () {
     reveal(mark());
   });
-  // The search box's count follows the table (a search, a page turned)
+  // The toolbar's count follows the table (a search, a page turned)
   function count() {
-    var label = document.querySelector(".contacts-search-count");
+    var label = document.querySelector(".contacts-count");
     var body = document.getElementById("contacts-rows");
     if (!label || !body) return;
     var n = parseInt(body.getAttribute("data-count"), 10) || 0;
-    label.textContent = n.toLocaleString("en-US");
+    label.textContent = "Count: " + n.toLocaleString("en-US");
   }
 
   document.addEventListener("htmx:afterSettle", function (e) {
@@ -121,6 +137,83 @@
   // Back and Forward load the page afresh into the body (hx-history="false")
   document.addEventListener("htmx:historyRestore", function () {
     reveal(mark());
+  });
+
+  // The drawer open on a phone (not a contact the page chose, not shown)
+  function drawerOpen() {
+    var open = card();
+    return phone.matches && open && !open.hasAttribute("data-auto-opened");
+  }
+
+  // A tap on the dimmed page round the drawer closes it, and goes no further
+  // (not to the row under it). A dialog the drawer opened is left alone.
+  document.addEventListener(
+    "click",
+    function (e) {
+      if (!drawerOpen() || panel().contains(e.target)) return;
+      if (e.target.closest("#htmx-modal-container, .dropdown-menu")) return;
+      if (document.querySelector("#htmx-modal-container .modal-dialog")) return;
+      e.preventDefault();
+      e.stopPropagation();
+      close();
+    },
+    true
+  );
+
+  // A swipe down on the drawer drags it with the finger (only from its
+  // top: scrolled down, a swipe scrolls it). Let go far enough down, or
+  // flicked, it closes; otherwise it settles back.
+  var drag = null;
+
+  document.addEventListener(
+    "touchstart",
+    function (e) {
+      if (!drawerOpen() || e.touches.length !== 1) return;
+      var box = panel();
+      if (!box.contains(e.target) || box.scrollTop > 0) return;
+      box.classList.remove("is-settling");
+      drag = { y: e.touches[0].clientY, at: Date.now(), dy: 0 };
+    },
+    { passive: true }
+  );
+
+  document.addEventListener(
+    "touchmove",
+    function (e) {
+      if (!drag) return;
+      var dy = e.touches[0].clientY - drag.y;
+      // Up, it is a scroll of the drawer, not a drag
+      if (dy <= 0 && !drag.dy) {
+        drag = null;
+        return;
+      }
+      drag.dy = Math.max(0, dy);
+      panel().style.transform = "translateY(" + drag.dy + "px)";
+      e.preventDefault();
+    },
+    { passive: false }
+  );
+
+  function release() {
+    if (!drag) return;
+    var box = panel();
+    var flick = drag.dy / Math.max(1, Date.now() - drag.at) > 0.5;
+    var far = drag.dy > Math.min(90, box.offsetHeight / 3);
+    var moved = drag.dy;
+    drag = null;
+    if (!moved) return;
+    if (far || flick) return close();
+    box.classList.add("is-settling");
+    box.style.transform = "";
+  }
+
+  document.addEventListener("touchend", release);
+  document.addEventListener("touchcancel", release);
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape" || !drawerOpen()) return;
+    if (document.querySelector("#htmx-modal-container .modal-dialog")) return;
+    close();
   });
 
   document.addEventListener("click", function (e) {

@@ -2,9 +2,10 @@
 {% comment %}
   The Contacts table and its toolbar: add, the folder and client-list
   menus (kept in the session; contacts:filter; one at a time, each putting
-  the other back to all), and a search over name,
-  company, email and phone that swaps the table (contacts:results; Enter
-  opens the first match).
+  the other back to all), a search over name, company, email and phone
+  that swaps the table (contacts:results; Enter opens the first match),
+  and at the right the number of contacts the table is on. The toolbar
+  runs over the table and the panel both.
 {% endcomment %}
 <div class="toolbar contacts-toolbar">
   <div class="toolbar-left">
@@ -18,7 +19,7 @@
       </button>
       <div class="dropdown contacts-menu" x-data="dropdown()">
         <button type="button"
-                class="{% if folder != 'all' %}toggle-active{% endif %}"
+                class="contacts-folder-button {% if folder != 'all' %}toggle-active{% endif %}"
                 x-ref="button"
                 @click="toggle()"
                 :aria-expanded="open">
@@ -75,7 +76,7 @@
       </div>
       <div class="dropdown contacts-menu" x-data="dropdown()">
         <button type="button"
-                class="{% if clients %}toggle-active{% endif %}"
+                class="contacts-clients-button {% if clients %}toggle-active{% endif %}"
                 x-ref="button"
                 @click="toggle()"
                 :aria-expanded="open">
@@ -106,10 +107,6 @@
           {% endfor %}
         </ul>
       </div>
-      {% comment %}
-        The search, and at its end the number of contacts the table is on
-        (js/contacts.js keeps it to the table after a search or a page).
-      {% endcomment %}
       <div class="contacts-search-box">
         <input type="search"
                name="q"
@@ -124,9 +121,12 @@
                hx-swap="innerHTML"
                data-search-url="{% url 'contacts:results' %}"
                data-search-target="#contacts-results">
-        <span class="contacts-search-count" aria-live="polite">{{ pagination.paginator.count|intcomma }}</span>
       </div>
     </div>
+  </div>
+  {# The Intakes list's count; js/contacts.js keeps it to the table after a search or a page #}
+  <div class="toolbar-right">
+    <span class="app-badge app-badge-lg contacts-count" aria-live="polite">Count: {{ pagination.paginator.count|intcomma }}</span>
   </div>
 </div>
 {% comment %}

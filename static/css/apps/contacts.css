@@ -55,8 +55,9 @@
     grid-template-columns: minmax(0, 1fr) 39%;
   }
 
-  /* The toolbar keeps to one line: the menus keep their labels whole and
-     the search gives up its width */
+  /* The toolbar keeps to one line, over the table and the panel both: the
+     menus keep their labels whole, the count stands at the right, and the
+     search gives up its width */
   .contacts-toolbar .filter-tools > .dropdown {
     flex: none;
   }
@@ -71,10 +72,30 @@
     min-width: 0;
   }
 
-  /* The search takes the rest of the toolbar, to the table's edge */
+  /* The search a sensible width, the count well apart at the right */
+  .contacts-toolbar .contacts-search-box {
+    flex: 0 1 32.5rem;
+    min-width: 10rem;
+  }
+
+  .contacts-toolbar {
+    gap: 1.25rem;
+  }
+}
+
+/* Wide, the toolbar stands on the page's two columns: add, the menus and
+   the search keep to the table, the search to the table's edge, and the
+   count stands at the right over the panel */
+@media (width >= 1280px) {
+  .contacts-toolbar {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+  }
+
   .contacts-toolbar .contacts-search-box {
     flex: 1 1 auto;
-    min-width: 10rem;
+    min-width: 8rem;
   }
 
   /* The panel is always there; the × is the phone's way back */
@@ -83,35 +104,41 @@
   }
 }
 
-/* Wide, the toolbar keeps to the table, its search to the table's edge */
-@media (width >= 1280px) {
-  .contacts-layout {
-    grid-template-areas:
-      "toolbar ."
-      "table panel";
-  }
-}
-
 /* Toolbar: the folder and client-list menus, and the search */
 
-/* The search, its count at its end */
 .contacts-search-box {
   position: relative;
 }
 
 .contacts-toolbar .contacts-search-box .contacts-search {
-  padding-right: 4.5rem;
   width: 100%;
 }
 
-.contacts-search-count {
-  color: var(--color-muted);
+.contacts-count {
   font-variant-numeric: tabular-nums;
-  pointer-events: none;
-  position: absolute;
-  right: 0.875rem;
-  top: 50%;
-  transform: translateY(-50%);
+}
+
+/* The menus a little wider than their labels (wide screens), the chevron
+   at the far end */
+.contacts-folder-button,
+.contacts-clients-button {
+  align-items: center;
+  display: inline-flex;
+}
+
+@media (width > 1000px) {
+  .contacts-folder-button {
+    min-width: 11.75rem;
+  }
+
+  .contacts-clients-button {
+    min-width: 12.625rem;
+  }
+}
+
+:is(.contacts-folder-button, .contacts-clients-button) .contacts-menu-chevron {
+  margin-left: auto;
+  padding-left: 0.5rem;
 }
 .contacts-menu-chevron {
   color: var(--icon-muted);
@@ -535,12 +562,38 @@ button.folders-item:hover {
 }
 
 /* ==========================================================================
-   Phone: the table is cards; the panel covers it, with its × to go back
+   Phone: the table is cards; a card opens its contact in a drawer from
+   the bottom, over the dimmed page (a tap on it or the × closes it)
    ========================================================================== */
 
 @media (width <= 768px) {
+  /* Two rows: add and the two menus, then the search and the count */
+  .contacts-toolbar {
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .contacts-toolbar :is(.toolbar-left, .filter-tools) {
+    display: contents;
+  }
+
+  .contacts-toolbar .filter-tools > .dropdown {
+    flex: 1 1 8rem;
+    min-width: 0;
+  }
+
+  .contacts-toolbar .filter-tools > .dropdown > button {
+    white-space: nowrap;
+    width: 100%;
+  }
+
+  /* The label on one line: the leading icon gives up its room */
+  .contacts-toolbar .filter-tools > .dropdown > button > .with-text {
+    display: none;
+  }
+
   .contacts-toolbar .contacts-search-box {
-    flex: 1 1 100%;
+    flex: 1 1 10rem;
   }
 
   .contacts-table tbody td {
@@ -571,26 +624,83 @@ button.folders-item:hover {
     display: none;
   }
 
+  /* The drawer: up from the bottom, most of the screen at most, the page
+     dimmed behind it (the shadow). A swipe down or a tap on the dimmed
+     page closes it (js/contacts.js). */
   .contact-panel {
-    background: var(--background-body);
-    inset: 0;
+    animation: contact-drawer-up 0.25s ease-out;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    bottom: 0;
+    box-shadow: 0 0 0 100vmax color-mix(in oklch, var(--color-darker) 45%, transparent);
+    left: 0;
+    max-height: 88dvh;
     overflow-y: auto;
-    padding: 0.75rem;
+    overscroll-behavior: contain;
     position: fixed;
+    right: 0;
     z-index: 900;
   }
 
-  .contact-card {
-    border: none;
+  .contact-panel.is-closing {
+    animation: contact-drawer-down 0.2s ease-in forwards;
   }
 
-  .contact-row {
-    padding-left: 0.25rem;
-    padding-right: 0.25rem;
+  /* Let go short of closing, it settles back */
+  .contact-panel.is-settling {
+    transition: transform 0.2s ease-out;
+  }
+
+  /* A swipe down closes it (js/contacts.js), so no × */
+  .contact-head .contact-card-actions .contact-card-close {
+    display: none;
+  }
+
+  /* Its grab handle */
+  .contact-panel::before {
+    background: var(--border-medium);
+    border-radius: var(--radius-full);
+    content: "";
+    height: 0.3125rem;
+    left: 50%;
+    position: absolute;
+    top: 0.5rem;
+    transform: translateX(-50%);
+    width: 2.5rem;
+    z-index: 1;
+  }
+
+  /* The page behind stays put while the drawer is open */
+  html:has(.contact-panel > .contact-card:not([data-auto-opened])) {
+    overflow: hidden;
+  }
+
+  /* The card is the drawer: edge to edge, rounded at the top, room above
+     for the handle and below for the phone's home bar */
+  .contact-panel > .contact-card {
+    border: none;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    margin: 0;
+    padding-bottom: env(safe-area-inset-bottom);
+    padding-top: 0.75rem;
   }
 
   .contact-line .row-act {
     opacity: 1;
+  }
+}
+
+@keyframes contact-drawer-up {
+  from { transform: translateY(100%); }
+}
+
+@keyframes contact-drawer-down {
+  to { transform: translateY(100%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contact-panel,
+  .contact-panel.is-closing {
+    animation: none;
   }
 }
 
