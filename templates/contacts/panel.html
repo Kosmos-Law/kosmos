@@ -3,21 +3,24 @@
 {% comment %}
   A contact's panel, beside the table (contacts/main.html) or alone when a
   row opens it (contacts:panel). data-auto-opened: the page chose it (the
-  table's first), not the user; a phone leaves it hidden. Laid out as the intake's
-  sidebar is: a card headed by the name and its menu, then label and value
-  tables (the ways to reach them, with copy, call, map and Zillow as ghosts
-  on the row's hover; the contact's details; notes), then the matters they
-  are on and the contacts they are related to.
+  table's first), not the user; a phone leaves it hidden.
+
+  One card read as a table: rows divided by a rule, each a label and its
+  details. The head (name, folder, client, trust, intake; at its right a
+  copy-all ghost, a Google badge when copied, and the menu); the mailing
+  address as one block of plain text, to select and paste; the ways to
+  reach them; notes; the matters they are on; the contacts they are
+  related to. Copy, call, map and Zillow are ghosts on the line's hover.
 
   Context: contact_context in apps/contacts/contacts.py.
 {% endcomment %}
 <article class="card contact-card"
          data-contact-id="{{ contact.id }}"
          {% if auto_opened %}data-auto-opened{% endif %}>
-  {# Adding to or removing from a matter reloads the panel #}
+  {# Adding to or removing from a matter, or the Google copy, reloads the panel #}
   <div hidden
        hx-get="{% url 'contacts:panel' contact.id %}"
-       hx-trigger="contactMattersChanged from:body"
+       hx-trigger="contactMattersChanged from:body, contactChanged from:body"
        hx-target="#contact-panel"
        hx-swap="innerHTML"></div>
   {# What Copy all details copies #}
@@ -30,11 +33,56 @@
 {{ number|phone_number }} - {{ label }}{% endfor %}
 {{ contact.website|default:"" }}</div>
   {# djlint:on #}
-  <div class="toolbar">
-    <div class="toolbar-left">
+  <header class="contact-row contact-head contact-line">
+    <div class="contact-head-title">
       <h1>{{ contact.name }}</h1>
+      <p class="contact-head-meta">
+        <span class="contact-folder"><i class="icon-folder" aria-hidden="true"></i>{{ contact.folder.name|default:"Unsorted" }}</span>
+        {% if client_status == 'Current' %}
+          <span><i class="icon-user-check" aria-hidden="true"></i>Current client</span>
+        {% elif client_status == 'Pending' %}
+          <span><i class="icon-user-check" aria-hidden="true"></i>Pending client</span>
+        {% elif client_status == 'Former' %}
+          <span><i class="icon-user-check" aria-hidden="true"></i>Former client</span>
+        {% endif %}
+        {% if trust %}
+          <span>
+            <i class="icon-banknote" aria-hidden="true"></i>Trust <a href="{% url 'trust:client-index' contact.id %}">${{ confirmed_balance|floatformat:2|intcomma }}</a>
+            {% if pending_balance != confirmed_balance %}(pending ${{ pending_balance|floatformat:2|intcomma }}){% endif %}
+          </span>
+        {% endif %}
+        {% comment %}
+          The intake itself is for users with the Intakes permission;
+          everyone else is told where the contact came from.
+        {% endcomment %}
+        {% if contact.intake %}
+          {% if user.is_admin or user.perm_intakes %}
+            <a href="{% url 'intakes:detail-index' id=contact.intake.id %}">View intake</a>
+          {% else %}
+            <span>From an intake</span>
+          {% endif %}
+        {% endif %}
+      </p>
     </div>
-    <div class="toolbar-right contact-card-actions">
+    {% comment %}
+      Copy all (a ghost on the head's hover, as the address's), a badge
+      while the contact is in your Google Contacts, and the menu: edit,
+      the vCard, and your Google copy. The × is a phone's way back only.
+    {% endcomment %}
+    <div class="contact-card-actions">
+      <span class="contact-line-actions">
+        <button type="button"
+                class="row-act copy-btn"
+                title="Copy name, company, address, phones and emails"
+                aria-label="Copy all of {{ contact.name }}'s details"
+                data-copy-target="#contact-full-details">
+          <i class="icon-copy"></i>
+        </button>
+      </span>
+      {% if google_copied %}
+        <span class="app-badge app-badge-sm contact-badge contact-google-badge"
+              title="{% if google_copy_automatic %}In your Google Contacts automatically, while its matter is open{% else %}In your Google Contacts{% endif %}">Google</span>
+      {% endif %}
       <div class="dropdown" x-data="dropdown()">
         <button class="btn-icon menu-icon"
                 type="button"
@@ -55,11 +103,9 @@
             </button>
           </li>
           <li>
-            <button type="button"
-                    class="dropdown-item copy-btn"
-                    data-copy-target="#contact-full-details">
-              <i class="icon-copy"></i> Copy all details
-            </button>
+            <a class="dropdown-item"
+               href="{% url 'contacts:vcard' contact.id %}"
+               download><i class="icon-contact"></i> Download vCard</a>
           </li>
           {% comment %}
             Copies the contact to your own Google Contacts, or removes your
@@ -69,7 +115,6 @@
             <li>
               <button type="button"
                       class="dropdown-item"
-                      {% if google_copy_automatic %}title="In your Google Contacts automatically, while its matter is open"{% endif %}
                       hx-post="{% url 'contacts:toggle-google-sync' id=contact.id %}"
                       hx-swap="none">
                 {% if google_copied %}
@@ -88,194 +133,126 @@
          aria-label="Close"
          data-panel-close><i class="icon-x"></i></a>
     </div>
-  </div>
-  <div class="side-tables">
-    {% if phones or emails or contact.address or contact.website or contact.map %}
-      <table class="side-table">
-        <tbody>
-          {% for number, label in phones %}
-            <tr>
-              <th>{{ label }}</th>
-              <td>
-                <div class="side-value">
-                  <span>{{ number|phone_number }}</span>
-                  <span class="side-actions">
-                    <button type="button"
-                            class="row-act copy-btn"
-                            data-copy="{{ number|phone_number }}"
-                            title="Copy"
-                            aria-label="Copy {{ number|phone_number }}">
-                      <i class="icon-copy"></i>
-                    </button>
-                    <a class="row-act"
-                       href="tel:{{ number|phone_tel }}"
-                       title="Call"
-                       aria-label="Call {{ number|phone_number }}"><i class="icon-phone-outgoing"></i></a>
-                  </span>
-                </div>
-              </td>
-            </tr>
-          {% endfor %}
-          {% for email in emails %}
-            <tr>
-              <th>Email</th>
-              <td>
-                <div class="side-value">
-                  <a href="mailto:{{ email }}">{{ email }}</a>
-                  <span class="side-actions">
-                    <button type="button"
-                            class="row-act copy-btn"
-                            data-copy="{{ email }}"
-                            title="Copy"
-                            aria-label="Copy {{ email }}">
-                      <i class="icon-copy"></i>
-                    </button>
-                  </span>
-                </div>
-              </td>
-            </tr>
-          {% endfor %}
-          {% if contact.address %}
-            <tr>
-              <th>Address</th>
-              <td>
-                <div class="side-value">
-                  <span>{{ contact.address|linebreaksbr }}</span>
-                  <span class="side-actions">
-                    <button type="button"
-                            class="row-act copy-btn"
-                            data-copy="{{ contact.name }}{% if contact.company and contact.company != contact.name %}&#10;{{ contact.company }}{% endif %}&#10;{{ contact.address }}"
-                            title="Copy the mailing address"
-                            aria-label="Copy the mailing address">
-                      <i class="icon-copy"></i>
-                    </button>
-                    <a class="row-act"
-                       href="https://www.google.com/maps/search/?api=1&query={{ contact.address|urlencode }}"
-                       target="_blank"
-                       rel="noopener noreferrer"
-                       title="Open in Google Maps"
-                       aria-label="Open in Google Maps"><i class="icon-map-pin"></i></a>
-                    <a class="row-act"
-                       href="https://www.zillow.com/homes/{{ contact.address|zillow_address }}_rb/"
-                       target="_blank"
-                       rel="noopener noreferrer"
-                       title="Search on Zillow"
-                       aria-label="Search on Zillow"><i class="icon-house"></i></a>
-                  </span>
-                </div>
-              </td>
-            </tr>
-          {% endif %}
-          {% if contact.website %}
-            <tr>
-              <th>Website</th>
-              <td>
-                <div class="side-value">
-                  <a href="{{ website_url }}" target="_blank" rel="noopener noreferrer">{{ contact.website }}</a>
-                  <span class="side-actions">
-                    <button type="button"
-                            class="row-act copy-btn"
-                            data-copy="{{ contact.website }}"
-                            title="Copy"
-                            aria-label="Copy {{ contact.website }}">
-                      <i class="icon-copy"></i>
-                    </button>
-                  </span>
-                </div>
-              </td>
-            </tr>
-          {% endif %}
-          {% if contact.map %}
-            <tr>
-              <th>Map</th>
-              <td>
-                <a href="{{ contact.map }}" target="_blank" rel="noopener noreferrer">Open the map</a>
-              </td>
-            </tr>
-          {% endif %}
-        </tbody>
-      </table>
-    {% endif %}
+  </header>
+  {% if contact.address %}
     {% comment %}
-      Who they are to the firm. Trust is worked out only for a user who may
-      see it (contact_context); the intake itself is for users with the
-      Intakes permission, and everyone else is told where the contact came
-      from without a link they would be refused at.
+      The mailing block: name, company and address as plain lines, one
+      element, so a drag or a triple-click selects it whole.
     {% endcomment %}
-    {% if contact.company and contact.company != contact.name or contact.folder or client_status != 'Nonclient' or trust or contact.intake %}
-      <table class="side-table">
-        <tbody>
-          {% if contact.company and contact.company != contact.name %}
-            <tr>
-              <th>Company</th>
-              <td>{{ contact.company }}</td>
-            </tr>
-          {% endif %}
-          {% if contact.folder %}
-            <tr>
-              <th>Folder</th>
-              <td>{{ contact.folder.name }}</td>
-            </tr>
-          {% endif %}
-          {% if client_status != 'Nonclient' %}
-            <tr>
-              <th>Client</th>
-              <td>
-                {% if client_status == 'Current' %}
-                  Current client
-                {% elif client_status == 'Pending' %}
-                  Potential client
-                {% else %}
-                  Former client
-                {% endif %}
-              </td>
-            </tr>
-          {% endif %}
-          {% if trust %}
-            <tr>
-              <th>Trust</th>
-              <td>
-                <div class="side-value">
-                  <span>
-                    ${{ confirmed_balance|floatformat:2|intcomma }}
-                    {% if pending_balance != confirmed_balance %}
-                      <span class="contact-muted">(pending ${{ pending_balance|floatformat:2|intcomma }})</span>
-                    {% endif %}
-                  </span>
-                  <a href="{% url 'trust:client-index' contact.id %}">Ledger</a>
-                </div>
-              </td>
-            </tr>
-          {% endif %}
-          {% if contact.intake %}
-            <tr>
-              <th>Intake</th>
-              <td>
-                {% if user.is_admin or user.perm_intakes %}
-                  <a href="{% url 'intakes:detail-index' id=contact.intake.id %}">{{ contact.intake.name|default:"Open the intake" }}</a>
-                {% else %}
-                  Made from an intake
-                {% endif %}
-              </td>
-            </tr>
-          {% endif %}
-        </tbody>
-      </table>
-    {% endif %}
-    {% if contact.notes %}
-      <table class="side-table">
-        <tbody>
-          <tr>
-            <th>Notes</th>
-            <td class="contact-notes">{{ contact.notes|urlize|linebreaksbr }}</td>
-          </tr>
-        </tbody>
-      </table>
-    {% endif %}
-  </div>
-  <section class="contact-section">
-    <div class="contact-section-header">
-      <h2>Matters</h2>
+    <section class="contact-row contact-line contact-address" aria-label="Address">
+      {# djlint:off #}
+      <div class="contact-address-block">{{ contact.name }}{% if contact.company and contact.company != contact.name %}
+{{ contact.company }}{% endif %}
+{{ contact.address }}</div>
+      {# djlint:on #}
+      <span class="contact-line-actions">
+        <button type="button"
+                class="row-act copy-btn"
+                data-copy="{{ contact.name }}{% if contact.company and contact.company != contact.name %}&#10;{{ contact.company }}{% endif %}&#10;{{ contact.address }}"
+                title="Copy the mailing address"
+                aria-label="Copy the mailing address">
+          <i class="icon-copy"></i>
+        </button>
+        <a class="row-act"
+           href="https://www.google.com/maps/search/?api=1&query={{ contact.address|urlencode }}"
+           target="_blank"
+           rel="noopener noreferrer"
+           title="Open in Google Maps"
+           aria-label="Open in Google Maps"><i class="icon-map-pin"></i></a>
+        <a class="row-act"
+           href="https://www.zillow.com/homes/{{ contact.address|zillow_address }}_rb/"
+           target="_blank"
+           rel="noopener noreferrer"
+           title="Search on Zillow"
+           aria-label="Search on Zillow"><i class="icon-house"></i></a>
+      </span>
+    </section>
+  {% elif contact.company and contact.company != contact.name %}
+    <section class="contact-row" aria-label="Company">
+      <div class="contact-address-block">{{ contact.company }}</div>
+    </section>
+  {% endif %}
+  {% if phones or emails or contact.website or contact.map %}
+    <section class="contact-row contact-reach" aria-label="Phone and email">
+      <dl class="contact-list">
+        {% for number, label in phones %}
+          <div class="contact-line">
+            <dt>{{ label }}</dt>
+            <dd>
+              <span>{{ number|phone_number }}</span>
+              <span class="contact-line-actions">
+                <button type="button"
+                        class="row-act copy-btn"
+                        data-copy="{{ number|phone_number }}"
+                        title="Copy"
+                        aria-label="Copy {{ number|phone_number }}">
+                  <i class="icon-copy"></i>
+                </button>
+                <a class="row-act"
+                   href="tel:{{ number|phone_tel }}"
+                   title="Call"
+                   aria-label="Call {{ number|phone_number }}"><i class="icon-phone-outgoing"></i></a>
+              </span>
+            </dd>
+          </div>
+        {% endfor %}
+        {% for email in emails %}
+          <div class="contact-line">
+            <dt>Email</dt>
+            <dd>
+              <a href="mailto:{{ email }}">{{ email }}</a>
+              <span class="contact-line-actions">
+                <button type="button"
+                        class="row-act copy-btn"
+                        data-copy="{{ email }}"
+                        title="Copy"
+                        aria-label="Copy {{ email }}">
+                  <i class="icon-copy"></i>
+                </button>
+              </span>
+            </dd>
+          </div>
+        {% endfor %}
+        {% if contact.website %}
+          <div class="contact-line">
+            <dt>Website</dt>
+            <dd>
+              <a href="{{ website_url }}" target="_blank" rel="noopener noreferrer">{{ contact.website }}</a>
+              <span class="contact-line-actions">
+                <button type="button"
+                        class="row-act copy-btn"
+                        data-copy="{{ contact.website }}"
+                        title="Copy"
+                        aria-label="Copy {{ contact.website }}">
+                  <i class="icon-copy"></i>
+                </button>
+              </span>
+            </dd>
+          </div>
+        {% endif %}
+        {% if contact.map %}
+          <div class="contact-line">
+            <dt>Map</dt>
+            <dd>
+              <a href="{{ contact.map }}" target="_blank" rel="noopener noreferrer">Open the map</a>
+            </dd>
+          </div>
+        {% endif %}
+      </dl>
+    </section>
+  {% endif %}
+  {% if contact.notes %}
+    <section class="contact-row" aria-label="Notes">
+      <h2 class="contact-row-label">Notes</h2>
+      <div class="contact-notes">{{ contact.notes|urlize|linebreaksbr }}</div>
+    </section>
+  {% endif %}
+  <section class="contact-row" aria-label="Matters">
+    <div class="contact-row-header">
+      <h2 class="contact-row-label">
+        Matters
+        {% if matter_count %}<span class="contact-row-count">{{ matter_count }}</span>{% endif %}
+      </h2>
       <button type="button"
               class="button-link"
               hx-get="{% url 'contacts:assign' id=contact.id %}"
@@ -332,13 +309,14 @@
           {% endfor %}
         </tbody>
       </table>
+      {% include "pagination.html" with pagination=matter_pages session_key=matters_page_key trigger_key=matters_trigger %}
     {% else %}
       <p class="contact-empty">Not on any matter.</p>
     {% endif %}
   </section>
-  <section class="contact-section">
-    <div class="contact-section-header">
-      <h2>Related</h2>
+  <section class="contact-row" aria-label="Related">
+    <div class="contact-row-header">
+      <h2 class="contact-row-label">Related</h2>
       <button type="button"
               class="button-link"
               hx-get="{% url 'contacts:add-relationship' contact.id %}"

@@ -11,19 +11,21 @@ from apps.matters.models import Relationship
 from utils.toasts import toast_warning
 
 
-def _manage(request):
+def _manage(request, add_form=None, changed=None):
     """The Manage folders dialog, told the page its folders changed (the
     Contacts toolbar and table re-render on foldersChanged) when they
-    did."""
+    did. add_form: the dialog's New folder field, with its errors when the
+    name was refused."""
     response = render(
         request,
         "folders/manage.html",
         {
             "folders": folder_choices(),
             "unsorted_count": Contact.objects.filter(folder__isnull=True).count(),
+            "add_form": add_form or FolderForm(),
         },
     )
-    if request.method != "GET":
+    if changed if changed is not None else request.method != "GET":
         response["HX-Trigger"] = "foldersChanged"
     return response
 
@@ -36,23 +38,17 @@ def manage(request):
 
 
 @login_required
+@require_http_methods(["POST"])
 def add(request):
-    if request.method == "POST":
-        form = FolderForm(request.POST)
-        if form.is_valid():
-            folder = form.save(commit=False)
-            folder.app = "contacts"
-            folder.save()
-            return _manage(request)
-    else:
-        form = FolderForm()
-
-    context = {
-        "form": form,
-        "action": "/folders/add/",
-        "edit": False,
-    }
-    return render(request, "folders/form.html", context)
+    """Add a folder, from the Manage folders dialog's New folder field: the
+    dialog comes back with it listed, or with the field's error."""
+    form = FolderForm(request.POST)
+    if not form.is_valid():
+        return _manage(request, add_form=form, changed=False)
+    folder = form.save(commit=False)
+    folder.app = "contacts"
+    folder.save()
+    return _manage(request)
 
 
 @login_required

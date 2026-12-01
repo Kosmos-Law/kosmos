@@ -16,18 +16,19 @@ nearly 9,000 pixels: the contact, then every folder list below it.
 - **The page is a table**, like Matters: Name (the company muted after
   it, and the client list's badge), Phone, Email (each with a copy
   ghost). The row opens the
-  contact (the row is the target); a ghost pen edits it. It is paged as
+  contact (the row is the target); its panel edits it. It is paged as
   Matters is, 40 a page, the page and the search kept in the session.
 - **Search first.** One box matches every word against name, company and
   email, and a number typed with any punctuation against the phones
   (stored as digits). Enter opens the first match.
-- **The folders and the client lists are two menus** in the toolbar, and
-  they combine (Counsel and Current clients). Both are kept in the
+- **The folders and the client lists are two menus** in the toolbar, one
+  at a time: choosing a folder puts the client list back to every
+  contact, and choosing a client list puts the folder back to all. Both are kept in the
   session, as before; the default is every contact. Adding, renaming and
   deleting folders moved from the sidebar to a Manage folders dialog at
   the foot of the folder menu.
-- **The panel is always beside the table**, 36% of the width, scrolling
-  with the page. A contact opens in it at its address, `/contacts/<id>`,
+- **The panel is always beside the table**, 39% of the width, scrolling with
+  the page. A contact opens in it at its address, `/contacts/<id>`,
   which the rest of Kosmos already links to; `/contacts/` opens the
   table's first. A full-width table showed mostly empty cells, so the
   panel is not closed or collapsed. The arrow keys move up and down the
@@ -35,12 +36,14 @@ nearly 9,000 pixels: the contact, then every folder list below it.
   table does not show moves the table to its folder, on the page its row
   is on. On a phone the panel covers the table and its × goes back; the
   page does not open the first contact there.
-- **The panel is one surface with no tabs**: the ways to reach them (a
-  label, the value, and copy, call, map and Zillow as ghosts), notes,
-  the client's trust balance and intake, the matters they are on (one
-  row per role, each removable from the panel except the matter's own
-  client), and the contacts they are related to. Copy all and the Google
-  Contacts copy are in its menu; Delete stays in the edit dialog.
+- **The panel is one card read as a table**, no tabs: rows divided by a
+  rule. The head (name; folder, client, trust balance and intake under
+  it; at its right a copy-all ghost, a Google badge while it is in your
+  Google Contacts, and a menu: Edit, Download vCard, the Google copy); the mailing address as one block of plain text, to select and
+  paste; the phones, emails and website; notes; the matters they are on
+  (one line per role, each removable from the panel except the matter's
+  own client; five a page, open ones first); the contacts they are related to. Copy, call, map and
+  Zillow are ghosts on a line's hover. Delete stays in the edit dialog.
 
 ## Consequences
 

@@ -3,9 +3,10 @@
   A page of the table's rows. A row opens its contact into the panel (the name is
   the row's primary: a link to the contact's address that loads only the
   panel; hx-sync drops a panel still loading when the next is asked for,
-  as the arrow keys do); the pen edits it. Phone and email carry a copy
+  as the arrow keys do); the panel edits it. Phone and email carry a copy
   ghost at the cell's right. The company follows the name,
-  muted, and a client carries its list's badge.
+  muted, and a client carries its list's badge (not when the table is on
+  a client list).
 {% endcomment %}
 {% for item in contacts %}
   <tr id="contact-{{ item.id }}">
@@ -18,17 +19,10 @@
          hx-push-url="{% url 'contacts:select' item.id %}"
          hx-sync="#contact-panel:replace">{{ item.name }}</a>
       {% if item.company and item.company != item.name %}<span class="contact-company">{{ item.company }}</span>{% endif %}
-      {% if item.list_status != 'Nonclient' %}
-        <span class="app-badge app-badge-sm client-badge {% if item.list_status == 'Current' %}badge-purple{% elif item.list_status == 'Pending' %}badge-yellow{% else %}badge-gray{% endif %}">{{ item.list_status }}</span>
+      {# Not while the table is on a client list: every row would say it #}
+      {% if item.list_status != 'Nonclient' and not clients %}
+        <span class="app-badge app-badge-sm contact-badge client-badge {% if item.list_status == 'Current' %}badge-purple{% elif item.list_status == 'Pending' %}badge-yellow{% else %}badge-gray{% endif %}">{{ item.list_status }} client</span>
       {% endif %}
-      <button type="button"
-              class="row-edit"
-              title="Edit {{ item.name }}"
-              aria-label="Edit {{ item.name }}"
-              hx-get="{% url 'contacts:edit' id=item.id %}"
-              hx-target="#htmx-modal-container">
-        <i class="icon-square-pen"></i>
-      </button>
     </td>
     {% firstof item.phone1 item.phone2 item.phone3 as phone %}
     <td class="phone">

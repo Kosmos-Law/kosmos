@@ -46,7 +46,7 @@ List View
 Detail View - Left Panel
 ========================================================================== */
 
-:is(.intake-section.details, .side-tables) table {
+.intake-section.details table {
   border: 1px solid var(--border-medium);
   border-collapse: separate;
   border-radius: var(--radius-md);
@@ -55,49 +55,45 @@ Detail View - Left Panel
   width: 100%;
 }
 
-:is(.intake-section.details, .side-tables) table:last-child {
+.intake-section.details table:last-child {
   margin-bottom: 0;
 }
 
-/* The intake's sidebar tables, shared by the contact's panel
-   (.side-tables, templates/contacts/panel.html) */
-
 /* Corner rounding */
-:is(.intake-section.details, .side-tables) tr:first-child th {
+.intake-section.details tr:first-child th {
   border-top-left-radius: calc(var(--radius-md) - 1px);
 }
 
-:is(.intake-section.details, .side-tables) tr:first-child td {
+.intake-section.details tr:first-child td {
   border-top-right-radius: calc(var(--radius-md) - 1px);
 }
 
-:is(.intake-section.details, .side-tables) tr:last-child th {
+.intake-section.details tr:last-child th {
   border-bottom-left-radius: calc(var(--radius-md) - 1px);
 }
 
-:is(.intake-section.details, .side-tables) tr:last-child td {
+.intake-section.details tr:last-child td {
   border-bottom-right-radius: calc(var(--radius-md) - 1px);
 }
 
-:is(.intake-section.details, .side-tables) tr:last-child th,
-:is(.intake-section.details, .side-tables) tr:last-child td {
+.intake-section.details tr:last-child th,
+.intake-section.details tr:last-child td {
   border-bottom: none;
 }
 
-:is(.intake-section.details, .side-tables) th:last-child,
-:is(.intake-section.details, .side-tables) td:last-child {
+.intake-section.details th:last-child,
+.intake-section.details td:last-child {
   border-right: none;
 }
 
-:is(.intake-section.details, .side-tables) table th {
+.intake-section.details table th {
   /* The global th shading (--background-th) reads as a stripe down the
      label column here; the sidebar card is calmer without it. */
   background: transparent;
   width: 7rem;
 }
 
-.intake-details td,
-.side-table td {
+.intake-details td {
   white-space: normal;
 }
 

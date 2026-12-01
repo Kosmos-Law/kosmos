@@ -173,3 +173,18 @@ def test_edit_nonexistent(client):
 def test_delete_nonexistent(client):
     response = client.delete("/contacts/99999/delete")
     assert response.status_code == 404
+
+
+def test_the_address_is_one_block_to_copy(client, contact):
+    """Name, company and address as plain lines in one element, so a
+    selection of it pastes as a mailing block."""
+    contact.company = "Vance Holdings"
+    contact.address = "1 Main St\nAtlanta, GA 30303"
+    contact.save()
+
+    body = client.get(f"/contacts/{contact.id}").content.decode()
+
+    block = body.split('<div class="contact-address-block">', 1)[1].split("</div>", 1)[
+        0
+    ]
+    assert block == f"{contact.name}\nVance Holdings\n1 Main St\nAtlanta, GA 30303"

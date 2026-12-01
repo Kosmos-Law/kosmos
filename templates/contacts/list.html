@@ -1,6 +1,7 @@
 {% comment %}
   The Contacts table and its toolbar: add, the folder and client-list
-  menus (kept in the session; contacts:filter), and a search over name,
+  menus (kept in the session; contacts:filter; one at a time, each putting
+  the other back to all), and a search over name,
   company, email and phone that swaps the table (contacts:results; Enter
   opens the first match).
 {% endcomment %}
@@ -35,7 +36,7 @@
             <button type="button"
                     class="dropdown-item{% if folder == 'all' %} active{% endif %}"
                     hx-post="{% url 'contacts:filter' %}"
-                    hx-vals='{"folder": "all", "clients": "{{ clients_value }}"}'
+                    hx-vals='{"folder": "all", "clients": ""}'
                     hx-target="#contacts-list">
               All folders <span class="contacts-menu-count">{{ all_count }}</span>
             </button>
@@ -45,7 +46,7 @@
               <button type="button"
                       class="dropdown-item{% if folder.id == item.id %} active{% endif %}"
                       hx-post="{% url 'contacts:filter' %}"
-                      hx-vals='{"folder": "{{ item.id }}", "clients": "{{ clients_value }}"}'
+                      hx-vals='{"folder": "{{ item.id }}", "clients": ""}'
                       hx-target="#contacts-list">
                 {{ item.name }} <span class="contacts-menu-count">{{ item.count }}</span>
               </button>
@@ -55,12 +56,13 @@
             <button type="button"
                     class="dropdown-item{% if folder == 'unsorted' %} active{% endif %}"
                     hx-post="{% url 'contacts:filter' %}"
-                    hx-vals='{"folder": "unsorted", "clients": "{{ clients_value }}"}'
+                    hx-vals='{"folder": "unsorted", "clients": ""}'
                     hx-target="#contacts-list">
               Unsorted <span class="contacts-menu-count">{{ unsorted_count }}</span>
             </button>
           </li>
-          <li class="contacts-menu-divider">
+          {# Pinned to the menu's foot while the folders scroll above it #}
+          <li class="contacts-menu-divider contacts-menu-foot">
             <button type="button"
                     class="dropdown-item"
                     hx-get="{% url 'folders:manage' %}"
@@ -89,7 +91,7 @@
             <button type="button"
                     class="dropdown-item{% if not clients %} active{% endif %}"
                     hx-post="{% url 'contacts:filter' %}"
-                    hx-vals='{"folder": "{{ folder_value }}", "clients": ""}'
+                    hx-vals='{"folder": "all", "clients": ""}'
                     hx-target="#contacts-list">All contacts</button>
           </li>
           {% for status in client_lists %}
@@ -97,7 +99,7 @@
               <button type="button"
                       class="dropdown-item{% if clients == status %} active{% endif %}"
                       hx-post="{% url 'contacts:filter' %}"
-                      hx-vals='{"folder": "{{ folder_value }}", "clients": "{{ status }}"}'
+                      hx-vals='{"folder": "all", "clients": "{{ status }}"}'
                       hx-target="#contacts-list">{{ status }} clients</button>
             </li>
           {% endfor %}

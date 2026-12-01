@@ -177,9 +177,6 @@ def list_context(request, open_contact=None):
         "all_count": Contact.objects.count(),
         "folder": folder,
         "clients": clients,
-        # What the menus post back for the half they do not change
-        "folder_value": folder.id if isinstance(folder, Folder) else folder,
-        "clients_value": clients or "",
         "client_lists": CLIENT_LISTS,
         "query": query,
         "open_contact": open_contact,
@@ -234,6 +231,27 @@ def _matter_rows(request, contact):
     return rows
 
 
+# The panel's matters are paged as the table is (templates/pagination.html):
+# a client with dozens of closed matters would otherwise run the panel
+# long. Open matters sort first, so the first page is the live ones. The
+# page is kept for the contact it was turned on; another contact starts at
+# its first. A change of page reloads the panel (contactMattersChanged).
+MATTERS_PER_PAGE = 5
+MATTERS_PAGE_KEY = "contact_matters_pagination"
+MATTERS_CONTACT_KEY = "contact_matters_contact"
+MATTERS_TRIGGER = "contactMattersChanged"
+
+
+def _matter_pages(request, rows, contact):
+    session = request.session
+    if session.get(MATTERS_CONTACT_KEY) != contact.id:
+        session[MATTERS_CONTACT_KEY] = contact.id
+        session[MATTERS_PAGE_KEY] = 1
+    return CustomPaginator(
+        rows, per_page=MATTERS_PER_PAGE, request=request, session_key=MATTERS_PAGE_KEY
+    )
+
+
 def contact_context(request, contact):
     """What the panel shows for one contact."""
     # The cloud action: shown to a user who has connected their own Google
@@ -264,13 +282,21 @@ def contact_context(request, contact):
         website if re.match(r"(?i)https?://", website) else f"https://{website}"
     )
 
+    matter_pages = _matter_pages(request, _matter_rows(request, contact), contact)
+
     return {
         "contact": contact,
         "phones": phones,
         "emails": emails,
         "website_url": website_url if website else "",
         "client_status": contact.client_status,
-        "matter_rows": _matter_rows(request, contact),
+        "matter_rows": matter_pages.get_object_list(),
+        "matter_count": matter_pages.count,
+        # Named apart from the table's own pagination, which the full page
+        # carries in the same context
+        "matter_pages": matter_pages,
+        "matters_page_key": MATTERS_PAGE_KEY,
+        "matters_trigger": MATTERS_TRIGGER,
         "relationship_rows": get_relationship_rows(contact),
         "google_logged_in": google_logged_in,
         "google_copied": google_copy is not None,

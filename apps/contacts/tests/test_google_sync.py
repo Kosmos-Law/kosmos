@@ -105,7 +105,8 @@ def test_the_button_copies_the_contact_to_my_google(client, user, contact, conne
     response = client.post(_url(contact), HTTP_HX_REQUEST="true")
 
     assert response.status_code == 204
-    assert response.headers["HX-Refresh"] == "true"
+    # The panel reloads (its cloud lit), not the page
+    assert response.headers["HX-Trigger"] == "contactChanged"
     copy = GoogleContactCopy.objects.get()
     assert (copy.user, copy.contact, copy.resource_name) == (
         user,

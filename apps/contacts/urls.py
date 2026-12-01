@@ -17,6 +17,7 @@ from apps.contacts.views import (
     results,
     select,
     toggle_google_sync,
+    vcard,
 )
 
 app_name = "contacts"
@@ -27,6 +28,7 @@ urlpatterns = [
     path("contacts/<int:contact_id>/panel", panel, name="panel"),
     path("contacts/list", list_region, name="list"),
     path("contacts/results", results, name="results"),
+    path("contacts/<int:contact_id>/vcard", vcard, name="vcard"),
     path("contacts/filter", filter_list, name="filter"),
     path("contacts/add", add, name="add"),
     path("contacts/<int:id>/edit", edit, name="edit"),

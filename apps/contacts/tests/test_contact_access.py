@@ -287,7 +287,7 @@ def test_the_intake_has_no_link_without_the_intakes_permission(
 
     body = _open(client, contact).content.decode()
 
-    assert "Made from an intake" in body
+    assert "From an intake" in body
     assert f"/intakes/{intake.id}/" not in body
 
 

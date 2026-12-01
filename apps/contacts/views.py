@@ -2,6 +2,7 @@ from django.contrib.auth.decorators import login_required
 from django.http import HttpResponse, HttpResponseForbidden
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils.http import content_disposition_header
 from django.views.decorators.http import require_http_methods, require_POST
 
 import apps.contacts.google as google
@@ -27,11 +28,15 @@ from apps.contacts.contacts import (
 )
 from apps.contacts.forms import ContactForm
 from apps.contacts.models import Contact
+from apps.contacts.vcard import (
+    build as build_vcard,
+    filename as vcard_filename,
+)
 from apps.folders.models import Folder
 from apps.intakes.access import intake_for_new_contact, require_intakes
 from apps.intakes.models import Intake
 from apps.matters.models import Group, Relationship
-from utils.toasts import toast_error, toast_warning
+from utils.toasts import toast_error, toast_success, toast_warning
 
 # A toast for the next full load of the Contacts page. HX-Redirect sends
 # the browser elsewhere before HTMX reads the response's toast header, so
@@ -85,6 +90,19 @@ def panel(request, contact_id):
     """The panel alone, for a row opened from the table."""
     contact = get_object_or_404(Contact, pk=contact_id)
     return render(request, "contacts/panel.html", contact_context(request, contact))
+
+
+@login_required
+def vcard(request, contact_id):
+    """The contact as a vCard file, for an address book."""
+    contact = get_object_or_404(Contact, pk=contact_id)
+    response = HttpResponse(
+        build_vcard(contact), content_type="text/vcard; charset=utf-8"
+    )
+    response["Content-Disposition"] = content_disposition_header(
+        True, vcard_filename(contact)
+    )
+    return response
 
 
 @login_required
@@ -429,5 +447,9 @@ def toggle_google_sync(request, id):
             )
         return redirect("contacts:index")
     if htmx:
-        return HttpResponse(status=204, headers={"HX-Refresh": "true"})
+        # The panel reloads, its cloud lit or not
+        response = HttpResponse(status=204, headers={"HX-Trigger": "contactChanged"})
+        if existing:
+            return toast_success(response, "Removed from your Google Contacts.")
+        return toast_success(response, "Copied to your Google Contacts.")
     return redirect("contacts:index")

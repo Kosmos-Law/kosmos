@@ -302,3 +302,43 @@ def test_an_empty_table_leaves_the_panel_empty(client):
     response = client.get(reverse("contacts:index"))
 
     assert "contact" not in response.context
+
+
+# -----------------------------------------------------
+# client badges
+# -----------------------------------------------------
+def test_a_clients_badge_names_its_list(client, contact, practice_area):
+    Matter.objects.create(
+        name="Open One", status="Open", client=contact, practice_area=practice_area
+    )
+
+    body = client.get(reverse("contacts:index")).content.decode()
+
+    assert 'badge-purple">Current client</span>' in body
+
+
+def test_on_a_client_list_the_badges_are_left_off(client, contact, practice_area):
+    Matter.objects.create(
+        name="Open One", status="Open", client=contact, practice_area=practice_area
+    )
+
+    response = client.post(
+        reverse("contacts:filter"), {"folder": "all", "clients": "Current"}
+    )
+
+    assert _names(response) == [contact.name]
+    assert "client-badge" not in response.content.decode()
+
+
+def test_the_menus_choose_one_at_a_time(client, folder):
+    """A folder puts the client list back to every contact, and a client
+    list puts the folder back to all folders."""
+    body = client.post(
+        reverse("contacts:filter"), {"folder": folder.id, "clients": "Current"}
+    ).content.decode()
+
+    assert f'{{"folder": "{folder.id}", "clients": ""}}' in body
+    assert '{"folder": "all", "clients": "Current"}' in body
+    assert '"clients": "Current"}' not in body.replace(
+        '{"folder": "all", "clients": "Current"}', ""
+    )
