@@ -50,14 +50,26 @@ Further, an element that does something rather than goes somewhere is a
 
 ## Rollout
 
-Piloted on the settlement table. Done since: the tasks list and the
-matter's Tasks tab (the hard case: nearly every cell is a control) and
-the matters list (the primary moved to the name, fixing the phone
-card; work status is a control), and the activity tables (time,
-expenses and flat fees, and the matter's time and expenses; an
-invoiced entry is locked, has no primary and takes no row click), and
-the Calendar's list (the description opens the event; its status, shared
-with the matter's Events tab, is a control).
-Still to come, in batches: the other `card-desc` tables, the tables that hide a row menu behind the name
-(Settings > Users among them), which get a menu button instead, and
-over time the `<a href="#">` actions, which become buttons.
+Piloted on the settlement table, then the tasks list and the matter's
+Tasks tab (the hard case: nearly every cell is a control), the matters
+list (the primary moved to the name, fixing the phone card; work status
+is a control), the activity tables, and the Calendar's list. Then swept
+across the app (2026-12-01): the matter's other tabs, Settings,
+invoicing, intakes, contacts, trust, accounting, the case builder's
+tables, checklists, the time codes, the dashboard's matter tables and
+the WIP report.
+
+Two shared pieces came out of the sweep (`tables.css`):
+
+- **Edit (`.row-edit`)**, a ghost pen at the right of the primary's
+  cell, where the primary opens something other than the editor: a
+  page (a matter, a contact) or a read-only view (an event's details).
+- **The row menu (`.row-menu`)**, a ghost ellipsis holding what a row
+  does besides open (Delete, Apply, Move, Reverse, Copy Link). It
+  replaces the menus that hid behind a row's name, whose Edit became
+  the primary. It shows on a phone, which has no hover, and on a row
+  with nothing to open (a payment request).
+
+Left as they are: reports and statements whose rows open nothing, the
+aging report (an invoice per row under a client cell spanning several),
+forms laid out as tables, PDFs and emails, and the permissions grid.

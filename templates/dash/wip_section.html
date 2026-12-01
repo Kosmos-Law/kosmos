@@ -83,7 +83,7 @@
             </tfoot>
           {% endif %}
         </table>
-        <table class="table" x-cloak x-show="dim === 'matter'">
+        <table class="table row-targets" x-cloak x-show="dim === 'matter'">
           <thead>
             <tr>
               <th>Matter</th>
@@ -98,7 +98,8 @@
               <tr>
                 <td>
                   {% if row.matter_id %}
-                    <a href="{% url 'matters:detail' id=row.matter_id %}"><strong>{{ row.label }}</strong></a>
+                    <a class="row-primary"
+                       href="{% url 'matters:detail' id=row.matter_id %}"><strong>{{ row.label }}</strong></a>
                   {% else %}
                     <strong>{{ row.label }}</strong>
                   {% endif %}
@@ -165,7 +166,7 @@
       {% endif %}
     </div>
     <div class="table-container wip-table{% if not user_self_matters %} is-empty{% endif %}">
-      <table class="table">
+      <table class="table row-targets">
         <thead>
           <tr>
             <th>Matter</th>
@@ -180,7 +181,8 @@
             <tr>
               <td>
                 {% if row.matter_id %}
-                  <a href="{% url 'matters:detail' id=row.matter_id %}"><strong>{{ row.label }}</strong></a>
+                  <a class="row-primary"
+                     href="{% url 'matters:detail' id=row.matter_id %}"><strong>{{ row.label }}</strong></a>
                 {% else %}
                   <strong>{{ row.label }}</strong>
                 {% endif %}
