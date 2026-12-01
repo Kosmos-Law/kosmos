@@ -400,7 +400,8 @@
   margin: 0;
 }
 
-/* Related with no one under it is the header alone */
+/* Matters or Related with nothing under them are the header alone */
+.contact-row-header:last-child,
 .contact-row:has(> #relationship-table:not(:has(*))) .contact-row-header {
   margin-bottom: 0;
 }
@@ -511,11 +512,6 @@
 
 .contact-muted {
   color: var(--color-muted);
-}
-
-.contact-empty {
-  color: var(--color-muted);
-  margin: 0;
 }
 
 /* Matters and Related: lines on the card, no borders or heads of their

@@ -3,8 +3,9 @@
 //
 // - Marks the open contact's row (.is-open), after a load and after any
 //   swap (a row opening the panel, a search, a filter, a page).
-// - Scrolls the open row into view on a full load (/contacts/<id>) and on
-//   Back or Forward.
+// - Leaves the page at its top on a full load (/contacts/<id>) and on Back
+//   or Forward, so the panel is in sight; the arrow keys bring the row
+//   they open into view.
 // - The arrow keys (with no dialog, menu or field in the way) open the row
 //   before or after the open one; past a page's end they turn the page and
 //   open that page's first (or last) row.
@@ -111,8 +112,10 @@
     }
   }
 
+  // The page opens at its top, the panel in sight, even when the open
+  // row is far down the list (arriving from a matter's contacts)
   document.addEventListener("DOMContentLoaded", function () {
-    reveal(mark());
+    mark();
   });
   // The toolbar's count follows the table (a search, a page turned)
   function count() {
@@ -144,7 +147,7 @@
   });
   // Back and Forward load the page afresh into the body (hx-history="false")
   document.addEventListener("htmx:historyRestore", function () {
-    reveal(mark());
+    mark();
   });
 
   // The drawer open on a phone (not a contact the page chose, not shown)

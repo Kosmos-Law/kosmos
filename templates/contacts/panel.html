@@ -312,8 +312,6 @@
         </tbody>
       </table>
       {% include "pagination.html" with pagination=matter_pages session_key=matters_page_key trigger_key=matters_trigger %}
-    {% else %}
-      <p class="contact-empty">Not on any matter.</p>
     {% endif %}
   </section>
   <section class="contact-row" aria-label="Related">
