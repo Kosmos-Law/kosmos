@@ -551,4 +551,39 @@
   --prism-magenta-800: oklch(49.5% 0.133 345deg); /* #943D73 */
   --prism-magenta-900: oklch(33.3% 0.074 345deg); /* #50253F */
   --prism-magenta-1000: oklch(29.3% 0.048 344deg); /* #3D2232 */
+
+  /* Prism's dark side: Jira's dark mode, by role (Atlassian's dark
+     tokens, the hex each came from). Near-black greys lifting a step for
+     each raised surface, a soft light ink, one hairline, and each hue as a
+     light ink over a deep wash of itself. */
+  --prism-dark-surface-sunken: oklch(21.3% 0.003 248deg);  /* #18191A */
+  --prism-dark-surface: oklch(24.0% 0.004 286deg);         /* #1F1F21 */
+  --prism-dark-surface-raised: oklch(26.5% 0.006 271deg);  /* #242528 */
+  --prism-dark-surface-overlay: oklch(29.3% 0.006 271deg); /* #2B2C2F */
+  --prism-dark-neutral-hover: oklch(31.3% 0.006 271deg);   /* #303134 */
+  --prism-dark-line: oklch(36.7% 0.007 264deg);            /* #3D3F43 */
+  --prism-dark-line-bold: oklch(43.9% 0.010 271deg);       /* #505258 */
+  --prism-dark-input-line: oklch(60.3% 0.011 267deg);      /* #7E8188 */
+  --prism-dark-text-subtlest: oklch(68.2% 0.008 261deg);   /* #96999E */
+  --prism-dark-text-subtle: oklch(74.1% 0.006 265deg);     /* #A9ABAF */
+  --prism-dark-text: oklch(85.5% 0.004 271deg);            /* #CECFD2 */
+  --prism-dark-text-bright: oklch(91.5% 0.002 248deg);     /* #E2E3E4 */
+  --prism-dark-blue: oklch(69.5% 0.137 259deg);            /* #669DF1 */
+  --prism-dark-blue-hover: oklch(77.7% 0.100 258deg);      /* #8FB8F6 */
+  --prism-dark-blue-wash: oklch(28.8% 0.047 259deg);       /* #1C2B42 */
+  --prism-dark-blue-wash-strong: oklch(35.6% 0.091 259deg); /* #1C3B6B */
+  --prism-dark-green: oklch(84.0% 0.113 165deg);           /* #7EE2B8 */
+  --prism-dark-green-wash: oklch(29.8% 0.035 165deg);      /* #1C3329 */
+  --prism-dark-red: oklch(78.3% 0.122 24deg);              /* #FD9891 */
+  --prism-dark-red-wash: oklch(29.4% 0.050 26deg);         /* #42221F */
+  --prism-dark-orange: oklch(85.6% 0.091 57deg);           /* #FEC195 */
+  --prism-dark-orange-wash: oklch(29.5% 0.029 58deg);      /* #38291E */
+  --prism-dark-yellow: oklch(86.0% 0.169 98deg);           /* #EED12B */
+  --prism-dark-yellow-wash: oklch(30.1% 0.032 95deg);      /* #332E1B */
+  --prism-dark-purple: oklch(78.9% 0.133 313deg);          /* #D8A0F7 */
+  --prism-dark-purple-wash: oklch(29.3% 0.053 312deg);     /* #35243F */
+  --prism-dark-teal: oklch(85.2% 0.068 222deg);            /* #9DD9EE */
+  --prism-dark-teal-wash: oklch(30.0% 0.027 220deg);       /* #1E3137 */
+  --prism-dark-magenta: oklch(79.2% 0.135 343deg);         /* #F797D2 */
+  --prism-dark-magenta-wash: oklch(29.3% 0.048 344deg);    /* #3D2232 */
 }

@@ -10,11 +10,12 @@
    Four light — genmaicha (Genmaicha's light: warm paper, one green),
    matcha (the same look in true grays and lime), nord-light (Cosmic's
    light side, Nord's Snow Storm), prism (after Jira) — and three dark —
-   dark (Gruvbox, which with data-look="genmaicha" is Genmaicha's dark),
+   dark (Gruvbox, which with data-look="genmaicha" is Genmaicha's dark,
+   and with data-look="prism" is Prism's, in Jira's dark colours),
    cosmic (Cosmic's dark side, Nord's Polar Night) and kosmic (the same
-   under the night sky). Genmaicha and Cosmic each have a light and a
-   dark side; Matcha and Prism are light only. All but Prism wear one
-   look, genmaicha.css.
+   under the night sky). Genmaicha, Cosmic and Prism each have a light
+   and a dark side; Matcha is light only. All but Prism wear one look,
+   genmaicha.css; Prism wears its own, prism.css, on both sides.
    The other darks ARE the dark theme structurally — they share the dark
    token block and every dark structural rule, and only repoint the
    --gb-* ramp (see the blocks after the dark block). So any "dark" rule is
@@ -1385,4 +1386,186 @@
   --genmaicha-tab: transparent;
   /* The tab rows' rules a step brighter, against the stars' glow */
   --genmaicha-tab-line: var(--nord3-bright);
+}
+
+/* ==========================================================================
+   Prism's dark side — Jira's dark mode. Like Genmaicha's dark, it is the
+   dark theme (data-theme="dark") marked with its look, data-look="prism",
+   so it takes every dark rule there is (and prism.css, the face, the
+   underline rails and the filled save button, on both sides). This block
+   first repoints the dark ramp (--gb-*) onto Jira's dark (the
+   --prism-dark-* roles in palette.css), so the shared dark rules draw in
+   it, then sets the roles as Prism does by day: one ground, a step up for
+   a table's head and a hover, one hairline, a soft light ink, and the one
+   blue for everything that acts or is chosen. Each hue is a light ink
+   over a deep wash of itself.
+   ========================================================================== */
+[data-theme="dark"][data-look="prism"] {
+  /* The ramp: grounds lifting, the inks, the hues */
+  --gb-dark: var(--prism-dark-surface);
+  --gb-dark-soft: var(--prism-dark-surface-raised);
+  --gb-dark1: var(--prism-dark-surface-raised);
+  --gb-dark2: var(--prism-dark-surface-overlay);
+  --gb-dark3: var(--prism-dark-line);
+  --gb-dark4: var(--prism-dark-line-bold);
+  --gb-light: var(--prism-dark-text-bright);
+  --gb-light3: var(--prism-dark-text);
+  --gb-light4: var(--prism-dark-text);
+  --gb-gray: var(--prism-dark-text-subtle);
+  --gb-bright-aqua: var(--prism-dark-blue);
+  --gb-aqua: var(--prism-dark-blue-hover);
+  --gb-faded-aqua: var(--prism-dark-blue);
+  --gb-bright-red: var(--prism-dark-red);
+  --gb-bright-orange: var(--prism-dark-orange);
+  --gb-bright-green: var(--prism-dark-green);
+  --gb-bright-purple: var(--prism-dark-purple);
+  --gb-bright-yellow: var(--prism-dark-yellow);
+
+  /* Matcha's violet (filters, sort, switches, ticks, selection) is the
+     blue, as by day */
+  --violet-300: var(--prism-dark-blue);
+  --violet-400: var(--prism-dark-blue);
+  --violet-500: var(--prism-dark-blue);
+  --violet-600: var(--prism-dark-blue);
+  --violet-700: var(--prism-dark-blue-hover);
+  --violet-800: var(--prism-dark-blue-wash-strong);
+  --violet-900: var(--prism-dark-blue-wash);
+  --violet-950: var(--prism-dark-blue-wash);
+
+  /* Corners, as by day */
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+
+  /* Type: the soft ink, the brighter ink for emphasis, the two greys */
+  --color-primary: var(--prism-dark-text);
+  --color-darker: var(--prism-dark-text-bright);
+  --color-muted: var(--prism-dark-text-subtle);
+  --color-muted-more: var(--prism-dark-text-subtlest);
+  --color-lighter: var(--prism-dark-text-bright);
+
+  /* Links, focus and the brand: the light blue, into Jira's purple */
+  --link: var(--prism-dark-blue);
+  --link-hover: var(--prism-dark-blue-hover);
+  --accent-link: var(--prism-dark-blue);
+  --focus-ring: var(--prism-dark-blue);
+  --field-focus: var(--prism-dark-blue);
+  --brand-grad-to: var(--prism-dark-purple);
+
+  /* Grounds: one, everywhere a thing sits; a step up for a table's head,
+     a hover and the AI's raised panels */
+  --background-nav: var(--prism-dark-surface);
+  --background-body: var(--prism-dark-surface);
+  --background-subnav: var(--prism-dark-surface);
+  --background-subnav-contrast: var(--prism-dark-surface-overlay);
+  --background-control: var(--prism-dark-surface);
+  --background-section: var(--prism-dark-surface);
+  --background-th: var(--prism-dark-surface-raised);
+  --background-td: var(--prism-dark-surface);
+  --row-hover: var(--prism-dark-surface-overlay);
+  --background-medium-light: var(--prism-dark-surface-raised);
+  --background-light: var(--prism-dark-surface);
+  --ai-frame: var(--prism-dark-surface-sunken);
+  --ai-surface: var(--prism-dark-surface);
+  --ai-raised: var(--prism-dark-surface-raised);
+
+  /* Navigation: one bar ruled along its foot; the place you are is the
+     blue underline (prism.css), or in the vertical sidebar the blue wash */
+  --color-nav: var(--prism-dark-text-subtle);
+  --background-nav-tab-active: var(--prism-dark-surface);
+  --background-subnav-tab-active: var(--prism-dark-surface);
+  --subnav-divider: var(--prism-dark-line);
+  --background-sidebar: var(--prism-dark-surface);
+  --background-sidebar-hover: var(--prism-dark-surface-overlay);
+  --background-sidebar-active: var(--prism-dark-blue-wash);
+
+  /* Buttons: the primary and the save button are the light blue under
+     the dark ink, as Jira's Create; the rest sit on the ground in the
+     hairline */
+  --button-primary-background: var(--prism-dark-blue);
+  --button-primary-color: var(--prism-dark-surface);
+  --button-secondary-background: var(--prism-dark-surface);
+  --button-secondary-color: var(--prism-dark-text);
+  --button-toolbar: var(--prism-dark-text);
+  --button-border: var(--prism-dark-line);
+  --btn-secondary-bg: var(--prism-dark-surface);
+  --btn-success-bg: var(--prism-dark-blue);
+  --btn-danger-bg: var(--prism-dark-red-wash);
+
+  /* Fields: the ground in the input line, the blue when focused */
+  --input-border: var(--prism-dark-line-bold);
+  --input-background: var(--prism-dark-surface);
+  --input-placeholder: var(--prism-dark-text-subtlest);
+
+  /* Rules: one hairline; the bolder one for emphasis */
+  --border-light: var(--prism-dark-line);
+  --border-medium: var(--prism-dark-line);
+  --border-medium-dark: var(--prism-dark-line);
+  --border-dark: var(--prism-dark-line-bold);
+
+  /* Selection: the blue wash under the blue */
+  --selected-background: var(--prism-dark-blue-wash);
+  --selected-color: var(--prism-dark-blue);
+  --selected-border: var(--prism-dark-blue-wash-strong);
+
+  /* Status */
+  --urgent: var(--prism-dark-red);
+  --warning: var(--prism-dark-orange);
+  --success: var(--prism-dark-green);
+  --true: var(--prism-dark-green);
+  --error-background: var(--prism-dark-red-wash);
+  --status-green-bg: var(--prism-dark-green-wash);
+  --status-green-ink: var(--prism-dark-green);
+  --status-green-line: var(--prism-dark-green);
+  --status-green-hover: var(--prism-dark-green-wash);
+
+  /* Labels: each hue's wash, its light ink on the line (badges.css draws
+     the dark side's outline pills) */
+  --label-gray: var(--prism-dark-surface-overlay);
+  --label-green: var(--prism-dark-green-wash);
+  --label-orange: var(--prism-dark-orange-wash);
+  --label-purple: var(--prism-dark-purple-wash);
+  --label-red: var(--prism-dark-red-wash);
+  --label-yellow: var(--prism-dark-yellow-wash);
+  --label-blue-line: var(--prism-dark-blue);
+  --label-gray-line: var(--prism-dark-text-subtle);
+  --label-green-line: var(--prism-dark-green);
+  --label-lime-line: var(--prism-dark-green);
+  --label-orange-line: var(--prism-dark-orange);
+  --label-purple-line: var(--prism-dark-purple);
+  --label-red-line: var(--prism-dark-red);
+  --label-yellow-line: var(--prism-dark-yellow);
+
+  /* Icons: the subtle grey; the blue for what is on */
+  --icon-default: var(--prism-dark-text-subtle);
+  --icon-muted: var(--prism-dark-text-subtle);
+  --icon-muted-more: var(--prism-dark-text-subtlest);
+  --icon-violet: var(--prism-dark-blue);
+  --icon-violet-muted: var(--prism-dark-blue-hover);
+  --icon-yellow: var(--prism-dark-yellow);
+  --add: var(--prism-dark-blue);
+
+  /* Row highlights: the washes (the dark rows draw them as a rail) */
+  --hl-gray: var(--prism-dark-surface-overlay);
+  --hl-blue: var(--prism-dark-blue-wash);
+  --hl-slate: var(--prism-dark-surface-raised);
+  --hl-green: var(--prism-dark-green-wash);
+  --hl-orange: var(--prism-dark-orange-wash);
+  --hl-violet: var(--prism-dark-purple-wash);
+  --hl-red: var(--prism-dark-red-wash);
+  --hl-yellow: var(--prism-dark-yellow-wash);
+
+  /* Calendar: events in the blue wash, tasks in the purple, holidays in
+     the teal, each under its light ink; today the blue wash */
+  --calendar-chip: var(--prism-dark-blue-wash);
+  --calendar-allday: var(--prism-dark-blue-wash-strong);
+  --calendar-allday-color: var(--prism-dark-text-bright);
+  --calendar-task: var(--prism-dark-purple-wash);
+  --calendar-task-color: var(--prism-dark-text);
+  --calendar-task-icon: var(--prism-dark-purple);
+  --calendar-chip-border: var(--prism-dark-blue-wash-strong);
+  --calendar-dot: var(--prism-dark-blue);
+  --calendar-allday-dot: var(--prism-dark-blue);
+  --calendar-holiday: var(--prism-dark-teal-wash);
+  --calendar-holiday-color: var(--prism-dark-teal);
+  --calendar-today: var(--prism-dark-blue-wash);
 }

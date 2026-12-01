@@ -13,10 +13,10 @@ puts a `data-theme` on `<html>`, and the Genmaicha look adds
 | Genmaicha (the default) | `genmaicha` | `dark` (Gruvbox) |
 | Matcha | `matcha` | none |
 | Cosmic | `nord-light` | `cosmic`, or `kosmic` under the night sky |
-| Prism | `prism` | none |
+| Prism | `prism` | `dark` marked `data-look="prism"` |
 
-Genmaicha and Cosmic follow the device unless this device is held to one
-side: Appearance's **Light or dark** (Adapt, Light, Dark), kept in
+Genmaicha, Cosmic and Prism follow the device unless this device is
+held to one side: Appearance's **Light or dark** (Adapt, Light, Dark), kept in
 `localStorage` as `scheme`. Cosmic's dark side can stand under the
 landing page's night sky: **Night sky** (Off, Still, Animated), kept as
 `sky`; on, the dark side is `data-theme="kosmic"`, and Still sets
@@ -79,6 +79,21 @@ heads in the grey, the place you are underlined in the blue (a left edge
 in the vertical sidebar), and the save button filled blue. An earlier
 Prism (2026-11-08, on a token-layer refactor that never landed) is kept
 on the local branch `archive/prism-theme`.
+
+**Prism's dark side is Jira's dark mode.** Like Genmaicha's, it is the
+dark theme (`data-theme="dark"`) marked with its look
+(`data-look="prism"`), so it takes every dark structural rule and
+`prism.css` (scoped to `:is([data-theme="prism"], [data-look="prism"])`)
+on both sides. Its block in `colors.css`,
+`[data-theme="dark"][data-look="prism"]`, repoints the `--gb-*` ramp onto
+the `--prism-dark-*` roles in `palette.css` (Atlassian's dark tokens,
+each with its hex) and sets the roles as by day: one near-black ground,
+a step up for a table's head and a hover, one hairline, a soft light
+ink, and the light blue (`#669DF1`) for everything that acts or is
+chosen, its primary and save buttons under the dark ink as Jira's
+Create. Charts read it as `prism-dark` (`activity-chart.js`). A device
+already on Prism when it gained a dark side was held to light, once
+(`theme-version` 5).
 
 **Cosmic and kosmic are the dark theme structurally.** They share the
 dark token block and every dark structural rule, and only repoint the

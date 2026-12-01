@@ -4,7 +4,9 @@
    table as a rounded card with a pale grey head, the place you are
    underlined in the blue, the save button filled with it, and a status
    lozenge ruled a step darker than its tint. The rules live together
-   here, as Genmaicha's do, because they are one look.
+   here, as Genmaicha's do, because they are one look, and they hold on
+   both sides: by day (data-theme="prism") and by night (the dark theme
+   marked data-look="prism").
    ========================================================================== */
 
 /* Inter, self-hosted (static/fonts/inter, SIL Open Font License). A face
@@ -26,7 +28,7 @@
   src: url("../fonts/inter/InterVariable-Italic.woff2") format("woff2");
 }
 
-[data-theme="prism"] {
+:is([data-theme="prism"], [data-look="prism"]) {
   body {
     font-family: Inter, "Noto Sans", sans-serif;
   }
@@ -113,12 +115,12 @@
   .btn-success:focus {
     background: var(--btn-success-bg);
     border-color: var(--btn-success-bg);
-    color: var(--prism-neutral-0);
+    color: var(--button-primary-color);
   }
 
   .btn-success:hover {
     background: var(--link-hover);
     border-color: var(--link-hover);
-    color: var(--prism-neutral-0);
+    color: var(--button-primary-color);
   }
 }

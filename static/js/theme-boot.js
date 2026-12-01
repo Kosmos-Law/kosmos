@@ -12,10 +12,12 @@
 // - cosmic: Genmaicha's look in Nord's colours, light (data-theme=
 //   "nord-light") or dark ("cosmic"); the dark side can stand under the
 //   landing page's night sky ("kosmic"), still or moving (the sky key)
-// - prism: after Jira today (data-theme="prism"), light only
+// - prism: after Jira today, light (data-theme="prism") or dark (the
+//   dark theme with Jira's dark colours and Prism's look,
+//   data-theme="dark" data-look="prism")
 //
-// Genmaicha and Cosmic follow the device's light or dark unless this
-// device is held to one (the scheme). The setting is also put on <html>
+// Genmaicha, Cosmic and Prism follow the device's light or dark unless
+// this device is held to one (the scheme). The setting is also put on <html>
 // as data-theme-setting, which the Appearance page reads.
 (function () {
   var THEME_KEY = 'theme';
@@ -23,9 +25,9 @@
   var SKY_KEY = 'sky';
   // Marks a device whose stored settings are in this file's terms
   var VERSION_KEY = 'theme-version';
-  var VERSION = '4';
+  var VERSION = '5';
   var THEMES = ['genmaicha', 'matcha', 'cosmic', 'prism'];
-  var TWO_SIDED = ['genmaicha', 'cosmic'];
+  var TWO_SIDED = ['genmaicha', 'cosmic', 'prism'];
   var SKIES = ['off', 'still', 'on'];
 
   // Retired and renamed settings, to the theme (and side) nearest them
@@ -88,9 +90,15 @@
     // Before the themes were four, a stored "cosmic" was Nord's dark
     // theme. The name is now the two-sided setting, so the old value is
     // read once, on a device that has not been through this (VERSION).
-    if (stored === 'cosmic' && read(VERSION_KEY) !== VERSION) {
+    var version = read(VERSION_KEY);
+    if (stored === 'cosmic' && version !== '4' && version !== VERSION) {
       write(SCHEME_KEY, 'dark');
       write(SKY_KEY, 'off');
+    }
+    // Prism was light only: a device on it stays light (it gained a dark
+    // side, picked under Light or dark), once
+    if (stored === 'prism' && version !== VERSION) {
+      write(SCHEME_KEY, 'light');
     }
     write(VERSION_KEY, VERSION);
     write('sky-motion', null);
@@ -131,7 +139,7 @@
       if (!dark()) return { theme: 'nord-light', look: 'genmaicha' };
       return { theme: sky() === 'off' ? 'cosmic' : 'kosmic', look: 'genmaicha' };
     }
-    return { theme: 'prism', look: null };
+    return dark() ? { theme: 'dark', look: 'prism' } : { theme: 'prism', look: null };
   }
 
   function apply() {
