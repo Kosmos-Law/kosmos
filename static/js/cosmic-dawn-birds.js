@@ -338,13 +338,19 @@
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     width = window.innerWidth;
     height = window.innerHeight;
-    canvas.width = Math.round(width * dpr);
-    canvas.height = Math.round(height * dpr);
+    if (current) current.crossing.view = null;
   }
 
-  function frame(c, t) {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    const u = t / c.duration;
+  /* The canvas is only as big as the flock, and rides across the window
+     with it, moved by the compositor (a transform), so each frame redraws
+     a small patch, not the whole window: a window-sized canvas, redrawn
+     sixty times a second at twice the pixels, is more than a browser
+     compositing without the graphics card can keep up with, and the
+     birds hitch. The patch is set at whole device pixels, and what is
+     left over goes into the drawing, so the birds glide by fractions of
+     a pixel and stay sharp. */
+  function view(c) {
+    if (c.view) return c.view;
     const s0 = c.size * dpr * Math.min(1, Math.max(0.75, width / 1400));
     const cos = Math.cos(c.yaw);
     const sin = Math.sin(c.yaw);
@@ -362,6 +368,39 @@
       ey[1] * COS_E + ey[2] * SIN_E,
       ez[1] * COS_E + ez[2] * SIN_E,
     ];
+    // The patch: every bird's place, with room for its wander and its
+    // wings, about the flock's centre
+    let x0 = Infinity;
+    let x1 = -Infinity;
+    let y0 = Infinity;
+    let y1 = -Infinity;
+    for (const bird of c.birds) {
+      const reach = 1.8 + bird.wander.reduce((sum, k) => sum + k.a, 0);
+      const sx = a[0] * bird.off[0] + a[1] * bird.off[1] + a[2] * bird.off[2];
+      const sy = b[0] * bird.off[0] + b[1] * bird.off[1] + b[2] * bird.off[2];
+      x0 = Math.min(x0, sx - reach);
+      x1 = Math.max(x1, sx + reach);
+      y0 = Math.min(y0, -sy - reach);
+      y1 = Math.max(y1, -sy + reach);
+    }
+    const k = s0 * 1.15;
+    const box = {
+      left: Math.floor(x0 * k) - 2,
+      top: Math.floor(y0 * k) - 2,
+      w: Math.ceil((x1 - x0) * k) + 4,
+      h: Math.ceil((y1 - y0) * k) + 4,
+    };
+    canvas.width = box.w;
+    canvas.height = box.h;
+    canvas.style.width = `${box.w / dpr}px`;
+    canvas.style.height = `${box.h / dpr}px`;
+    c.view = { s0, a, b, turn, box };
+    return c.view;
+  }
+
+  function frame(c, t) {
+    const { s0, a, b, turn, box } = view(c);
+    const u = t / c.duration;
 
     // Their way across the window is the way they face: the bird's
     // forward, seen from below (canvas y runs down). The flock goes along
@@ -369,10 +408,18 @@
     // side to beyond the other.
     const fx = a[0];
     const fy = -b[0];
-    const margin = s0 * 16;
+    const margin = Math.max(s0 * 16, box.w, box.h);
     const run = (width * dpr + margin * 2) / Math.abs(fx);
     const cx = (width * dpr) / 2 + fx * run * (u - 0.5);
     const cy = c.mid * height * dpr + fy * run * (u - 0.5);
+
+    // The patch to the whole device pixel; the rest into the drawing
+    const px = Math.floor(cx + box.left);
+    const py = Math.floor(cy + box.top);
+    canvas.style.transform = `translate3d(${px / dpr}px, ${py / dpr}px, 0)`;
+    ctx.clearRect(0, 0, box.w, box.h);
+    const ox = cx - px;
+    const oy = cy - py;
 
     for (const bird of c.birds) {
       const w = bird.wander.map((k) => k.a * Math.sin(k.f * 2 * Math.PI * t + k.p));
@@ -389,7 +436,7 @@
       const stroke =
         c.name === "gull" ? gullStroke(bird, t) : { phase: t * bird.freq + bird.phase, glide: 0 };
       const p = pose(c.kind, stroke.phase, stroke.glide);
-      drawBird(c.kind, p, { x: cx + sx * s0, y: cy - sy * s0, s, a, b, line: 0.6 * dpr }, ink);
+      drawBird(c.kind, p, { x: ox + sx * s0, y: oy - sy * s0, s, a, b, line: 0.6 * dpr }, ink);
     }
   }
 

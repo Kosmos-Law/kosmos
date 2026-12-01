@@ -287,12 +287,13 @@
 }
 
 /* The birds' canvas (js/cosmic-dawn-birds.js draws them, and only while
-   the sky moves; between crossings it is blank) */
+   the sky moves; between crossings it is blank). Only as big as the
+   flock, sized and moved across the window by the script. */
 .cosmic-dawn-birds {
-  height: 100%;
-  inset: 0;
+  left: 0;
   position: absolute;
-  width: 100%;
+  top: 0;
+  will-change: transform;
 }
 
 @media (prefers-reduced-motion: no-preference) {
