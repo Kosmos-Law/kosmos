@@ -346,8 +346,8 @@ tr > td.importance.complete .button-link {
   display: inline-block;
 }
 
-/* Indicators: the checklist and notes a task has, right after its
-   description's last word, each a button to open it */
+/* Indicator: the checklist a task has, right after its description's
+   last word, a button to open it */
 .task-indicators {
   display: inline-flex;
   gap: 0.375rem;
@@ -360,7 +360,8 @@ tr > td.importance.complete .button-link {
    notes): a cluster at the cell's right, shown only while the pointer is
    on the row, over the row's hover ground with a short fade, so it takes
    no room from the description the rest of the time. Hidden while the
-   description is being edited. */
+   description is being edited. The notes of a task that has them stay in
+   view at the far right (.has-notes), and the cell keeps its room. */
 /* The cluster takes the full height of the cell, its icons on the
    first line: a long description's hover box is one block over all its
    lines, and its edge must not show above or below the icons. */
@@ -373,22 +374,48 @@ tr > td.importance.complete .button-link {
   /* One line height for the three icons (the badge icons set their own),
      so the pen sits on their line */
   line-height: 1.25;
-  opacity: 0;
   padding: 0.625rem 0.625rem 0 1.75rem;
   pointer-events: none;
   position: absolute;
   right: 0;
   top: 0;
+}
+
+.task-decorators,
+.task-decorators button {
+  opacity: 0;
   transition: opacity 0.2s;
 }
 
-.tasks-table tr:hover .task-decorators,
-.task-decorators:focus-within {
+.task-decorators .has-notes {
   opacity: 1;
   pointer-events: auto;
 }
 
-.tasks-table td.description:has(.cell-edit:focus) .task-decorators {
+.task-decorators:has(.has-notes) {
+  opacity: 1;
+  background: none;
+}
+
+@media (width > 768px) {
+  .tasks-table td.description:has(.has-notes) {
+    padding-right: 2.25rem;
+  }
+}
+
+.tasks-table tr:hover .task-decorators,
+.task-decorators:focus-within {
+  background: linear-gradient(to right, transparent, var(--row-hover) 1.25rem);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.tasks-table tr:hover .task-decorators button,
+.task-decorators:focus-within button {
+  opacity: 1;
+}
+
+.tasks-table td.description:has(.cell-edit:focus) :is(.task-decorators, .task-decorators button) {
   opacity: 0;
   pointer-events: none;
 }

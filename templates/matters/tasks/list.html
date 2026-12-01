@@ -324,7 +324,7 @@
                 <i class="icon-list-checks checklist-badge-icon {% if task.has_unviewed_checklist %}checklist-badge-new{% endif %}"></i>
               </button>
               <button type="button"
-                      class="task-notes-btn"
+                      class="task-notes-btn{% if task.has_notes %} has-notes{% endif %}"
                       title="Notes"
                       hx-get="{% url 'tasks:detail' id=task.id %}?matter_id={{ matter.id }}"
                       hx-target="#htmx-modal-container">
