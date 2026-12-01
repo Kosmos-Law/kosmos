@@ -317,7 +317,7 @@
                 <i class="icon-square-pen task-edit-icon"></i>
               </button>
               <button type="button"
-                      class="task-checklist-btn"
+                      class="task-checklist-btn{% if task.has_checklist %} has-checklist{% endif %}"
                       title="Checklist"
                       hx-get="{% if task.has_checklist %}{% url 'checklists:checklist-modal' task.id %}?matter_id={{ matter.id }}{% else %}{% url 'checklists:attach-checklist' task.id %}?matter_id={{ matter.id }}{% endif %}"
                       hx-target="#htmx-modal-container">

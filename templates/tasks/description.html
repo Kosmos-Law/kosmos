@@ -5,11 +5,8 @@ and a click turns it into a field in the same box (tables.css
 it changed; Escape, or leaving it empty, puts the old text back. The
 list re-renders after a save.
 
-The task's checklist indicator sits inside the control after the last
-word, so the control's one box wraps with the text and the indicator
-still follows it. It opens its dialog, not the field. The control is a
-span acting as a button, as a <button> can't hold it. A task's notes
-show at the cell's far right instead (the list's .task-decorators).
+The task's checklist and notes show at the cell's far right (the list's
+.task-decorators). The control is a span acting as a button.
 
 Context: task, save_url, either save_target (the list to swap) or
 nothing (the list reloads on its own trigger), and matter_tab on a
@@ -22,21 +19,7 @@ matter's Tasks tab (its dialog links carry the matter).
       x-show="!editing"
       @click="editing = true; $nextTick(() => $refs.description.focus())"
       @keydown.enter.prevent="$el.click()"
-      @keydown.space.prevent="$el.click()">
-  {{ task.description }}
-  {% if task.has_checklist %}
-    <span class="task-indicators">
-      <button type="button"
-              title="Checklist"
-              hx-get="{% url 'checklists:checklist-modal' task.id %}{% if matter_tab %}?matter_id={{ matter.id }}{% endif %}"
-              hx-target="#htmx-modal-container"
-              @click.stop
-              @keydown.stop>
-        <i class="icon-list-checks checklist-badge-icon {% if task.has_unviewed_checklist %}checklist-badge-new{% endif %}"></i>
-      </button>
-    </span>
-  {% endif %}
-</span>
+      @keydown.space.prevent="$el.click()">{{ task.description }}</span>
 <textarea class="cell-edit task-description-input"
           name="description"
           rows="1"
