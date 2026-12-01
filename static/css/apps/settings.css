@@ -564,23 +564,23 @@ Event notifications and push (templates/settings/notifications/push.html)
   cursor: grabbing;
 }
 
-/* Section-heading convention for settings subpages:
-   <h2 class="settings-section"> + <hr />. The heading owns the space above
-   it, so a new section never leans on the previous block's bottom margin
-   (the old Appearance-page pattern). Sibling margins collapse, so blocks
-   that still carry a bottom margin (e.g. .theme-options) don't double the
-   gap; the first section starts flush. */
-h2.settings-section {
-  margin-top: 2rem;
+/* Settings sections are cards, as text and forms are on a lighter ground
+   everywhere else: each major heading on a tab is a card of its own,
+   <section class="card settings-card"> with a plain <h2> at its head, and
+   a tab with one form is one untitled card. The card's border is the
+   section's rule. Inside, the text runs to the card's padding, not
+   indented again, and the last thing in a card adds no space below it. */
+.settings-card > h2 {
+  margin: 0 0 1rem;
 }
 
-/* Only the first section on the page starts flush: a section wrapped in
-   its own div (the security panels, the profile icon) is still a first
-   child of that div, and needs the gap */
-.settings-body > h2.settings-section:first-child,
-.settings-body > .settings > h2.settings-section:first-child,
-.settings-body > :first-child > h2.settings-section:first-child {
-  margin-top: 0;
+.settings-card .detail-text {
+  padding: 0;
+}
+
+.settings-card > :last-child,
+.settings-card > :last-child > :last-child {
+  margin-bottom: 0;
 }
 
 /* A field's help text on a settings page reads as text, not a footnote */
@@ -700,10 +700,6 @@ Security: the authenticator app
 /* ==========================================================================
 Profile: the icon that stands for the user in the sidebar
 ========================================================================== */
-
-.profile-icon {
-  margin-top: 2rem;
-}
 
 .icon-picker {
   display: grid;

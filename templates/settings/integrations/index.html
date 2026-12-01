@@ -1,9 +1,8 @@
 {% extends "settings/main.html" %}
 {% block subcontent %}
-  <div class="settings">
-    {% if user.role == 'ADMIN' %}
-      <h2 class="settings-section">AI</h2>
-      <hr />
+  {% if user.role == 'ADMIN' %}
+    <section class="card settings-card">
+      <h2>AI</h2>
       <p class="detail-text">
         AI features are optional and stay hidden until a provider key is set:
         intake assessments and chat, document summaries, and AI quick task
@@ -11,10 +10,13 @@
         uses Gemini. Matter search by meaning needs a Gemini key.
       </p>
       {% include "settings/integrations/ai.html" %}
-      {% if quickbooks %}
-        {% include "settings/integrations/quickbooks.html" %}
-      {% endif %}
+    </section>
+    {% if quickbooks %}
+      {% include "settings/integrations/quickbooks.html" %}
     {% endif %}
+  {% endif %}
+  <section class="card settings-card">
+    <h2>Case Email</h2>
     {% if not google_oauth_ready and user.role == 'ADMIN' %}
       <p class="detail-text">
         Google sign-in isn't set up on this server yet, so neither Gmail nor
@@ -23,8 +25,6 @@
         as described in the administrator guide (<code>docs/admin/integrations/google.md</code>).
       </p>
     {% endif %}
-    <h2 class="settings-section">Case Email</h2>
-    <hr />
     <p class="detail-text">
       Connect your own Gmail mailbox to sync labeled case emails. Everyone
       connects their own; a matter's Emails tab combines every connected
@@ -113,8 +113,9 @@
         {% endif %}
       </div>
     </div>
-    <h2 class="settings-section">Google Contacts</h2>
-    <hr />
+  </section>
+  <section class="card settings-card">
+    <h2>Google Contacts</h2>
     <p class="detail-text">
       Connect your own Google account to copy contacts to it, one at a time,
       with the cloud button on a contact's page. They reach your phone
@@ -122,10 +123,10 @@
       own. Everyone connects their own.
     </p>
     {% include "settings/integrations/google-contacts.html" %}
-    {% if user.role == 'ADMIN' or discover_connections %}
-      {% include "settings/integrations/discover.html" %}
-    {% endif %}
-  </div>
+  </section>
+  {% if user.role == 'ADMIN' or discover_connections %}
+    {% include "settings/integrations/discover.html" %}
+  {% endif %}
   {% if pending_toast %}
     {% comment %}
     Left by a view that redirected here (google_login, when Google sign-in
