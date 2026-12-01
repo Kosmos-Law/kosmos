@@ -125,6 +125,14 @@ Firm Form
   max-width: 23.5rem;
 }
 
+/* The invoice's printed words (Settings > Billing) are paragraphs: wider
+   and taller than an address field, their captions as wide */
+.firm-form #id_payment_terms,
+.firm-form #id_invoice_trust_note,
+.firm-form div:has(> :is(#id_payment_terms, #id_invoice_trust_note)) > .help-text {
+  max-width: 32rem;
+}
+
 /* Separate the standalone logo block from the details form below it. */
 .firm-logo-block {
   margin-bottom: 0.5rem;
@@ -572,6 +580,18 @@ Event notifications and push (templates/settings/notifications/push.html)
    indented again, and the last thing in a card adds no space below it. */
 .settings-card > h2 {
   margin: 0 0 1rem;
+}
+
+/* A card is as wide as its content needs, not the window: a form's labels
+   and fields, a few paragraphs at a reading width. A tab of longer
+   instructions, code and tables (Integrations, Claude) is wider. Every
+   card on a tab is the same width, so their edges line up. */
+.settings-card {
+  max-width: 50rem;
+}
+
+.settings-body:has(.settings-cards-wide) .settings-card {
+  max-width: 64rem;
 }
 
 .settings-card .detail-text {

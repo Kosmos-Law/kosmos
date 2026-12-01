@@ -1,6 +1,6 @@
 {% extends "settings/main.html" %}
 {% block subcontent %}
-  <section class="card settings-card">
+  <section class="card settings-card settings-cards-wide">
     <h2>Connect</h2>
     <p class="detail-text">
       Connect Claude to Kosmos: claude.ai, Claude Desktop, the mobile apps,
@@ -43,7 +43,7 @@
       </li>
     </ol>
   </section>
-  <section class="card settings-card">
+  <section class="card settings-card settings-cards-wide">
     <h2>Connected</h2>
     {% if connections %}
       <table class="table settings-table claude-connections">
@@ -86,7 +86,7 @@
       <p class="detail-text">Nothing is connected yet.</p>
     {% endif %}
   </section>
-  <section class="card settings-card">
+  <section class="card settings-card settings-cards-wide">
     <h2>API token</h2>
     <p class="detail-text">
       Your API token is what the LibreOffice companion extension and the
