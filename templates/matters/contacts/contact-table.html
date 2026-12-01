@@ -154,12 +154,62 @@
               {% include "selection/checkbox.html" with toggle_url=toggle_url obj_id=item.relationship_id selected_ids=selected_ids %}
             {% endif %}
           </td>
-          <td class="group">{{ item.group }}</td>
+          {% comment %} Group and Role are the row's controls: a pick saves it
+          and the table reloads. The client's row has neither. {% endcomment %}
+          <td class="group">
+            {% if item.is_client %}
+              {{ item.group }}
+            {% else %}
+              <div class="dropdown" x-data="dropdown()">
+                <button type="button"
+                        class="cell-control"
+                        title="Change {{ item.contact.name }}'s group"
+                        x-ref="button"
+                        @click="toggle()"
+                        :aria-expanded="open">
+                  <span class="cell-control-label">{{ item.group }}</span>
+                  <i class="icon-chevron-down cell-control-chevron"></i>
+                </button>
+                <ul class="dropdown-menu" x-ref="menu" x-show="open">
+                  {% for group in groups %}
+                    <li>
+                      <button type="button"
+                              class="dropdown-item{% if group.id == item.group_id %} active{% endif %}"
+                              hx-post="{% url 'matters:contacts-assign-set-group' item.relationship_id group.id %}"
+                              hx-swap="none"
+                              @click="open = false">{{ group.name }}</button>
+                    </li>
+                  {% endfor %}
+                </ul>
+              </div>
+            {% endif %}
+          </td>
           <td class="role">
             {% if item.is_client %}
               Client
             {% else %}
-              {{ item.role_name }}
+              <div class="dropdown" x-data="dropdown()">
+                <button type="button"
+                        class="cell-control"
+                        title="Change {{ item.contact.name }}'s role"
+                        x-ref="button"
+                        @click="toggle()"
+                        :aria-expanded="open">
+                  <span class="cell-control-label">{{ item.role_name }}</span>
+                  <i class="icon-chevron-down cell-control-chevron"></i>
+                </button>
+                <ul class="dropdown-menu" x-ref="menu" x-show="open">
+                  {% for role in assignable_roles %}
+                    <li>
+                      <button type="button"
+                              class="dropdown-item{% if role.id == item.role_id %} active{% endif %}"
+                              hx-post="{% url 'matters:contacts-assign-set-role' item.relationship_id role.id %}"
+                              hx-swap="none"
+                              @click="open = false">{{ role.name }}</button>
+                    </li>
+                  {% endfor %}
+                </ul>
+              </div>
             {% endif %}
           </td>
           {% comment %} The row goes to the contact; the pen edits the
