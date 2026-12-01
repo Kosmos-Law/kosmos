@@ -10,8 +10,10 @@
 // - matcha: Genmaicha's look in Matcha's colours (data-theme="matcha"
 //   data-look="genmaicha"), light only
 // - cosmic: Genmaicha's look in Nord's colours, light (data-theme=
-//   "nord-light") or dark ("cosmic"); the dark side can stand under the
-//   landing page's night sky ("kosmic"), still or moving (the sky key)
+//   "nord-light") or dark ("cosmic"); either side can stand under a sky,
+//   still or moving (the sky key): the dark side under the landing page's
+//   night sky ("kosmic", data-sky="night"), the light side under a cool
+//   dawn with a few stars left (still "nord-light", data-sky="dawn")
 // - prism: after Jira today, light (data-theme="prism") or dark (the
 //   dark theme with Jira's dark colours and Prism's look,
 //   data-theme="dark" data-look="prism")
@@ -136,8 +138,13 @@
     }
     if (value === 'matcha') return { theme: 'matcha', look: 'genmaicha' };
     if (value === 'cosmic') {
-      if (!dark()) return { theme: 'nord-light', look: 'genmaicha' };
-      return { theme: sky() === 'off' ? 'cosmic' : 'kosmic', look: 'genmaicha' };
+      var under = sky() !== 'off';
+      if (!dark()) {
+        return { theme: 'nord-light', look: 'genmaicha', sky: under ? 'dawn' : null };
+      }
+      return under
+        ? { theme: 'kosmic', look: 'genmaicha', sky: 'night' }
+        : { theme: 'cosmic', look: 'genmaicha', sky: null };
     }
     return dark() ? { theme: 'dark', look: 'prism' } : { theme: 'prism', look: null };
   }
@@ -150,6 +157,10 @@
     root.setAttribute('data-theme-setting', value);
     if (resolved.look) root.setAttribute('data-look', resolved.look);
     else root.removeAttribute('data-look');
+    // The sky the page stands under, if any: the rules that let a sky
+    // through (clear bars, the raised open tab) key on it, whichever sky
+    if (resolved.sky) root.setAttribute('data-sky', resolved.sky);
+    else root.removeAttribute('data-sky');
     root.setAttribute('data-sky-motion', sky() === 'still' ? 'off' : 'on');
     return resolved;
   }

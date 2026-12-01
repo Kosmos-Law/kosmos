@@ -47,10 +47,9 @@
 }
 
 /* The theme list, and to its right a column of the theme's own choices:
-   Light or dark (Genmaicha, Cosmic and Prism), and under it Night sky, only
-   while the page is on Cosmic's dark side (cosmic, or kosmic under the
-   sky). Each shows the moment the setting or side that offers it is
-   picked. Their labels share a width, so the selects line up. */
+   Light or dark (Genmaicha, Cosmic and Prism), and under it Sky, only
+   under Cosmic (the night sky on its dark side, the dawn on its light).
+   Each shows the moment the setting that offers it is picked. Their labels share a width, so the selects line up. */
 .theme-settings {
   display: flex;
   flex-wrap: wrap;
@@ -70,7 +69,7 @@
   display: none;
 }
 
-:is([data-theme="cosmic"], [data-theme="kosmic"]) .sky-option,
+[data-theme-setting="cosmic"] .sky-option,
 :is([data-theme-setting="genmaicha"], [data-theme-setting="cosmic"], [data-theme-setting="prism"]) .scheme-option {
   align-items: center;
   display: grid;

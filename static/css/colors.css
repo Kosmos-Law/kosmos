@@ -1010,6 +1010,22 @@
   --background-body: var(--genmaicha-page);
 }
 
+/* Under the dawn (Cosmic's light side with the sky on, data-sky="dawn",
+   cosmic-dawn.css): as under the night sky, the page is its ground let
+   through, once (--dawn-wash, drawn over the sky's gradient), and what lies on the page (the bars, the
+   tab rows, the open tabs) is clear, so the sky reads as a pale frost
+   wash behind them. The vertical sidebar is a little more solid. Tables,
+   cards, fields and dialogs stay solid snow. */
+[data-theme="nord-light"][data-sky="dawn"] {
+  --dawn-wash: color-mix(in oklch, var(--genmaicha-page) 58%, transparent);
+  --background-subnav: transparent;
+  --background-sidebar: color-mix(in oklch, var(--genmaicha-page) 80%, transparent);
+  --genmaicha-tab: transparent;
+  /* The tab rows' rules with a little of the frost blue in them, so the
+     open tab's outline holds against the pale sky */
+  --genmaicha-tab-line: color-mix(in oklch, var(--nord10) 35%, var(--nord4-mid));
+}
+
 /* ==========================================================================
    Dark theme — Gruvbox, a Hojicha-inspired warm palette
    Deepest base is neutral; surface lifts, text, and borders carry warmth

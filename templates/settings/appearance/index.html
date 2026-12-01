@@ -27,8 +27,9 @@
       fieldset (whose onchange would take a value as a theme). Light or
       dark: Genmaicha, Cosmic and Prism (settings.css shows it under those
       settings), their light side, their dark, or whichever the device is
-      set to. Under it, Night sky: Cosmic's dark side only (shown while the
-      page is on it), under the night sky from kosmos.law, still or moving.
+      set to. Under it, Sky: Cosmic only (shown while it is the setting),
+      off, still or moving; its dark side stands under the night sky from
+      kosmos.law, its light side under a cool dawn.
       {% endcomment %}
       <div class="theme-side-options">
         <div class="scheme-option">
@@ -40,7 +41,7 @@
           </select>
         </div>
         <div class="sky-option">
-          <label for="theme-sky">Night sky</label>
+          <label for="theme-sky">Sky</label>
           <select id="theme-sky" onchange="setSky(this.value)">
             <option value="off">Off</option>
             <option value="still">Still</option>

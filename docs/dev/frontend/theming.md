@@ -12,19 +12,19 @@ puts a `data-theme` on `<html>`, and the Genmaicha look adds
 | --- | --- | --- |
 | Genmaicha (the default) | `genmaicha` | `dark` (Gruvbox) |
 | Matcha | `matcha` | none |
-| Cosmic | `nord-light` | `cosmic`, or `kosmic` under the night sky |
+| Cosmic | `nord-light` (under the dawn: `data-sky="dawn"`) | `cosmic`, or `kosmic` under the night sky |
 | Prism | `prism` | `dark` marked `data-look="prism"` |
 
 Genmaicha, Cosmic and Prism follow the device unless this device is
 held to one side: Appearance's **Light or dark** (Adapt, Light, Dark), kept in
-`localStorage` as `scheme`. Cosmic's dark side can stand under the
-landing page's night sky: **Night sky** (Off, Still, Animated), kept as
-`sky`; on, the dark side is `data-theme="kosmic"`, and Still sets
-`data-sky-motion="off"`. The setting itself is also put on `<html>` as
-`data-theme-setting`, which `settings.css` reads to show Light or dark
-only under the themes that have two sides; Night sky shows only while
-the page is on Cosmic's dark side (`data-theme` `cosmic` or `kosmic`),
-under Light or dark.
+`localStorage` as `scheme`. Cosmic can stand under a sky: **Sky** (Off,
+Still, Animated), kept as `sky`. On, the dark side is the landing page's
+night sky (`data-theme="kosmic"`) and the light side a cool dawn
+(`nord-light` still); either way `<html>` carries `data-sky` (`night` or
+`dawn`), and Still sets `data-sky-motion="off"`. The setting itself is
+also put on `<html>` as `data-theme-setting`, which `settings.css` reads
+to show Light or dark only under the themes that have two sides, and Sky
+only under Cosmic, under Light or dark.
 
 **Every theme but Prism wears one look, Genmaicha's.** After the Booklist app: two
 grounds only, the page and a lighter card; one line, at full strength
@@ -135,6 +135,17 @@ lets the page through. The sky itself is `templates/components/kosmic-sky.html`
 `static/images/kosmic/` are generated from the landing page's
 `Sky.astro` by `scripts/build-kosmic-sky.mjs`; rerun it when that sky
 changes rather than editing the output.
+
+**The dawn is Cosmic's light side plus a sky.** `templates/components/cosmic-dawn.html`
+(hand-made: a handful of stars and the morning star) and
+`static/css/cosmic-dawn.css` draw Nord's frost blue high up, lightening
+into Snow Storm, with Aurora's orange and yellow faint at the foot.
+`[data-theme="nord-light"][data-sky="dawn"]` in `colors.css` sets the
+snow wash over it (`--dawn-wash`, drawn inside the sky, since the body's
+own ground would lie beneath it), clears the bars and tab rows, and
+puts a little frost in the tab rules. The rules that let either sky
+through (clear bars, the raised open tab) are keyed on `data-sky` in
+`genmaicha.css`, not on a theme.
 
 All theme colour variables are authored in **oklch** (`palette.css` ramps and
 any literal colours in `colors.css` theme blocks): no hex. Derivation

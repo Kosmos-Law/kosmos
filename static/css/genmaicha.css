@@ -488,31 +488,31 @@
     content: "";
   }
 
-  /* Under the night sky the corners' page-coloured mask is clear, and it
-     was what hid the foot of the open tab's sides, which would run on
-     straight beside each curve. So the open tab ends where its corners
+  /* Under a sky (the night's or the dawn's, data-sky) the corners'
+     page-coloured mask is clear, and it was what hid the foot of the
+     open tab's sides, which would run on straight beside each curve. So the open tab ends where its corners
      begin, raised off the row's foot by the corner's height (the words
      stay where they were), and the corners hang below it: each side runs
      unbroken into its curve, and nothing is left beside it. Its foot is
      a clear border, not none: with none, Chrome smears a rounded tab's
      sides along the foot where it falls between screen pixels (at 120%).
      The corners hang from the padding box, above that border. */
-  &[data-theme="kosmic"] .subnav:not(.subnav-vertical) li.active {
+  &[data-sky] .subnav:not(.subnav-vertical) li.active {
     border-bottom: 1px solid transparent;
     margin-bottom: calc(var(--radius-lg) - 1px);
     padding-bottom: calc(0.75rem - var(--radius-lg));
   }
 
-  &[data-theme="kosmic"] :is(.subnav:not(.subnav-vertical), .sidebar-nav) li.active::before,
-  &[data-theme="kosmic"] :is(.subnav:not(.subnav-vertical), .sidebar-nav) li.active::after {
+  &[data-sky] :is(.subnav:not(.subnav-vertical), .sidebar-nav) li.active::before,
+  &[data-sky] :is(.subnav:not(.subnav-vertical), .sidebar-nav) li.active::after {
     bottom: calc(-1 * var(--radius-lg));
   }
 
-  &[data-theme="kosmic"] :is(.subnav:not(.subnav-vertical), .sidebar-nav) li.active::before {
+  &[data-sky] :is(.subnav:not(.subnav-vertical), .sidebar-nav) li.active::before {
     clip-path: inset(0 -1px -1px 0);
   }
 
-  &[data-theme="kosmic"] :is(.subnav:not(.subnav-vertical), .sidebar-nav) li.active::after {
+  &[data-sky] :is(.subnav:not(.subnav-vertical), .sidebar-nav) li.active::after {
     clip-path: inset(0 0 -1px -1px);
   }
 
@@ -563,9 +563,9 @@
       color: var(--genmaicha-ink-strong);
     }
 
-    /* Under the night sky the bar is clear, as the open tab is
-       (colors.css), so the tab is the sky below it */
-    &[data-theme="kosmic"][data-nav="horizontal"] .sidebar {
+    /* Under a sky the bar is clear, as the open tab is (colors.css), so
+       the tab is the sky below it */
+    &[data-sky][data-nav="horizontal"] .sidebar {
       background: transparent;
     }
 
@@ -580,21 +580,21 @@
       content: "";
     }
 
-    /* Under the night sky, raised off the bar's foot by the corner's
+    /* Under a sky, raised off the bar's foot by the corner's
        height as the tab rows' are (above): the tab's own foot and the
        link's give the height, so the words stay put */
-    &[data-theme="kosmic"][data-nav="horizontal"] .sidebar-nav li.active {
+    &[data-sky][data-nav="horizontal"] .sidebar-nav li.active {
       border-bottom: 1px solid transparent;
       margin-bottom: calc(var(--radius-lg) - 2px);
       padding-bottom: 0;
     }
 
-    &[data-theme="kosmic"][data-nav="horizontal"] .sidebar-nav li.active a {
+    &[data-sky][data-nav="horizontal"] .sidebar-nav li.active a {
       padding-bottom: calc(1rem - 1px - var(--radius-lg));
     }
 
-    &[data-theme="kosmic"][data-nav="horizontal"] .sidebar-nav li.active::before,
-    &[data-theme="kosmic"][data-nav="horizontal"] .sidebar-nav li.active::after {
+    &[data-sky][data-nav="horizontal"] .sidebar-nav li.active::before,
+    &[data-sky][data-nav="horizontal"] .sidebar-nav li.active::after {
       bottom: calc(-1 * var(--radius-lg));
     }
   }
