@@ -69,3 +69,10 @@ def payments(request):
         "online_payments_enabled": online_payments_enabled(),
         "payment_requests_exist": PaymentRequest.objects.exists,
     }
+
+
+def build(request):
+    """The build this page was served from, for its <head> (utils/build.py)."""
+    from utils.build import BUILD
+
+    return {"build": BUILD}
