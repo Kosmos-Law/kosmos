@@ -3,6 +3,14 @@
   <td class="name card-title">
     <a class="row-primary" href="{% url 'matters:contacts' matter.id %}">{{ matter.name }}</a>
     {% if not matter.billable %}<span class="app-badge app-badge-sm badge-gray">Admin</span>{% endif %}
+    <button type="button"
+            class="matter-edit-btn"
+            title="Edit matter"
+            aria-label="Edit matter"
+            hx-get="{% url 'matters:edit' matter.id %}"
+            hx-target="#htmx-modal-container">
+      <i class="icon-square-pen"></i>
+    </button>
   </td>
   <td id="show-matter-work-status-{{ matter.id }}" class="card-desc">
     <button type="button"
@@ -11,7 +19,7 @@
             hx-target="#show-matter-work-status-{{ matter.id }}"
             hx-swap="innerHTML"
             hx-get="{% url 'matters:edit-work-status' matter_id=matter.id %}">
-      {{ matter.work_status|default:"—" }}
+      <span class="cell-control-label">{{ matter.work_status|default:"—" }}</span>
     </button>
   </td>
   <td class="case-no dropdown-cell">

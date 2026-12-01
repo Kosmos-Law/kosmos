@@ -1,23 +1,4 @@
 /* ==========================================================================
- Checklist Icon (task list)
-========================================================================== */
-
-.task-checklist-btn {
-  opacity: 0;
-  transition: opacity 0.2s;
-}
-
-.task-checklist-btn.has-checklist {
-  opacity: 1;
-}
-
-.tasks-table td.description:hover .task-checklist-btn {
-  opacity: 1;
-}
-
-
-
-/* ==========================================================================
  Checklist (modal)
 ========================================================================== */
 

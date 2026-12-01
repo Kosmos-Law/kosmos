@@ -517,6 +517,20 @@ td.empty-message {
   text-align: inherit;
 }
 
+/* The control is capped at its cell (its box reaches 0.375rem into the
+   cell padding each side), and its words, in a .cell-control-label,
+   give way: ellipsed in a cell that keeps to one line, wrapped in one
+   that wraps. A chevron stays in view. */
+.cell-control {
+  max-width: calc(100% + 0.75rem);
+}
+
+.cell-control-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .cell-control:hover,
 .cell-control[aria-expanded="true"] {
   background: var(--background-control);
@@ -531,4 +545,33 @@ td.empty-message {
 tr:hover .cell-control-chevron,
 .cell-control[aria-expanded="true"] .cell-control-chevron {
   opacity: 1;
+}
+
+/* A cell's text edited in place (a work status, a task's description):
+   a textarea in the box the control showed under the pointer, its text
+   where the control's was. It fits its text as it is typed, growing
+   wider up to the cell's width and then wrapping onto more lines.
+   Browsers without field-sizing are fitted by js/main.js (data-autogrow). */
+.cell-edit {
+  background: var(--background-control);
+  border: 1px solid var(--border-medium-dark);
+  border-radius: var(--radius-sm);
+  box-sizing: border-box;
+  color: inherit;
+  display: inline-block;
+  field-sizing: content;
+  font: inherit;
+  line-height: inherit;
+  margin: -0.125rem -0.375rem;
+  max-width: calc(100% + 0.75rem);
+  min-width: 4rem;
+  overflow: hidden;
+  padding: 0.125rem 0.375rem;
+  resize: none;
+  vertical-align: top;
+}
+
+.cell-edit:focus {
+  border-color: var(--border-medium-dark);
+  box-shadow: none;
 }

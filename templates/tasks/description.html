@@ -1,0 +1,67 @@
+{% comment %}
+A task's description in a list, edited in place: the control shows it,
+and a click turns it into a field in the same box (tables.css
+.cell-control and .cell-edit). Enter or leaving the field saves it when
+it changed; Escape, or leaving it empty, puts the old text back. The
+list re-renders after a save.
+
+The task's indicators (the checklist and notes it has) sit inside the
+control after the last word, so the control's one box wraps with the
+text and the indicators still follow it. They open their dialogs, not
+the field. The control is a span acting as a button, as a <button>
+can't hold them.
+
+Context: task, save_url, either save_target (the list to swap) or
+nothing (the list reloads on its own trigger), and matter_tab on a
+matter's Tasks tab (its dialog links carry the matter).
+{% endcomment %}
+<span class="cell-control task-description-control"
+      role="button"
+      tabindex="0"
+      title="Edit the description"
+      x-show="!editing"
+      @click="editing = true; $nextTick(() => $refs.description.focus())"
+      @keydown.enter.prevent="$el.click()"
+      @keydown.space.prevent="$el.click()">
+  {{ task.description }}
+  {% if task.has_checklist or task.has_notes %}
+    <span class="task-indicators">
+      {% if task.has_checklist %}
+        <button type="button"
+                title="Checklist"
+                hx-get="{% url 'checklists:checklist-modal' task.id %}{% if matter_tab %}?matter_id={{ matter.id }}{% endif %}"
+                hx-target="#htmx-modal-container"
+                @click.stop
+                @keydown.stop>
+          <i class="icon-list-checks checklist-badge-icon {% if task.has_unviewed_checklist %}checklist-badge-new{% endif %}"></i>
+        </button>
+      {% endif %}
+      {% if task.has_notes %}
+        <button type="button"
+                title="Notes"
+                hx-get="{% url 'tasks:detail' id=task.id %}{% if matter_tab %}?matter_id={{ matter.id }}{% endif %}"
+                hx-target="#htmx-modal-container"
+                @click.stop
+                @keydown.stop>
+          <i class="icon-sticky-note note-badge-icon {% if task.has_new_notes %}note-badge-new{% endif %}"></i>
+        </button>
+      {% endif %}
+    </span>
+  {% endif %}
+</span>
+<textarea class="cell-edit task-description-input"
+          name="description"
+          rows="1"
+          maxlength="200"
+          aria-label="Description"
+          data-autogrow
+          x-ref="description"
+          x-show="editing"
+          x-cloak
+          hx-post="{{ save_url }}"
+          hx-trigger="save"
+          {% if save_target %}hx-target="{{ save_target }}"{% else %}hx-swap="none"{% endif %}
+          onfocus="moveFocusToEnd(this)"
+          @keydown.enter.prevent="$el.blur()"
+          @keydown.escape.prevent="$el.value = $el.defaultValue; $el.blur()"
+          @blur="if ($el.value.trim() && $el.value.trim() !== $el.defaultValue.trim()) { htmx.trigger($el, 'save') } else { $el.value = $el.defaultValue; editing = false }">{{ task.description }}</textarea>

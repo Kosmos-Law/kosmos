@@ -337,29 +337,86 @@ tr > td.importance.complete .button-link {
 
 .tasks-table td.description {
   position: relative;
-  padding-right: 3.5rem;
 }
 
-.tasks-table td.description > .row-primary {
-  min-width: 0;
+/* The description's control is one box over all its lines, its text in
+   inline flow so the task's indicators (inside it) follow the last word
+   (templates/tasks/description.html) */
+.tasks-table .task-description-control {
+  display: inline-block;
 }
 
+/* Indicators: the checklist and notes a task has, right after its
+   description's last word, each a button to open it */
+.task-indicators {
+  display: inline-flex;
+  gap: 0.375rem;
+  margin-left: 0.25rem;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+/* The actions (edit, the row's primary for js/row-targets.js; checklist;
+   notes): a cluster at the cell's right, shown only while the pointer is
+   on the row, over the row's hover ground with a short fade, so it takes
+   no room from the description the rest of the time. Hidden while the
+   description is being edited. */
+/* The cluster takes the full height of the cell, its icons on the
+   first line: a long description's hover box is one block over all its
+   lines, and its edge must not show above or below the icons. */
 .task-decorators {
+  align-items: flex-start;
+  background: linear-gradient(to right, transparent, var(--row-hover) 1.25rem);
+  bottom: 0;
+  display: flex;
+  gap: 0.625rem;
+  /* One line height for the three icons (the badge icons set their own),
+     so the pen sits on their line */
+  line-height: 1.25;
+  opacity: 0;
+  padding: 0.625rem 0.625rem 0 1.75rem;
+  pointer-events: none;
   position: absolute;
-  right: 0.625rem;
-  top: 0.625rem;
+  right: 0;
+  top: 0;
+  transition: opacity 0.2s;
 }
 
-/* The checklist and notes buttons are their icons alone */
-.task-decorators button {
+.tasks-table tr:hover .task-decorators,
+.task-decorators:focus-within {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.tasks-table td.description:has(.cell-edit:focus) .task-decorators {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Indicators and actions are their icons alone */
+:is(.task-indicators, .task-decorators) button {
   background: none;
   border: 0;
   cursor: pointer;
   padding: 0;
 }
 
+:is(.task-indicators, .task-decorators) i {
+  margin-left: 0;
+}
+
+.task-edit-icon {
+  color: var(--color-muted-more);
+  vertical-align: middle;
+}
+
+.task-decorators button:hover i:not(.checklist-badge-new, .note-badge-new) {
+  color: var(--color-muted);
+}
+
+/* Wide enough for the longest status, "In progress", with its chevron */
 .tasks-table .status {
-  width: 7rem;
+  width: 9rem;
 }
 
 /* The due date of a task someone else assigned: shown to the assignee as
@@ -650,19 +707,6 @@ tr > td.importance.complete .button-link {
   margin-right: 0.5rem;
 }
 
-/* Task notes ghost button */
-.task-notes-btn {
-  opacity: 0;
-  transition: opacity 0.2s;
-}
-
-.task-notes-btn.has-notes {
-  opacity: 1;
-}
-
-.tasks-table td.description:hover .task-notes-btn {
-  opacity: 1;
-}
 
 /* New task highlight animation */
 @keyframes task-highlight-fade {
@@ -801,7 +845,7 @@ tr > td.importance.complete .button-link {
 
   /* ...and let a tap on their buttons through to the row, which opens the
      task (js/row-targets.js), rather than land on a menu that never shows */
-  .tasks-table td:is(.importance, .status, .user) .cell-control {
+  .tasks-table td:is(.importance, .description, .status, .user) .cell-control {
     pointer-events: none;
   }
 
@@ -820,7 +864,8 @@ tr > td.importance.complete .button-link {
     width: auto;
   }
 
-  /* Hide notes and checklist icons on mobile (covers other contexts too). */
+  /* Hide the indicators and actions on mobile (covers other contexts too). */
+  .task-indicators,
   .task-decorators {
     display: none;
   }

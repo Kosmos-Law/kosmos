@@ -9,27 +9,6 @@ Matter Form
   width: 100%;
 }
 
-/* The inline work-status field wears the work-status control's box
-   (tables.css .cell-control, hovered): the same border, ground, radius
-   and padding, cancelled by the same negative margins, so a click puts
-   the caret in the box the pointer was already showing, and the text
-   doesn't move. */
-.edit-matter-work-status-input {
-  background: var(--background-control);
-  border: 1px solid var(--border-medium-dark);
-  border-radius: var(--radius-sm);
-  color: inherit;
-  font: inherit;
-  line-height: inherit;
-  margin: -0.125rem -0.375rem;
-  padding: 0.125rem 0.375rem;
-  width: calc(100% + 0.75rem);
-}
-
-.edit-matter-work-status-input:focus {
-  box-shadow: none;
-}
-
 .toolbar-search {
   border: 1px solid var(--border-medium);
   border-radius: var(--radius-sm);
@@ -83,6 +62,42 @@ Matter List
 
 .matter-list .name {
   width: 18rem;
+}
+
+/* The matter's edit button: a ghost of the pen on the right of the name
+   until the pointer is on the row (the tasks list's decorators do the
+   same). Phones edit from the matter itself. */
+.matter-list td.name {
+  padding-right: 2.5rem;
+  position: relative;
+}
+
+.matter-edit-btn {
+  background: none;
+  border: 0;
+  color: var(--color-muted-more);
+  cursor: pointer;
+  opacity: 0;
+  padding: 0;
+  position: absolute;
+  right: 0.75rem;
+  top: 0.625rem;
+  transition: opacity 0.2s;
+}
+
+.matter-list tr:hover .matter-edit-btn,
+.matter-edit-btn:focus-visible {
+  opacity: 1;
+}
+
+.matter-edit-btn:hover {
+  color: var(--color-muted);
+}
+
+@media (width <= 768px) {
+  .matter-edit-btn {
+    display: none;
+  }
 }
 
 /* work-status intentionally has no width: under table-layout: fixed it's the
@@ -795,21 +810,6 @@ Matter Overview tab
   align-items: center;
   display: flex;
   justify-content: space-between;
-}
-
-/* Long category names ellipse instead of stretching the Category column:
-   the picker is capped at the cell's width (its box reaches 0.375rem into
-   the cell padding each side, as every .cell-control does) and its label
-   gives way, so the chevron stays. */
-.matter-activity td.category .cell-control {
-  max-width: calc(100% + 0.75rem);
-}
-
-.matter-activity td.category .cell-control-label {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 /* Same for the categories table's name cell — the flex row needs min-width

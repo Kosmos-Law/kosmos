@@ -98,8 +98,16 @@
     font-weight: 700;
   }
 
+  /* The active sort is a chip: a green wash under the green ink, so
+     the column a table is sorted by is seen at a glance without
+     outshouting the page. The padding is taken back by the margins,
+     so the header doesn't move. */
   .btn-sort.active {
-    color: var(--color-primary);
+    background: color-mix(in srgb, var(--genmaicha-green) 35%, transparent);
+    border-radius: var(--radius-sm);
+    color: var(--genmaicha-green-ink);
+    margin: -0.05rem -0.05rem -0.05rem 0.45rem;
+    padding: 0.05rem;
   }
 
   /* ----------------------------------------------------------------------

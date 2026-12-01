@@ -395,6 +395,11 @@ urlpatterns = [
         name="tasks-set-status",
     ),
     path(
+        "matters/<int:id>/tasks/<int:task_id>/description",
+        tasks.tasks_description,
+        name="tasks-description",
+    ),
+    path(
         "matters/<int:id>/tasks/<int:task_id>/importance/<int:importance>",
         tasks.tasks_importance,
         name="tasks-importance",

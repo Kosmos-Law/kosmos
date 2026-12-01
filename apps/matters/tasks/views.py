@@ -46,6 +46,7 @@ from apps.tasks.services import (
     quick_add_refusal,
     quick_date_filters,
     refresh_date_preset,
+    set_task_description,
 )
 from apps.tasks.tasks import TASK_CHIPS_CAP, get_user_chips, widen_for_assigned
 from utils.toasts import toast_warning
@@ -627,6 +628,19 @@ def tasks_set_status(request, id, task_id, status):
     task.status = status
     task.save()
     return HttpResponse(status=204, headers={"HX-Trigger": "tasksListChanged"})
+
+
+@login_required
+@matter_access_required
+@require_POST
+def tasks_description(request, id, task_id):
+    """Save a description edited in place in the matter's list; the list
+    reloads either way, so a refused edit shows the description as it was."""
+    matter = get_object_or_404(Matter, pk=id)
+    task = get_object_or_404(Task, pk=task_id, matter=matter)
+    refusal = set_task_description(task, request.POST.get("description"))
+    response = HttpResponse(status=204, headers={"HX-Trigger": "tasksListChanged"})
+    return toast_warning(response, refusal) if refusal else response
 
 
 @login_required

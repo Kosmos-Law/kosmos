@@ -3,25 +3,7 @@
   width: 100%;
 }
 
-/* Task notes ghost button */
-.task-notes-btn {
-  opacity: 0;
-  transition: opacity 0.2s;
-}
-
-.task-notes-btn.has-notes {
-  opacity: 1;
-}
-
-.tasks-table td.description:hover .task-notes-btn {
-  opacity: 1;
-}
-
 @media (width <= 768px) {
-  .task-notes-btn {
-    opacity: 1;
-  }
-
   /* The matter column is card-hidden here (single matter), which on the main
      tasks tab holds the card title — leaving the importance flag stranded on
      its own row with empty space. Lead with the description and fold the flag

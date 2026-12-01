@@ -85,21 +85,28 @@
           <td class="matter card-title {% if task.status == 'Complete' %}complete{% endif %}"
               data-label="Matter">{% include "tasks/matter.html" %}</td>
           <td class="description card-desc {% if task.status == 'Complete' %}complete{% endif %}"
-              data-label="Description">
-            <button type="button"
-                    class="button-link row-primary"
-                    hx-get="{% url 'tasks:edit' task.id %}"
-                    hx-target="#htmx-modal-container">{{ task.description }}</button>
+              data-label="Description"
+              x-data="{ editing: false }">
+            {% url 'tasks:description' task.id as save_url %}
+            {% include "tasks/description.html" with save_url=save_url save_target="#tasks" %}
             <span class="task-decorators">
               <button type="button"
-                      class="task-checklist-btn {% if task.has_checklist %}has-checklist{% endif %}"
+                      class="task-edit-btn row-primary"
+                      title="Edit task"
+                      aria-label="Edit task"
+                      hx-get="{% url 'tasks:edit' task.id %}"
+                      hx-target="#htmx-modal-container">
+                <i class="icon-square-pen task-edit-icon"></i>
+              </button>
+              <button type="button"
+                      class="task-checklist-btn"
                       title="Checklist"
                       hx-get="{% if task.has_checklist %}{% url 'checklists:checklist-modal' task.id %}{% else %}{% url 'checklists:attach-checklist' task.id %}{% endif %}"
                       hx-target="#htmx-modal-container">
                 <i class="icon-list-checks checklist-badge-icon {% if task.has_unviewed_checklist %}checklist-badge-new{% endif %}"></i>
               </button>
               <button type="button"
-                      class="task-notes-btn {% if task.has_notes %}has-notes{% endif %}"
+                      class="task-notes-btn"
                       title="Notes"
                       hx-get="{% url 'tasks:detail' id=task.id %}"
                       hx-target="#htmx-modal-container">

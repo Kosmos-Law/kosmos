@@ -45,6 +45,7 @@ class TimeEntryForm(forms.ModelForm):
                     "onfocus": "moveFocusToEnd(this)",
                     "rows": "3",
                     "class": "span2",
+                    "data-autogrow": True,
                     "tabindex": "2",
                     "autofocus": True,
                 }
