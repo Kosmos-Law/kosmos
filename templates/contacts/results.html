@@ -1,0 +1,23 @@
+{% comment %}
+  The Contacts table, a page at a time, and the project's pagination
+  (templates/pagination.html; the page is kept in the session).
+{% endcomment %}
+<div class="table-container">
+  <table class="table contacts-table card-table row-targets">
+    <thead>
+      <tr>
+        <th class="name">Name</th>
+        <th class="company">Company</th>
+        <th class="phone">Phone</th>
+        <th class="email">Email</th>
+        <th class="folder">Folder</th>
+      </tr>
+    </thead>
+    <tbody id="contacts-rows">
+      {% include "contacts/rows.html" %}
+    </tbody>
+  </table>
+</div>
+<div class="flex-start-space">
+  <div>{% include "pagination.html" %}</div>
+</div>

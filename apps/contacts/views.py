@@ -17,10 +17,12 @@ from apps.contacts.access import (
 )
 from apps.contacts.contacts import (
     ALL,
+    QUERY_KEY,
     UNSORTED,
     contact_context,
     list_context,
     set_filters,
+    set_query,
     show_contact_in_list,
 )
 from apps.contacts.forms import ContactForm
@@ -38,6 +40,10 @@ PENDING_TOAST_KEY = "contacts_pending_toast"
 
 
 def _page(request, contact=None):
+    # A full load starts without a search (the box would come back filled
+    # in and the table narrowed to it)
+    if request.session.get(QUERY_KEY):
+        set_query(request, "")
     context = list_context(request, open_contact=contact)
     if contact:
         context.update(contact_context(request, contact))
@@ -82,15 +88,19 @@ def list_region(request):
 
 
 @login_required
-def rows(request):
-    """The table's rows for a search. Enter opens the first match."""
-    context = list_context(request, query=request.GET.get("q", ""))
+def results(request):
+    """The table and its pagination: for a search (q, from its first page;
+    Enter opens the first match), or for a change of page (no q: the kept
+    search, at the kept page)."""
+    if "q" in request.GET:
+        set_query(request, request.GET["q"])
+    context = list_context(request)
     if request.GET.get("enter") and context["contacts"]:
         url = reverse(
             "contacts:select", kwargs={"contact_id": context["contacts"][0].id}
         )
         return HttpResponse(status=200, headers={"HX-Redirect": url})
-    return render(request, "contacts/rows.html", context)
+    return render(request, "contacts/results.html", context)
 
 
 @login_required

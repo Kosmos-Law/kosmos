@@ -104,7 +104,7 @@ def test_search_matches_name_company_and_email(client, contact, loose, user):
     Contact.objects.create(user=user, name="Bea Ortiz", email="bea@vance.example")
     Contact.objects.create(user=user, name="Cal Rhee", company="Vance Holdings")
 
-    response = client.get(reverse("contacts:rows"), {"q": "vance"})
+    response = client.get(reverse("contacts:results"), {"q": "vance"})
 
     assert sorted(_names(response)) == ["Bea Ortiz", "Cal Rhee"]
 
@@ -113,7 +113,7 @@ def test_search_matches_every_word(client, user):
     Contact.objects.create(user=user, name="Ada Vance")
     Contact.objects.create(user=user, name="Ada Lowe")
 
-    response = client.get(reverse("contacts:rows"), {"q": "ada vance"})
+    response = client.get(reverse("contacts:results"), {"q": "ada vance"})
 
     assert _names(response) == ["Ada Vance"]
 
@@ -121,7 +121,7 @@ def test_search_matches_every_word(client, user):
 def test_search_matches_a_phone_typed_with_punctuation(client, user):
     Contact.objects.create(user=user, name="Dee Park", phone2="4045550123")
 
-    response = client.get(reverse("contacts:rows"), {"q": "(404) 555-0123"})
+    response = client.get(reverse("contacts:results"), {"q": "(404) 555-0123"})
 
     assert _names(response) == ["Dee Park"]
 
@@ -130,13 +130,15 @@ def test_search_keeps_to_the_folder(client, contact, user, folder):
     Contact.objects.create(user=user, name=f"{contact.name} Elsewhere")
     _set(client, contacts_folder=folder.id)
 
-    response = client.get(reverse("contacts:rows"), {"q": contact.name})
+    response = client.get(reverse("contacts:results"), {"q": contact.name})
 
     assert _names(response) == [contact.name]
 
 
 def test_enter_opens_the_first_match(client, contact):
-    response = client.get(reverse("contacts:rows"), {"q": contact.name, "enter": "1"})
+    response = client.get(
+        reverse("contacts:results"), {"q": contact.name, "enter": "1"}
+    )
 
     assert response.headers["HX-Redirect"] == reverse(
         "contacts:select", args=[contact.id]
@@ -197,3 +199,81 @@ def test_a_new_contact_starts_in_the_folder_the_table_is_on(client, folder):
     response = client.get("/contacts/add")
 
     assert response.context["form"].initial["folder"] == folder.id
+
+
+# -----------------------------------------------------
+# pages
+# -----------------------------------------------------
+@pytest.fixture
+def many(user):
+    return Contact.objects.bulk_create(
+        Contact(user=user, name=f"Paged {n:03}") for n in range(95)
+    )
+
+
+def test_the_table_is_paged(client, many):
+    response = client.get(reverse("contacts:index"))
+
+    assert len(response.context["contacts"]) == 40
+    assert response.context["pagination"].paginator.num_pages == 3
+    assert response.context["total"] == 95
+
+
+def test_a_change_of_page_is_kept_and_shown(client, many):
+    change = reverse(
+        "management:change-page",
+        kwargs={
+            "session_key": "contacts_pagination",
+            "trigger_key": "contactsPageChanged",
+            "page": 2,
+        },
+    )
+    assert client.get(change).headers["HX-Trigger"] == "contactsPageChanged"
+
+    response = client.get(reverse("contacts:results"))
+
+    assert _names(response)[0] == "Paged 040"
+
+
+def test_a_page_of_a_search_stays_on_the_search(client, many, user):
+    Contact.objects.create(user=user, name="Someone Else")
+    client.get(reverse("contacts:results"), {"q": "paged"})
+    _set(client, contacts_pagination=3)
+
+    response = client.get(reverse("contacts:results"))
+
+    assert _names(response)[0] == "Paged 080"
+    assert "Someone Else" not in _names(response)
+
+
+def test_a_new_search_starts_at_its_first_page(client, many):
+    _set(client, contacts_pagination=3)
+
+    response = client.get(reverse("contacts:results"), {"q": "paged"})
+
+    assert _names(response)[0] == "Paged 000"
+
+
+def test_a_change_of_folder_starts_at_the_first_page(client, many):
+    _set(client, contacts_pagination=3)
+
+    response = client.post(reverse("contacts:filter"), {"folder": "all"})
+
+    assert _names(response)[0] == "Paged 000"
+
+
+def test_a_full_load_drops_the_search(client, many, user):
+    Contact.objects.create(user=user, name="Someone Else")
+    client.get(reverse("contacts:results"), {"q": "paged"})
+
+    response = client.get(reverse("contacts:index"))
+
+    assert response.context["query"] == ""
+    assert response.context["pagination"].paginator.count == 96
+
+
+def test_a_contact_opened_at_its_address_is_on_its_page(client, many):
+    response = client.get(reverse("contacts:select", args=[many[85].id]))
+
+    assert many[85] in response.context["contacts"]
+    assert response.context["pagination"].number == 3

@@ -1,7 +1,7 @@
 {% comment %}
   The Contacts table and its toolbar: add, the folder and client-list
   menus (kept in the session; contacts:filter), and a search over name,
-  company, email and phone that swaps the rows (contacts:rows; Enter
+  company, email and phone that swaps the table (contacts:results; Enter
   opens the first match).
 {% endcomment %}
 <div class="toolbar contacts-toolbar">
@@ -110,31 +110,33 @@
              aria-label="Search contacts"
              value="{{ query }}"
              autocomplete="off"
-             hx-get="{% url 'contacts:rows' %}"
+             hx-get="{% url 'contacts:results' %}"
              hx-trigger="input changed delay:250ms, search"
-             hx-target="#contacts-rows"
+             hx-target="#contacts-results"
              hx-swap="innerHTML"
-             data-search-url="{% url 'contacts:rows' %}"
-             data-search-target="#contacts-rows">
+             data-search-url="{% url 'contacts:results' %}"
+             data-search-target="#contacts-results">
     </div>
   </div>
   <div class="toolbar-right">
-    <span class="app-badge app-badge-lg">Count: {{ contacts|length }}</span>
+    <span class="app-badge app-badge-lg">Count: {{ total }}</span>
+    {# Collapses the open contact's panel, and brings it back (js/contacts.js) #}
+    <button type="button"
+            class="contacts-panel-toggle"
+            title="Hide the contact"
+            aria-label="Hide the contact"
+            aria-pressed="false"
+            data-panel-toggle>
+      <i class="icon-panel-right-close"></i>
+    </button>
   </div>
 </div>
-<div class="table-container">
-  <table class="table contacts-table card-table row-targets">
-    <thead>
-      <tr>
-        <th class="name">Name</th>
-        <th class="company">Company</th>
-        <th class="phone">Phone</th>
-        <th class="email">Email</th>
-        <th class="folder">Folder</th>
-      </tr>
-    </thead>
-    <tbody id="contacts-rows">
-      {% include "contacts/rows.html" %}
-    </tbody>
-  </table>
-</div>
+{% comment %}
+  The table and its pagination (contacts/results.html): a search swaps
+  them, and a change of page re-renders them here (contactsPageChanged).
+{% endcomment %}
+<div id="contacts-results"
+     class="contacts-results"
+     hx-get="{% url 'contacts:results' %}"
+     hx-trigger="contactsPageChanged from:body"
+     hx-target="this">{% include "contacts/results.html" %}</div>

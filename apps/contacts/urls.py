@@ -14,7 +14,7 @@ from apps.contacts.views import (
     list_region,
     panel,
     remove_store,
-    rows,
+    results,
     select,
     toggle_google_sync,
 )
@@ -26,7 +26,7 @@ urlpatterns = [
     path("contacts/<int:contact_id>", select, name="select"),
     path("contacts/<int:contact_id>/panel", panel, name="panel"),
     path("contacts/list", list_region, name="list"),
-    path("contacts/rows", rows, name="rows"),
+    path("contacts/results", results, name="results"),
     path("contacts/filter", filter_list, name="filter"),
     path("contacts/add", add, name="add"),
     path("contacts/<int:id>/edit", edit, name="edit"),

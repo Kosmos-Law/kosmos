@@ -2,12 +2,15 @@
 list and by a search, beside a panel for the contact that is open.
 
 The folder and client list are kept in the session, so the table comes
-back as it was left (as the Matters list keeps its filter); the search is
-not. The open contact is in the address, /contacts/<id>, not the session.
+back as it was left (as the Matters list keeps its filter). The page and
+the search are kept too, so a change of page stays on the search, but a
+full load clears the search. The open contact is in the address,
+/contacts/<id>, not the session.
 """
 
 import re
 
+from django.core.paginator import Paginator
 from django.db.models import Count, Q
 
 import apps.contacts.google as google
@@ -21,6 +24,7 @@ from apps.contacts.access import (
 from apps.contacts.models import Contact, status_from_flags
 from apps.contacts.relationships.views import get_relationship_rows
 from apps.folders.models import Folder
+from apps.management.pagination import CustomPaginator
 from apps.matters.models import Relationship
 from apps.trust.models import Transaction
 from apps.trust.trust import get_confirmed_client_balance, get_pending_client_balance
@@ -52,9 +56,10 @@ def get_filters(request):
 
 def set_filters(request, folder=ALL, clients=None):
     """Put the table on a folder (ALL, UNSORTED or a folder's id) and a
-    client list (or None)."""
+    client list (or None), from its first page."""
     request.session[FOLDER_KEY] = folder
     request.session[CLIENTS_KEY] = clients if clients in CLIENT_LISTS else None
+    request.session[PAGE_KEY] = 1
 
 
 def search(contacts, query):
@@ -82,9 +87,19 @@ def search(contacts, query):
     return contacts.filter(text)
 
 
-def list_contacts(folder, clients, query=""):
-    """The table's rows, each with its client status worked out from the
-    annotations (Contact.client_status would cost a query a row)."""
+# The table is paged as the Matters list is (apps/management/pagination.py,
+# templates/pagination.html): the page is kept in the session, and a
+# change of page re-renders the results (contactsPageChanged). The search
+# is kept beside it, so a page of a search stays a page of that search.
+PER_PAGE = 40
+PAGE_KEY = "contacts_pagination"
+PAGE_TRIGGER = "contactsPageChanged"
+QUERY_KEY = "contacts_query"
+
+
+def filtered_contacts(folder, clients, query=""):
+    """The contacts the table is on, in its order (by name; the id keeps
+    two of the same name in one order from page to page)."""
     if clients:
         contacts = Contact.objects.by_client_status(clients)
     else:
@@ -93,16 +108,28 @@ def list_contacts(folder, clients, query=""):
         contacts = contacts.filter(folder__isnull=True)
     elif isinstance(folder, Folder):
         contacts = contacts.filter(folder=folder)
-    contacts = search(contacts, query).select_related("folder").order_by("name")
-    contacts = list(contacts)
-    for contact in contacts:
-        contact.list_status = status_from_flags(
-            contact._has_active,
-            contact._has_pending,
-            contact._has_matter,
-            has_intake=contact.intake_id is not None,
+    return search(contacts, query).order_by("name", "id")
+
+
+def with_statuses(rows):
+    """Each row's client status, worked out from the annotations
+    (Contact.client_status would cost a query a row)."""
+    rows = list(rows)
+    for row in rows:
+        row.list_status = status_from_flags(
+            row._has_active,
+            row._has_pending,
+            row._has_matter,
+            has_intake=row.intake_id is not None,
         )
-    return contacts
+    return rows
+
+
+def rows_before(contacts, contact):
+    """How many rows of the table come before the contact's."""
+    return contacts.filter(
+        Q(name__lt=contact.name) | Q(name=contact.name, id__lt=contact.id)
+    ).count()
 
 
 def folder_choices():
@@ -114,12 +141,37 @@ def folder_choices():
     )
 
 
-def list_context(request, query="", open_contact=None):
+def set_query(request, query):
+    """A new search: kept for its pages, and back to its first."""
+    request.session[QUERY_KEY] = query.strip()
+    request.session[PAGE_KEY] = 1
+
+
+def list_context(request, open_contact=None):
+    """The toolbar and a page of the table, on the folder, client list and
+    search in the session. With a contact open at its address, the page is
+    the one its row is on."""
     folder, clients = get_filters(request)
-    contacts = list_contacts(folder, clients, query)
+    query = request.session.get(QUERY_KEY, "")
+    contacts = filtered_contacts(folder, clients, query)
+    if open_contact is not None:
+        pages = Paginator(contacts, PER_PAGE, orphans=1).num_pages
+        page = rows_before(contacts, open_contact) // PER_PAGE + 1
+        request.session[PAGE_KEY] = min(page, pages)
+    pagination = CustomPaginator(
+        contacts.select_related("folder"),
+        per_page=PER_PAGE,
+        request=request,
+        session_key=PAGE_KEY,
+    )
     return {
         "app": "contacts",
-        "contacts": contacts,
+        "contacts": with_statuses(pagination.get_object_list()),
+        "pagination": pagination,
+        "session_key": PAGE_KEY,
+        "trigger_key": PAGE_TRIGGER,
+        # The toolbar's count is the folder and client list's
+        "total": filtered_contacts(folder, clients).count(),
         "folders": folder_choices(),
         "unsorted_count": Contact.objects.filter(folder__isnull=True).count(),
         "all_count": Contact.objects.count(),
@@ -138,8 +190,7 @@ def show_contact_in_list(request, contact):
     """Opening a contact the table does not show moves the table to the
     contact's folder (or to everything), so its row is there to see."""
     folder, clients = get_filters(request)
-    shown = list_contacts(folder, clients)
-    if any(row.id == contact.id for row in shown):
+    if filtered_contacts(folder, clients).filter(pk=contact.pk).exists():
         return
     set_filters(request, contact.folder_id or ALL)
 
