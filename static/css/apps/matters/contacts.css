@@ -26,6 +26,13 @@ table.matter-contacts {
   vertical-align: middle;
 }
 
+/* The cells sit in the middle of the row, so the name's pen does too
+   (the shared ghost sits on the first line, tables.css .row-edit) */
+.matter-contacts .row-edit {
+  top: 50%;
+  transform: translateY(-50%);
+}
+
 .matter-contacts tr.band-alt td {
   background-color: var(--hl-gray) !important;
 }

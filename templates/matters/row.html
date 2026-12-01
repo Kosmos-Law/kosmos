@@ -4,7 +4,7 @@
     <a class="row-primary" href="{% url 'matters:contacts' matter.id %}">{{ matter.name }}</a>
     {% if not matter.billable %}<span class="app-badge app-badge-sm badge-gray">Admin</span>{% endif %}
     <button type="button"
-            class="matter-edit-btn"
+            class="row-edit"
             title="Edit matter"
             aria-label="Edit matter"
             hx-get="{% url 'matters:edit' matter.id %}"

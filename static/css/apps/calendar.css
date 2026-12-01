@@ -32,62 +32,6 @@
   min-width: 18rem;
 }
 
-/* The description is the row's primary, a button that opens the event;
-   it ends in an ellipsis at the cell's edge as the cell's text would,
-   short of the ghost pen at the cell's right, which opens Edit and shows
-   while the pointer is on the row */
-.events-table td.description {
-  padding-right: 2.5rem;
-  position: relative;
-}
-
-.event-edit-btn {
-  background: none;
-  border: 0;
-  color: var(--color-muted-more);
-  cursor: pointer;
-  opacity: 0;
-  padding: 0;
-  position: absolute;
-  right: 0.75rem;
-  top: 0.625rem;
-  transition: opacity 0.2s;
-}
-
-.events-table tr:hover .event-edit-btn,
-.event-edit-btn:focus-visible {
-  opacity: 1;
-}
-
-.event-edit-btn:hover {
-  color: var(--color-muted);
-}
-
-.events-table td.description > .row-primary {
-  display: block;
-  max-width: 100%;
-  overflow: hidden;
-  text-align: left;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.events-table .duration {
-  width: 8rem;
-}
-
-.events-table .location {
-  width: 8rem;
-}
-
-.events-table .party {
-  width: 8rem;
-}
-
-.events-table .status {
-  width: 8rem;
-}
-
 /* The date cell reads "first", then "to last" on a line of its own for
    an event over several days, in the muted colour, so the cell's own
    ellipsis never cuts the last day short */
@@ -1058,9 +1002,6 @@
   .events-table td.party { order: 5; }
   .events-table td.duration { order: 6; }
   .events-table td.status { order: 7; }
-
-  /* A card opens its event; Edit is in the event's dialog */
-  .event-edit-btn { display: none; }
 
   /* The card is the row: the due fill moves onto it from the cells */
   .events-table tbody tr.hl-yellow {

@@ -100,6 +100,23 @@
   color: inherit;
 }
 
+/* A menu item that does something is a button (the row menus,
+   tables.css .row-menu), drawn as the links beside it */
+.dropdown-menu li > button.dropdown-item {
+  background: none;
+  border: 0;
+  border-radius: 0;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+  width: 100%;
+}
+
+.dropdown-menu li > button.dropdown-item:hover {
+  background: var(--background-control);
+}
+
 .table-select {
   background: inherit;
   border: solid 1px var(--border-medium);

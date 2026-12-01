@@ -495,6 +495,68 @@ td.empty-message {
   text-align: inherit;
 }
 
+/* A primary that is a button ends in an ellipsis at its cell's edge, as
+   the cell's own text would (a button does not take the cell's) */
+.row-targets td > button.row-primary {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: top;
+}
+
+/* Ghost actions at the right of the primary's cell, shown while the
+   pointer is on the row; the cell keeps room for them.
+   - Edit (.row-edit): where the primary opens something else (a page, a
+     read-only view), a pen opens the edit dialog. Hidden on a phone: the
+     card opens the item, which has Edit.
+   - The row menu (.row-menu, a dropdown): what the row does besides open
+     (Delete, Deactivate), behind an ellipsis. Shown on a phone, which has
+     no pointer to reveal it, and while its menu is open. */
+.row-targets td:has(> .row-edit, > .row-menu) {
+  padding-right: 2.5rem;
+  position: relative;
+}
+
+.row-edit,
+.row-menu {
+  position: absolute;
+  right: 0.75rem;
+  top: 0.625rem;
+}
+
+.row-edit,
+.row-menu-btn {
+  background: none;
+  border: 0;
+  color: var(--color-muted-more);
+  cursor: pointer;
+  line-height: 1.25;
+  opacity: 0;
+  padding: 0;
+  transition: opacity 0.2s;
+}
+
+.row-targets > tbody > tr:hover :is(.row-edit, .row-menu-btn),
+:is(.row-edit, .row-menu-btn):focus-visible,
+.row-menu-btn[aria-expanded="true"] {
+  opacity: 1;
+}
+
+:is(.row-edit, .row-menu-btn):hover,
+.row-menu-btn[aria-expanded="true"] {
+  color: var(--color-muted);
+}
+
+@media (width <= 768px) {
+  .row-edit {
+    display: none;
+  }
+
+  .row-menu-btn {
+    opacity: 1;
+  }
+}
+
 /* Controls: a cell's own button that changes one thing in the row (a
    status, an assignee, a date). In the cell's ink, not the link colour,
    so the row's name is the one thing that reads as the way in; outlined

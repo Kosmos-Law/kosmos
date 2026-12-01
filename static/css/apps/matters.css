@@ -64,42 +64,6 @@ Matter List
   width: 18rem;
 }
 
-/* The matter's edit button: a ghost of the pen on the right of the name
-   until the pointer is on the row (the tasks list's decorators do the
-   same). Phones edit from the matter itself. */
-.matter-list td.name {
-  padding-right: 2.5rem;
-  position: relative;
-}
-
-.matter-edit-btn {
-  background: none;
-  border: 0;
-  color: var(--color-muted-more);
-  cursor: pointer;
-  opacity: 0;
-  padding: 0;
-  position: absolute;
-  right: 0.75rem;
-  top: 0.625rem;
-  transition: opacity 0.2s;
-}
-
-.matter-list tr:hover .matter-edit-btn,
-.matter-edit-btn:focus-visible {
-  opacity: 1;
-}
-
-.matter-edit-btn:hover {
-  color: var(--color-muted);
-}
-
-@media (width <= 768px) {
-  .matter-edit-btn {
-    display: none;
-  }
-}
-
 /* work-status intentionally has no width: under table-layout: fixed it's the
    sole auto column, so it takes the leftover space and keeps name/case-no at
    their exact widths. Its floor comes from the table min-width above. */
@@ -499,6 +463,15 @@ Matter Overview tab
 .overview-cell-text {
   overflow-wrap: anywhere;
   white-space: normal;
+}
+
+/* The panels' rows open their items (the row is the target); the primary
+   wraps with the text, so an event's party follows its last word */
+.overview-cell-text > .row-primary {
+  display: inline;
+  overflow: visible;
+  overflow-wrap: anywhere;
+  vertical-align: baseline;
 }
 
 .overview-table tr:last-child th,
