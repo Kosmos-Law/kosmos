@@ -9,22 +9,24 @@ Matter Form
   width: 100%;
 }
 
+/* The inline work-status field wears the work-status control's box
+   (tables.css .cell-control, hovered): the same border, ground, radius
+   and padding, cancelled by the same negative margins, so a click puts
+   the caret in the box the pointer was already showing, and the text
+   doesn't move. */
 .edit-matter-work-status-input {
-  background: inherit;
-  border: none;
-  /* Padding for the focus wash, cancelled by negative margins so the glyphs
-     don't shift against the static text they replace and the row height
-     doesn't change. */
-  margin: -0.25rem;
-  padding: 0.25rem;
-  width: calc(100% + 0.5rem);
+  background: var(--background-control);
+  border: 1px solid var(--border-medium-dark);
+  border-radius: var(--radius-sm);
+  color: inherit;
+  font: inherit;
+  line-height: inherit;
+  margin: -0.125rem -0.375rem;
+  padding: 0.125rem 0.375rem;
+  width: calc(100% + 0.75rem);
 }
 
-/* Seamless inline-edit field: the global input:focus inset ring boxes the
-   text in with zero padding, so signal edit mode with a faint wash of the
-   focus colour over the cell ground instead. */
 .edit-matter-work-status-input:focus {
-  background: color-mix(in srgb, var(--field-focus) 15%, transparent);
   box-shadow: none;
 }
 

@@ -173,9 +173,7 @@
   color: var(--link-hover);
 }
 
-/* The inline editor, matching matters' work-status field
-   (matters.css `.edit-matter-work-status-input`): no chrome until focused, and
-   the padding cancelled by negative margins so the text does not shift when
+/* The inline editor: no chrome until focused, and the padding cancelled by negative margins so the text does not shift when
    the link becomes an input. */
 .fb-name-input {
   background: inherit;
