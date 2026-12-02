@@ -692,9 +692,19 @@
 
   .contacts-page .contacts-detail .subnav,
   .contacts-page .detail-header {
-    --genmaicha-tab: transparent;
-
     background: transparent;
+  }
+
+  /* The open tab is the panel's ground; its corners paint it to hide
+     the foot of its sides, so it is solid, the card's, except under a
+     sky, where the tab is raised clear of its corners (above) and the
+     panel may be glass */
+  .contacts-page .contacts-detail .subnav {
+    --genmaicha-tab: var(--genmaicha-card);
+  }
+
+  &[data-sky] .contacts-page .contacts-detail .subnav {
+    --genmaicha-tab: transparent;
   }
 
   .contacts-page .card > .detail-header,
