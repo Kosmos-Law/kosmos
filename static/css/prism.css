@@ -34,24 +34,30 @@
   }
 
   /* ----------------------------------------------------------------------
-     Type: headings and a table's heads at 600, the heads in the grey
+     Type: headings and a table's heads at 500, never bold; the heads in
+     the grey
      ---------------------------------------------------------------------- */
   h1,
   h2 {
-    font-weight: 600;
+    font-weight: 500;
   }
 
   th,
-  .table > :not(caption) > * > th,
-  .contact-row-label {
+  .table > :not(caption) > * > th {
     color: var(--color-muted);
-    font-weight: 600;
+    font-weight: 500;
   }
 
   /* ----------------------------------------------------------------------
      The place you are: the blue word over a blue underline, no fill, in
      the top bar, the sidebar and a page's tabs
      ---------------------------------------------------------------------- */
+  /* A link in the bars has no ground under the pointer (its menus' items
+     keep theirs) */
+  .sidebar-nav li a:hover {
+    background: none;
+  }
+
   .sidebar-nav li.active a,
   .subnav .active {
     background: none;

@@ -85,8 +85,7 @@
   </div>
 </div>
 <div class="table-container">
-  <table class="table unbilled-list row-targets"
-         data-sort-dir="{% if sort_desc %}desc{% else %}asc{% endif %}">
+  <table class="table unbilled-list">
     <tr>
       <th class="col-select">
         {% url 'invoicing:unbilled-select-all' as select_all_url %}
@@ -126,7 +125,7 @@
           {% include "selection/checkbox.html" with toggle_url=toggle_url obj_id=matter.id selected_ids=selected_ids %}
         </td>
         <td class="unbilled-matter">
-          <a class="row-primary" href="{% url 'matters:ledger' matter.id %}">{{ matter.name }}</a>
+          <a href="{% url 'matters:ledger' matter.id %}">{{ matter.name }}</a>
         </td>
         <td class="numeric unbilled-hours">{{ matter.unbilled_hours|floatformat:1 }}</td>
         <td class="numeric unbilled-col">${{ matter.unbilled_fees|floatformat:2|intcomma }}</td>

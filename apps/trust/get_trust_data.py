@@ -46,7 +46,6 @@ def get_trust_data(request):
         "session_key": "trust_pagination",
         "trigger_key": "trustChanged",
         "current_order": key,
-        "sort_desc": reverse,
         "pending_account_balance": pending_account_balance,
         "confirmed_account_balance": confirmed_account_balance,
         "total_trust_available": total_trust_available,

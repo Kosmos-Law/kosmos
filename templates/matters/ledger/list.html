@@ -74,54 +74,34 @@
   </div>
   {% if transactions %}
     <div class="table-container">
-      <table class="table ledger row-targets">
-        <thead>
+      <table class="table ledger">
+        <tr>
+          <th class="date">Date</th>
+          <th class="type">Type</th>
+          <th class="description">Description</th>
+          <th class="numeric">Amount</th>
+          <th class="numeric">Balance</th>
+        </tr>
+        {# list of transactions -------------------------------------- #}
+        {% for transaction in transactions %}
           <tr>
-            <th class="date">Date</th>
-            <th class="type">Type</th>
-            <th class="description">Description</th>
-            <th class="numeric">Amount</th>
-            <th class="numeric">Balance</th>
-          </tr>
-        </thead>
-        <tbody>
-          {# list of transactions -------------------------------------- #}
-          {% comment %}
-            An invoice's row goes to the invoice; a payment's or a credit's
-            opens its editor. Each has a menu for the rest.
-          {% endcomment %}
-          {% for transaction in transactions %}
-            <tr>
-              <td class="date">{{ transaction.date|date:'Y-m-d' }}</td>
-              <td class="type">{{ transaction.transaction_type }}</td>
-              <td class="description">
-                {% if transaction.kind == 'invoice' %}
-                  <div class="ledger-desc">
-                    <a class="row-primary"
-                       href="{% url 'invoicing:invoices-detail-index' transaction.id %}">{{ transaction.description }}</a>
-                    {% if transaction.invoice_status == 'PAID' %}
-                      <span class="app-badge badge-green">Paid</span>
-                    {% elif transaction.invoice_status == 'SENT' %}
-                      <span class="app-badge badge-blue">Sent</span>
-                    {% elif transaction.invoice_status == 'DEFERRED' %}
-                      <span class="app-badge badge-gray">Deferred</span>
-                    {% elif transaction.invoice_status == 'UNCOLLECTIBLE' %}
-                      <span class="app-badge badge-red">Uncollectible</span>
-                    {% elif transaction.invoice_status == 'VOID' %}
-                      <span class="app-badge badge-gray">Void</span>
-                    {% endif %}
-                  </div>
-                  <div class="dropdown row-menu" x-data="dropdown()">
-                    <button type="button"
-                            class="row-menu-btn"
-                            title="More"
-                            aria-label="More for {{ transaction.description }}"
+            <td class="date">{{ transaction.date|date:'Y-m-d' }}</td>
+            <td class="type">{{ transaction.transaction_type }}</td>
+            <td class="description dropdown-cell">
+              {# invoices -------------------------------------- #}
+              {% if transaction.kind == 'invoice' %}
+                <div class="ledger-desc">
+                  <div class="dropdown" x-data="dropdown()">
+                    <button class="button-link"
+                            type="button"
                             x-ref="button"
                             @click="toggle()"
-                            :aria-expanded="open">
-                      <i class="icon-ellipsis"></i>
-                    </button>
-                    <ul class="dropdown-menu dropdown-menu-end" x-ref="menu" x-show="open">
+                            :aria-expanded="open">{{ transaction.description }}</button>
+                    <ul class="dropdown-menu" x-ref="menu" x-show="open">
+                      <li>
+                        <a class="dropdown-item"
+                           href="{% url 'invoicing:invoices-detail-index' transaction.id %}"><i class="icon-eye"></i> View Invoice</a>
+                      </li>
                       <li>
                         <a class="dropdown-item"
                            target="_blank"
@@ -129,60 +109,86 @@
                       </li>
                     </ul>
                   </div>
-                {% elif transaction.kind == 'payment' %}
-                  <div class="ledger-desc">
-                    <button type="button"
-                            class="button-link row-primary"
-                            hx-get="{% url 'invoicing:payments-edit' transaction.id %}"
-                            hx-target="#htmx-modal-container">{{ transaction.description }}</button>
-                    {% if transaction.processor_status == 'pending' %}
-                      <span class="app-badge badge-yellow"
-                            title="Awaiting bank (eCheck/ACH) settlement — provisional until it clears">Pending</span>
-                    {% endif %}
-                  </div>
-                {% elif transaction.kind == 'credit' %}
-                  <button type="button"
-                          class="button-link row-primary"
-                          hx-get="{% url 'invoicing:credits-edit' transaction.id %}"
-                          hx-target="#htmx-modal-container">{{ transaction.description }}</button>
-                  <div class="dropdown row-menu" x-data="dropdown()">
-                    <button type="button"
-                            class="row-menu-btn"
-                            title="More"
-                            aria-label="More for {{ transaction.description }}"
+                  {% if transaction.invoice_status == 'PAID' %}
+                    <span class="app-badge badge-green">Paid</span>
+                  {% elif transaction.invoice_status == 'SENT' %}
+                    <span class="app-badge badge-blue">Sent</span>
+                  {% elif transaction.invoice_status == 'DEFERRED' %}
+                    <span class="app-badge badge-gray">Deferred</span>
+                  {% elif transaction.invoice_status == 'UNCOLLECTIBLE' %}
+                    <span class="app-badge badge-red">Uncollectible</span>
+                  {% elif transaction.invoice_status == 'VOID' %}
+                    <span class="app-badge badge-gray">Void</span>
+                  {% endif %}
+                </div>
+              {% elif transaction.kind == 'payment' %}
+                <div class="ledger-desc">
+                  <div class="dropdown" x-data="dropdown()">
+                    <button class="button-link"
+                            type="button"
                             x-ref="button"
                             @click="toggle()"
-                            :aria-expanded="open">
-                      <i class="icon-ellipsis"></i>
-                    </button>
-                    <ul class="dropdown-menu dropdown-menu-end" x-ref="menu" x-show="open">
+                            :aria-expanded="open">{{ transaction.description }}</button>
+                    <ul class="dropdown-menu" x-ref="menu" x-show="open">
                       <li>
-                        <button type="button"
-                                class="dropdown-item"
-                                hx-confirm="Are you sure you want to delete this credit?"
-                                hx-delete="{% url 'invoicing:credits-delete' transaction.id %}">
-                          <i class="icon-circle-x"></i> Delete
-                        </button>
+                        <a class="dropdown-item"
+                           href="#"
+                           hx-get="{% url 'invoicing:payments-edit' transaction.id %}"
+                           hx-target="#htmx-modal-container"
+                           hx-trigger="click"><i class="icon-pencil"></i> Edit</a>
+                      </li>
+                      <li>
+                        <a class="dropdown-item"
+                           hx-confirm="Are you sure you want to delete this payment?"
+                           href="#"
+                           hx-delete="{% url 'invoicing:payments-delete' transaction.id %}"><i class="icon-circle-x"></i> Delete</a>
                       </li>
                     </ul>
                   </div>
-                {% else %}
-                  {{ transaction.description }}
-                {% endif %}
-              </td>
-              {% if transaction.transaction_type == 'Charge' %}
-                <td class="numeric{% if transaction.affects_balance and not transaction.is_deferred %} urgent{% endif %}">
-                  ${{ transaction.amount|floatformat:2|intcomma }}
-                </td>
+                  {% if transaction.processor_status == 'pending' %}
+                    <span class="app-badge badge-yellow"
+                          title="Awaiting bank (eCheck/ACH) settlement — provisional until it clears">Pending</span>
+                  {% endif %}
+                </div>
+              {% elif transaction.kind == 'credit' %}
+                <div class="dropdown" x-data="dropdown()">
+                  <button class="button-link"
+                          type="button"
+                          x-ref="button"
+                          @click="toggle()"
+                          :aria-expanded="open">{{ transaction.description }}</button>
+                  <ul class="dropdown-menu" x-ref="menu" x-show="open">
+                    <li>
+                      <a class="dropdown-item"
+                         href="#"
+                         hx-get="{% url 'invoicing:credits-edit' transaction.id %}"
+                         hx-target="#htmx-modal-container"
+                         hx-trigger="click"><i class="icon-pencil"></i> Edit</a>
+                    </li>
+                    <li>
+                      <a class="dropdown-item"
+                         href="#"
+                         hx-confirm="Are you sure you want to delete this credit?"
+                         hx-delete="{% url 'invoicing:credits-delete' transaction.id %}"><i class="icon-circle-x"></i> Delete</a>
+                    </li>
+                  </ul>
+                </div>
               {% else %}
-                <td class="numeric">-${{ transaction.amount|floatformat:2|intcomma }}</td>
+                {{ transaction.description }}
               {% endif %}
-              <td class="numeric{% if transaction.balance <= 0 %} money-positive{% endif %}{% if forloop.last %} total{% endif %}">
-                ${{ transaction.balance|abs|floatformat:2|intcomma }}
+            </td>
+            {% if transaction.transaction_type == 'Charge' %}
+              <td class="numeric{% if transaction.affects_balance and not transaction.is_deferred %} urgent{% endif %}">
+                ${{ transaction.amount|floatformat:2|intcomma }}
               </td>
-            </tr>
-          {% endfor %}
-        </tbody>
+            {% else %}
+              <td class="numeric">-${{ transaction.amount|floatformat:2|intcomma }}</td>
+            {% endif %}
+            <td class="numeric{% if transaction.balance <= 0 %} money-positive{% endif %}{% if forloop.last %} total{% endif %}">
+              ${{ transaction.balance|abs|floatformat:2|intcomma }}
+            </td>
+          </tr>
+        {% endfor %}
       </table>
     </div>
   {% else %}

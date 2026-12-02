@@ -1,19 +1,16 @@
 <div class="dropdown" x-data="dropdown()">
-  <button class="cell-control"
+  <button class="button-link"
           type="button"
           x-ref="button"
           @click="toggle()"
           :aria-expanded="open">
-    <span class="cell-control-label">
-      {% if witness.alignment == "friendly" %}
-        Friendly
-      {% elif witness.alignment == "hostile" %}
-        Hostile
-      {% else %}
-        Neutral
-      {% endif %}
-    </span>
-    <i class="icon-chevron-down cell-control-chevron"></i>
+    {% if witness.alignment == "friendly" %}
+      Friendly
+    {% elif witness.alignment == "hostile" %}
+      Hostile
+    {% else %}
+      Neutral
+    {% endif %}
   </button>
   <ul class="dropdown-menu" x-ref="menu" x-show="open">
     <li>

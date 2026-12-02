@@ -28,7 +28,6 @@ from apps.management.selection import (
 )
 from apps.matters.contacts.filters import MatterContactFilter
 from apps.matters.models import Group, Matter, Relationship, Role
-from config.helpers import sort_is_desc
 from utils.toasts import toast_error, toast_warning
 
 DEFAULT_MATTER_CONTACT_FILTER = {"order_by": "group"}
@@ -99,9 +98,7 @@ def get_contact_list(request, matter):
         contact_list.append(
             {
                 "group": rel.group.name,
-                "group_id": rel.group_id,
                 "role_name": rel.role.name,
-                "role_id": rel.role_id,
                 "contact": rel.contact,
                 "relationship_id": rel.id,
                 "is_client": is_client,
@@ -148,12 +145,9 @@ def get_contact_list(request, matter):
     return {
         "contacts": contact_list,
         "current_order": order_field,
-        "sort_desc": sort_is_desc(current_order),
         "session_key": session_key,
         "groups": Group.objects.for_matter(matter),
         "roles": Role.objects.filter(is_active=True).order_by("name"),
-        # What a row's Role control offers (its Group control, the groups)
-        "assignable_roles": assignable_roles(),
         "group_id": int(group_id) if group_id else None,
         "role_id": int(role_id) if role_id else None,
         "selected_group": selected_group,
@@ -345,36 +339,6 @@ def assign_update(request, id):
         return HttpResponseForbidden(CLIENT_ROW_GUARD_MSG)
     relationship.group_id = request.POST.get("group_id")
     relationship.role_id = request.POST.get("role_id")
-    relationship.save()
-    return HttpResponse(status=204, headers={"HX-Trigger": "contactsReload"})
-
-
-@login_required
-@require_POST
-def assign_set_group(request, id, group_id):
-    """A row's Group control: the contact's part in the matter moves to
-    another of the matter's groups, and the table reloads (its sort and
-    bands follow)."""
-    relationship = relationship_for_user(id, request.user)
-    if is_client_mirror(relationship):
-        return HttpResponseForbidden(CLIENT_ROW_GUARD_MSG)
-    group = get_object_or_404(
-        Group.objects.for_matter(relationship.matter), pk=group_id
-    )
-    relationship.group = group
-    relationship.save()
-    return HttpResponse(status=204, headers={"HX-Trigger": "contactsReload"})
-
-
-@login_required
-@require_POST
-def assign_set_role(request, id, role_id):
-    """A row's Role control: the contact's role in the matter, one of the
-    roles an assign dialog offers."""
-    relationship = relationship_for_user(id, request.user)
-    if is_client_mirror(relationship):
-        return HttpResponseForbidden(CLIENT_ROW_GUARD_MSG)
-    relationship.role = get_object_or_404(assignable_roles(), pk=role_id)
     relationship.save()
     return HttpResponse(status=204, headers={"HX-Trigger": "contactsReload"})
 

@@ -71,23 +71,32 @@ def _set(user, **fields):
     CustomUser.objects.filter(pk=user.pk).update(**fields)
 
 
-def _matters(response):
-    return [row.matter for row in response.context["matter_rows"]]
-
-
-def _open(client, contact):
-    return client.get(reverse("contacts:select", args=[contact.id]))
+def _matters(response, key):
+    return [r.matter for r in response.context[key]]
 
 
 # -----------------------------------------------------
-# matters on the contact's panel
+# matters on the contact page
 # -----------------------------------------------------
-def test_the_panel_lists_only_the_users_matters(
+def test_all_matters_lists_only_the_users_matters(
     restricted_client, contact, matter, on_both
 ):
-    response = _open(restricted_client, contact)
+    response = restricted_client.get(
+        reverse("contacts:detail-matters", args=[contact.id])
+    )
 
-    assert _matters(response) == [matter]
+    assert _matters(response, "relationships") == [matter]
+    assert "Unassigned Matter" not in response.content.decode()
+
+
+def test_open_matters_lists_only_the_users_matters(
+    restricted_client, contact, matter, on_both
+):
+    response = restricted_client.get(
+        reverse("contacts:detail-details", args=[contact.id])
+    )
+
+    assert _matters(response, "open_matters") == [matter]
     assert "Unassigned Matter" not in response.content.decode()
 
 
@@ -99,17 +108,19 @@ def test_a_client_matter_without_a_party_row_is_hidden_too(
     other_matter.save()
     Relationship.objects.filter(matter=other_matter).delete()
 
-    response = _open(restricted_client, contact)
+    response = restricted_client.get(
+        reverse("contacts:detail-matters", args=[contact.id])
+    )
 
-    assert _matters(response) == []
+    assert _matters(response, "relationships") == []
 
 
 def test_a_user_with_all_matters_sees_every_matter(
     client, contact, matter, other_matter, on_both
 ):
-    response = _open(client, contact)
+    response = client.get(reverse("contacts:detail-matters", args=[contact.id]))
 
-    assert set(_matters(response)) == {matter, other_matter}
+    assert set(_matters(response, "relationships")) == {matter, other_matter}
 
 
 # -----------------------------------------------------
@@ -149,16 +160,12 @@ def test_assign_works_on_the_users_own_matter(
     assert Relationship.objects.filter(matter=matter, contact=contact).exists()
 
 
-def test_remove_is_offered_only_on_the_users_matters(
-    restricted_client, contact, on_both
-):
-    mine, theirs = on_both
+def test_remove_offers_only_the_users_matters(restricted_client, contact, on_both):
+    mine, _ = on_both
 
-    response = _open(restricted_client, contact)
+    response = restricted_client.get(f"/contacts/{contact.id}/remove")
 
-    removable = [row for row in response.context["matter_rows"] if row.removable]
-    assert removable == [mine]
-    assert f'"relationship_id": "{theirs.id}"' not in response.content.decode()
+    assert response.context["relationships"] == [mine]
 
 
 def test_remove_refuses_a_matter_the_user_is_not_on(
@@ -198,48 +205,55 @@ def client_with_trust(contact, matter):
     return contact
 
 
-def test_trust_is_not_shown_without_the_financial_permission(
+def test_trust_tab_is_refused_without_the_financial_permission(
     client, user, client_with_trust
 ):
     _set(user, perm_financial=False)
 
-    response = _open(client, client_with_trust)
+    response = client.get(reverse("contacts:detail-trust", args=[client_with_trust.id]))
+
+    assert response.status_code == 403
+
+
+def test_trust_tab_is_not_offered_without_the_financial_permission(
+    client, user, client_with_trust
+):
+    _set(user, perm_financial=False)
+
+    response = client.get(
+        reverse("contacts:detail-details", args=[client_with_trust.id])
+    )
 
     assert response.status_code == 200
-    body = response.content.decode()
-    assert "4,321.00" not in body
-    assert reverse("trust:client-index", args=[client_with_trust.id]) not in body
-    # Nothing on the page carries the numbers for this user.
+    trust_url = reverse("contacts:detail-trust", args=[client_with_trust.id])
+    assert trust_url not in response.content.decode()
+    # No tab carries the numbers for this user.
     assert response.context["trust"] is False
     assert response.context["confirmed_balance"] == 0
 
 
-def test_trust_shows_the_balance_with_the_financial_permission(
+def test_trust_tab_shows_balances_with_the_financial_permission(
     client, client_with_trust
 ):
-    response = _open(client, client_with_trust)
+    details = client.get(
+        reverse("contacts:detail-details", args=[client_with_trust.id])
+    )
+    trust = client.get(reverse("contacts:detail-trust", args=[client_with_trust.id]))
 
-    body = response.content.decode()
-    assert response.context["trust"] is True
-    assert "4,321.00" in body
-    assert reverse("trust:client-index", args=[client_with_trust.id]) in body
+    trust_url = reverse("contacts:detail-trust", args=[client_with_trust.id])
+    assert trust_url in details.content.decode()
+    assert trust.status_code == 200
+    assert trust.context["trust"] is True
 
 
-def test_an_admin_sees_trust_whatever_the_permission(client, user, client_with_trust):
+def test_an_admin_sees_the_trust_tab_whatever_the_permission(
+    client, user, client_with_trust
+):
     _set(user, role="ADMIN", perm_financial=False)
 
-    response = _open(client, client_with_trust)
-
-    assert response.context["trust"] is True
-
-
-def test_the_old_trust_tab_goes_to_the_contact(client, client_with_trust):
     response = client.get(reverse("contacts:detail-trust", args=[client_with_trust.id]))
 
-    assert response.status_code == 302
-    assert response["Location"] == reverse(
-        "contacts:select", args=[client_with_trust.id]
-    )
+    assert response.status_code == 200
 
 
 # -----------------------------------------------------
@@ -276,25 +290,33 @@ def test_a_contact_cannot_be_linked_to_an_intake_without_the_permission(
     assert not Contact.objects.filter(name="Quiet Link").exists()
 
 
-def test_the_intake_has_no_link_without_the_intakes_permission(
+def _intake_tab(client, contact):
+    return client.get(reverse("contacts:detail-intake", args=[contact.id]))
+
+
+def test_the_intake_tab_has_no_link_without_the_intakes_permission(
     client, user, contact, intake
 ):
-    """The link would only be refused: the panel still says where the
-    contact came from."""
+    """The link would only be refused: the tab still says where the contact
+    came from."""
     contact.intake = intake
     contact.save()
     _set(user, perm_intakes=False)
 
-    body = _open(client, contact).content.decode()
+    body = _intake_tab(client, contact).content.decode()
 
-    assert "From an intake" in body
+    assert "created from an intake submission" in body
     assert f"/intakes/{intake.id}/" not in body
+    assert "View Intake Details" not in body
 
 
-def test_the_intake_is_linked_with_the_permission(client, contact, intake):
+def test_the_intake_tab_links_to_the_intake_with_the_permission(
+    client, contact, intake
+):
     contact.intake = intake
     contact.save()
 
-    body = _open(client, contact).content.decode()
+    body = _intake_tab(client, contact).content.decode()
 
     assert f'href="/intakes/{intake.id}/"' in body
+    assert "View Intake Details" in body

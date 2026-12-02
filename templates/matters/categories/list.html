@@ -5,7 +5,7 @@ buckets with per-category fee totals, drag-ordered (row order = Fee Claim
 Report section order). Included by matters/activity/list.html.
 {% endcomment %}
 <div class="table-container">
-  <table class="table settings-table groups-table categories-table row-targets">
+  <table class="table settings-table groups-table categories-table">
     <thead>
       <tr>
         <th>
@@ -33,34 +33,29 @@ Report section order). Included by matters/activity/list.html.
            data-reorder-url="{% url 'matters:categories-reorder' matter.id %}">
       {% for row in category_rows %}
         <tr data-category-id="{{ row.category.id }}">
-          <td>
+          <td class="dropdown-cell">
             <div class="name-cell-content">
-              <i class="icon-grip-vertical drag-handle" data-row-ignore></i>
-              <button type="button"
-                      class="button-link row-primary"
-                      hx-get="{% url 'matters:categories-edit' row.category.id %}"
-                      hx-target="#htmx-modal-container">{{ row.category.name }}</button>
-            </div>
-            <div class="dropdown row-menu" x-data="dropdown()">
-              <button type="button"
-                      class="row-menu-btn"
-                      title="More"
-                      aria-label="More for {{ row.category.name }}"
-                      x-ref="button"
-                      @click="toggle()"
-                      :aria-expanded="open">
-                <i class="icon-ellipsis"></i>
-              </button>
-              <ul class="dropdown-menu dropdown-menu-end" x-ref="menu" x-show="open">
-                <li>
-                  <button type="button"
-                          class="dropdown-item"
-                          hx-post="{% url 'matters:categories-delete' row.category.id %}"
-                          hx-confirm="Delete &ldquo;{{ row.category.name }}&rdquo;? Entries coded to it become uncategorized.">
-                    <i class="icon-circle-x"></i> Delete
-                  </button>
-                </li>
-              </ul>
+              <i class="icon-grip-vertical drag-handle"></i>
+              <div class="dropdown" x-data="dropdown()">
+                <button class="button-link"
+                        type="button"
+                        x-ref="button"
+                        @click="toggle()"
+                        :aria-expanded="open">{{ row.category.name }}</button>
+                <ul class="dropdown-menu" x-ref="menu" x-show="open">
+                  <li>
+                    <a class="dropdown-item"
+                       hx-get="{% url 'matters:categories-edit' row.category.id %}"
+                       hx-target="#htmx-modal-container"
+                       hx-trigger="click"><i class="icon-pencil"></i> Edit</a>
+                  </li>
+                  <li>
+                    <a class="dropdown-item"
+                       hx-post="{% url 'matters:categories-delete' row.category.id %}"
+                       hx-confirm="Delete &ldquo;{{ row.category.name }}&rdquo;? Entries coded to it become uncategorized."><i class="icon-circle-x"></i> Delete</a>
+                  </li>
+                </ul>
+              </div>
             </div>
           </td>
           <td class="status-col center-data">
@@ -76,12 +71,11 @@ Report section order). Included by matters/activity/list.html.
             </button>
           </td>
           <td class="center-data entries-col">
-            <button type="button"
-                    class="button-link"
-                    title="View these entries in the Time list"
-                    hx-post="{% url 'matters:activity-filter-category' matter.id %}"
-                    hx-vals='{"category": "{{ row.category.id }}", "view": "time"}'
-                    hx-swap="none">{{ row.entry_count }}</button>
+            <a href="#"
+               title="View these entries in the Time list"
+               hx-post="{% url 'matters:activity-filter-category' matter.id %}"
+               hx-vals='{"category": "{{ row.category.id }}", "view": "time"}'
+               hx-swap="none">{{ row.entry_count }}</a>
           </td>
           <td class="numeric">${{ row.time_gross|floatformat:2|intcomma }}</td>
           <td class="numeric">${{ row.time_comp|floatformat:2|intcomma }}</td>
@@ -120,12 +114,11 @@ Report section order). Included by matters/activity/list.html.
             </button>
           </td>
           <td class="center-data entries-col">
-            <button type="button"
-                    class="button-link"
-                    title="View uncategorized entries in the Time list"
-                    hx-post="{% url 'matters:activity-filter-category' matter.id %}"
-                    hx-vals='{"category": "none", "view": "time"}'
-                    hx-swap="none">{{ uncategorized.entry_count }}</button>
+            <a href="#"
+               title="View uncategorized entries in the Time list"
+               hx-post="{% url 'matters:activity-filter-category' matter.id %}"
+               hx-vals='{"category": "none", "view": "time"}'
+               hx-swap="none">{{ uncategorized.entry_count }}</a>
           </td>
           <td class="numeric">${{ uncategorized.time_gross|floatformat:2|intcomma }}</td>
           <td class="numeric">${{ uncategorized.time_comp|floatformat:2|intcomma }}</td>

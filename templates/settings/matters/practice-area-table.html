@@ -21,7 +21,7 @@
   </div>
 </div>
 <div class="table-container">
-  <table class="table settings-table row-targets">
+  <table class="table settings-table">
     <thead>
       <tr>
         <th>Name</th>
@@ -31,29 +31,24 @@
     <tbody>
       {% for practice_area in practice_areas %}
         <tr>
-          <td>
-            <button type="button"
-                    class="button-link row-primary"
-                    hx-get="{% url 'settings:edit-practice-area' practice_area.id %}"
-                    hx-target="#htmx-modal-container">{{ practice_area.name }}</button>
-            <div class="dropdown row-menu" x-data="dropdown()">
-              <button type="button"
-                      class="row-menu-btn"
-                      title="More"
-                      aria-label="More for {{ practice_area.name }}"
+          <td class="dropdown-cell">
+            <div class="dropdown" x-data="dropdown()">
+              <button class="button-link"
+                      type="button"
                       x-ref="button"
                       @click="toggle()"
-                      :aria-expanded="open">
-                <i class="icon-ellipsis"></i>
-              </button>
-              <ul class="dropdown-menu dropdown-menu-end" x-ref="menu" x-show="open">
+                      :aria-expanded="open">{{ practice_area.name }}</button>
+              <ul class="dropdown-menu" x-ref="menu" x-show="open">
                 <li>
-                  <button type="button"
-                          class="dropdown-item"
-                          hx-post="{% url 'settings:delete-practice-area' practice_area.id %}"
-                          hx-confirm="Are you sure? This will also remove the practice area from any matters or intakes using it.">
-                    <i class="icon-circle-x"></i> Delete
-                  </button>
+                  <a class="dropdown-item"
+                     hx-get="{% url 'settings:edit-practice-area' practice_area.id %}"
+                     hx-target="#htmx-modal-container"
+                     hx-trigger="click"><i class="icon-pencil"></i> Edit</a>
+                </li>
+                <li>
+                  <a class="dropdown-item"
+                     hx-post="{% url 'settings:delete-practice-area' practice_area.id %}"
+                     hx-confirm="Are you sure? This will also remove the practice area from any matters or intakes using it."><i class="icon-circle-x"></i> Delete</a>
                 </li>
               </ul>
             </div>

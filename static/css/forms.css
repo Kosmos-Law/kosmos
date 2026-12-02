@@ -238,9 +238,8 @@ textarea:focus {
 /* A textarea marked data-autogrow grows with its text, so a long entry
    is read whole: never shorter than three lines, never taller than most
    of the screen (it scrolls past that). Browsers without field-sizing
-   get the height from js/main.js. A cell edited in place (tables.css
-   .cell-edit) sizes itself. */
-textarea[data-autogrow]:not(.cell-edit) {
+   get the height from js/main.js. */
+textarea[data-autogrow] {
   field-sizing: content;
   max-height: 60vh;
   min-height: calc(3lh + 1rem + 2px);
@@ -267,8 +266,9 @@ textarea[data-autogrow]:not(.cell-edit) {
   gap: 0.5rem;
 }
 
+/* A field's name at 500, as a table's heads are; never bold */
 .form-spacious>label {
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .form-spacious>div {
@@ -438,6 +438,10 @@ textarea[data-autogrow]:not(.cell-edit) {
 .form-compact .form-group label {
   display: block;
   margin-bottom: 0.5rem;
+}
+
+.form-compact .form-group > label {
+  font-weight: 500;
 }
 
 .form-compact .flex-center-space {

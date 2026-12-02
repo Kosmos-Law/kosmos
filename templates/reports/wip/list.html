@@ -18,7 +18,7 @@
     <canvas id="wip-matter-chart" data-donut-data="wip-matter-data"></canvas>
   </div>
   <div class="table-container wip-table">
-    <table class="table row-targets">
+    <table class="table">
       <thead>
         <tr>
           <th>Matter</th>
@@ -33,8 +33,7 @@
         {% for row in matter_rows %}
           <tr>
             <td>
-              <a class="row-primary"
-                 href="{% url 'matters:detail' id=row.matter_id %}">
+              <a href="{% url 'matters:detail' id=row.matter_id %}">
                 <strong>{{ row.label }}</strong>
               </a>
             </td>

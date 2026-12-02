@@ -90,30 +90,3 @@ def test_a_third_click_on_the_flag_restores_the_first_sort(client, intakes):
         client.post("/intakes/order-by/-importance")
 
     assert client.session["intake_filter"]["order_by"] == "-importance"
-
-
-def _sort_desc(client):
-    return client.get("/intakes/list/").context["sort_desc"]
-
-
-def test_the_default_list_runs_newest_first(client, intakes):
-    response = client.get("/intakes/list/")
-
-    assert response.context["current_order"] == "date"
-    assert response.context["sort_desc"] is True
-    assert 'data-sort-dir="desc"' in response.content.decode()
-
-
-def test_the_sort_direction_follows_the_clicks(client, intakes):
-    client.post("/intakes/order-by/name")
-    assert _sort_desc(client) is False
-
-    client.post("/intakes/order-by/name")
-    assert _sort_desc(client) is True
-
-    # The flag starts highest first, and a second click turns it over.
-    client.post("/intakes/order-by/-importance")
-    assert _sort_desc(client) is True
-
-    client.post("/intakes/order-by/-importance")
-    assert _sort_desc(client) is False

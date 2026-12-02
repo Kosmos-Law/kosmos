@@ -3,22 +3,28 @@
 <tr id="invoice-{{ invoice.id }}"
     {% if invoice.status == 'VOID' %}class="muted"{% endif %}>
   <td class="number">
-    <a class="row-primary"
-       href="{% url 'invoicing:invoices-detail-index' invoice.id %}">{{ invoice.id }}</a>
+    <a href="{% url 'invoicing:invoices-detail-index' invoice.id %}">{{ invoice.id }}</a>
   </td>
   <td class="date">{{ invoice.date_issued|date:"Y-m-d" }}</td>
-  <td class="matter">
+  <td class="matter dropdown-cell">
     <div class="badge-flag-row">
-      {% comment %}
-        The span takes the row's spare width (.badge-flag-row), so the link
-        is only the name: the rest of the cell opens the invoice.
-      {% endcomment %}
-      <span>
-        {% if invoice.matter %}
-          <a href="{% url 'matters:ledger' id=invoice.matter.id %}"
-             title="Go to the matter's ledger">{{ invoice.matter.name }}</a>
-        {% endif %}
-      </span>
+      <div class="dropdown" x-data="dropdown()">
+        <button class="button-link"
+                type="button"
+                x-ref="button"
+                @click="toggle()"
+                :aria-expanded="open">{{ invoice.matter.name }}</button>
+        <ul class="dropdown-menu" x-ref="menu" x-show="open">
+          <li>
+            <a class="dropdown-item"
+               href="{% url 'matters:ledger' id=invoice.matter.id|default:0 %}"><i class="icon-briefcase-business"></i> Go to Matter</a>
+          </li>
+          <li>
+            <a class="dropdown-item"
+               href="{% url 'invoicing:invoices-detail-index' invoice.id %}"><i class="icon-file-text"></i> View Invoice</a>
+          </li>
+        </ul>
+      </div>
       {% if invoice.annotated_has_pending_payment %}
         <span class="app-badge badge-yellow"
               title="An eCheck/ACH payment is still clearing — provisional until it settles">Pending</span>

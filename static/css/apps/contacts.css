@@ -1,855 +1,136 @@
 /* ==========================================================================
-   Contacts page (templates/contacts/main.html)
-
-   Three columns, as the page was before it was a table, on the app's
-   cards: the rail (the client lists and the folders, each with its
-   count), the names on the one picked (add and a search over every
-   contact above them, a page at a time), and the open contact's panel,
-   about half the width, level with the others' tops and scrolling with
-   the page. On a phone the rail folds behind a button that names the
-   list, and a contact's panel covers the names, with its × to go back;
-   the one the page opened by itself (data-auto-opened) stays hidden
-   there.
+   Contacts Page - Restore padding and contrast
    ========================================================================== */
 
-.contacts-layout {
-  align-items: start;
-  column-gap: 1.25rem;
-  display: grid;
-  grid-template-areas:
-    "rail"
-    "names";
-  grid-template-columns: minmax(0, 1fr);
-  row-gap: 1rem;
-}
-
-/* The rail and the names are the layout's own columns (the two re-render
-   as one, contacts/list.html) */
-.contacts-list {
-  display: contents;
-}
-
-.contacts-rail {
-  grid-area: rail;
-  min-width: 0;
-}
-
-.contacts-names {
-  grid-area: names;
-  min-width: 0;
-}
-
-.contact-panel {
-  grid-area: panel;
-}
-
-/* Empty (its template leaves whitespace, so not :empty) until a contact
-   opens */
-.contact-panel:not(:has(> *)) {
-  display: none;
-}
-
-@media (width > 768px) {
-  .contacts-layout {
-    grid-template-areas: "rail names panel";
-    grid-template-columns: minmax(11rem, 1fr) minmax(13rem, 1.1fr) minmax(0, 2.1fr);
-  }
-}
-
-/* Wide, the panel is always there; the × is the phone's way back */
-@media (width >= 1280px) {
-  .contact-head .contact-card-actions .contact-card-close {
-    display: none;
-  }
-}
-
-/* --------------------------------------------------------------------------
-   The rail: Clients, then Folders, each a list of picks with their counts
-   -------------------------------------------------------------------------- */
-/* Two cards, Clients over Folders, as far apart as the search is from
-   the names */
-.contacts-rail-body {
-  display: grid;
-  gap: 1.25rem;
-}
-
-/* (The grid's gap spaces them, not the cards' own margin) */
-.contacts-rail-section,
-.contacts-rail-toggle {
-  margin: 0;
-}
-
-.contacts-rail-section {
-  overflow: hidden;
-  padding: 0;
-}
-
-.contacts-rail-header {
-  align-items: center;
-  display: flex;
-  justify-content: space-between;
-  padding-right: 0.75rem;
-}
-
-.contacts-rail-heading {
-  font-size: var(--h3-size, 1.125rem);
-  margin: 0;
-  padding: 0.875rem 1rem 0.625rem;
-}
-
-.contacts-rail-manage {
-  align-items: center;
-  border-radius: var(--radius-sm);
-  display: inline-flex;
-  height: 2rem;
-  justify-content: center;
-  width: 2rem;
-}
-
-.contacts-rail-manage:hover {
-  background: var(--background-control);
-}
-
-/* The picks are rows divided by rules, as the names are */
-.contacts-rail-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.contacts-rail-list > li {
-  border-top: 1px solid var(--border-light);
-}
-
-.contacts-rail-item {
-  align-items: center;
-  background: none;
-  border: 0;
-  border-radius: 0;
-  color: var(--color-primary);
-  display: flex;
-  font: inherit;
-  gap: 0.625rem;
-  padding: 0.625rem 1rem;
-  text-align: left;
-  width: 100%;
-}
-
-
-.contacts-rail-item:hover {
-  background: var(--background-control);
-}
-
-.contacts-rail-item i {
-  color: var(--icon-muted);
-  flex: none;
-  margin: 0;
-}
-
-.contacts-rail-name {
-  flex: 1 1 auto;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.contacts-rail-count {
-  color: var(--color-muted);
-  flex: none;
-  font-variant-numeric: tabular-nums;
-}
-
-/* The list the names are on; not while they are a search of everyone */
-.contacts-rail:not(.is-searching) .contacts-rail-item.active {
-  background: var(--selected-background);
-  color: var(--selected-color);
-}
-
-.contacts-rail:not(.is-searching) .contacts-rail-item.active i {
-  color: inherit;
-}
-
-/* The phone's fold, a card of its own: hidden where the rail is a
-   column */
-.contacts-rail-toggle {
-  align-items: center;
-  color: var(--color-primary);
-  cursor: pointer;
-  display: none;
-  font: inherit;
-  padding: 0.75rem 1rem;
-  width: 100%;
-}
-
-@media (width <= 768px) {
-  .contacts-rail-toggle {
-    display: flex;
-  }
-
-  .contacts-rail-toggle .contacts-menu-chevron {
-    margin-left: auto;
-  }
-
-  .contacts-rail-body:not(.is-shown) {
-    display: none;
-  }
-
-  .contacts-rail-body.is-shown {
-    margin-top: 1.25rem;
-  }
-}
-
-/* --------------------------------------------------------------------------
-   The names: add and the search over them, then the list
-   -------------------------------------------------------------------------- */
-.contacts-toolbar {
-  flex-wrap: nowrap;
-  gap: 0.5rem;
-}
-
-.contacts-search-box {
-  flex: 1 1 auto;
-  min-width: 0;
-  position: relative;
-}
-
-.contacts-toolbar .contacts-search-box .contacts-search {
-  padding-right: 2.25rem;
-  width: 100%;
-}
-
-/* The search's ×, inside the box at its right, while there is a search;
-   the same in every browser, so the browser's own is hidden */
-.contacts-search::-webkit-search-cancel-button {
-  appearance: none;
-}
-
-/* (Through the toolbar, so its buttons' ground and rule stay off) */
-.contacts-toolbar .contacts-search-box .contacts-search-clear {
-  align-items: center;
-  background: none;
-  border: 0;
-  box-shadow: none;
-  min-height: 0;
-  border-radius: var(--radius-sm);
-  color: var(--icon-muted);
-  cursor: pointer;
-  display: inline-flex;
-  height: 1.75rem;
-  justify-content: center;
-  padding: 0;
-  position: absolute;
-  right: 0.25rem;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 1.75rem;
-}
-
-.contacts-toolbar .contacts-search-box .contacts-search-clear:hover {
-  background: var(--background-control);
-  color: var(--color-primary);
-}
-
-.contacts-toolbar .contacts-search:placeholder-shown + .contacts-search-clear {
-  display: none;
-}
-
-.contacts-menu-chevron {
-  color: var(--icon-muted);
-  margin-left: 0.25rem;
-}
-
-/* The folder menu lists every folder, so it scrolls */
-.contacts-folder-menu {
-  max-height: min(70vh, 32rem);
-  overflow-y: auto;
-}
-
-.contacts-menu .dropdown-item {
-  align-items: baseline;
-  display: flex;
-  gap: 1rem;
-  justify-content: space-between;
-  white-space: nowrap;
-}
-
-.contacts-menu .dropdown-item.active {
-  background: var(--selected-background);
-  color: var(--selected-color);
-}
-
-.contacts-menu-count {
-  color: var(--color-muted);
-  font-variant-numeric: tabular-nums;
-}
-
-.contacts-menu-divider {
-  border-top: solid 1px var(--border-medium);
-}
-
-/* Manage folders stays in sight at the foot of the scrolling folder menu */
-.contacts-menu-foot {
-  bottom: 0;
-  position: sticky;
-}
-
-/* Its icon beside its words, not spread apart as a folder and its count */
-.contacts-menu .contacts-menu-foot .dropdown-item {
-  align-items: center;
-  gap: 0.5rem;
-  justify-content: flex-start;
-}
-
-/* The matter's Contacts tab (matters/contacts/contact-table.html): phone
-   and email carry a copy ghost at the cell's right, as the pen sits in
-   the name's (tables.css), the cell keeping room for it */
-.matter-contacts td:has(> .contact-copy) {
-  padding-right: 2.5rem;
-  position: relative;
-}
-
-.contact-copy {
-  position: absolute;
-  right: 0.75rem;
-  top: 0.625rem;
-}
-
-/* The row whose contact is open (js/contacts.js) */
-.contacts-table tbody tr.is-open > td,
-.contacts-table tbody tr.is-open > td a {
-  background: var(--selected-background);
-  color: var(--selected-color);
-}
-
-/* ==========================================================================
-   The panel: one card read as a table, its rows divided by a rule as a
-   table's are (templates/contacts/panel.html)
-   ========================================================================== */
-
-.contact-card {
-  margin-bottom: 0;
-  padding: 0;
-}
-
-.contact-row {
-  padding: 1.25rem;
-}
-
-.contact-row + .contact-row {
-  border-top: solid 1px var(--border-medium);
-}
-
-/* The head: the name, and under it the folder, client, trust and intake */
-.contact-head {
-  align-items: flex-start;
-  display: flex;
-  gap: 1rem;
-  justify-content: space-between;
-  padding-top: 1.25rem;
-}
-
-.contact-head-title {
-  min-width: 0;
-}
-
-.contact-head h1 {
-  margin: 0;
-  overflow-wrap: anywhere;
-}
-
-.contact-head-meta {
-  color: var(--color-muted);
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 1.5rem;
-  margin: 0.625rem 0 0.375rem;
-}
-
-.contact-card-actions {
-  align-items: center;
-  display: flex;
-  flex: none;
-  gap: 0.5rem;
-}
-
-/* The menu and × as ghost buttons, outlined under the pointer */
-.contact-card-actions .btn-icon {
-  align-items: center;
-  border: solid 1px transparent;
+.contacts-page .contacts-detail > .detail {
+  border: solid 1px var(--border-medium);
   border-radius: var(--radius-md);
-  color: var(--color-muted);
-  display: inline-flex;
-  height: 2rem;
-  justify-content: center;
-  width: 2rem;
 }
 
-.contact-card-actions .btn-icon:hover,
-.contact-card-actions .btn-icon[aria-expanded="true"] {
-  background: var(--background-control);
+/* The header band lines the top of its card, so its corners are the
+   card's, less the card's 1px border: any rounder and the band's ground
+   covers the curve of the card's line (a theme may round cards apart
+   from --radius-md, as Genmaicha does, through --card-radius) */
+.contacts-page .detail-header {
+  --header-radius: calc(var(--card-radius, var(--radius-md)) - 1px);
+
+  border-radius: var(--header-radius) var(--header-radius) 0 0;
+}
+
+.contacts-page .card > .detail-header,
+.contacts-page .card > .folders > .detail-header {
+  margin: -1.25rem -1rem 0;
+  padding: 0.75rem 1rem;
+}
+
+.contacts-page .card > .folders > .detail-header .toolbar-left::after {
+  content: "";
+  height: calc(1.25rem + 1rem + 2px);
+  width: 0;
+}
+
+.contacts-page .detail-header.toolbar button {
+  background: var(--background-body);
   border-color: var(--border-medium-dark);
 }
 
-.contact-card-actions .contact-line-actions {
-  margin-left: 0;
-}
+/* ==========================================================================
+   Contacts Layout (Bootstrap grid replacement)
+   ========================================================================== */
 
-/* The page's badges (a client's list in the table, the Google copy in the
-   panel): a small word on its own line box, so it sits centred in its
-   border */
-.contact-badge {
-  align-items: center;
-  display: inline-flex;
-  line-height: 1;
-  padding: 0.25rem 0.4375rem;
-}
-
-/* The folder's, the client's and the trust's icons, before their words */
-.contact-head-meta i {
-  margin-right: 0.375rem;
-}
-
-/* A row's label: Notes, Matters, Related. Each look draws it as its
-   table heads (genmaicha.css: spaced small capitals; prism.css) */
-.contact-row-label {
-  color: var(--color-muted);
-  font-size: 1rem;
-  font-weight: 500;
-  margin: 0 0 0.375rem;
-}
-
-.contact-row-count {
-  color: var(--color-muted-more);
-  font-variant-numeric: tabular-nums;
-  margin-left: 0.375rem;
-}
-
-/* The matters' pages, under them */
-.contact-row .pagination-row {
-  margin-top: 0.5rem;
-}
-
-/* The label and, right after it, its + (add to a matter, a relation) */
-.contact-row-header {
-  align-items: center;
+.contacts-layout {
   display: flex;
-  gap: 0.375rem;
-  margin-bottom: 0.375rem;
+  flex-direction: column-reverse;
+  gap: 1rem;
 }
 
-.contact-row-header .contact-row-label {
-  margin: 0;
+@media (width >= 768px) {
+  .contacts-layout {
+    flex-direction: row;
+    gap: 1.25rem;
+  }
+
+  .contacts-layout > .contacts-sidebar {
+    flex: 0 0 calc(25% - 0.625rem);
+    max-width: calc(25% - 0.625rem);
+  }
+
+  .contacts-layout > .contacts-list {
+    flex: 0 0 calc(25% - 0.625rem);
+    max-width: calc(25% - 0.625rem);
+  }
+
+  .contacts-layout > .contacts-detail {
+    flex: 0 0 calc(50% - 1.25rem);
+    max-width: calc(50% - 1.25rem);
+  }
 }
 
-/* Matters or Related with nothing under them are the header alone */
-.contact-row-header:last-child,
-.contact-row:has(> #relationship-table:not(:has(*))) .contact-row-header {
+/* ==========================================================================
+   Contacts Styles
+   ========================================================================== */
+
+.contacts {
+  padding-bottom: 1.25rem;
+}
+
+.contact .detail-body {
+  padding-top: 1rem;
+}
+
+.contact-tab-content {
+  padding-top: 0.5rem;
+}
+
+.contact-tab-content > *:last-child {
   margin-bottom: 0;
 }
 
-/* A 1.75rem square to hit, washed under the pointer; the margins take
-   the size back, so the header keeps its height */
-.contact-row-add {
-  align-items: center;
-  border-radius: var(--radius-sm);
-  display: inline-flex;
-  height: 1.75rem;
-  justify-content: center;
-  margin: -0.375rem 0;
-  width: 1.75rem;
-}
-
-.contact-row-add:hover {
-  background: var(--background-control);
-}
-
-.contact-row-add i {
-  margin: 0;
-}
-
-/* A line and, at its right, its actions (copy, call, map) */
-.contact-line {
-  align-items: flex-start;
-  display: flex;
-  gap: 0.75rem;
-  justify-content: space-between;
-}
-
-.contact-line-actions {
-  display: flex;
-  flex: none;
-  gap: 0.5rem;
-  margin-left: auto;
-  /* In from the edge, so they are less of a reach from the line */
-  margin-right: 1.5rem;
-}
-
-/* Each action a 2rem square to hit, washed under the pointer; the margins
-   take the size back, so the line keeps its height */
-.contact-line-actions .row-act {
-  align-items: center;
-  border-radius: var(--radius-sm);
-  display: inline-flex;
-  height: 2rem;
-  justify-content: center;
-  margin: -0.25rem 0;
-  width: 2rem;
-}
-
-.contact-line-actions .row-act:hover {
-  background: var(--background-control);
-  color: var(--color-primary);
-}
-
-/* The head's keep to the edge, in line with its menu */
-.contact-card-actions .contact-line-actions {
-  margin-right: 0;
-}
-
-/* Always shown, in the muted ink: nothing would tell anyone to hover a
-   phone number to find its copy and call (tables.css hides a cell's
-   action until its row is hovered) */
-.contact-card .row-act {
-  opacity: 1;
-}
-
-/* The mailing block: plain lines, selected whole */
-.contact-address-block {
-  min-width: 0;
-  overflow-wrap: anywhere;
-  white-space: pre-line;
-}
-
-/* Phones and emails: the label, then the value */
-.contact-list {
-  display: grid;
-  gap: 0.375rem;
-  margin: 0;
-}
-
-.contact-list dt {
-  color: var(--color-muted);
-  flex: none;
-  font-weight: normal;
-  width: 5rem;
-}
-
-.contact-list dd {
-  display: flex;
-  flex: 1 1 auto;
-  gap: 0.75rem;
-  margin: 0;
-  min-width: 0;
-}
-
-.contact-list dd > :first-child {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-.contact-notes {
-  overflow-wrap: anywhere;
-}
-
-.contact-muted {
-  color: var(--color-muted);
-}
-
-/* Matters and Related: lines on the card, no borders or heads of their
-   own; the row's hover marks the line */
-.contact-card .table-container {
-  margin: 0;
-}
-
-.contact-card .table {
-  background: none;
-  border: 0;
-  border-radius: 0;
-  margin: 0;
-  table-layout: auto;
-}
-
-.contact-card .table thead {
-  display: none;
-}
-
-.contact-card .table td {
-  background: none;
-  border: 0;
-  padding: 0.25rem 0.75rem 0.25rem 0;
-  white-space: normal;
-}
-
-.contact-card .table td:last-child {
-  padding-right: 0;
-}
-
-.contact-card .table .name {
-  width: auto;
-}
-
-.contact-card .table td:has(> .row-menu) {
-  padding-right: 2rem;
-}
-
-.contact-card .table .row-menu {
-  right: 0;
-  top: 0.25rem;
-}
-
-.contact-matters .role,
-.contact-matters .status,
-.contact-related .relationship,
-.contact-related .notes {
-  color: var(--color-muted);
-}
-
-/* Role and status as wide as their words; the matter takes the rest */
-.contact-card .contact-matters td:is(.role, .status) {
-  white-space: nowrap;
-  width: 1%;
-}
-
-.contact-card .contact-related td.relationship {
-  white-space: nowrap;
-  width: 1%;
-}
-
-.contact-matter-remove {
+.contact-top-right a {
   margin-left: 0.5rem;
 }
 
-/* Manage folders: Unsorted is the folder that is not one */
-/* Manage folders (folders/manage.html): New folder over the folders, two
-   columns of them, the list scrolling within the dialog */
-.folders-add {
-  display: flex;
-  gap: 0.75rem;
+.contact-item {
+  margin-bottom: 0.75rem;
+  position: relative;
 }
 
-.folders-add .form-control {
-  flex: 1 1 auto;
+.contact-item-left {
+  width: 12.5rem;
 }
 
-.folders-add .btn {
-  flex: none;
+.contact-copy-button {
+  padding-left: 3rem;
 }
 
-.folders-add-error {
-  margin-top: 0.375rem;
+.contact-address-block {
+  margin-bottom: 0.75rem;
+  position: relative;
 }
 
-.folders-grid {
-  column-gap: 1.5rem;
-  columns: 2;
-  list-style: none;
-  margin: 1rem 0 0;
-  max-height: calc(100vh - 16rem);
-  overflow-y: auto;
+.contacts-related {
+  font-weight: 600;
+}
+
+#contact-matters {
+  margin: 1.25rem 0 0;
+}
+
+#contact-matters ul {
   padding: 0;
 }
 
-.folders-grid li {
-  break-inside: avoid;
+#contact-matters ul li {
+  padding: 0.25rem 0;
 }
 
-.folders-item {
-  align-items: baseline;
-  background: none;
-  border: solid 1px transparent;
-  border-radius: var(--radius-md);
-  color: inherit;
-  display: flex;
-  font: inherit;
-  gap: 1rem;
-  justify-content: space-between;
-  padding: 0.375rem 0.625rem;
-  text-align: left;
-  width: 100%;
-}
-
-button.folders-item:hover {
-  background: var(--row-hover);
-}
-
-.folders-item-name {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-.folders-item-name i {
-  color: var(--icon-muted);
-  margin-right: 0.5rem;
-}
-
-.folders-item-count {
-  color: var(--color-muted);
-  flex: none;
-  font-variant-numeric: tabular-nums;
-}
-
-.folders-item-unsorted,
-.folders-empty {
-  color: var(--color-muted);
-}
-
-.folders-empty {
-  padding: 0.375rem 0.625rem;
-}
-
-@media (width <= 768px) {
-  .folders-grid {
-    columns: 1;
-  }
+.contacts-assignment {
+  margin-top: 1rem;
 }
 
 /* ==========================================================================
-   Phone: the table is cards; a card opens its contact in a drawer from
-   the bottom, over the dimmed page (a tap on it or the × closes it)
-   ========================================================================== */
-
-@media (width <= 768px) {
-  /* Two rows: add and the two menus, then the search and the count */
-  .contacts-toolbar {
-    flex-wrap: wrap;
-    gap: 0.75rem;
-  }
-
-  .contacts-toolbar :is(.toolbar-left, .filter-tools) {
-    display: contents;
-  }
-
-  .contacts-toolbar .filter-tools > .dropdown {
-    flex: 1 1 8rem;
-    min-width: 0;
-  }
-
-  .contacts-toolbar .filter-tools > .dropdown > button {
-    white-space: nowrap;
-    width: 100%;
-  }
-
-  /* The label on one line: the leading icon gives up its room */
-  .contacts-toolbar .filter-tools > .dropdown > button > .with-text {
-    display: none;
-  }
-
-  .contacts-toolbar .contacts-search-box {
-    flex: 1 1 10rem;
-  }
-
-  .contacts-table tbody td {
-    max-width: 100%;
-    overflow-wrap: anywhere;
-  }
-
-  /* The card opens the contact, whose panel copies */
-  .contacts-table .contact-copy {
-    display: none;
-  }
-
-  .contacts-table td:has(> .contact-copy) {
-    padding-right: 0;
-  }
-
-  .contacts-table td.phone {
-    order: 1;
-  }
-
-  .contacts-table td.email {
-    order: 2;
-  }
-
-  /* A contact the page chose (the table's first) is not opened over the
-     list */
-  .contact-panel:has(> [data-auto-opened]) {
-    display: none;
-  }
-
-  /* The drawer: up from the bottom, most of the screen at most, the page
-     dimmed behind it (the shadow). A swipe down or a tap on the dimmed
-     page closes it (js/contacts.js). */
-  .contact-panel {
-    animation: contact-drawer-up 0.25s ease-out;
-    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-    bottom: 0;
-    box-shadow: 0 0 0 100vmax color-mix(in oklch, var(--color-darker) 45%, transparent);
-    left: 0;
-    max-height: 88dvh;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    position: fixed;
-    right: 0;
-    z-index: 900;
-  }
-
-  .contact-panel.is-closing {
-    animation: contact-drawer-down 0.2s ease-in forwards;
-  }
-
-  /* Let go short of closing, it settles back */
-  .contact-panel.is-settling {
-    transition: transform 0.2s ease-out;
-  }
-
-  /* A swipe down closes it (js/contacts.js), so no × */
-  .contact-head .contact-card-actions .contact-card-close {
-    display: none;
-  }
-
-  /* Its grab handle */
-  .contact-panel::before {
-    background: var(--border-medium);
-    border-radius: var(--radius-full);
-    content: "";
-    height: 0.3125rem;
-    left: 50%;
-    position: absolute;
-    top: 0.5rem;
-    transform: translateX(-50%);
-    width: 2.5rem;
-    z-index: 1;
-  }
-
-  /* The page behind stays put while the drawer is open */
-  html:has(.contact-panel > .contact-card:not([data-auto-opened])) {
-    overflow: hidden;
-  }
-
-  /* The card is the drawer: edge to edge, rounded at the top, room above
-     for the handle and below for the phone's home bar */
-  .contact-panel > .contact-card {
-    border: none;
-    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-    margin: 0;
-    padding-bottom: env(safe-area-inset-bottom);
-    padding-top: 0.75rem;
-  }
-
-  .contact-line .row-act {
-    opacity: 1;
-  }
-}
-
-@keyframes contact-drawer-up {
-  from { transform: translateY(100%); }
-}
-
-@keyframes contact-drawer-down {
-  to { transform: translateY(100%); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .contact-panel,
-  .contact-panel.is-closing {
-    animation: none;
-  }
-}
-
-/* ==========================================================================
-   Contact form and the add-to-matter dialog
-   ========================================================================== */
+ Contacts form
+========================================================================== */
 
 .contacts-form-grid {
   display: flex;
@@ -882,4 +163,330 @@ button.folders-item:hover {
 
 .contacts-assignment-select {
   width: 21.875rem;
+}
+
+/* ==========================================================================
+ Contact Detail Tabs
+========================================================================== */
+
+/* Active Tab - uses default subnav styling */
+
+/* Contact Cards (Address and Email) */
+.contact-card {
+  border: 1px solid var(--border-medium);
+  border-radius: var(--radius-sm);
+  line-height: 1.6;
+  margin-bottom: 1rem;
+  padding: 1.25rem;
+  position: relative;
+}
+
+.contact-card-content-with-copy {
+  align-items: flex-start;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  justify-content: space-between;
+}
+
+.contact-card-text {
+  align-items: center;
+  display: flex;
+  flex: 1;
+  gap: 0.5rem;
+}
+
+.contact-card-text-vertical {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0;
+}
+
+.contact-phone-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.contact-phone-item {
+  align-items: center;
+  display: flex;
+  gap: 0.75rem;
+  justify-content: space-between;
+}
+
+.contact-phone-text {
+  align-items: center;
+  display: flex;
+  flex: 1;
+  gap: 0.5rem;
+}
+
+.contact-phone-buttons {
+  display: flex;
+  flex-shrink: 0;
+  gap: 0.5rem;
+}
+
+.contact-call-btn {
+  flex-shrink: 0;
+}
+
+/* Hide call buttons on desktop, show only on mobile */
+@media (width >= 769px) {
+  .contact-call-btn {
+    display: none;
+  }
+}
+
+.contact-tab-content .contact-card {
+  /* margin-bottom: 0; */
+}
+
+.contact-phone-list .contact-item:last-child {
+  margin-bottom: 0;
+  padding-bottom: 0;
+}
+
+.card-copy-btn-right {
+  align-self: flex-start;
+  flex-shrink: 0;
+}
+
+.contact-card-buttons {
+  display: flex;
+  flex-direction: row;
+  flex-shrink: 0;
+  gap: 1rem;
+}
+
+/* Mobile: the contact detail now shows a single action button per card
+   (Map / Call), so keep it inline to the right of its content — the base row
+   layout — instead of stacking it full-width above (which looked stranded). */
+@media (width <= 768px) {
+  /* Pin the header actions (cloud / edit) to the top-right so they sit beside
+     or under the name. */
+  .contacts-detail .detail-header .toolbar {
+    align-items: flex-start;
+  }
+
+  /* Drop the client-status badge on phones — it only forced extra wrapping. */
+  .contacts-detail .detail-header .toolbar-left .filter-tools {
+    display: none;
+  }
+
+  /* The <=1000px rules force each title onto its own full-width row with a 1rem
+     margin, and the folders headers carry a desktop-only height spacer — these
+     made the detail headers very tall on phones. Let titles size to content
+     (badge/button sit beside them) and drop the spacer. */
+  .contacts-page .detail-header .toolbar-left h1 {
+    flex: 0 1 auto;
+    margin-bottom: 0;
+  }
+
+  .contacts-page .card > .folders > .detail-header .toolbar-left::after {
+    content: none;
+  }
+}
+
+.contact-tab-content .contact-item {
+  align-items: center;
+  display: flex;
+  gap: 0.5rem;
+  padding: 0;
+}
+
+/* Notes Section */
+.contact-notes {
+  border: 1px solid var(--border-medium);
+  border-radius: var(--radius-sm);
+  line-height: 1.6;
+  padding: 1rem;
+}
+
+.contact-notes :last-child {
+  margin-bottom: 0;
+}
+
+/* Matters Tab */
+
+.contact-matters-list {
+  min-width: 31rem;
+}
+
+.contact-matters-list th.status,
+.contact-matters-list td.status {
+  width: 8rem;
+}
+
+.contact-matters-list .name {
+  min-width: 18rem;
+}
+
+.contact-matters-list th.id {
+  text-align: right;
+}
+
+.contact-matters-list td.id {
+  text-align: right;
+  width: 5rem;
+}
+
+/* Open Matters section on the Details tab */
+
+.contact-open-matters {
+  margin-top: 1.5rem;
+}
+
+.contact-open-matters thead th {
+  background: transparent;
+}
+
+.action-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+
+.action-buttons .btn {
+  align-items: center;
+  display: inline-flex;
+  gap: 0.5rem;
+}
+
+.action-buttons .btn-outline-primary:hover {
+  background-color: transparent;
+  border-color: var(--border-medium);
+  color: var(--color-darker);
+}
+
+.action-buttons .btn-outline-secondary {
+  background-color: transparent;
+  border-color: var(--border-medium);
+  color: var(--color-primary);
+}
+
+.action-buttons .btn-outline-secondary:hover {
+  border-color: var(--border-medium);
+  color: var(--color-primary);
+}
+
+.action-buttons .btn:focus {
+  box-shadow: none;
+  outline: none;
+}
+
+.intake-description {
+  color: var(--color-primary);
+}
+
+/* Empty State */
+.contact-empty-state {
+  border: 1px solid var(--border-medium);
+  border-radius: var(--radius-md);
+  color: var(--color-muted);
+  display: grid;
+  min-height: 100%;
+  padding: 2.5rem 1.25rem;
+  place-items: center;
+}
+
+.btn-delete-contacts {
+  margin-right: 1rem;
+}
+
+
+/* ==========================================================================
+   Mobile — declutter convenience buttons + Clients/Folders drawer
+
+   On phones the contact detail keeps only the useful actions (Add to Cloud,
+   Edit, Map pin, Call); the copy buttons and Zillow are hidden. The
+   Clients & Folders sidebar (#folders) becomes a right-hand off-canvas drawer
+   opened by a floating folder button (#folders-fab); see contacts-drawer.js.
+   ========================================================================== */
+
+/* FAB + overlay are mobile-only; hidden by default (desktop). */
+.folders-fab,
+.folders-overlay {
+  display: none;
+}
+
+@media (width <= 768px) {
+  /* The drawer rests beyond the right edge when closed; clip the page so it
+     doesn't add a horizontal scrollbar. `clip` (not `hidden`) leaves the
+     sticky mobile top bar's scrolling untouched. Scoped to the contacts page. */
+  html:has(body.contacts-page) {
+    overflow-x: clip;
+  }
+
+  /* Hide the copy buttons (the call button shares .copy-btn, so keep it) and
+     the Zillow link; Map pin, Cloud, Edit, and Call remain. */
+  #contacts .copy-btn:not(.contact-call-btn) {
+    display: none;
+  }
+
+  #contacts .contact-card-buttons a:has(.icon-house) {
+    display: none;
+  }
+
+  /* #folders becomes a right-hand drawer instead of a stacked column. */
+  #folders.contacts-sidebar {
+    background: var(--background-body);
+    bottom: 0;
+    box-shadow: -1px 0 0 var(--border-medium-dark);
+    max-width: 85vw;
+    overflow-y: auto;
+    padding: 0.75rem;
+    position: fixed;
+    right: 0;
+    top: 0;
+    transform: translateX(100%);
+    transition: transform 120ms ease;
+    width: 20rem;
+    z-index: 1000;
+  }
+
+  /* `none`, not translateX(0): a resting transform rasterizes the cards on a
+     composited layer and drops their hairline left border. Still animates the
+     slide (translateX(100%) -> none interpolates through translateX(0)). */
+  #folders.contacts-sidebar.drawer-open {
+    transform: none;
+  }
+
+  .folders-overlay.visible {
+    background: rgb(0 0 0 / 30%);
+    display: block;
+    inset: 0;
+    position: fixed;
+    z-index: 99;
+  }
+
+  /* Floating folder button, bottom-right. */
+  .folders-fab {
+    align-items: center;
+    background: var(--background-sidebar);
+    border: 1px solid var(--border-medium-dark);
+    border-radius: 50%;
+    bottom: 1.25rem;
+    box-shadow: 0 2px 8px rgb(0 0 0 / 20%);
+    color: var(--color-primary);
+    cursor: pointer;
+    display: flex;
+    height: 3.5rem;
+    justify-content: center;
+    position: fixed;
+    right: 1.25rem;
+    width: 3.5rem;
+    z-index: 90;
+  }
+
+  /* margin:0 overrides the global .icon-folder right margin, which otherwise
+     pushes the glyph left of centre in the round button. */
+  .folders-fab i {
+    color: inherit;
+    font-size: 1.5rem;
+    margin: 0;
+  }
 }

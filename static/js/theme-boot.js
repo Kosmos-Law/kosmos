@@ -92,6 +92,12 @@
     if (stored === 'kosmic') {
       write(SKY_KEY, read('sky-motion') === 'off' ? 'still' : 'on');
     }
+    // Nord light under its dawn (the rolled-back themes' Dawn sky) is
+    // Cosmic's light side under the sky
+    if (stored === 'nord-light' && read('dawn') === 'on') {
+      write(SKY_KEY, read('sky-motion') === 'off' ? 'still' : 'on');
+    }
+    write('dawn', null);
     // Before the themes were four, a stored "cosmic" was Nord's dark
     // theme. The name is now the two-sided setting, so the old value is
     // read once, on a device that has not been through this (VERSION).
@@ -101,8 +107,9 @@
       write(SKY_KEY, 'off');
     }
     // Prism was light only: a device on it stays light (it gained a dark
-    // side, picked under Light or dark), once
-    if (stored === 'prism' && version !== VERSION) {
+    // side, picked under Light or dark), once; unless it was held to a
+    // side already (the rolled-back themes' Prism had two)
+    if (stored === 'prism' && version !== VERSION && !held) {
       write(SCHEME_KEY, 'light');
     }
     write(VERSION_KEY, VERSION);

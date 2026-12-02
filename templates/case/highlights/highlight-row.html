@@ -9,33 +9,25 @@
     <span>{{ highlight.created_at|date:'Y-m-d' }}</span>
   </td>
   <td class="highlight">
-    <h3 class="highlight-slug">
-      <span class="app-badge badge-lime"><i class="icon-file-text"></i></span>
-      <button type="button"
-              class="button-link row-primary"
-              hx-get="{% url 'case:highlight-detail' highlight.id %}"
-              hx-target="#htmx-modal-container">
-        <span class="hl-{{ highlight.color }}">{{ highlight.slug|default:"Untitled" }}</span>
-      </button>
-    </h3>
-    <div class="dropdown row-menu" x-data="dropdown()">
-      <button type="button"
-              class="row-menu-btn"
-              title="More"
-              aria-label="More for {{ highlight.slug|default:'Untitled' }}"
-              x-ref="button"
-              @click="toggle()"
-              :aria-expanded="open">
-        <i class="icon-ellipsis"></i>
-      </button>
-      <ul class="dropdown-menu dropdown-menu-end" x-ref="menu" x-show="open">
+    <div class="dropdown" x-data="dropdown()">
+      <h3 class="highlight-slug">
+        <span class="app-badge badge-lime"><i class="icon-file-text"></i></span>
+        <a href="#" x-ref="button" @click.prevent="toggle()">
+          <span class="hl-{{ highlight.color }}">{{ highlight.slug|default:"Untitled" }}</span>
+        </a>
+      </h3>
+      <ul class="dropdown-menu" x-ref="menu" x-show="open">
         <li>
-          <button type="button"
-                  class="dropdown-item"
-                  hx-get="{% url 'case:edit-highlight' highlight.id %}"
-                  hx-target="#htmx-modal-container">
-            <i class="icon-pencil"></i> Edit Highlight
-          </button>
+          <a class="dropdown-item"
+             href="#"
+             hx-get="{% url 'case:highlight-detail' highlight.id %}"
+             hx-target="#htmx-modal-container"><i class="icon-eye"></i> View Detail</a>
+        </li>
+        <li>
+          <a class="dropdown-item"
+             href="#"
+             hx-get="{% url 'case:edit-highlight' highlight.id %}"
+             hx-target="#htmx-modal-container"><i class="icon-pencil"></i> Edit Highlight</a>
         </li>
         <li>
           <a class="dropdown-item"
@@ -43,18 +35,14 @@
              target="_blank"><i class="icon-file-text"></i> View Source</a>
         </li>
         <li>
-          <button type="button"
-                  class="dropdown-item highlight-copy-btn"
-                  data-copy="{{ highlight.text }} {{ highlight.citation }}">
-            <i class="icon-copy"></i> Copy Text & Citation
-          </button>
+          <a class="dropdown-item highlight-copy-btn"
+             href="#"
+             data-copy="{{ highlight.text }} {{ highlight.citation }}"><i class="icon-copy"></i> Copy Text & Citation</a>
         </li>
         <li>
-          <button type="button"
-                  class="dropdown-item highlight-link-btn"
-                  data-url="{% url 'case:highlight-link' highlight.id %}">
-            <i class="icon-link"></i> Copy Link
-          </button>
+          <a class="dropdown-item highlight-link-btn"
+             href="#"
+             data-url="{% url 'case:highlight-link' highlight.id %}"><i class="icon-link"></i> Copy Link</a>
         </li>
       </ul>
     </div>
@@ -100,7 +88,7 @@
   </td>
   <td class="importance">
     <div class="dropdown" x-data="dropdown()">
-      <button class="button-link cell-control"
+      <button class="button-link"
               type="button"
               x-ref="button"
               @click="toggle()"

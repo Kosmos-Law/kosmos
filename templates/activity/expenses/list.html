@@ -177,8 +177,7 @@
 </div>
 </div>
 <div class="table-container">
-  <table class="table activity expenses-list card-table row-targets"
-         data-sort-dir="{% if sort_desc %}desc{% else %}asc{% endif %}">
+  <table class="table activity expenses-list card-table">
     <thead>
       <tr>
         {% if user.is_admin or user.perm_financial %}

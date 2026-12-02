@@ -120,10 +120,6 @@
      (toolbars, buttons, chips) repoint this alone. */
   --background-th: var(--background-control);
   --background-td: var(--stone-125);
-  /* A row that opens under the pointer (tables.css, .row-targets): a
-     breath of the link hue in the cell ground. Derived, so every theme
-     has one; a theme may point it at its own hover instead. */
-  --row-hover: color-mix(in oklch, var(--link) 7%, var(--background-td));
   --background-medium-light: var(--stone-75);
   --background-light: var(--stone-50);
   /* AI chat standalone surface ramp — its own light palette (frame darker than
@@ -608,7 +604,6 @@
   --background-section: var(--prism-neutral-0);
   --background-th: var(--prism-neutral-100);
   --background-td: var(--prism-neutral-0);
-  --row-hover: var(--prism-neutral-100);
   --background-medium-light: var(--prism-neutral-100);
   --background-light: var(--prism-neutral-0);
   --ai-frame: var(--prism-neutral-200);
@@ -829,7 +824,6 @@
   --background-section: var(--stone-50);
   --background-th: var(--stone-50);
   --background-td: var(--stone-50);
-  --row-hover: var(--genmaicha-hover);
   --background-sidebar: var(--stone-50);
   --background-sidebar-hover: var(--genmaicha-hover);
   --background-sidebar-active: var(--genmaicha-selected);
@@ -880,6 +874,11 @@
 
 /* Genmaicha — the warm paper, the warm ink and the green */
 [data-theme="genmaicha"] {
+  /* A pending all-day event due by the day after tomorrow, or past, in a
+     wash of the gold (.fc-event-soon, calendar.css); the rest keep the
+     green's */
+  --calendar-allday-soon: color-mix(in srgb, var(--genmaicha-gold) 20%, var(--genmaicha-card));
+
   /* The ladder — Paper's, with the ink steps Booklist's warm ink */
   /* The card is a step lighter than Paper's (and Booklist's), so the tab,
      the cards and the fields hollowed in them stand clear of the page */
@@ -946,9 +945,11 @@
   --brand-grad-to: var(--genmaicha-gold);
 }
 
-/* Matcha — the look in true grays: the lime is the accent, the violet
-   the second colour. The ladder, the ramps and the brand are :root's;
-   only the sources move. */
+/* Matcha — the look in true grays, in the original Matcha's two colours:
+   the lime is what acts (links, the names in tables, the finishing
+   button), the violet what is chosen (the selected wash, a switch that is
+   on, the sorted column, ticked boxes) and the accent icons. The ladder,
+   the ramps and the brand are :root's; only the sources move. */
 [data-theme="matcha"] {
   --genmaicha-card: var(--stone-50);
   --genmaicha-ink: var(--stone-600);
@@ -960,22 +961,47 @@
   --genmaicha-green-ink: var(--lime-800);
   --genmaicha-green-mid: var(--lime-700);
   --genmaicha-green-light: var(--lime-600);
-  --genmaicha-mark: var(--lime-750);
-  --genmaicha-mark-ink: var(--lime-800);
+  --genmaicha-mark: var(--violet-600);
+  --genmaicha-mark-ink: var(--violet-700);
   --genmaicha-gold: var(--amber-500);
   --genmaicha-red: var(--red-700);
 
-  /* The washes come from the bright lime, mixed in oklch: the link lime
-     mixed in srgb, as the look does, greys out to olive on the white */
-  --genmaicha-hover: color-mix(in oklch, var(--lime-400) 24%, var(--stone-50));
-  /* What is chosen is the same wash as what is under the pointer */
-  --genmaicha-selected: var(--genmaicha-hover);
-  --calendar-allday: var(--genmaicha-hover);
-  /* The sorted column's chip is the hover's lime too, in the all-day
-     event's line */
-  --genmaicha-chip: var(--genmaicha-hover);
-  --genmaicha-chip-line: var(--calendar-chip-border);
-  --calendar-chip-border: color-mix(in oklch, var(--lime-500) 55%, var(--genmaicha-line));
+  /* The top bar: with the open page a pill rather than a tab, the bar
+     need not be the card the tab was cut from; a shade under the page */
+  --background-sidebar: var(--stone-175);
+
+  /* A name in a table is a link, in the lime, as the original's were */
+  --genmaicha-name: var(--link);
+  --genmaicha-name-hover: var(--link-hover);
+
+  /* Under the pointer, a breath of the link lime (the original's row
+     hover), mixed in oklch: in srgb, as the look mixes, it greys out to
+     olive on the white */
+  --genmaicha-hover: color-mix(in oklch, var(--link) 7%, var(--stone-50));
+  /* What is chosen is the original's lavender, ruled in the violet let
+     into the line */
+  --genmaicha-selected: var(--violet-150);
+  --selected-border: color-mix(in oklch, var(--violet-500) 45%, var(--genmaicha-line));
+  /* A switch that is on is the chosen lavender inside its violet line,
+     in the ink, rather than the look's inverted ink */
+  --genmaicha-on: var(--violet-150);
+  --genmaicha-on-line: color-mix(in oklch, var(--violet-500) 45%, var(--genmaicha-line));
+  --genmaicha-on-ink: var(--stone-700);
+  /* Today on the calendar: the violet on the lavender, in its ring, as
+     the original circled it */
+  --genmaicha-today: var(--violet-150);
+  --genmaicha-today-ink: var(--icon-violet);
+  /* The sorted column's chip: the lavender in the violet's line */
+  --genmaicha-chip: var(--violet-150);
+  --genmaicha-chip-line: var(--genmaicha-on-line);
+  /* An all-day event in the grey, a pending one due by the day after
+     tomorrow, or past, in a pale butter (.fc-event-soon, calendar.css),
+     ruled in the stone a step darker */
+  --calendar-allday: var(--stone-150);
+  --calendar-allday-soon: oklch(0.965 0.03 98);
+  /* a holiday: the pale lime */
+  --calendar-holiday: var(--lime-100);
+  --calendar-chip-border: var(--stone-350);
 }
 
 /* Nord Light — the look on the snow: the card is the brightest snow, the
@@ -1345,7 +1371,6 @@
   --background-control: var(--genmaicha-card);
   --background-section: var(--genmaicha-card);
   --background-td: var(--genmaicha-card);
-  --row-hover: var(--genmaicha-hover);
   --background-sidebar: var(--genmaicha-card);
   --background-sidebar-hover: var(--genmaicha-hover);
   --background-sidebar-active: var(--genmaicha-selected);
@@ -1393,6 +1418,12 @@
   --calendar-today: color-mix(in srgb, var(--genmaicha-gold) 12%, var(--genmaicha-card));
 }
 
+/* Genmaicha's dark alone (not Cosmic's): a pending all-day event due by
+   the day after tomorrow, or past, in a wash of the gold, as by day */
+[data-theme="dark"][data-look="genmaicha"] {
+  --calendar-allday-soon: color-mix(in srgb, var(--genmaicha-gold) 18%, var(--genmaicha-card));
+}
+
 /* Nord's dark ink is the Snow Storm, a step down for the body; the tick
    is drawn in Polar Night on the frost cyan */
 :is([data-theme="cosmic"], [data-theme="kosmic"])[data-look="genmaicha"] {
@@ -1403,6 +1434,31 @@
      is barely off the ground in Nord */
   --genmaicha-line: var(--nord3);
   --genmaicha-line-strong: var(--nord3-bright);
+
+  /* Cosmic's colour, sky or none: what is open, chosen or on is drawn in
+     the aurora's purple pushed to a pink that glows (--nord15-bright):
+     the open page's name and pill, the sort, the selection and the
+     ticks, a switch that is on, lettered and ruled in it, with the frost
+     cyan left to what acts */
+  --genmaicha-mark: var(--nord15-bright);
+  --genmaicha-mark-ink: var(--nord15-bright);
+  --selected-color: var(--nord15-bright);
+  --selected-border: var(--genmaicha-on-line);
+  --genmaicha-on-line: color-mix(in oklch, var(--nord15-bright) 75%, var(--genmaicha-line));
+  --genmaicha-chip-line: color-mix(in oklch, var(--nord15-bright) 75%, var(--genmaicha-line));
+  --genmaicha-on-ink: var(--nord15-bright);
+  /* ...and drawn in the line and the letter alone: no wash under what is
+     open, on, chosen or sorted */
+  --genmaicha-on: transparent;
+  --genmaicha-selected: transparent;
+  --genmaicha-chip: transparent;
+  --selected-background: transparent;
+  /* Two colours, as Matcha's: the frost cyan of the links (the original
+     Kosmic's) for names in tables and the Contacts rail, and a breath of
+     it under the pointer; the pink for what is chosen */
+  --genmaicha-name: var(--link);
+  --genmaicha-name-hover: var(--link-hover);
+  --genmaicha-hover: color-mix(in oklch, var(--link) 8%, var(--genmaicha-card));
 }
 
 /* Under the night sky (Cosmic's dark side with the sky on, data-theme=
@@ -1413,13 +1469,8 @@
    sidebar is a little more solid. A table is one wash and its cells are
    clear (rows past due or picked out too), and a card is the same wash,
    so the sky shows through them as it did under Kosmic; fields, menus
-   and dialogs, which float, stay solid.
-
-   And Kosmic's colour: what is open, chosen or on is drawn in the
-   aurora's purple pushed to a pink that glows (--nord15-bright): the
-   open tab's name, the sort, the selection washes and ticks, a switch
-   that is on, lettered and ruled in it, with the frost cyan left to
-   what acts. */
+   and dialogs, which float, stay solid. (Its pink is Cosmic's dark's,
+   in the block above.) */
 [data-theme="kosmic"][data-look="genmaicha"] {
   --background-body: color-mix(in oklch, var(--nord0) 64%, transparent);
   --background-subnav: transparent;
@@ -1431,15 +1482,6 @@
   --genmaicha-tab: transparent;
   /* The tab rows' rules a step brighter, against the stars' glow */
   --genmaicha-tab-line: var(--nord3-bright);
-  --genmaicha-mark: var(--nord15-bright);
-  --genmaicha-mark-ink: var(--nord15-bright);
-  --selected-color: var(--nord15-bright);
-  --selected-border: var(--genmaicha-on-line);
-  /* A switch that is on: the purple's wash, ruled and lettered in it */
-  --genmaicha-on: color-mix(in oklch, var(--nord15-bright) 22%, transparent);
-  --genmaicha-on-line: color-mix(in oklch, var(--nord15-bright) 75%, var(--genmaicha-line));
-  --genmaicha-chip-line: color-mix(in oklch, var(--nord15-bright) 75%, var(--genmaicha-line));
-  --genmaicha-on-ink: var(--nord15-bright);
 }
 
 /* ==========================================================================
@@ -1515,7 +1557,6 @@
   --background-section: var(--prism-dark-surface);
   --background-th: var(--prism-dark-surface-raised);
   --background-td: var(--prism-dark-surface);
-  --row-hover: var(--prism-dark-surface-overlay);
   --background-medium-light: var(--prism-dark-surface-raised);
   --background-light: var(--prism-dark-surface);
   --ai-frame: var(--prism-dark-surface-sunken);

@@ -80,11 +80,6 @@ urlpatterns = [
         name="folder-unsorted",
     ),
     path("checklists/folders/all/", views.checklist_folder_all, name="folder-all"),
-    path(
-        "checklists/folders/manage/",
-        views.checklist_folders_manage,
-        name="folders-manage",
-    ),
     path("checklists/folders/add/", views.checklist_folder_add, name="folder-add"),
     path(
         "checklists/folders/edit/<int:folder_id>",
@@ -100,6 +95,21 @@ urlpatterns = [
         "checklists/folders/delete/<int:folder_id>",
         views.checklist_folder_delete,
         name="folder-delete",
+    ),
+    path(
+        "checklists/folders/move/<int:folder_id>/",
+        views.checklist_folder_move,
+        name="folder-move",
+    ),
+    path(
+        "checklists/folders/toggle/<int:folder_id>/",
+        views.checklist_folder_toggle_expand,
+        name="folder-toggle",
+    ),
+    path(
+        "checklists/folders/toggle-all/",
+        views.checklist_folder_toggle_all,
+        name="folder-toggle-all",
     ),
     # Multi-select
     path(

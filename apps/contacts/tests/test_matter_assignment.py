@@ -68,17 +68,16 @@ def test_remove_refuses_the_clients_own_row(client, contact, client_matter):
     assert Relationship.objects.filter(pk=mirror.pk).exists()
 
 
-def test_remove_is_not_offered_on_the_clients_own_row(
+def test_remove_does_not_offer_the_clients_own_row(
     client, contact, client_matter, party_group, party_role
 ):
     second = Relationship.objects.create(
         matter=client_matter, contact=contact, group=party_group, role=party_role
     )
 
-    response = client.get(f"/contacts/{contact.id}")
+    response = client.get(f"/contacts/{contact.id}/remove")
 
-    removable = [row for row in response.context["matter_rows"] if row.removable]
-    assert removable == [second]
+    assert response.context["relationships"] == [second]
 
 
 def test_remove_still_removes_another_role_on_the_clients_matter(
@@ -158,7 +157,7 @@ def test_a_second_role_on_the_same_matter_is_still_allowed(
     assert Relationship.objects.filter(matter=matter, contact=contact).count() == 2
 
 
-def test_assign_from_the_dialog_reloads_the_panels_matters(
+def test_assign_from_the_dialog_goes_to_all_matters(
     client, contact, matter, party_group, party_role
 ):
     data = {
@@ -172,23 +171,7 @@ def test_assign_from_the_dialog_reloads_the_panels_matters(
     )
 
     assert response.status_code == 204
-    assert response.headers["HX-Trigger"] == "contactMattersChanged"
-
-
-def test_remove_from_the_panel_reloads_its_matters(
-    client, contact, matter, party_group, party_role
-):
-    row = Relationship.objects.create(
-        matter=matter, contact=contact, group=party_group, role=party_role
-    )
-
-    response = client.post(
-        "/contacts/remove/store", {"relationship_id": row.id}, HTTP_HX_REQUEST="true"
-    )
-
-    assert response.status_code == 204
-    assert response.headers["HX-Trigger"] == "contactMattersChanged"
-    assert not Relationship.objects.filter(pk=row.pk).exists()
+    assert response.headers["HX-Redirect"] == f"/contacts/{contact.id}/matters"
 
 
 # -----------------------------------------------------
@@ -265,3 +248,11 @@ def test_remove_with_nothing_chosen_is_answered(client, contact):
 
     assert response.status_code == 204
     assert "Choose a matter" in _toast(response)
+
+
+def test_remove_with_no_matter_cannot_be_submitted(client, contact):
+    response = client.get(f"/contacts/{contact.id}/remove")
+
+    body = response.content.decode()
+    assert "no matter to remove" in body
+    assert "disabled" in body

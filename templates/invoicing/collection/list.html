@@ -4,7 +4,7 @@
     <div class="toolbar-left"></div>
   </div>
   <div class="table-container">
-    <table class="table collection row-targets">
+    <table class="table collection">
       <tr>
         <th class="matter">Matter</th>
         <th class="numeric">Billed</th>
@@ -15,7 +15,7 @@
       {% for matter in matters %}
         <tr>
           <td>
-            <a class="row-primary" href="{% url 'matters:ledger' matter.id %}">{{ matter.name }}</a>
+            <a href="{% url 'matters:ledger' matter.id %}">{{ matter.name }}</a>
           </td>
           <td class="numeric">${{ matter.billed|floatformat:2|intcomma }}</td>
           <td class="numeric">${{ matter.paid|floatformat:2|intcomma }}</td>

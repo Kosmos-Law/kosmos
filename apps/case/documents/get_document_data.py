@@ -11,7 +11,6 @@ from apps.management.selection import (
 )
 from apps.matters.models import Matter
 from apps.matters.proceedings.models import Proceeding
-from config.helpers import sort_is_desc
 
 from .filters import FilesFilter
 from .fingerprint import attach_duplicates
@@ -98,7 +97,6 @@ def get_document_data(request, matter_id):
     current_order = filter_data.get("order_by", "-created_at")
     if isinstance(current_order, list):
         current_order = current_order[0] if current_order else "-created_at"
-    sort_desc = sort_is_desc(current_order)
 
     # Get selected category
     selected_category = filter_data.get("category")
@@ -143,7 +141,6 @@ def get_document_data(request, matter_id):
         "proceedings": proceedings,
         "selected_proceeding": selected_proceeding,
         "current_order": current_order,
-        "sort_desc": sort_desc,
         "importances": list(range(7, 0, -1)),
         "importance_value": importance_value,
         "selected_importance": (

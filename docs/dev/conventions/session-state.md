@@ -269,7 +269,7 @@ posts to them.
 |---|---|---|
 | filters, sort, page, selections, the last tab opened on a matter | the session | per sign-in on one device; two months; survives a restart; wiped by signing out |
 | pinned user chips, navigation layout, digest settings, permissions | `CustomUser` | follows the person to any device |
-| theme | `localStorage` in the browser (`static/js/theme.js`, key `theme`) | applied before the first paint from an inline script in `base.html`; the settings page radios are only a front for `setTheme()` |
+| theme | `localStorage` in the browser (`static/js/theme.js`, key `theme`) | applied before the first paint by `static/js/theme-boot.js`, loaded in each page's `<head>`; the settings page radios are only a front for `setTheme()` |
 | the day's dash check-in | `CustomUser.last_dash_check` | so the once-a-day redirect to the Dash is per person, not per device (`apps/dash/middleware.py`) |
 
 Sessions are database-backed in production and file-backed on a

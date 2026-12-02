@@ -32,7 +32,7 @@ only under Cosmic, under Light or dark.
 grounds only, the page and a lighter card; one line, at full strength
 round a thing and a little over half between its rows. What tokens
 cannot reach is in `static/css/genmaicha.css`, one file for the whole
-look (heads and form labels in small capitals at 1rem, names in tables
+look (headings, heads and form labels at 500, never bold, names in tables
 in the ink, a lit switch turned inside out, the finishing button filled,
 dialogs without rules across them, tick boxes drawn in the theme's
 colours; the open page is a tab, and the tabs stack). It is scoped to
@@ -57,7 +57,12 @@ says what the sources are:
   `data-look="genmaicha"`: the dark block
   `:is([data-theme="dark"], [data-theme="cosmic"], [data-theme="kosmic"])[data-look="genmaicha"]`
   is drawn in the `--gb-*` ramp, which cosmic already repoints onto
-  Nord, so only the ink and the tick are its own. Under the night sky
+  Nord, so only the ink and the tick are its own. Its dark side, sky
+  or none, has Matcha's two colours: the frost cyan of the links for
+  names in tables and the Contacts rail, and a pink (`--nord15-bright`)
+  for what is open or chosen, in line and letter with no wash, the
+  open page a pill (the pill rules in `genmaicha.css` name `cosmic`,
+  `kosmic` and `matcha`). Under the night sky
   (`kosmic`) the page is Polar Night let through, and the bars and
   sidebar a little less, so the sky shows round what stands on it.
   Tables are one wash with clear cells, and cards the same wash
@@ -73,10 +78,23 @@ says what the sources are:
   on its own, and nothing open or chosen is set bold, the pink being
   the emphasis.
 - **Matcha**: the look in true grays (the `:root` ladder and ramps as
-  they are), the lime as the accent (the green and the mark both) and
-  the violet as the second colour, on the steps the look leaves it
-  (filter and sort icons, priority flags, AI marks, the brand's far
-  end). Light only.
+  they are), in the original Matcha's two colours. The lime is what
+  acts (`--genmaicha-green`: links, the finishing button, and the names
+  in tables, which stay links here, `--genmaicha-name`); the violet is
+  what is chosen (`--genmaicha-mark`: the lavender selection,
+  `--violet-150`, a switch that is on, `--genmaicha-on`, the sorted
+  column's chip, ticked boxes, today on the calendar,
+  `--genmaicha-today`) and the accent icons (filter and sort, priority
+  flags, AI marks, the brand's far end). Under the pointer, a breath of
+  the lime. The open page is a lavender pill, not a tab (the night
+  sky's pill rules, shared), on a top bar a shade under the page
+  (`--stone-175`), and nothing open, on or chosen is set bold: the
+  violet is the emphasis. Its dialogs are the app's own (`modals.css`),
+  in the original's colours: the stone a step down (`--stone-150`) with
+  near-white fields, ruled under the heading and over the buttons. All
+  day events are grey; a pending one due by the day after tomorrow, or
+  past, a pale butter (`--calendar-allday-soon`); holidays the palest
+  lime. Light only.
 
 **Prism is Jira today.** A light theme after the Atlassian Design
 System's 2025 palette (the `--prism-*` ramps in `palette.css`, each with
@@ -88,8 +106,8 @@ directly follow, then sets the roles: white grounds, a `#F8F8F8` table
 head, one `#DDDEE1` hairline, a `#292A2E` ink, and 6px and 8px corners
 (`--radius-sm`, `--radius-md`). `static/css/prism.css` holds what tokens
 cannot reach, together as `genmaicha.css` does: Inter (self-hosted in
-`static/fonts/inter`, fetched only under Prism), 600 headings and table
-heads in the grey, the place you are underlined in the blue (a left edge
+`static/fonts/inter`, fetched only under Prism), 500 headings and table
+heads in the grey, no ground under a bar's link on hover, the place you are underlined in the blue (a left edge
 in the vertical sidebar), and the save button filled blue. An earlier
 Prism (2026-11-08, on a token-layer refactor that never landed) is kept
 on the local branch `archive/prism-theme`.

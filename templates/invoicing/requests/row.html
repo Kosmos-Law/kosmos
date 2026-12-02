@@ -1,34 +1,29 @@
 {% load humanize %}
 <tr id="request-{{ payment_request.id }}">
   <td class="id">
-    {{ payment_request.id }}
     {% if payment_request.status == "SENT" %}
-      <div class="dropdown row-menu" x-data="dropdown()">
-        <button type="button"
-                class="row-menu-btn"
-                title="More"
-                aria-label="More for request {{ payment_request.id }}"
+      <div class="dropdown" x-data="dropdown()">
+        <button class="button-link"
+                type="button"
                 x-ref="button"
                 @click="toggle()"
-                :aria-expanded="open">
-          <i class="icon-ellipsis"></i>
-        </button>
+                :aria-expanded="open">{{ payment_request.id }}</button>
         <ul class="dropdown-menu" x-ref="menu" x-show="open">
           <li>
-            <button type="button"
-                    class="dropdown-item"
-                    hx-confirm="This deactivates the pay link sent to the client."
-                    data-confirm-title="Cancel Payment Request"
-                    data-confirm-text="Cancel Request"
-                    data-cancel-text="Back"
-                    hx-post="{% url 'invoicing:requests-cancel' payment_request.id %}"
-                    hx-target="#request-{{ payment_request.id }}"
-                    hx-swap="outerHTML">
-              <i class="icon-x"></i> Cancel
-            </button>
+            <a class="dropdown-item"
+               hx-confirm="This deactivates the pay link sent to the client."
+               data-confirm-title="Cancel Payment Request"
+               data-confirm-text="Cancel Request"
+               data-cancel-text="Back"
+               href="#!"
+               hx-post="{% url 'invoicing:requests-cancel' payment_request.id %}"
+               hx-target="#request-{{ payment_request.id }}"
+               hx-swap="outerHTML"><i class="icon-x"></i> Cancel</a>
           </li>
         </ul>
       </div>
+    {% else %}
+      {{ payment_request.id }}
     {% endif %}
   </td>
   <td class="date">{{ payment_request.created_at|date:"Y-m-d" }}</td>

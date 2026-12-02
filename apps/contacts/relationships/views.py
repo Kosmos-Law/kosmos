@@ -4,6 +4,7 @@ from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, render
 from django.views.decorators.http import require_POST
 
+from apps.contacts.contacts import get_list_data
 from apps.contacts.models import Contact, ContactRelationship
 from apps.contacts.relationships.forms import ContactRelationshipForm
 
@@ -38,6 +39,20 @@ def get_relationship_rows(contact):
 
 
 @login_required
+def index(request, contact_id):
+    """Contact detail - Related tab"""
+    request.session["selected_contact_id"] = contact_id
+    context = get_list_data(request)
+    context["contact_subapp"] = "relationships"
+    # NOT "relationships" — get_list_data already uses that key for the
+    # contact's matter relationships.
+    context["relationship_rows"] = get_relationship_rows(
+        get_object_or_404(Contact, pk=contact_id)
+    )
+    return render(request, "contacts/main.html", context)
+
+
+@login_required
 def table(request, contact_id):
     """The re-renderable table partial (relationshipChanged refresh)."""
     contact = get_object_or_404(Contact, pk=contact_id)
@@ -45,7 +60,7 @@ def table(request, contact_id):
         request,
         "contacts/relationships/table.html",
         {
-            "contact": contact,
+            "selected_contact": contact,
             "relationship_rows": get_relationship_rows(contact),
         },
     )
@@ -64,7 +79,7 @@ def add(request, contact_id):
     return render(
         request,
         "contacts/relationships/form.html",
-        {"form": form, "contact": contact},
+        {"form": form, "selected_contact": contact},
     )
 
 
@@ -87,7 +102,7 @@ def edit(request, contact_id, id):
     return render(
         request,
         "contacts/relationships/form.html",
-        {"form": form, "contact": contact, "relationship": rel},
+        {"form": form, "selected_contact": contact, "relationship": rel},
     )
 
 

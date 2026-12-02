@@ -103,8 +103,7 @@
   </div>
 </div>
 <div class="table-container">
-  <table class="table matter-contacts card-table row-targets"
-         data-sort-dir="{% if sort_desc %}desc{% else %}asc{% endif %}">
+  <table class="table matter-contacts card-table">
     <thead>
       <tr>
         <th class="col-select card-hide">
@@ -154,106 +153,60 @@
               {% include "selection/checkbox.html" with toggle_url=toggle_url obj_id=item.relationship_id selected_ids=selected_ids %}
             {% endif %}
           </td>
-          {% comment %} Group and Role are the row's controls: a pick saves it
-          and the table reloads. The client's row has neither. {% endcomment %}
           <td class="group">
             {% if item.is_client %}
               {{ item.group }}
             {% else %}
-              <div class="dropdown" x-data="dropdown()">
-                <button type="button"
-                        class="cell-control"
-                        title="Change {{ item.contact.name }}'s group"
-                        x-ref="button"
-                        @click="toggle()"
-                        :aria-expanded="open">
-                  <span class="cell-control-label">{{ item.group }}</span>
-                  <i class="icon-chevron-down cell-control-chevron"></i>
-                </button>
-                <ul class="dropdown-menu" x-ref="menu" x-show="open">
-                  {% for group in groups %}
-                    <li>
-                      <button type="button"
-                              class="dropdown-item{% if group.id == item.group_id %} active{% endif %}"
-                              hx-post="{% url 'matters:contacts-assign-set-group' item.relationship_id group.id %}"
-                              hx-swap="none"
-                              @click="open = false">{{ group.name }}</button>
-                    </li>
-                  {% endfor %}
-                </ul>
-              </div>
+              <a href="#"
+                 hx-get="{% url 'matters:contacts-assign-edit' id=item.relationship_id %}"
+                 hx-target="#htmx-modal-container"
+                 hx-trigger="click">{{ item.group }}</a>
             {% endif %}
           </td>
           <td class="role">
             {% if item.is_client %}
               Client
             {% else %}
-              <div class="dropdown" x-data="dropdown()">
-                <button type="button"
-                        class="cell-control"
-                        title="Change {{ item.contact.name }}'s role"
-                        x-ref="button"
-                        @click="toggle()"
-                        :aria-expanded="open">
-                  <span class="cell-control-label">{{ item.role_name }}</span>
-                  <i class="icon-chevron-down cell-control-chevron"></i>
-                </button>
-                <ul class="dropdown-menu" x-ref="menu" x-show="open">
-                  {% for role in assignable_roles %}
-                    <li>
-                      <button type="button"
-                              class="dropdown-item{% if role.id == item.role_id %} active{% endif %}"
-                              hx-post="{% url 'matters:contacts-assign-set-role' item.relationship_id role.id %}"
-                              hx-swap="none"
-                              @click="open = false">{{ role.name }}</button>
-                    </li>
-                  {% endfor %}
-                </ul>
-              </div>
+              <a href="#"
+                 hx-get="{% url 'matters:contacts-assign-edit' id=item.relationship_id %}"
+                 hx-target="#htmx-modal-container"
+                 hx-trigger="click">{{ item.role_name }}</a>
             {% endif %}
           </td>
-          {% comment %} The row goes to the contact; the pen edits the
-          contact's part in this matter (its group and role), which the
-          client's row has no editor for. {% endcomment %}
           <td class="name card-desc">
-            <a class="row-primary"
-               href="{% url 'contacts:select' contact_id=item.contact.id %}">{{ item.contact.name }}</a>
-            {% if not item.is_client %}
-              <button type="button"
-                      class="row-edit"
-                      title="Edit {{ item.contact.name }}'s part in this matter"
-                      aria-label="Edit {{ item.contact.name }}'s part in this matter"
-                      hx-get="{% url 'matters:contacts-assign-edit' id=item.relationship_id %}"
-                      hx-target="#htmx-modal-container">
-                <i class="icon-square-pen"></i>
-              </button>
-            {% endif %}
+            <a href="{% url 'contacts:select' contact_id=item.contact.id %}">{{ item.contact.name }}</a>
           </td>
-          {% comment %} Email and phone carry a copy ghost at the cell's right,
-          as the Contacts page's table does, shown while the pointer is on
-          the row. {% endcomment %}
           <td class="col-email card-hide">
             {% if item.contact.email %}
-              <a href="mailto:{{ item.contact.email }}">{{ item.contact.email }}</a>
-              <button type="button"
-                      class="row-act copy-btn contact-copy"
-                      data-copy="{{ item.contact.email }}"
-                      title="Copy"
-                      aria-label="Copy {{ item.contact.email }}">
-                <i class="icon-copy"></i>
-              </button>
+              <div class="cell-flex">
+                <a href="mailto:{{ item.contact.email }}">{{ item.contact.email }}</a>
+                <button type="button"
+                        class="btn btn-sm action-btn copy-btn"
+                        data-copy="{{ item.contact.email }}"
+                        title="Copy email">
+                  <i class="icon-copy"></i>
+                </button>
+              </div>
             {% endif %}
           </td>
           <td class="col-phone card-hide">
             {% if item.contact.phone1 %}
-              {{ item.contact.phone1|phone_number }}
-              <button type="button"
-                      class="row-act copy-btn contact-copy"
-                      data-copy="{{ item.contact.phone1|phone_number }}"
-                      title="Copy"
-                      aria-label="Copy {{ item.contact.phone1|phone_number }}">
-                <i class="icon-copy"></i>
-              </button>
+              <div class="cell-flex">
+                <span>
+                  {{ item.contact.phone1|phone_number }}
+                  <a href="tel:{{ item.contact.phone1|phone_tel }}"
+                     class="btn btn-sm action-btn copy-btn contact-call-btn"
+                     title="Call">
+                    <i class="icon-phone-outbound"></i>
+                  </a>
+                </span>
+                <button type="button"
+                        class="btn btn-sm action-btn copy-btn"
+                        data-copy="{{ item.contact.phone1|phone_number }}"
+                        title="Copy phone number">
+                  <i class="icon-copy"></i>
+                </button>
+              </div>
             {% endif %}
           </td>
         </tr>

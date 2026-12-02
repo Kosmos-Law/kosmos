@@ -30,8 +30,7 @@
     </div>
   </div>
   <div class="table-container">
-    <table class="table full-width-table events-table card-table row-targets"
-           data-sort-dir="{% if sort_desc %}desc{% else %}asc{% endif %}">
+    <table class="table full-width-table events-table card-table">
       <thead>
         <tr>
           <th class="col-select">
@@ -105,18 +104,12 @@
               {% endif %}
             </td>
             <td class="description card-desc">
-              <button type="button"
-                      class="button-link row-primary"
-                      hx-get="{% url 'calendar:detail' id=event.id %}"
-                      hx-target="#htmx-modal-container">{{ event.description }}</button>
-              <button type="button"
-                      class="row-edit"
-                      title="Edit event"
-                      aria-label="Edit event"
-                      hx-get="{% url 'calendar:edit' id=event.id %}"
-                      hx-target="#htmx-modal-container">
-                <i class="icon-square-pen"></i>
-              </button>
+              <a href="#"
+                 type="button"
+                 class="btn-icon"
+                 hx-get="{% url 'calendar:detail' id=event.id %}"
+                 hx-target="#htmx-modal-container"
+                 hx-trigger="click">{{ event.description }}</a>
             </td>
             <td class="duration">
               {% if event.duration_days %}

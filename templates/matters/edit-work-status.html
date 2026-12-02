@@ -1,16 +1,12 @@
-{% comment %}
-The work status edited in place (tables.css .cell-edit): Enter or leaving
-the field saves it, Escape puts the old text back and saves that.
-{% endcomment %}
-<textarea class="cell-edit edit-matter-work-status-input"
-          name="work_status"
-          rows="1"
-          data-autogrow
-          aria-label="Work status"
-          hx-post="{% url 'matters:update-work-status' id=matter.id %}"
-          hx-target="#matter-{{ matter.id }}"
-          hx-trigger="blur"
-          hx-swap="outerHTML"
-          autofocus
-          onfocus="moveFocusToEnd(this)"
-          onkeydown="if (event.key === 'Enter') { event.preventDefault(); this.blur(); } else if (event.key === 'Escape') { this.value = this.defaultValue; this.blur(); }">{{ matter.work_status|default:'' }}</textarea>
+<div>
+  <input class="edit-matter-work-status-input"
+         type="text"
+         name="work_status"
+         hx-post="{% url 'matters:update-work-status' id=matter.id %}"
+         hx-target="#matter-{{ matter.id }}"
+         hx-trigger="change, blur, keyup[key=='Enter']"
+         onfocus="moveFocusToEnd(this)"
+         hx-swap="outerHTML"
+         autofocus
+         value="{{ matter.work_status }}" />
+</div>

@@ -470,9 +470,8 @@ Event notifications and push (templates/settings/notifications/push.html)
   min-width: 16rem;
 }
 
-/* Room for "Admin" and the role control's chevron */
 .users-table .role {
-  width: 7.5rem;
+  width: 6rem;
 }
 
 .users-table .initials {
@@ -765,12 +764,4 @@ Profile: the icon that stands for the user in the sidebar
   background: var(--selected-background);
   border-color: var(--selected-border);
   color: var(--selected-color);
-}
-
-/* A protected (system) row in a settings table: its name, with a lock
-   for why it has no editor and no menu */
-.settings-table .protected-icon {
-  color: var(--color-muted-more);
-  margin-left: 0.25rem;
-  vertical-align: middle;
 }

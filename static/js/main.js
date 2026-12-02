@@ -961,33 +961,14 @@ document.addEventListener('keydown', function(event) {
 });
 
 // Textareas marked data-autogrow grow with their text. Where CSS
-// field-sizing works (forms.css, tables.css .cell-edit) it does it;
-// elsewhere (Firefox) the size is set here, when the field arrives, when
-// it is focused (it may have arrived hidden) and as it is typed in. A
-// .cell-edit fits its width to its text too, up to its max-width, and
-// then wraps.
+// field-sizing works (forms.css) it does it; elsewhere (Firefox) the
+// height is set here, when the field arrives, when it is focused (it may
+// have arrived hidden) and as it is typed in.
 (function () {
   if (window.CSS && CSS.supports('field-sizing', 'content')) return;
   var SELECTOR = 'textarea[data-autogrow]';
 
-  function fitWidth(el) {
-    var style = getComputedStyle(el);
-    var probe = document.createElement('span');
-    probe.style.cssText =
-      'position:absolute;visibility:hidden;white-space:pre;font:' + style.font +
-      ';letter-spacing:' + style.letterSpacing;
-    probe.textContent = el.value || ' ';
-    document.body.appendChild(probe);
-    var chrome =
-      parseFloat(style.paddingLeft) + parseFloat(style.paddingRight) +
-      parseFloat(style.borderLeftWidth) + parseFloat(style.borderRightWidth);
-    // + 2 for the caret at the end of the line
-    el.style.width = Math.ceil(probe.getBoundingClientRect().width + chrome + 2) + 'px';
-    probe.remove();
-  }
-
   function fit(el) {
-    if (el.classList.contains('cell-edit')) fitWidth(el);
     el.style.height = 'auto';
     el.style.height = el.scrollHeight + el.offsetHeight - el.clientHeight + 'px';
   }

@@ -37,7 +37,6 @@ from apps.management.selection import (
 )
 from apps.matters.ledger.get_ledger_data import get_ledger_context
 from apps.matters.models import Matter
-from config.helpers import sort_is_desc
 from utils.toasts import toast_email_sent, toast_error
 
 from .filters import InvoiceFilter
@@ -129,7 +128,6 @@ def _get_invoice_time_context(request, invoice):
         "all_selected": all_visible_selected(selected_time, visible_ids),
         "can_bulk_select": can_bulk_select,
         "current_order": order.lstrip("-"),
-        "sort_desc": sort_is_desc(order),
     }
 
 
@@ -420,7 +418,6 @@ def _get_invoice_expense_context(request, invoice):
         "trigger_key": "expensesChanged",
         "summary": summary,
         "current_order": order.lstrip("-"),
-        "sort_desc": sort_is_desc(order),
     }
 
 

@@ -9,6 +9,25 @@ Matter Form
   width: 100%;
 }
 
+.edit-matter-work-status-input {
+  background: inherit;
+  border: none;
+  /* Padding for the focus wash, cancelled by negative margins so the glyphs
+     don't shift against the static text they replace and the row height
+     doesn't change. */
+  margin: -0.25rem;
+  padding: 0.25rem;
+  width: calc(100% + 0.5rem);
+}
+
+/* Seamless inline-edit field: the global input:focus inset ring boxes the
+   text in with zero padding, so signal edit mode with a faint wash of the
+   focus colour over the cell ground instead. */
+.edit-matter-work-status-input:focus {
+  background: color-mix(in srgb, var(--field-focus) 15%, transparent);
+  box-shadow: none;
+}
+
 .toolbar-search {
   border: 1px solid var(--border-medium);
   border-radius: var(--radius-sm);
@@ -101,15 +120,35 @@ Matter List
 
 /* Mobile: explode the matter list into cards via the shared .card-table
    primitive (matter name = card title, work status = card description,
-   proceeding = meta). The matter name is the row's primary, so a tap
-   anywhere on the card opens the matter (js/row-targets.js); the inline
-   work-status edit and the proceeding menu are off here — do those from
+   proceeding = meta). Tap anywhere on the card to open the matter; the inline
+   work-status edit and the proceeding menu are disabled here — do those from
    the matter detail. */
 @media (width <= 768px) {
-  .matter-list td.card-desc .cell-control {
+  /* Stretch the matter-name link over the whole card (the primitive disables
+     title links, expecting the stretch on card-desc instead). The absolutely
+     positioned ::after is laid out against the tr, so the title cell's
+     overflow:hidden doesn't clip it. */
+  .matter-list td.card-title a {
+    pointer-events: auto;
+  }
+
+  .matter-list td.card-title a::after {
+    content: "";
+    inset: 0;
+    position: absolute;
+  }
+
+  /* Work status is read-only on mobile (the stretched card link sits over it),
+     and the primitive's competing card-desc stretch is dropped. */
+  .matter-list td.card-desc a {
     pointer-events: none;
   }
 
+  .matter-list td.card-desc > a:first-child::after {
+    content: none;
+  }
+
+  /* Drop the proceeding menu so it isn't an interactive island over the card. */
   .matter-list td.case-no .dropdown {
     display: none;
   }
@@ -175,34 +214,17 @@ Matter Switcher
   }
 }
 
-/* The matter name is the page's title and a control (it opens the
-   matter list), so it reads as a title at rest and takes the table
-   controls' box (tables.css .cell-control) under the pointer and while
-   its list is open. The border is there but transparent at rest, its
-   width taken out of the padding, so the name doesn't move. */
 .toolbar .matter-switcher > button {
   background: none;
-  border: 1px solid transparent;
-  border-radius: var(--radius-sm);
+  border: none;
   cursor: pointer;
-  /* As tall as the action buttons beside it (toolbar.css: a 1.25 line,
-     0.5rem padding top and bottom, 1px borders), the name centred in it */
-  box-sizing: border-box;
-  min-height: calc(1.25rem + 2 * 0.5rem + 2px);
-  padding: 0 calc(0.75rem - 1px);
-}
-
-.toolbar .matter-switcher > button:hover,
-.toolbar .matter-switcher > button[aria-expanded="true"] {
-  background: var(--background-control);
-  border-color: var(--border-medium-dark);
+  padding: 0.125rem 0.75rem;
 }
 
 /* No margins on the name inside its button: the narrow header's h1
    spacing (detail.css, width <= 1000px, made for a bare h1 that takes
-   its own row) would pad the hover box and drop the actions out of
-   line. The switcher shares its row, and the toolbar's gap spaces it
-   when the row wraps. */
+   its own row) would drop the actions out of line. The switcher shares
+   its row, and the toolbar's gap spaces it when the row wraps. */
 .detail-header .matter-switcher > button > h1 {
   align-items: center;
   display: flex;
@@ -316,8 +338,11 @@ Mode Pills (Detail/Case toggle)
   border-radius: 0;
 }
 
-.toolbar .mode-pills .mode-pill:not(:last-child) {
-  border-right: none;
+/* The pills share their lines: each after the first is laid a pixel over
+   the one before, so the chosen one, raised above its neighbours, is
+   ruled all round in its own line */
+.toolbar .mode-pills .mode-pill:not(:first-child) {
+  margin-left: -1px;
 }
 
 .toolbar .mode-pills .mode-pill:first-child {
@@ -334,8 +359,22 @@ Mode Pills (Detail/Case toggle)
   color: var(--selected-color);
 }
 
-.toolbar .mode-pill.active:not(:last-child) {
-  border-right: none;
+/* The chosen pill is rounded at every corner, a pill of its own rather
+   than a square cut from the row (after the first/last corners above) */
+.toolbar .mode-pills .mode-pill.active {
+  border-radius: var(--radius-sm);
+  position: relative;
+  z-index: 1;
+}
+
+/* Of two, the chosen one keeps its inner corners square: the pair reads
+   as one control in two halves */
+.toolbar .mode-pills .mode-pill.active:first-child:nth-last-child(2) {
+  border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+}
+
+.toolbar .mode-pills .mode-pill.active:last-child:nth-child(2) {
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
 }
 
 /* Dark mode — mirror the sidebar's own surfaces: the unselected pill takes the
@@ -463,15 +502,6 @@ Matter Overview tab
 .overview-cell-text {
   overflow-wrap: anywhere;
   white-space: normal;
-}
-
-/* The panels' rows open their items (the row is the target); the primary
-   wraps with the text, so an event's party follows its last word */
-.overview-cell-text > .row-primary {
-  display: inline;
-  overflow: visible;
-  overflow-wrap: anywhere;
-  vertical-align: baseline;
 }
 
 .overview-table tr:last-child th,
@@ -783,6 +813,18 @@ Matter Overview tab
   align-items: center;
   display: flex;
   justify-content: space-between;
+}
+
+/* Long category names ellipse instead of stretching the Category column
+   (the picker button is the cell's content, so the cap lives on it:
+   13rem column minus the 1rem cell padding each side). */
+.matter-activity td.category .button-link {
+  display: inline-block;
+  max-width: 11rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: top;
+  white-space: nowrap;
 }
 
 /* Same for the categories table's name cell — the flex row needs min-width

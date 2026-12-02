@@ -40,7 +40,7 @@ def test_folder_delete_answers_to_delete_and_reads_its_options(client, template)
     template.save()
     url = reverse("checklists:folder-delete", args=[folder.id])
 
-    assert client.delete(url + "?delete_templates=true").status_code == 200
+    assert client.delete(url + "?delete_templates=true").status_code == 204
     assert not ChecklistFolder.objects.filter(pk=folder.id).exists()
     assert not ChecklistTemplate.objects.filter(pk=template.id).exists()
 
@@ -50,6 +50,6 @@ def test_folder_delete_keeps_templates_unless_told(client, template):
     template.folder = folder
     template.save()
     url = reverse("checklists:folder-delete", args=[folder.id])
-    assert client.post(url).status_code == 200
+    assert client.post(url).status_code == 204
     template.refresh_from_db()
     assert template.folder is None

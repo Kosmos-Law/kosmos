@@ -19,7 +19,7 @@
   </div>
 </div>
 <div class="table-container">
-  <table class="table journal row-targets">
+  <table class="table journal">
     <thead>
       <tr>
         <th class="id">ID</th>
@@ -34,58 +34,48 @@
       {% for entry in entries %}
         <tr id="entry-{{ entry.id }}"
             {% if entry.reversed_by %}class="reversed"{% endif %}>
-          <td class="id">
-            <button type="button"
-                    class="button-link row-primary"
-                    hx-get="{% url 'accounting:entry-detail' entry.id %}"
-                    hx-target="#htmx-modal-container">{{ entry.id }}</button>
-            {% if entry.is_manual or not entry.reversed_by and not accounting_mirror %}
-              <div class="dropdown row-menu" x-data="dropdown()">
-                <button type="button"
-                        class="row-menu-btn"
-                        title="More"
-                        aria-label="More for entry {{ entry.id }}"
-                        x-ref="button"
-                        @click="toggle()"
-                        :aria-expanded="open">
-                  <i class="icon-ellipsis"></i>
-                </button>
-                <ul class="dropdown-menu" x-ref="menu" x-show="open">
-                  {% if entry.is_manual %}
+          <td class="id dropdown-cell">
+            <div class="dropdown" x-data="dropdown()">
+              <button class="button-link"
+                      type="button"
+                      x-ref="button"
+                      @click="toggle()"
+                      :aria-expanded="open">{{ entry.id }}</button>
+              <ul class="dropdown-menu" x-ref="menu" x-show="open">
+                <li>
+                  <a class="dropdown-item"
+                     href="#"
+                     hx-get="{% url 'accounting:entry-detail' entry.id %}"
+                     hx-target="#htmx-modal-container"><i class="icon-list"></i> Lines</a>
+                </li>
+                {% if entry.is_manual %}
+                  <li>
+                    <a class="dropdown-item"
+                       href="#"
+                       hx-get="{% url 'accounting:entry-edit' entry.id %}"
+                       hx-target="#htmx-modal-container"><i class="icon-pencil"></i> Edit</a>
+                  </li>
+                  {% if not entry.reversed_by %}
                     <li>
-                      <button type="button"
-                              class="dropdown-item"
-                              hx-get="{% url 'accounting:entry-edit' entry.id %}"
-                              hx-target="#htmx-modal-container">
-                        <i class="icon-pencil"></i> Edit
-                      </button>
-                    </li>
-                    {% if not entry.reversed_by %}
-                      <li>
-                        <button type="button"
-                                class="dropdown-item"
-                                hx-confirm="Delete this entry?"
-                                hx-post="{% url 'accounting:entry-delete' entry.id %}"
-                                hx-swap="none">
-                          <i class="icon-circle-x"></i> Delete
-                        </button>
-                      </li>
-                    {% endif %}
-                  {% endif %}
-                  {% if not entry.reversed_by and not accounting_mirror %}
-                    <li>
-                      <button type="button"
-                              class="dropdown-item"
-                              hx-confirm="Post a reversing entry dated today?"
-                              hx-post="{% url 'accounting:entry-reverse' entry.id %}"
-                              hx-swap="none">
-                        <i class="icon-undo-2"></i> Reverse
-                      </button>
+                      <a class="dropdown-item"
+                         href="#!"
+                         hx-confirm="Delete this entry?"
+                         hx-post="{% url 'accounting:entry-delete' entry.id %}"
+                         hx-swap="none"><i class="icon-circle-x"></i> Delete</a>
                     </li>
                   {% endif %}
-                </ul>
-              </div>
-            {% endif %}
+                {% endif %}
+                {% if not entry.reversed_by and not accounting_mirror %}
+                  <li>
+                    <a class="dropdown-item"
+                       href="#!"
+                       hx-confirm="Post a reversing entry dated today?"
+                       hx-post="{% url 'accounting:entry-reverse' entry.id %}"
+                       hx-swap="none"><i class="icon-undo-2"></i> Reverse</a>
+                  </li>
+                {% endif %}
+              </ul>
+            </div>
           </td>
           <td class="date">{{ entry.date|date:"Y-m-d" }}</td>
           <td>

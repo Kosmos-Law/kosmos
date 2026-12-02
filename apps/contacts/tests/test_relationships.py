@@ -201,7 +201,7 @@ def test_edit_can_resave_same_pair(contact, contact_beta, asymmetric_type):
 # --------------------------------------------------------------------------
 
 
-def test_the_panel_shows_each_side_of_one_edge(
+def test_related_tab_shows_each_side_of_one_edge(
     client, contact, contact_beta, asymmetric_type
 ):
     ContactRelationship.objects.create(
@@ -209,11 +209,11 @@ def test_the_panel_shows_each_side_of_one_edge(
         to_contact=contact_beta,
         relationship_type=asymmetric_type,
     )
-    response = client.get(reverse("contacts:select", args=[contact.id]))
+    response = client.get(reverse("contacts:detail-related", args=[contact.id]))
     assert response.status_code == 200
     assert "Employer of" in response.content.decode()
 
-    response = client.get(reverse("contacts:select", args=[contact_beta.id]))
+    response = client.get(reverse("contacts:detail-related", args=[contact_beta.id]))
     assert response.status_code == 200
     assert "Employee of" in response.content.decode()
 

@@ -1,12 +1,5 @@
-{% comment %}
-The matter's description on its Overview, edited in place like the work
-status (matters/overview/description-edit.html).
-{% endcomment %}
-<button type="button"
-        class="cell-control"
-        title="Edit the description"
-        hx-get="{% url 'matters:overview-description-edit' matter_id=matter.id %}"
-        hx-target="#overview-description"
-        hx-swap="innerHTML">
-  <span class="cell-control-label">{{ matter.description|default:"—" }}</span>
-</button>
+<a class="button-link"
+   href="#"
+   hx-get="{% url 'matters:overview-description-edit' matter_id=matter.id %}"
+   hx-target="#overview-description"
+   hx-swap="innerHTML">{{ matter.description|default:"—" }}</a>

@@ -45,10 +45,8 @@ def test_a_payment_row_acts_on_the_payment(client, matter):
     body = client.get(reverse("matters:ledger", args=[matter.id])).content.decode()
 
     assert row["kind"] == "payment"
-    # The row opens the payment's dialog (which holds its Delete), not a
-    # credit's with the same id.
-    assert reverse("invoicing:payments-edit", args=[payment.id]) in body
-    assert reverse("invoicing:credits-edit", args=[payment.id]) not in body
+    assert reverse("invoicing:payments-delete", args=[payment.id]) in body
+    assert reverse("invoicing:credits-delete", args=[payment.id]) not in body
 
 
 def test_a_credit_with_no_detail_is_labelled(matter):

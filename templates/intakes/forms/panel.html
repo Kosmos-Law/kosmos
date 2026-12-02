@@ -3,13 +3,13 @@
   the rest are fixed, and the table's min-width is what keeps Form readable —
   .table-container scrolls below it.
 
-  The row opens the form (the name is its primary); the rest of what a
-  form does is in the row's menu. The send tally rides beside the status
-  rather than the send button, mirroring invoicing/invoices/row.html.
+  The name itself is the dropdown trigger, the way the matter switcher and the
+  intake status control work. The send tally rides beside the status rather
+  than the send button, mirroring invoicing/invoices/row.html.
 {% endcomment %}
 {% block content %}
   <div class="table-container">
-    <table class="table card-table intake-form-table row-targets">
+    <table class="table card-table intake-form-table">
       <thead>
         <tr>
           <th class="intake-form-date">Created</th>
@@ -25,44 +25,40 @@
         {% for submission in submissions %}
           <tr>
             <td class="intake-form-date">{{ submission.created_at|date:"Y-m-d" }}</td>
-            <td class="intake-form-name card-desc">
-              {% comment %}
-                A new tab, not a modal: this is where a paralegal fills the
-                form in with the client on the phone, so it has to sit
-                beside the intake rather than cover it. It shows the
-                answers so far, which is what the old review modal did.
-              {% endcomment %}
-              <a class="row-primary intake-form-name-btn"
-                 href="{% url 'intakes:form-submission-fill' sub_id=submission.id %}"
-                 target="_blank"
-                 rel="noopener">{{ submission.template_name }}</a>
-              <div class="dropdown row-menu" x-data="dropdown()">
-                <button type="button"
-                        class="row-menu-btn"
-                        title="More"
-                        aria-label="More for {{ submission.template_name }}"
+            <td class="intake-form-name card-desc dropdown-cell">
+              <div class="dropdown" x-data="dropdown()">
+                <button class="button-link intake-form-name-btn"
+                        type="button"
                         x-ref="button"
                         @click="toggle()"
-                        :aria-expanded="open">
-                  <i class="icon-ellipsis"></i>
-                </button>
+                        :aria-expanded="open">{{ submission.template_name }}</button>
                 <ul class="dropdown-menu" x-ref="menu" x-show="open">
+                  {% comment %}
+                    A new tab, not a modal: this is where a paralegal fills the
+                    form in with the client on the phone, so it has to sit
+                    beside the intake rather than cover it. It shows the
+                    answers so far, which is what the old review modal did.
+                  {% endcomment %}
+                  <li>
+                    <a class="dropdown-item"
+                       href="{% url 'intakes:form-submission-fill' sub_id=submission.id %}"
+                       target="_blank"
+                       rel="noopener"><i class="icon-square-pen"></i> View form</a>
+                  </li>
                   {% if not submission.is_unsent %}
                     <li>
-                      <button type="button"
-                              class="dropdown-item"
-                              hx-post="{% url 'intakes:form-submission-link' sub_id=submission.id %}"
-                              hx-target="#htmx-modal-container">
-                        <i class="icon-link"></i> Copy link
-                      </button>
+                      <a class="dropdown-item"
+                         href="#"
+                         hx-post="{% url 'intakes:form-submission-link' sub_id=submission.id %}"
+                         hx-target="#htmx-modal-container"><i class="icon-link"></i> Copy link</a>
                     </li>
+                  {% endif %}
+                  {% if not submission.is_unsent %}
                     <li>
-                      <button type="button"
-                              class="dropdown-item"
-                              hx-post="{% url 'intakes:form-submission-reissue' sub_id=submission.id %}"
-                              hx-confirm="Issue a new link for {{ submission.template_name }}? Any link already sent will stop working, and the client will need the new one.">
-                        <i class="icon-refresh-cw"></i> Reissue link
-                      </button>
+                      <a class="dropdown-item"
+                         href="#"
+                         hx-post="{% url 'intakes:form-submission-reissue' sub_id=submission.id %}"
+                         hx-confirm="Issue a new link for {{ submission.template_name }}? Any link already sent will stop working, and the client will need the new one."><i class="icon-refresh-cw"></i> Reissue link</a>
                     </li>
                   {% endif %}
                   <li>
@@ -70,12 +66,10 @@
                       Deleting takes the client's answers with it, so the
                       warning names how many there are when any exist.
                     {% endcomment %}
-                    <button type="button"
-                            class="dropdown-item"
-                            hx-post="{% url 'intakes:form-submission-delete' sub_id=submission.id %}"
-                            {% if submission.answered_count %} hx-confirm="Delete {{ submission.template_name }}? The client has answered {{ submission.answered_count }} of {{ submission.question_count }} questions, and those answers will be deleted with it. This cannot be undone." {% else %} hx-confirm="Delete {{ submission.template_name }}? This cannot be undone." {% endif %}>
-                      <i class="icon-circle-x"></i> Delete
-                    </button>
+                    <a class="dropdown-item"
+                       href="#"
+                       hx-post="{% url 'intakes:form-submission-delete' sub_id=submission.id %}"
+                       {% if submission.answered_count %} hx-confirm="Delete {{ submission.template_name }}? The client has answered {{ submission.answered_count }} of {{ submission.question_count }} questions, and those answers will be deleted with it. This cannot be undone." {% else %} hx-confirm="Delete {{ submission.template_name }}? This cannot be undone." {% endif %}><i class="icon-circle-x"></i> Delete</a>
                   </li>
                 </ul>
               </div>
@@ -89,14 +83,11 @@
                   which moves are open from the current state.
                 {% endcomment %}
                 <div class="dropdown" x-data="dropdown()">
-                  <button class="cell-control intake-form-status-text"
+                  <button class="button-link intake-form-status-text"
                           type="button"
                           x-ref="button"
                           @click="toggle()"
-                          :aria-expanded="open">
-                    <span class="cell-control-label">{{ submission.get_status_display }}</span>
-                    <i class="icon-chevron-down cell-control-chevron"></i>
-                  </button>
+                          :aria-expanded="open">{{ submission.get_status_display }}</button>
                   <ul class="dropdown-menu" x-ref="menu" x-show="open">
                     {% for action, label in submission.status_actions %}
                       <li>

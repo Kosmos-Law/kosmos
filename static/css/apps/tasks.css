@@ -337,103 +337,17 @@ tr > td.importance.complete .button-link {
 
 .tasks-table td.description {
   position: relative;
+  padding-right: 3.5rem;
 }
 
-/* The description's control is one box over all its lines
-   (templates/tasks/description.html) */
-.tasks-table .task-description-control {
-  display: inline-block;
+.tasks-table td.description > a:first-child {
+  min-width: 0;
 }
 
-/* The actions (edit, the row's primary for js/row-targets.js; checklist;
-   notes): a cluster at the cell's right, shown only while the pointer is
-   on the row, over the row's hover ground with a short fade, so it takes
-   no room from the description the rest of the time. Hidden while the
-   description is being edited. A task's checklist and notes, when it has
-   them (.has-checklist, .has-notes), stay in view in their own slots
-   (edit, checklist, notes), so the cluster fills in around them on hover
-   and nothing moves; the cell keeps room up to the leftmost in view. */
-/* The cluster takes the full height of the cell, its icons on the
-   first line: a long description's hover box is one block over all its
-   lines, and its edge must not show above or below the icons. */
 .task-decorators {
-  align-items: flex-start;
-  background: linear-gradient(to right, transparent, var(--row-hover) 1.25rem);
-  bottom: 0;
-  display: flex;
-  gap: 0.625rem;
-  /* One line height for the three icons (the badge icons set their own),
-     so the pen sits on their line */
-  line-height: 1.25;
-  padding: 0.625rem 0.625rem 0 1.75rem;
-  pointer-events: none;
   position: absolute;
-  right: 0;
-  top: 0;
-}
-
-.task-decorators,
-.task-decorators button {
-  opacity: 0;
-  transition: opacity 0.2s;
-}
-
-.task-decorators :is(.has-checklist, .has-notes) {
-  opacity: 1;
-  pointer-events: auto;
-}
-
-.task-decorators:has(.has-checklist, .has-notes) {
-  opacity: 1;
-  background: none;
-}
-
-@media (width > 768px) {
-  .tasks-table td.description:has(.has-notes) {
-    padding-right: 2.25rem;
-  }
-
-  .tasks-table td.description:has(.has-checklist) {
-    padding-right: 3.5rem;
-  }
-}
-
-.tasks-table tr:hover .task-decorators,
-.task-decorators:focus-within {
-  background: linear-gradient(to right, transparent, var(--row-hover) 1.25rem);
-  opacity: 1;
-  pointer-events: auto;
-}
-
-.tasks-table tr:hover .task-decorators button,
-.task-decorators:focus-within button {
-  opacity: 1;
-}
-
-.tasks-table td.description:has(.cell-edit:focus) :is(.task-decorators, .task-decorators button) {
-  opacity: 0;
-  pointer-events: none;
-}
-
-/* The actions are their icons alone */
-.task-decorators button {
-  background: none;
-  border: 0;
-  cursor: pointer;
-  padding: 0;
-}
-
-.task-decorators i {
-  margin-left: 0;
-}
-
-.task-edit-icon {
-  color: var(--color-muted-more);
-  vertical-align: middle;
-}
-
-.task-decorators button:hover i:not(.checklist-badge-new, .note-badge-new) {
-  color: var(--color-muted);
+  right: 0.625rem;
+  top: 0.625rem;
 }
 
 /* Wide enough for the longest status, "In progress", with its chevron */
@@ -473,10 +387,14 @@ tr > td.importance.complete .button-link {
 }
 
 /* From (who handed the task over; blank for a task nobody did) and To
-   (who holds it, with the reassign control): the same width and the
-   same ink, so the pair reads as one. */
+   (who holds it, with the reassign dropdown): the same width and the
+   same link colour as To's button, so the pair reads as one. */
 .tasks-table .assigned-by {
   width: 7rem;
+}
+
+.tasks-table td.assigned-by {
+  color: var(--link);
 }
 
 .tasks-table .user {
@@ -662,8 +580,7 @@ tr > td.importance.complete .button-link {
 
 /* .tasks-table .complete, */
 .tasks-table .complete > a,
-.tasks-table .complete .button-link,
-.tasks-table .complete .cell-control {
+.tasks-table .complete .button-link {
   color: var(--color-muted);
   text-decoration: line-through;
 }
@@ -729,6 +646,19 @@ tr > td.importance.complete .button-link {
   margin-right: 0.5rem;
 }
 
+/* Task notes ghost button */
+.task-notes-btn {
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.task-notes-btn.has-notes {
+  opacity: 1;
+}
+
+.tasks-table td.description:hover .task-notes-btn {
+  opacity: 1;
+}
 
 /* New task highlight animation */
 @keyframes task-highlight-fade {
@@ -865,12 +795,6 @@ tr > td.importance.complete .button-link {
     display: none !important;
   }
 
-  /* ...and let a tap on their buttons through to the row, which opens the
-     task (js/row-targets.js), rather than land on a menu that never shows */
-  .tasks-table td:is(.importance, .description, .status, .user) .cell-control {
-    pointer-events: none;
-  }
-
   .tasks-table td.importance .button-link,
   .tasks-table td.status .button-link,
   .tasks-table td.user .button-link,
@@ -886,7 +810,7 @@ tr > td.importance.complete .button-link {
     width: auto;
   }
 
-  /* Hide the actions on mobile (covers other contexts too). */
+  /* Hide notes and checklist icons on mobile (covers other contexts too). */
   .task-decorators {
     display: none;
   }

@@ -96,12 +96,11 @@
   <link rel="stylesheet" href="{% static_v 'css/genmaicha.css' %}" />
   <link rel="stylesheet" href="{% static_v 'css/prism.css' %}" />
   <link rel="stylesheet" href="{% static_v 'css/kosmic.css' %}" />
-  <link rel="stylesheet" href="{% static_v 'css/kosmic-stars.css' %}" />
   <link rel="stylesheet" href="{% static_v 'css/cosmic-dawn.css' %}" />
+  <link rel="stylesheet" href="{% static_v 'css/kosmic-stars.css' %}" />
   {% if env == 'dev' %}
     <link rel="stylesheet" href="{% static_v 'css/dev.css' %}" />
   {% endif %}
-  <script src="{% static_v 'js/theme-boot.js' %}"></script>
   <script>
     if (localStorage.getItem('sidebar-collapsed') === 'true') {
       document.documentElement.classList.add('sidebar-collapsed');
@@ -110,6 +109,7 @@
       document.documentElement.setAttribute('data-nav', 'horizontal');
     {% endif %}
   </script>
+  <script src="{% static_v 'js/theme-boot.js' %}"></script>
 </head>
 <body class="{% if env == 'dev' %}env-dev {% endif %}{% block body_class %}{% endblock body_class %}"
       hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
@@ -182,9 +182,8 @@
   <script src="{% static_v 'js/chart-palette.js' %}"></script>
   <script src="{% static_v 'js/activity-chart.js' %}" defer></script>
   <script src="{% static_v 'js/main.js' %}"></script>
-  <script src="{% static_v 'js/row-targets.js' %}"></script>
   <script src="{% static_v 'js/sidebar.js' %}"></script>
-  <script src="{% static_v 'js/contacts.js' %}"></script>
+  <script src="{% static_v 'js/contacts-drawer.js' %}"></script>
   <script src="{% static_v 'js/theme.js' %}"></script>
   <script src="{% static_v 'js/nav-layout.js' %}"></script>
   <script src="{% static_v 'js/daily-dash-check.js' %}"></script>
