@@ -229,8 +229,9 @@ textarea[data-autogrow] {
   gap: 0.5rem;
 }
 
+/* A field's name at 500, as a table's heads are; never bold */
 .form-spacious>label {
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .form-spacious>div {
@@ -400,6 +401,10 @@ textarea[data-autogrow] {
 .form-compact .form-group label {
   display: block;
   margin-bottom: 0.5rem;
+}
+
+.form-compact .form-group > label {
+  font-weight: 500;
 }
 
 .form-compact .flex-center-space {

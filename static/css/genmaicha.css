@@ -19,30 +19,24 @@
 
 :is([data-theme="genmaicha"], [data-look="genmaicha"]) {
   /* ----------------------------------------------------------------------
-     Type: headings in bold
+     Type: weight at 500, never bold (headings, a table's heads and a
+     field's name, a total, the open page, what is on or chosen, the
+     finishing button, the calendar's title)
      ---------------------------------------------------------------------- */
   h1,
   h2,
   .modal-title,
   .confirm-modal-title {
-    font-weight: 700;
+    font-weight: 500;
   }
 
-  /* A head or a field's name is in spaced small capitals, in the muted
-     ink. The size stays 1rem: the capitals are the face's small ones, so
-     nothing here goes under the 1rem floor. */
+  /* A head or a field's name is in the muted ink */
   th,
   .table > :not(caption) > * > th,
   .form-compact .form-group > label,
   .form-spacious > label {
     color: var(--genmaicha-muted);
-    font-variant-caps: all-small-caps;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-  }
-
-  th .btn-sort {
-    font-variant-caps: normal;
+    font-weight: 500;
   }
 
   /* ----------------------------------------------------------------------
@@ -89,13 +83,13 @@
     color: var(--link);
   }
 
-  /* A total is told by its weight and the page's colour under it, since
+  /* A total is told by the page's colour under it, since
      the control colour it took is the cells' own here */
   .total,
   tr.total th,
   tr.total td {
     background: var(--genmaicha-page);
-    font-weight: 700;
+    font-weight: 500;
   }
 
   .btn-sort.active {
@@ -123,11 +117,11 @@
   }
 
   /* ----------------------------------------------------------------------
-     Bars and tabs: the open page's name in the semibold
+     Bars and tabs: the open page's name at 500
      ---------------------------------------------------------------------- */
   .sidebar-nav li.active a,
   .subnav .active a {
-    font-weight: 600;
+    font-weight: 500;
   }
 
   /* The open item in the sidebar and the settings rail is the selected
@@ -164,7 +158,7 @@
     background: var(--color-primary);
     border-color: var(--color-primary);
     color: var(--genmaicha-page);
-    font-weight: 600;
+    font-weight: 500;
   }
 
   .toggle-active:not(.dropdown-menu *) i,
@@ -178,7 +172,7 @@
      ---------------------------------------------------------------------- */
   .btn-primary,
   .btn-success {
-    font-weight: 600;
+    font-weight: 500;
   }
 
   /* Filled on both sides: the dark themes outline these (buttons.css),
@@ -230,7 +224,7 @@
   .dropdown-item.active,
   .dropdown-menu li.active > a,
   .dropdown-menu a.toggle-active {
-    font-weight: 600;
+    font-weight: 500;
   }
 
   /* ----------------------------------------------------------------------
@@ -309,10 +303,10 @@
   }
 
   /* ----------------------------------------------------------------------
-     Calendar: the span's name in bold, and today a disc of the green
+     Calendar: the span's name at 500, and today a disc of the green
      ---------------------------------------------------------------------- */
   .fc .fc-toolbar-title {
-    font-weight: 700;
+    font-weight: 500;
   }
 
   .fc .fc-day-today .fc-daygrid-day-number {
