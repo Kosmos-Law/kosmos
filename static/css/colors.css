@@ -941,6 +941,11 @@
   --genmaicha-mark: var(--genmaicha-green);
   --genmaicha-mark-ink: var(--genmaicha-green-ink);
 
+  /* A name in a table is a link, in the green; what is chosen keeps its
+     fill */
+  --genmaicha-name: var(--link);
+  --genmaicha-name-hover: var(--link-hover);
+
   /* The brand: the green into the gold, tea and toasted rice */
   --brand-grad-to: var(--genmaicha-gold);
 }
@@ -1341,6 +1346,9 @@
   --genmaicha-mark-ink: var(--gb-bright-aqua);
   --genmaicha-gold: var(--gb-bright-yellow);
   --genmaicha-red: var(--gb-bright-red);
+  /* A name in a table is a link, in the aqua, as on the light side */
+  --genmaicha-name: var(--link);
+  --genmaicha-name-hover: var(--link-hover);
   --genmaicha-on-green: var(--gb-dark);
   --genmaicha-tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23282828' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E");
   --genmaicha-line-soft: color-mix(in srgb, var(--genmaicha-line) 55%, var(--genmaicha-card));
