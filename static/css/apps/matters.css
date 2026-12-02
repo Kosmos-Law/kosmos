@@ -221,12 +221,16 @@ Matter Switcher
   padding: 0.125rem 0.75rem;
 }
 
-.matter-switcher > button > h1 {
+/* No margins on the name inside its button: the narrow header's h1
+   spacing (detail.css, width <= 1000px, made for a bare h1 that takes
+   its own row) would drop the actions out of line. The switcher shares
+   its row, and the toolbar's gap spaces it when the row wraps. */
+.detail-header .matter-switcher > button > h1 {
   align-items: center;
   display: flex;
   font-size: 1.3rem;
   gap: 0.5rem;
-  margin-right: 0;
+  margin: 0;
 }
 
 .matter-switcher .icon-chevron-down {
