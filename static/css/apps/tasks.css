@@ -350,8 +350,9 @@ tr > td.importance.complete .button-link {
   top: 0.625rem;
 }
 
+/* Wide enough for the longest status, "In progress", with its chevron */
 .tasks-table .status {
-  width: 7rem;
+  width: 9rem;
 }
 
 /* The due date of a task someone else assigned: shown to the assignee as
