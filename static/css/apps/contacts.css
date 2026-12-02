@@ -75,6 +75,8 @@
 }
 
 .contact .detail-body {
+  padding-left: 1.25rem;
+  padding-right: 1.25rem;
   padding-top: 1rem;
 }
 
@@ -193,7 +195,7 @@
   align-items: center;
   display: flex;
   flex: 1;
-  gap: 0.5rem;
+  gap: 0.75rem;
 }
 
 .contact-card-text-vertical {
@@ -220,7 +222,7 @@
   align-items: center;
   display: flex;
   flex: 1;
-  gap: 0.5rem;
+  gap: 0.75rem;
 }
 
 .contact-phone-buttons {
@@ -240,8 +242,28 @@
   }
 }
 
+/* In the Details tab the sections (the address, the emails, the phones,
+   the website) are not cards in the card: each is ruled off from the
+   next by a line across the whole panel (the body's 1.25rem padding taken
+   back by the margins). The first stands under the tabs' own rule. */
 .contact-tab-content .contact-card {
-  /* margin-bottom: 0; */
+  border: 0;
+  border-bottom: 1px solid var(--contact-rule, var(--border-medium));
+  border-radius: 0;
+  margin: 0 -1.25rem;
+  padding: 1.25rem;
+}
+
+/* The first stands as far under the tabs' rule as the rest under theirs:
+   the body's padding is the section's, less the tab content's */
+.contact-tab-content > .contact-card:nth-child(1 of .contact-card) {
+  margin-top: -0.25rem;
+  padding-top: 0;
+}
+
+/* The address's last line ends the section, without a paragraph's margin */
+.contact-tab-content .contact-card p:last-child {
+  margin-bottom: 0;
 }
 
 .contact-phone-list .contact-item:last-child {

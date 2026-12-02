@@ -681,6 +681,8 @@
    ========================================================================== */
 :is([data-theme="genmaicha"], [data-look="genmaicha"]) {
   .contacts-page .contacts-detail > .detail {
+    --contact-rule: var(--genmaicha-line);
+
     background: var(--genmaicha-card);
     /* Ruled as the lists' cards are */
     border-color: var(--genmaicha-line);
