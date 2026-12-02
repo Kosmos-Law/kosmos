@@ -947,6 +947,10 @@
   --genmaicha-name: var(--link);
   --genmaicha-name-hover: var(--link-hover);
 
+  /* A task on the board is raised as a table is, on the page-coloured
+     lane (.kanban-card, apps/tasks.css) */
+  --kanban-card: var(--genmaicha-card);
+
   /* The brand: the green into the gold, tea and toasted rice */
   --brand-grad-to: var(--genmaicha-gold);
 }
