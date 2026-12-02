@@ -278,6 +278,16 @@
   margin-top: 1.75rem;
 }
 
+/* The address stands beside its mailbox as an email beside its envelope:
+   the icon level with the first line, the lines under one another */
+.contact-address-text {
+  align-items: flex-start;
+}
+
+.contact-address-text > i {
+  line-height: inherit;
+}
+
 /* The address's last line ends the section, without a paragraph's margin */
 .contact-tab-content .contact-card p:last-child {
   margin-bottom: 0;

@@ -23,10 +23,13 @@
   {% if selected_contact.address or selected_contact.company %}
     <div class="contact-card">
       <div class="contact-card-content-with-copy">
-        <div class="contact-card-text-vertical">
-          <span class="strong">{{ selected_contact.name }}</span>
-          {% if selected_contact.company %}<span>{{ selected_contact.company }}</span>{% endif %}
-          {% if selected_contact.address %}<span>{{ selected_contact.address|linebreaks }}</span>{% endif %}
+        <div class="contact-card-text contact-address-text">
+          <i class="icon-mailbox contact-card-icon"></i>
+          <div class="contact-card-text-vertical">
+            <span class="strong">{{ selected_contact.name }}</span>
+            {% if selected_contact.company %}<span>{{ selected_contact.company }}</span>{% endif %}
+            {% if selected_contact.address %}<span>{{ selected_contact.address|linebreaks }}</span>{% endif %}
+          </div>
         </div>
         <div class="contact-card-buttons">
           <button type="button"
