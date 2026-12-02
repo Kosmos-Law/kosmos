@@ -1,10 +1,22 @@
+{% comment %} Who the task is for, and a menu to give it to someone else.
+With board, the board card's version: the initials in a circle, the menu
+ending at the card's right edge. {% endcomment %}
 <div class="dropdown" x-data="dropdown()">
-  <button class="button-link"
+  <button class="{% if board %}kanban-card-user person-{{ task.user.person_hue }}{% else %}button-link{% endif %}"
           type="button"
+          {% if board %}title="{{ task.user.full_name }}"{% endif %}
           x-ref="button"
           @click="toggle()"
-          :aria-expanded="open">{{ task.user.username|title }}</button>
-  <ul class="dropdown-menu" x-ref="menu" x-show="open">
+          :aria-expanded="open">
+    {% if board %}
+      {{ task.user.chip_initials }}
+    {% else %}
+      {{ task.user.username|title }}
+    {% endif %}
+  </button>
+  <ul class="dropdown-menu{% if board %} dropdown-menu-end{% endif %}"
+      x-ref="menu"
+      x-show="open">
     {% for user in users %}
       <li>
         <a class="dropdown-item"

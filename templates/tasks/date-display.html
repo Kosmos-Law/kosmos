@@ -1,21 +1,38 @@
 {% comment %} The due date of a task someone else assigned: the assignee
 sees it as text, with the assignor's name on hover, and gets no picker.
 The assignor and admins get the picker link (task.date_locked is computed
-per viewer by the list builder). {% endcomment %}
+per viewer by the list builder). With board, the board card's date: the
+day and month after a calendar icon, coloured by how near it is (the
+card's urgency classes, apps/tasks.css), and an add-a-date icon that
+shows on hover when there is none. {% endcomment %}
 {% if task.date_locked %}
-  <span class="task-date-held"
+  <span class="{% if board %}kanban-card-date{% if task.date_due and task.date_due < today %} due-overdue{% elif task.date_due and task.date_due <= soon_horizon %} due-soon{% endif %}{% else %}task-date-held{% endif %}"
         title="Assigned by {{ task.assigned_by.username|title }}. Only they can move the date.">
-    {% if task.date_due %}{{ task.date_due|date:'Y-m-d' }}{% endif %}
+    {% if task.date_due %}
+      {% if board %}
+        <i class="icon-calendar"></i> {{ task.date_due|date:'m-d' }}
+      {% else %}
+        {{ task.date_due|date:'Y-m-d' }}
+      {% endif %}
+    {% endif %}
   </span>
 {% else %}
   {% if task.date_due %}
     <a href="#"
-       class="task-date-link"
+       class="{% if board %}kanban-card-date{% if task.date_due < today %} due-overdue{% elif task.date_due <= soon_horizon %} due-soon{% endif %}{% else %}task-date-link{% endif %}"
+       title="Change the due date"
        x-data
-       @click.prevent=" const input = document.createElement('input'); input.style.cssText = 'position:absolute;visibility:hidden;height:0;width:0;padding:0;'; $el.parentElement.appendChild(input); flatpickr(input, { dateFormat: 'Y-m-d', defaultDate: '{{ task.date_due|date:"Y-m-d" }}', allowInput: true, onReady: (_, __, fp) => { const btn = document.createElement('button'); btn.textContent = 'Clear'; btn.className = 'flatpickr-clear'; btn.type = 'button'; btn.addEventListener('click', () => { htmx.ajax('POST', '/tasks/{{ task.id }}/task-date', { target: '#tasks', values: { date_due: '' } }); fp.close(); }); fp.calendarContainer.appendChild(btn); fp.open(); }, onChange: (_, dateStr) => { htmx.ajax('POST', '/tasks/{{ task.id }}/task-date', { target: '#tasks', values: { date_due: dateStr } }); }, onClose: () => { input.remove(); } }); ">{{ task.date_due|date:'Y-m-d' }}</a>
+       @click.prevent=" const input = document.createElement('input'); input.style.cssText = 'position:absolute;visibility:hidden;height:0;width:0;padding:0;'; $el.parentElement.appendChild(input); flatpickr(input, { dateFormat: 'Y-m-d', defaultDate: '{{ task.date_due|date:"Y-m-d" }}', allowInput: true, onReady: (_, __, fp) => { const btn = document.createElement('button'); btn.textContent = 'Clear'; btn.className = 'flatpickr-clear'; btn.type = 'button'; btn.addEventListener('click', () => { htmx.ajax('POST', '/tasks/{{ task.id }}/task-date', { target: '#tasks', values: { date_due: '' } }); fp.close(); }); fp.calendarContainer.appendChild(btn); fp.open(); }, onChange: (_, dateStr) => { htmx.ajax('POST', '/tasks/{{ task.id }}/task-date', { target: '#tasks', values: { date_due: dateStr } }); }, onClose: () => { input.remove(); } }); ">
+      {% if board %}
+        <i class="icon-calendar"></i> {{ task.date_due|date:'m-d' }}
+      {% else %}
+        {{ task.date_due|date:'Y-m-d' }}
+      {% endif %}
+    </a>
   {% else %}
     <a href="#"
-       class="empty-date-icon"
+       class="empty-date-icon{% if board %} kanban-card-date kanban-card-date-empty{% endif %}"
+       title="Add a due date"
        x-data
        @click.prevent=" const input = document.createElement('input'); input.style.cssText = 'position:absolute;visibility:hidden;height:0;width:0;padding:0;'; $el.parentElement.appendChild(input); flatpickr(input, { dateFormat: 'Y-m-d', allowInput: true, onReady: (_, __, fp) => fp.open(), onChange: (_, dateStr) => { htmx.ajax('POST', '/tasks/{{ task.id }}/task-date', { target: '#tasks', values: { date_due: dateStr } }); }, onClose: () => { input.remove(); } }); ">
       <i class="icon-calendar-plus"></i>

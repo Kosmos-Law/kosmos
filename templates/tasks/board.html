@@ -20,22 +20,13 @@
                data-edit-url="{% url 'tasks:edit' id=task.id %}"
                title="Shift-click to select">
             <div class="kanban-card-top">
-              <span class="kanban-card-matter">
-                {% if task.matter %}
-                  {{ task.matter.name }}
-                {% else %}
-                  Admin
-                {% endif %}
-              </span>
+              <span class="kanban-card-matter">{% include "tasks/matter.html" %}</span>
               <div class="kanban-card-priority" title="Priority {{ task.importance }}">{% include "tasks/importance.html" %}</div>
             </div>
             <p class="kanban-card-description">{{ task.description }}</p>
             <div class="kanban-card-meta">
+              <span class="kanban-card-due">{% include "tasks/date-display.html" with board=True %}</span>
               {% if task.assigned_by %}<span class="kanban-card-from">From {{ task.assigned_by.username|title }}</span>{% endif %}
-              {% if task.user %}<span class="kanban-card-user">{{ task.user.username|title }}</span>{% endif %}
-              {% if task.date_due %}
-                <span class="kanban-card-date"><i class="icon-calendar"></i> {{ task.date_due|date:'m-d' }}</span>
-              {% endif %}
               <span class="kanban-card-decorators">
                 <a href="#"
                    class="kanban-card-btn {% if task.has_checklist %}has-checklist{% endif %}"
@@ -50,6 +41,9 @@
                   <i class="icon-sticky-note note-badge-icon {% if task.has_new_notes %}note-badge-new{% endif %}"></i>
                 </a>
               </span>
+              {% if task.user %}
+                <div class="kanban-card-assignee">{% include "tasks/user.html" with board=True %}</div>
+              {% endif %}
             </div>
           </div>
         {% endfor %}
