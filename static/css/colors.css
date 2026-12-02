@@ -269,7 +269,10 @@
     color-mix(in oklch, var(--stone-200), var(--stone-300)) 78%,
     transparent
   );
-  --calendar-allday: oklch(0.87 0.018 131);
+  /* An all-day event in the grey, ruled in the stone a step darker
+     (Matcha's due-soon butter and lime holidays are in its own block,
+     below, so the other themes keep their own) */
+  --calendar-allday: var(--stone-150);
   --calendar-allday-color: var(--color-primary);
   --calendar-task: oklch(0.92 0.016 131);
   --calendar-task-color: var(--color-primary);
@@ -297,6 +300,16 @@
   --hl-wash-red: color-mix(in oklch, var(--hl-red) 50%, var(--background-td));
   --hl-wash-yellow: color-mix(in oklch, var(--hl-yellow) 50%, var(--background-td));
 
+}
+
+/* Matcha alone (the page's theme, not a light island inside another):
+   a pending all-day event due by the day after tomorrow, or past, in a
+   pale butter (.fc-event-soon, calendar.css), and a holiday in the
+   palest lime. The defaults above stay for every theme that does not
+   set its own. */
+:root[data-theme="light"] {
+  --calendar-allday-soon: oklch(0.965 0.03 98);
+  --calendar-holiday: var(--lime-100);
 }
 
 /* ==========================================================================
