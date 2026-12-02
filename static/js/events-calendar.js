@@ -403,7 +403,18 @@ document.addEventListener("alpine:init", () => {
 
         // All-day entries carry a class of their own, so the agenda can
         // leave their dot off (a dot marks a timed entry, as on the grid)
-        eventClassNames: (arg) => (arg.event.allDay ? ["fc-event-all-day"] : []),
+        eventClassNames: (arg) => {
+          // one that starts by the day after tomorrow, past ones too, is
+          // .fc-event-soon (a theme may set a pending one apart,
+          // --calendar-allday-soon)
+          if (!arg.event.allDay) return [];
+          const classes = ["fc-event-all-day"];
+          const horizon = new Date();
+          horizon.setHours(0, 0, 0, 0);
+          horizon.setDate(horizon.getDate() + 3);
+          if (arg.event.start && arg.event.start < horizon) classes.push("fc-event-soon");
+          return classes;
+        },
 
         // Display settings
         nowIndicator: true,

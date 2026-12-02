@@ -1105,6 +1105,10 @@
   --calendar-chip-border: color-mix(in srgb, var(--genmaicha-green) 30%, var(--genmaicha-line));
   --calendar-dot: var(--genmaicha-green);
   --calendar-today: color-mix(in srgb, var(--genmaicha-gold) 12%, var(--stone-50));
+  /* A pending all-day event due by the day after tomorrow, or past, in a
+     wash of the gold (.fc-event-soon, calendar.css); the rest keep the
+     green's */
+  --calendar-allday-soon: color-mix(in srgb, var(--genmaicha-gold) 20%, var(--stone-50));
 }
 
 /* ==========================================================================
@@ -1487,4 +1491,5 @@
   --calendar-dot: var(--genmaicha-green);
   --calendar-allday-dot: var(--genmaicha-green);
   --calendar-today: color-mix(in srgb, var(--genmaicha-gold) 12%, var(--genmaicha-card));
+  --calendar-allday-soon: color-mix(in srgb, var(--genmaicha-gold) 18%, var(--genmaicha-card));
 }

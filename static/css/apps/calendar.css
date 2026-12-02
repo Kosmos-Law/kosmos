@@ -279,6 +279,9 @@
   --allday-background: var(--calendar-allday, var(--event-background));
   --allday-color: var(--calendar-allday-color, var(--event-color));
   --allday-dot: var(--calendar-allday-dot, var(--color-primary));
+  /* a pending one due by the day after tomorrow, or past (where the theme
+     sets it apart) */
+  --allday-soon-background: var(--calendar-allday-soon, var(--allday-background));
   /* a rule round the all-day and task chips, where the theme gives one */
   --allday-border: var(--calendar-chip-border, var(--event-border));
   /* a US federal holiday: the all-day chip turned blue */
@@ -433,6 +436,10 @@
   background-color: var(--allday-background) !important;
   border-color: var(--allday-border) !important;
   color: var(--allday-color) !important;
+}
+
+.fc-event.fc-daygrid-block-event.fc-event-pending.fc-event-soon:not(.fc-event-task) {
+  background-color: var(--allday-soon-background) !important;
 }
 
 .fc-event.fc-daygrid-block-event:not(.fc-event-task) .fc-event-title,
