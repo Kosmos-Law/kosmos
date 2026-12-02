@@ -672,12 +672,13 @@
 
 /* ==========================================================================
    Contacts: the contact's card stands on the card's ground, as a table
-   does, and the lists' headers on their items' ground, as a table's head
+   does, its tabs' band included, and the lists' headers on their items' ground, as a table's head
    is its rows'. The add buttons are small, so a header is no taller than
    it needs to be.
    ========================================================================== */
 :is([data-theme="genmaicha"], [data-look="genmaicha"]) {
   .contacts-page .contacts-detail > .detail,
+  .contacts-page .contacts-detail .subnav,
   .contacts-page .detail-header {
     background: var(--genmaicha-card);
   }
