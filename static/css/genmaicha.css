@@ -669,3 +669,36 @@
     }
   }
 }
+
+/* ==========================================================================
+   Contacts: the contact's card stands on the card's ground, as a table
+   does, and the lists' headers on their items' ground, as a table's head
+   is its rows'. The add buttons are small, so a header is no taller than
+   it needs to be.
+   ========================================================================== */
+:is([data-theme="genmaicha"], [data-look="genmaicha"]) {
+  .contacts-page .contacts-detail > .detail,
+  .contacts-page .detail-header {
+    background: var(--genmaicha-card);
+  }
+
+  .contacts-page .card > .detail-header,
+  .contacts-page .card > .folders > .detail-header {
+    padding-bottom: 0.5rem;
+    padding-top: 0.5rem;
+  }
+
+  .contacts-page .card > .detail-header.toolbar button,
+  .contacts-page .card > .folders > .detail-header.toolbar button {
+    background: var(--genmaicha-card);
+    border-color: var(--button-border);
+    height: 1.875rem;
+    padding: 0 0.4rem;
+    width: 1.875rem;
+  }
+
+  /* The header without a button keeps the height of those with one */
+  .contacts-page .card > .folders > .detail-header .toolbar-left::after {
+    height: 1.875rem;
+  }
+}

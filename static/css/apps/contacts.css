@@ -358,7 +358,7 @@
 
 .action-buttons .btn-outline-primary:hover {
   background-color: transparent;
-  border-color: var(--border-medium);
+  border-color: var(--button-border);
   color: var(--color-darker);
 }
 
