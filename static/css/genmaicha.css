@@ -671,16 +671,27 @@
 }
 
 /* ==========================================================================
-   Contacts: the contact's card stands on the card's ground, as a table
-   does, its tabs' band included, and the lists' headers on their items' ground, as a table's head
-   is its rows'. The add buttons are small, so a header is no taller than
-   it needs to be.
+   Contacts: the contact's panel stands on the card's ground, as a table
+   does, and everything in it (the header, the tabs' band, the open tab)
+   is clear on it; so are the lists' headers on their cards, as a table's
+   head is its rows'. Under the dawn the panel is glass, as the cards are
+   (cosmic-dawn.css). The add buttons are bare icons, lit under the
+   pointer, so a header is no taller than its title.
    ========================================================================== */
 :is([data-theme="genmaicha"], [data-look="genmaicha"]) {
-  .contacts-page .contacts-detail > .detail,
+  .contacts-page .contacts-detail > .detail {
+    background: var(--genmaicha-card);
+  }
+
+  &[data-sky="dawn"] .contacts-page .contacts-detail > .detail {
+    background: var(--dawn-glass);
+  }
+
   .contacts-page .contacts-detail .subnav,
   .contacts-page .detail-header {
-    background: var(--genmaicha-card);
+    --genmaicha-tab: transparent;
+
+    background: transparent;
   }
 
   .contacts-page .card > .detail-header,
@@ -691,23 +702,24 @@
 
   .contacts-page .card > .detail-header.toolbar button,
   .contacts-page .card > .folders > .detail-header.toolbar button {
-    background: var(--genmaicha-card);
-    border-color: var(--button-border);
     align-items: center;
+    background: transparent;
+    border-color: transparent;
     height: 1.875rem;
     justify-content: center;
     padding: 0;
     width: 1.875rem;
   }
 
+  .contacts-page .card > .detail-header.toolbar button:hover,
+  .contacts-page .card > .folders > .detail-header.toolbar button:hover {
+    background: var(--genmaicha-hover);
+    border-color: var(--genmaicha-line);
+  }
+
   .contacts-page .card > .detail-header.toolbar button i,
   .contacts-page .card > .folders > .detail-header.toolbar button i {
     line-height: 1;
-  }
-
-  /* The open tab is the ground under it, now the card's */
-  .contacts-page .contacts-detail .subnav {
-    --genmaicha-tab: var(--genmaicha-card);
   }
 
   /* The header without a button keeps the height of those with one */
