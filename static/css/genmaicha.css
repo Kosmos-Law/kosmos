@@ -161,6 +161,15 @@
     font-weight: 500;
   }
 
+  /* The calendar's chosen span is drawn as the toolbar's chosen items
+     are; calendar.css sets its own with !important, so this says it so
+     too (the look's root in the selector carries it over) */
+  .fc .fc-button-primary:not(:disabled).fc-button-active {
+    background: var(--color-primary) !important;
+    border-color: var(--color-primary) !important;
+    color: var(--genmaicha-page) !important;
+  }
+
   .toggle-active:not(.dropdown-menu *) i,
   .mode-pill.active i {
     color: inherit;
