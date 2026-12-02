@@ -44,6 +44,43 @@ textarea {
   padding: 0.5rem 0.75rem;
 }
 
+/* A select draws the app's chevron, not the system's: two strokes in
+   the muted ink, so it follows the theme like the menus' chevrons do.
+   Not a list (multiple, or several rows shown) and not the date
+   picker's month menu, which flatpickr draws itself. The open list's
+   options sit on the field's own ground in its ink. */
+select:not([multiple], [size], .flatpickr-monthDropdown-months) {
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  background-image:
+    linear-gradient(
+      45deg,
+      transparent calc(50% - 0.75px),
+      var(--color-muted) calc(50% - 0.75px),
+      var(--color-muted) calc(50% + 0.75px),
+      transparent calc(50% + 0.75px)
+    ),
+    linear-gradient(
+      135deg,
+      transparent calc(50% - 0.75px),
+      var(--color-muted) calc(50% - 0.75px),
+      var(--color-muted) calc(50% + 0.75px),
+      transparent calc(50% + 0.75px)
+    );
+  background-position:
+    right calc(0.75rem + 5px) center,
+    right 0.75rem center;
+  background-repeat: no-repeat;
+  background-size: 5px 5px;
+  padding-right: 2.25rem;
+}
+
+select option {
+  background-color: var(--input-background);
+  color: var(--color-primary);
+}
+
 button {
   background: transparent;
   border: none;

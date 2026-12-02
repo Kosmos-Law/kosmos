@@ -247,16 +247,20 @@
       '.theme-options input[value="' + current() + '"]'
     );
     if (input) input.checked = true;
-    var sky = document.getElementById('sky-motion');
-    if (sky) sky.value = skyMotion();
-    var dawnSelect = document.getElementById('sky-dawn');
-    if (dawnSelect) dawnSelect.value = dawn();
-    var auroraSelect = document.getElementById('sky-aurora');
-    if (auroraSelect) auroraSelect.value = aurora();
-    var wash = document.getElementById('gradient');
-    if (wash) wash.value = gradient();
-    var scheme = document.getElementById('genmaicha-scheme');
-    if (scheme) scheme.value = genmaichaScheme();
+    // The dropdown selects' hidden fields: set, and told by an input event
+    // (not a change, which would save) so their buttons read the setting
+    [
+      ['sky-motion-value', skyMotion()],
+      ['sky-dawn-value', dawn()],
+      ['sky-aurora-value', aurora()],
+      ['gradient-value', gradient()],
+      ['genmaicha-scheme-value', genmaichaScheme()],
+    ].forEach(function (pair) {
+      var field = document.getElementById(pair[0]);
+      if (!field || field.value === pair[1]) return;
+      field.value = pair[1];
+      field.dispatchEvent(new Event('input'));
+    });
   }
 
   syncRadios();

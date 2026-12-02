@@ -60,24 +60,114 @@
       <div class="sky-motion-option">
         <div class="dawn-option">
           <label for="sky-dawn">Dawn sky</label>
-          <select id="sky-dawn" onchange="setDawn(this.value)">
-            <option value="off">Off</option>
-            <option value="on">On</option>
-          </select>
+          <div class="dropdown-select" x-data="dropdownSelect()">
+            <input type="hidden"
+                   id="sky-dawn-value"
+                   value="off"
+                   onchange="setDawn(this.value)"
+                   @input="sync()">
+            <div class="dropdown" x-data="dropdown()">
+              <button type="button"
+                      class="dropdown-select-button"
+                      id="sky-dawn"
+                      x-ref="button"
+                      @click="toggle()"
+                      :aria-expanded="open">
+                <span x-text="label">Off</span>
+                <i class="icon-chevron-down"></i>
+              </button>
+              <ul class="dropdown-menu" x-ref="menu" x-show="open" @click="close()">
+                <li>
+                  <button type="button"
+                          class="dropdown-item"
+                          data-value="off"
+                          data-label="Off"
+                          @click="pick($el)">Off</button>
+                </li>
+                <li>
+                  <button type="button"
+                          class="dropdown-item"
+                          data-value="on"
+                          data-label="On"
+                          @click="pick($el)">On</button>
+                </li>
+              </ul>
+            </div>
+          </div>
         </div>
         <div class="animate-option">
           <label for="sky-motion">Animate the sky</label>
-          <select id="sky-motion" onchange="setSkyMotion(this.value)">
-            <option value="on">Yes</option>
-            <option value="off">No</option>
-          </select>
+          <div class="dropdown-select" x-data="dropdownSelect()">
+            <input type="hidden"
+                   id="sky-motion-value"
+                   value="on"
+                   onchange="setSkyMotion(this.value)"
+                   @input="sync()">
+            <div class="dropdown" x-data="dropdown()">
+              <button type="button"
+                      class="dropdown-select-button"
+                      id="sky-motion"
+                      x-ref="button"
+                      @click="toggle()"
+                      :aria-expanded="open">
+                <span x-text="label">Yes</span>
+                <i class="icon-chevron-down"></i>
+              </button>
+              <ul class="dropdown-menu" x-ref="menu" x-show="open" @click="close()">
+                <li>
+                  <button type="button"
+                          class="dropdown-item"
+                          data-value="on"
+                          data-label="Yes"
+                          @click="pick($el)">Yes</button>
+                </li>
+                <li>
+                  <button type="button"
+                          class="dropdown-item"
+                          data-value="off"
+                          data-label="No"
+                          @click="pick($el)">No</button>
+                </li>
+              </ul>
+            </div>
+          </div>
         </div>
         <div class="aurora-option">
           <label for="sky-aurora">Aurora</label>
-          <select id="sky-aurora" onchange="setAurora(this.value)">
-            <option value="on">On</option>
-            <option value="off">Off</option>
-          </select>
+          <div class="dropdown-select" x-data="dropdownSelect()">
+            <input type="hidden"
+                   id="sky-aurora-value"
+                   value="on"
+                   onchange="setAurora(this.value)"
+                   @input="sync()">
+            <div class="dropdown" x-data="dropdown()">
+              <button type="button"
+                      class="dropdown-select-button"
+                      id="sky-aurora"
+                      x-ref="button"
+                      @click="toggle()"
+                      :aria-expanded="open">
+                <span x-text="label">On</span>
+                <i class="icon-chevron-down"></i>
+              </button>
+              <ul class="dropdown-menu" x-ref="menu" x-show="open" @click="close()">
+                <li>
+                  <button type="button"
+                          class="dropdown-item"
+                          data-value="on"
+                          data-label="On"
+                          @click="pick($el)">On</button>
+                </li>
+                <li>
+                  <button type="button"
+                          class="dropdown-item"
+                          data-value="off"
+                          data-label="Off"
+                          @click="pick($el)">Off</button>
+                </li>
+              </ul>
+            </div>
+          </div>
         </div>
       </div>
       {% comment %}
@@ -87,11 +177,47 @@
       {% endcomment %}
       <div class="genmaicha-option">
         <label for="genmaicha-scheme">Light or dark</label>
-        <select id="genmaicha-scheme" onchange="setGenmaichaScheme(this.value)">
-          <option value="adapt">Adapt</option>
-          <option value="light">Light</option>
-          <option value="dark">Dark</option>
-        </select>
+        <div class="dropdown-select" x-data="dropdownSelect()">
+          <input type="hidden"
+                 id="genmaicha-scheme-value"
+                 value="adapt"
+                 onchange="setGenmaichaScheme(this.value)"
+                 @input="sync()">
+          <div class="dropdown" x-data="dropdown()">
+            <button type="button"
+                    class="dropdown-select-button"
+                    id="genmaicha-scheme"
+                    x-ref="button"
+                    @click="toggle()"
+                    :aria-expanded="open">
+              <span x-text="label">Adapt</span>
+              <i class="icon-chevron-down"></i>
+            </button>
+            <ul class="dropdown-menu" x-ref="menu" x-show="open" @click="close()">
+              <li>
+                <button type="button"
+                        class="dropdown-item"
+                        data-value="adapt"
+                        data-label="Adapt"
+                        @click="pick($el)">Adapt</button>
+              </li>
+              <li>
+                <button type="button"
+                        class="dropdown-item"
+                        data-value="light"
+                        data-label="Light"
+                        @click="pick($el)">Light</button>
+              </li>
+              <li>
+                <button type="button"
+                        class="dropdown-item"
+                        data-value="dark"
+                        data-label="Dark"
+                        @click="pick($el)">Dark</button>
+              </li>
+            </ul>
+          </div>
+        </div>
       </div>
       {% comment %}
         Matcha and Paper only (settings.css shows it under those themes): a wash of
@@ -99,11 +225,47 @@
       {% endcomment %}
       <div class="gradient-option">
         <label for="gradient">Gradient</label>
-        <select id="gradient" onchange="setGradient(this.value)">
-          <option value="none">None</option>
-          <option value="cool">Cool</option>
-          <option value="warm">Warm</option>
-        </select>
+        <div class="dropdown-select" x-data="dropdownSelect()">
+          <input type="hidden"
+                 id="gradient-value"
+                 value="none"
+                 onchange="setGradient(this.value)"
+                 @input="sync()">
+          <div class="dropdown" x-data="dropdown()">
+            <button type="button"
+                    class="dropdown-select-button"
+                    id="gradient"
+                    x-ref="button"
+                    @click="toggle()"
+                    :aria-expanded="open">
+              <span x-text="label">None</span>
+              <i class="icon-chevron-down"></i>
+            </button>
+            <ul class="dropdown-menu" x-ref="menu" x-show="open" @click="close()">
+              <li>
+                <button type="button"
+                        class="dropdown-item"
+                        data-value="none"
+                        data-label="None"
+                        @click="pick($el)">None</button>
+              </li>
+              <li>
+                <button type="button"
+                        class="dropdown-item"
+                        data-value="cool"
+                        data-label="Cool"
+                        @click="pick($el)">Cool</button>
+              </li>
+              <li>
+                <button type="button"
+                        class="dropdown-item"
+                        data-value="warm"
+                        data-label="Warm"
+                        @click="pick($el)">Warm</button>
+              </li>
+            </ul>
+          </div>
+        </div>
       </div>
     </div>
   </section>
