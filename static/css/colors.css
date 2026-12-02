@@ -975,6 +975,11 @@
      need not be the card the tab was cut from; a shade under the page */
   --background-sidebar: var(--stone-175);
 
+  /* Its gray is lighter against its ink than Genmaicha's is: a table's
+     heads and a form's labels are drawn nearer the ink, where Genmaicha's
+     sit */
+  --genmaicha-head: color-mix(in oklch, var(--genmaicha-ink) 55%, var(--genmaicha-muted));
+
   /* A name in a table is a link, in the lime, as the original's were */
   --genmaicha-name: var(--link);
   --genmaicha-name-hover: var(--link-hover);

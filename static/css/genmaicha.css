@@ -44,7 +44,8 @@
   .table > :not(caption) > * > th,
   .form-compact .form-group > label,
   .form-spacious > label {
-    color: var(--genmaicha-muted);
+    /* A theme may set its heads apart from its muted text (Matcha) */
+    color: var(--genmaicha-head, var(--genmaicha-muted));
     font-weight: 500;
   }
 
@@ -681,6 +682,8 @@
 :is([data-theme="genmaicha"], [data-look="genmaicha"]) {
   .contacts-page .contacts-detail > .detail {
     background: var(--genmaicha-card);
+    /* Ruled as the lists' cards are */
+    border-color: var(--genmaicha-line);
   }
 
   &[data-sky="dawn"] .contacts-page .contacts-detail > .detail {
