@@ -94,13 +94,15 @@
   text-align: center;
 }
 
-/* Segmented control: inner borders collapse and only the outer edges round, so
-   any middle buttons (e.g. Gross/Net/Comp) stay square with single dividers. */
-.toolbar .chart-toggle button:not(:last-child) {
-  border-right: none;
+/* Segmented control: each button after the first is laid a pixel over the
+   one before, so the dividers are single, and only the outer edges round, so
+   any middle buttons (e.g. Gross/Net/Comp) stay square. (:where keeps the
+   middle rule from outranking the chosen button's corners, below.) */
+.toolbar .chart-toggle button:not(:first-child) {
+  margin-left: -1px;
 }
 
-.toolbar .chart-toggle button:not(:first-child):not(:last-child) {
+.toolbar .chart-toggle button:where(:not(:first-child):not(:last-child)) {
   border-radius: 0;
 }
 
@@ -112,14 +114,25 @@
   border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
 }
 
+/* The chosen one, raised above its neighbours, is ruled all round in its
+   own line and rounded at every corner */
 .toolbar .chart-toggle button.toggle-active {
   background: var(--selected-background);
   border: 1px solid var(--selected-border);
+  border-radius: var(--radius-sm);
   color: var(--selected-color);
+  position: relative;
+  z-index: 1;
 }
 
-.toolbar .chart-toggle button.toggle-active:not(:last-child) {
-  border-right: none;
+/* Of two (By User, By Matter), the chosen one keeps its inner corners
+   square: the pair reads as one control in two halves */
+.toolbar .chart-toggle button.toggle-active:first-child:nth-last-child(2) {
+  border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+}
+
+.toolbar .chart-toggle button.toggle-active:last-child:nth-child(2) {
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
 }
 
 /* WIP report: a donut beside its breakdown table, wrapping on narrow screens. */

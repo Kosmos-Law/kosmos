@@ -375,6 +375,14 @@
 /* Header toolbar */
 .fc .fc-toolbar {
   gap: 1.25rem;
+/* The chosen span in the header's group (Year, 5 Weeks, Month ...) is
+   rounded at every corner, a pill of its own rather than a square cut
+   from the group. FullCalendar squares a grouped button's inner corners
+   from the direction class on its root, so this names it too. */
+.fc:is(.fc-direction-ltr, .fc-direction-rtl) .fc-button-group > .fc-button.fc-button-active {
+  border-radius: var(--radius-sm);
+}
+
 }
 
 .fc .fc-toolbar.fc-header-toolbar {
@@ -939,7 +947,6 @@
 
 .view-toggle button:first-child {
   border-radius: var(--radius-sm) 0 0 var(--radius-sm);
-  border-right: none;
 }
 
 .view-toggle button:last-child {
@@ -953,6 +960,19 @@
   .fc .fc-toolbar {
     flex-wrap: wrap;
     gap: 0.25rem;
+/* The second laid a pixel over the first, so they share one line, and
+   the chosen one raised above it, ruled all round. A pair: its inner
+   corners stay square (the first/last corners above), so it reads as one
+   control in two halves. */
+.view-toggle button + button {
+  margin-left: -1px;
+}
+
+.view-toggle button.toggle-active {
+  position: relative;
+  z-index: 1;
+}
+
   }
 
   .fc .fc-toolbar .fc-button {

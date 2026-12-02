@@ -338,8 +338,11 @@ Mode Pills (Detail/Case toggle)
   border-radius: 0;
 }
 
-.toolbar .mode-pills .mode-pill:not(:last-child) {
-  border-right: none;
+/* The pills share their lines: each after the first is laid a pixel over
+   the one before, so the chosen one, raised above its neighbours, is
+   ruled all round in its own line */
+.toolbar .mode-pills .mode-pill:not(:first-child) {
+  margin-left: -1px;
 }
 
 .toolbar .mode-pills .mode-pill:first-child {
@@ -356,8 +359,22 @@ Mode Pills (Detail/Case toggle)
   color: var(--selected-color);
 }
 
-.toolbar .mode-pill.active:not(:last-child) {
-  border-right: none;
+/* The chosen pill is rounded at every corner, a pill of its own rather
+   than a square cut from the row (after the first/last corners above) */
+.toolbar .mode-pills .mode-pill.active {
+  border-radius: var(--radius-sm);
+  position: relative;
+  z-index: 1;
+}
+
+/* Of two, the chosen one keeps its inner corners square: the pair reads
+   as one control in two halves */
+.toolbar .mode-pills .mode-pill.active:first-child:nth-last-child(2) {
+  border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+}
+
+.toolbar .mode-pills .mode-pill.active:last-child:nth-child(2) {
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
 }
 
 /* Dark mode — mirror the sidebar's own surfaces: the unselected pill takes the
