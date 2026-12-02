@@ -344,14 +344,12 @@ tr.total td {
   /* first-of-type, not first-child: the tasks matters-panel layout prefixes
      the cell with an inline matter span, and the stretched link must still
      land on the description link behind it. */
-  .card-table td.card-desc > a:first-of-type,
-  .card-table td.card-desc > .row-primary {
+  .card-table td.card-desc > a:first-of-type {
     color: inherit;
     text-decoration: none;
   }
 
-  .card-table td.card-desc > a:first-of-type::after,
-  .card-table td.card-desc > .row-primary::after {
+  .card-table td.card-desc > a:first-of-type::after {
     content: "";
     inset: 0;
     position: absolute;
@@ -408,28 +406,6 @@ tr.total td {
   color: var(--icon-violet);
 }
 
-/* The head cell is the sort's target (row-targets.js), and shows it */
-th:has(.btn-sort) {
-  cursor: pointer;
-}
-
-th:has(.btn-sort):hover .btn-sort:not(.active) {
-  color: var(--color-muted);
-}
-
-/* The sorted column shows its direction: one chevron, up for ascending,
-   down for descending, from the table's data-sort-dir. The glyph is
-   swapped here rather than in every template; these are Lucide's
-   codepoints for chevron-up and chevron-down (lucide-static, base.html),
-   and need checking if that version changes. */
-.btn-sort.active i::before {
-  content: "\e070";
-}
-
-[data-sort-dir="desc"] .btn-sort.active i::before {
-  content: "\e06d";
-}
-
 
 /* ==========================================================================
  Empty States
@@ -470,174 +446,26 @@ td.empty-message {
 
 
 /* ==========================================================================
-   The row is the target (docs/decisions/2026-11-30-the-row-is-the-target.md)
-   A body row of a .row-targets table opens its item from anywhere that is
-   not a control (js/row-targets.js clicks the row's .row-primary). The
-   pointer and a wash under it say so; the empty-list row has no primary
-   and takes neither.
+   Oxford — ink entity links (Outlook-style color economy pilot)
+
+   In tables, "clickable" is the norm, so link-blue on every entity name
+   carries no information while tinting the whole canvas; shade carries the
+   distinction instead: plain data text lightens to the muted gray while
+   clickable text takes the deep slate, with a navy hover to confirm. Blue
+   keeps meaning action/selection/status. Pilot scoped to Oxford tables
+   only — the global `a` rule is untouched.
    ========================================================================== */
 
-.row-targets > tbody > tr:has(.row-primary) {
-  cursor: pointer;
+[data-theme="basic"] .table td {
+  color: color-mix(in oklch, var(--color-muted) 80%, var(--color-muted-more));
 }
 
-.row-targets > tbody > tr:has(.row-primary):hover > td {
-  background-color: var(--row-hover);
+[data-theme="basic"] .table a:not(.btn),
+[data-theme="basic"] .table .button-link {
+  color: color-mix(in oklch, var(--color-darker) 65%, var(--color-primary));
 }
 
-/* The primary is the row's name: in the theme's name colour, aligned
-   with the cell's text like the link it replaces */
-.row-targets .row-primary {
-  font: inherit;
-  text-align: inherit;
-}
-
-/* A primary that is a button ends in an ellipsis at its cell's edge, as
-   the cell's own text would (a button does not take the cell's) */
-.row-targets td > button.row-primary {
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  vertical-align: top;
-}
-
-/* Ghost actions at the right of the primary's cell, shown while the
-   pointer is on the row; the cell keeps room for them.
-   - Edit (.row-edit): where the primary opens something else (a page, a
-     read-only view), a pen opens the edit dialog. Hidden on a phone: the
-     card opens the item, which has Edit.
-   - A cell's action (.row-act): one thing a cell's figure is for (a
-     payment's Apply, in its Unapplied cell); the cell places it. Shown
-     on a phone, like the menu.
-   - The row menu (.row-menu, a dropdown): what the row does besides open
-     (Delete, Deactivate), behind an ellipsis. Shown on a phone, which has
-     no pointer to reveal it, and while its menu is open. A row with
-     nothing to open (no primary) may still have one. */
-td:has(> .row-edit, > .row-menu) {
-  padding-right: 2.5rem;
-  position: relative;
-}
-
-.row-edit,
-.row-menu {
-  position: absolute;
-  right: 0.75rem;
-  top: 0.625rem;
-}
-
-.row-edit,
-.row-act,
-.row-menu-btn {
-  background: none;
-  border: 0;
-  color: var(--color-muted-more);
-  cursor: pointer;
-  /* the cell's line, so the icon sits centred on the text's first line */
-  line-height: inherit;
-  opacity: 0;
-  padding: 0;
-  transition: opacity 0.2s;
-}
-
-tbody > tr:hover :is(.row-edit, .row-act, .row-menu-btn),
-:is(.row-edit, .row-act, .row-menu-btn):focus-visible,
-.row-menu-btn[aria-expanded="true"] {
-  opacity: 1;
-}
-
-:is(.row-edit, .row-act, .row-menu-btn):hover,
-.row-menu-btn[aria-expanded="true"] {
-  color: var(--color-muted);
-}
-
-@media (width <= 768px) {
-  .row-edit {
-    display: none;
-  }
-
-  .row-act,
-  .row-menu-btn {
-    opacity: 1;
-  }
-}
-
-/* Controls: a cell's own button that changes one thing in the row (a
-   status, an assignee, a date). In the cell's ink, not the link colour,
-   so the row's name is the one thing that reads as the way in; outlined
-   on the control ground under the pointer and while its menu is open.
-   The outline sits outside the text, so the text keeps its place. A
-   control that opens a menu carries a .cell-control-chevron, shown when
-   the pointer is on the row. */
-.cell-control {
-  align-items: center;
-  background: none;
-  border: 1px solid transparent;
-  border-radius: var(--radius-sm);
-  color: inherit;
-  cursor: pointer;
-  display: inline-flex;
-  font: inherit;
-  gap: 0.25rem;
-  margin: -0.125rem -0.375rem;
-  padding: 0.125rem 0.375rem;
-  text-align: inherit;
-}
-
-/* The control is capped at its cell (its box reaches 0.375rem into the
-   cell padding each side), and its words, in a .cell-control-label,
-   give way: ellipsed in a cell that keeps to one line, wrapped in one
-   that wraps. A chevron stays in view. */
-.cell-control {
-  max-width: calc(100% + 0.75rem);
-}
-
-.cell-control-label {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.cell-control:hover,
-.cell-control[aria-expanded="true"] {
-  background: var(--background-control);
-  border-color: var(--border-medium-dark);
-}
-
-.cell-control-chevron {
-  color: var(--icon-muted);
-  opacity: 0;
-}
-
-tr:hover .cell-control-chevron,
-.cell-control[aria-expanded="true"] .cell-control-chevron {
-  opacity: 1;
-}
-
-/* A cell's text edited in place (a work status, a task's description):
-   a textarea in the box the control showed under the pointer, its text
-   where the control's was. It fits its text as it is typed, growing
-   wider up to the cell's width and then wrapping onto more lines.
-   Browsers without field-sizing are fitted by js/main.js (data-autogrow). */
-.cell-edit {
-  background: var(--background-control);
-  border: 1px solid var(--border-medium-dark);
-  border-radius: var(--radius-sm);
-  box-sizing: border-box;
-  color: inherit;
-  display: inline-block;
-  field-sizing: content;
-  font: inherit;
-  line-height: inherit;
-  margin: -0.125rem -0.375rem;
-  max-width: calc(100% + 0.75rem);
-  min-width: 4rem;
-  overflow: hidden;
-  padding: 0.125rem 0.375rem;
-  resize: none;
-  vertical-align: top;
-}
-
-.cell-edit:focus {
-  border-color: var(--border-medium-dark);
-  box-shadow: none;
+[data-theme="basic"] .table a:not(.btn):hover,
+[data-theme="basic"] .table .button-link:hover {
+  color: var(--link-hover);
 }

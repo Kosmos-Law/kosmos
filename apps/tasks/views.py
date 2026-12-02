@@ -59,7 +59,6 @@ from apps.tasks.services import (
     refresh_date_preset,
     resolve_assignee_name,
     resolve_matter_name,
-    set_task_description,
 )
 from apps.tasks.tasks import get_board_data, get_list_data
 from utils.safe_markdown import render_markdown
@@ -812,19 +811,6 @@ def tasks_set_status(request, task_id, status):
         return toast_warning(HttpResponse(status=204), CHECKLIST_INCOMPLETE_MESSAGE)
     task.status = status
     task.save()
-    return _render_tasks(request)
-
-
-@login_required
-@require_POST
-def tasks_description(request, task_id):
-    """Save a description edited in place in the list; the list comes back
-    either way, so a refused edit shows the description as it was."""
-    task = task_for_user(task_id, request.user)
-    refusal = set_task_description(task, request.POST.get("description"))
-    if refusal:
-        return toast_warning(_render_tasks(request), refusal)
-    request.session["edited_task_ids"] = [task.id]
     return _render_tasks(request)
 
 

@@ -1,37 +1,9 @@
 {% extends "base.html" %}
-{# djlint:off #}{% block body_class %}contacts-page{% endblock body_class %}{# djlint:on #}
+{# djlint:off #}{% block body_class %}contacts-page has-subnav{% endblock body_class %}{# djlint:on #}
 {% block content %}
-  {% comment %}
-    The Contacts page: the table (toolbar and rows, contacts/list.html) and,
-    always beside it, the panel of the contact that is open
-    (contacts/panel.html), at /contacts/<id>; at /contacts/ the table's
-    first. A row, or the arrow keys, opens its contact into the panel and
-    puts its address in the bar; js/contacts.js marks the open row. On a
-    phone the panel covers the table, with its × to go back.
-  {% endcomment %}
   <div id="content" class="container content">
-    {% comment %}
-      hx-history="false": a row puts the contact's address in the bar, and
-      Back loads that address afresh instead of a saved copy of the page
-      (which kept contact details in the browser's storage and came back
-      out of step with the address).
-    {% endcomment %}
-    <div class="contacts-layout" hx-history="false">
-      <section id="contacts-list" class="contacts-list" aria-label="Contacts">
-        {% include "contacts/list.html" %}
-      </section>
-      <aside id="contact-panel" class="contact-panel" aria-label="Contact">
-        {% if contact %}
-          {% include "contacts/panel.html" %}
-        {% endif %}
-      </aside>
-    </div>
-    {# The folders changed (Manage folders): the toolbar and table follow #}
-    <div hidden
-         hx-get="{% url 'contacts:list' %}"
-         hx-trigger="foldersChanged from:body"
-         hx-target="#contacts-list"
-         hx-swap="innerHTML"></div>
+    {% load humanize %}
+    <div id="contacts">{% include "contacts/content.html" %}</div>
   </div>
   {% if pending_toast %}
     {% comment %}

@@ -1,0 +1,32 @@
+<div class="contacts contacts-list">
+  <div class="card">
+    <div class="detail-header toolbar">
+      <div class="toolbar-left">
+        <h1>Contacts</h1>
+      </div>
+      <div class="toolbar-right">
+        <button type="button"
+                hx-get="{% url 'contacts:add' %}"
+                hx-target="#htmx-modal-container">
+          <i class="icon-plus"></i>
+        </button>
+      </div>
+    </div>
+    {% if contacts %}
+      {% include "contacts/list.html" %}
+    {% else %}
+      <ul class="list-group">
+        <li class="list-group-item">No contacts selected.</li>
+      </ul>
+    {% endif %}
+  </div>
+</div>
+<div class="contact contacts-detail">
+  {% if selected_contact %}
+    {% include "contacts/contact.html" %}
+  {% elif selected_contact_not_found %}
+    <div class="card">
+      <p>The selected contact could not be found. It may have been deleted.</p>
+    </div>
+  {% endif %}
+</div>

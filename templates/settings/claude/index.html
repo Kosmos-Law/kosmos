@@ -1,7 +1,9 @@
 {% extends "settings/main.html" %}
 {% block subcontent %}
-  <section class="card settings-card settings-cards-wide">
-    <h2>Connect</h2>
+  <div class="settings">
+    <div class="toolbar">
+      <h1>Claude</h1>
+    </div>
     <p class="detail-text">
       Connect Claude to Kosmos: claude.ai, Claude Desktop, the mobile apps,
       Cowork and Claude Code all use the same connection. Claude can then
@@ -13,6 +15,8 @@
       existing ones). Access is personal: Claude signs in as you and sees
       exactly what you can see.
     </p>
+    <h2 class="settings-section">Connect</h2>
+    <hr />
     <ol class="companion-steps">
       <li>
         In Claude, open Settings, then Connectors, and choose
@@ -42,9 +46,8 @@
         conversation. Nothing is installed on your computer.
       </li>
     </ol>
-  </section>
-  <section class="card settings-card settings-cards-wide">
-    <h2>Connected</h2>
+    <h2 class="settings-section">Connected</h2>
+    <hr />
     {% if connections %}
       <table class="table settings-table claude-connections">
         <thead>
@@ -85,9 +88,8 @@
     {% else %}
       <p class="detail-text">Nothing is connected yet.</p>
     {% endif %}
-  </section>
-  <section class="card settings-card settings-cards-wide">
-    <h2>API token</h2>
+    <h2 class="settings-section">API token</h2>
+    <hr />
     <p class="detail-text">
       Your API token is what the LibreOffice companion extension and the
       Kosmos JSON APIs use. Claude does not use it.
@@ -124,5 +126,5 @@
         </form>
       {% endif %}
     </div>
-  </section>
+  </div>
 {% endblock subcontent %}

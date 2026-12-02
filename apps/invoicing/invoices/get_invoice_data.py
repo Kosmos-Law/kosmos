@@ -25,7 +25,6 @@ from apps.invoicing.invoices.models import (
     InvoiceTransmission,
 )
 from apps.management.pagination import CustomPaginator
-from config.helpers import sort_is_desc
 
 
 def get_annotated_invoice_queryset():
@@ -243,9 +242,6 @@ def get_invoice_data(request):
         filter_data.get("order_by", "date_issued") if filter_data else "date_issued"
     )
     current_order = current_order.lstrip("-")
-    # With no sort stored the list runs newest first (the base queryset's
-    # -created_at), under the Date chip.
-    sort_desc = sort_is_desc(filter_data.get("order_by") or "-created_at")
 
     context = {
         "pagination": pagination,
@@ -260,7 +256,6 @@ def get_invoice_data(request):
         "status_options": INVOICE_STATUS,
         "selected_status": selected_status,
         "current_order": current_order,
-        "sort_desc": sort_desc,
         "filter_active": filter_active,
     }
 

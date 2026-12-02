@@ -14,7 +14,6 @@ from apps.management.selection import (
 from apps.matters.models import Matter
 from apps.tasks.services import refresh_date_preset
 from apps.tasks.tasks import get_user_chips
-from config.helpers import sort_is_desc
 
 
 def get_expenses_data(request):
@@ -79,7 +78,6 @@ def get_expenses_data(request):
 
     # Get current order and strip leading '-' for comparison
     current_order = filter_data.get("order_by", "-date") if filter_data else "-date"
-    sort_desc = sort_is_desc(current_order)
     current_order = current_order.lstrip("-")
 
     # Get selection data
@@ -125,7 +123,6 @@ def get_expenses_data(request):
         or detect_filter_label(filter_data or default_filter, timezone.localdate()),
         "custom_filter_active": custom_filter_active,
         "current_order": current_order,
-        "sort_desc": sort_desc,
         "selected_expenses": selected_expenses,
         "all_selected": all_selected,
         "matters": Matter.objects.filter(

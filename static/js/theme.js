@@ -1,8 +1,62 @@
-// The Appearance settings and the favicon, on the theme theme-boot.js put
-// on the page before first paint (window.KosmosTheme: the themes, the
-// migration of retired ones, and what each setting resolves to).
 (function () {
-  var theme = window.KosmosTheme;
+  var STORAGE_KEY = 'theme';
+  var media = window.matchMedia('(prefers-color-scheme: dark)');
+
+  // Legacy: retired themes map to their nearest survivor — sky, kosmos,
+  // latte, and everforest-light to light (Matcha); kosmos-dark and mocha
+  // to dark (Gruvbox); letterhead to paper. oxford was renamed basic. Matcha Mist, then Matcha
+  // Lavender, became Matcha with a gradient: the wash carries over as the
+  // gradient setting, cool from the old low intensity and warm otherwise.
+  var LEGACY = {
+    sky: 'light',
+    kosmos: 'light',
+    latte: 'light',
+    'everforest-light': 'light',
+    'kosmos-dark': 'dark',
+    mocha: 'dark',
+    oxford: 'basic',
+    letterhead: 'paper',
+    'matcha-mist': 'light',
+    'matcha-lavender': 'light',
+  };
+  var GRADIENT_KEY = 'gradient';
+  var stored = localStorage.getItem(STORAGE_KEY);
+  if (
+    (stored === 'matcha-lavender' || stored === 'matcha-mist') &&
+    !localStorage.getItem(GRADIENT_KEY)
+  ) {
+    localStorage.setItem(
+      GRADIENT_KEY,
+      localStorage.getItem('mist-intensity') === 'low' ? 'cool' : 'warm'
+    );
+  }
+  localStorage.removeItem('mist-intensity');
+  if (LEGACY[stored]) {
+    localStorage.setItem(STORAGE_KEY, LEGACY[stored]);
+  }
+
+  // Genmaicha has two sides. The light is its own theme; the dark is
+  // Gruvbox (data-theme="dark") marked data-look="genmaicha", so it takes
+  // every dark rule and adds Genmaicha's own (colors.css, genmaicha.css).
+  // The device says which, unless this device is held to one.
+  var SCHEME_KEY = 'genmaicha-scheme';
+
+  function genmaichaScheme() {
+    var value = localStorage.getItem(SCHEME_KEY);
+    return value === 'light' || value === 'dark' ? value : 'adapt';
+  }
+
+  function resolve(setting) {
+    if (setting === 'auto') {
+      return media.matches ? 'dark' : 'light';
+    }
+    if (setting === 'genmaicha') {
+      var scheme = genmaichaScheme();
+      var dark = scheme === 'dark' || (scheme === 'adapt' && media.matches);
+      return dark ? 'dark' : 'genmaicha';
+    }
+    return setting;
+  }
 
   // Sparkle + kappa paths from static/images/kosmos-mark.svg (100x100
   // viewBox), joined into one d.
@@ -80,64 +134,95 @@
     link.setAttribute('href', 'data:image/svg+xml,' + encodeURIComponent(svg));
   }
 
-  function apply() {
-    theme.apply();
+  // The gradient (none, cool or warm) is per device like the theme. It
+  // only takes effect under Matcha and Paper, as data-wash on <html>; the
+  // other themes carry no attribute, so their styles never see it.
+  function gradient() {
+    var value = localStorage.getItem(GRADIENT_KEY);
+    return value === 'cool' || value === 'warm' ? value : 'none';
+  }
+
+  function applyGradient(resolved) {
+    var value = gradient();
+    if ((resolved === 'light' || resolved === 'paper') && value !== 'none') {
+      document.documentElement.setAttribute('data-wash', value);
+    } else {
+      document.documentElement.removeAttribute('data-wash');
+    }
+  }
+
+  window.setGradient = function (value) {
+    localStorage.setItem(GRADIENT_KEY, value);
+    applyGradient(document.documentElement.getAttribute('data-theme'));
+  };
+
+  function apply(setting) {
+    var resolved = resolve(setting);
+    if (setting === 'genmaicha') {
+      document.documentElement.setAttribute('data-look', 'genmaicha');
+    } else {
+      document.documentElement.removeAttribute('data-look');
+    }
+    document.documentElement.setAttribute('data-theme', resolved);
+    applyGradient(resolved);
     paintFavicon();
   }
 
-  window.setTheme = function (value) {
-    theme.write(theme.THEME_KEY, value);
-    apply();
-  };
-
-  // Light, dark, or the device's: Genmaicha's and Cosmic's two sides
-  window.setThemeScheme = function (value) {
-    theme.write(theme.SCHEME_KEY, value === 'adapt' ? null : value);
-    apply();
-  };
-
-  // Cosmic's dark side under the night sky: off, still or moving, per
-  // device like the theme
-  window.setSky = function (value) {
-    theme.write(theme.SKY_KEY, value);
-    apply();
-  };
-
-  window.setAurora = function (value) {
-    theme.write(theme.AURORA_KEY, value);
-    apply();
-  };
-
-  // Reflect the stored settings onto the Appearance page's controls. Runs
-  // on load and after every htmx swap, since the settings content arrives
-  // via a boosted swap where an inline script would not reliably re-run.
-  function syncControls() {
-    var input = document.querySelector(
-      '.theme-options input[value="' + theme.setting() + '"]'
-    );
-    if (input) input.checked = true;
-    // The dropdown selects' hidden fields: set, and told by an input event
-    // (not a change, which would save) so their buttons read the setting
-    [
-      ['theme-sky-value', theme.sky()],
-      ['theme-scheme-value', theme.scheme()],
-      ['theme-aurora-value', theme.aurora()],
-    ].forEach(
-      function (pair) {
-        var field = document.getElementById(pair[0]);
-        if (!field || field.value === pair[1]) return;
-        field.value = pair[1];
-        field.dispatchEvent(new Event('input'));
-      }
-    );
+  function current() {
+    return localStorage.getItem(STORAGE_KEY) || 'auto';
   }
 
-  syncControls();
-  paintFavicon();
-  document.body.addEventListener('htmx:afterSwap', syncControls);
+  window.setTheme = function (setting) {
+    localStorage.setItem(STORAGE_KEY, setting);
+    apply(setting);
+  };
 
-  // A two-sided theme left to the device follows it
-  theme.media.addEventListener('change', function () {
-    if (theme.twoSided(theme.setting()) && theme.scheme() === 'adapt') apply();
+  window.getThemeSetting = current;
+
+  window.setGenmaichaScheme = function (value) {
+    localStorage.setItem(SCHEME_KEY, value);
+    apply(current());
+  };
+
+  // Kosmic's sky can be stilled, per device like the theme. The inline
+  // script in base.html sets data-sky-motion before first paint; this keeps
+  // it in step and backs the Appearance dropdown.
+  var SKY_MOTION_KEY = 'sky-motion';
+
+  function skyMotion() {
+    return localStorage.getItem(SKY_MOTION_KEY) === 'off' ? 'off' : 'on';
+  }
+
+  window.setSkyMotion = function (value) {
+    localStorage.setItem(SKY_MOTION_KEY, value);
+    document.documentElement.setAttribute('data-sky-motion', skyMotion());
+  };
+
+  document.documentElement.setAttribute('data-sky-motion', skyMotion());
+
+  // Reflect the stored setting onto the settings-page radios. Runs on load and
+  // after every htmx swap, since the settings content arrives via a boosted
+  // swap where an inline script would not reliably re-run.
+  function syncRadios() {
+    var input = document.querySelector(
+      '.theme-options input[value="' + current() + '"]'
+    );
+    if (input) input.checked = true;
+    var sky = document.getElementById('sky-motion');
+    if (sky) sky.value = skyMotion();
+    var wash = document.getElementById('gradient');
+    if (wash) wash.value = gradient();
+    var scheme = document.getElementById('genmaicha-scheme');
+    if (scheme) scheme.value = genmaichaScheme();
+  }
+
+  syncRadios();
+  paintFavicon();
+  document.body.addEventListener('htmx:afterSwap', syncRadios);
+
+  media.addEventListener('change', function () {
+    if (current() === 'auto' || current() === 'genmaicha') {
+      apply(current());
+    }
   });
 })();

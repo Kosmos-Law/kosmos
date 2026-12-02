@@ -1,6 +1,6 @@
 {% block subcontent %}
   <div class="table-container">
-    <table class="table proceedings-list card-table row-targets">
+    <table class="table proceedings-list card-table">
       <thead>
         <tr>
           <th class="primary">Primary</th>
@@ -18,8 +18,7 @@
               {% if proceeding.primary %}
                 <i class="icon-circle-check proceeding-primary-active"></i>
               {% else %}
-                <button type="button"
-                        class="button-link"
+                <button class="button-link"
                         hx-post="/matters/{{ matter.id }}/proceedings/{{ proceeding.id }}/set-primary"
                         hx-swap="none"
                         title="Set as primary">
@@ -29,10 +28,14 @@
             </td>
             <td class="filed">{{ proceeding.date_filed|date:"Y-m-d"|default:"" }}</td>
             <td class="nickname card-desc">
-              <button type="button"
-                      class="button-link row-primary"
-                      hx-get="/matters/{{ matter.id }}/proceedings/{{ proceeding.id }}/edit"
-                      hx-target="#htmx-modal-container">{{ proceeding.nickname|default:proceeding.forum }}</button>
+              <a href="#"
+                 type="button"
+                 class="btn-icon"
+                 hx-get="/matters/{{ matter.id }}/proceedings/{{ proceeding.id }}/edit"
+                 hx-target="#htmx-modal-container"
+                 hx-trigger="click"
+                 data-bs-toggle="modal"
+                 data-bs-target="#htmx-modal-container">{{ proceeding.nickname|default:proceeding.forum }}</a>
             </td>
             <td class="forum">{{ proceeding.forum }}</td>
             <td class="case-no">

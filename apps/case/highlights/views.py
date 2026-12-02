@@ -19,7 +19,6 @@ from apps.management.selection import (
     toggle_id,
 )
 from apps.management.sorting import filterset_sort_keys, with_valid_sort
-from config.helpers import sort_is_desc
 
 from .filters import HighlightsFilter
 from .forms import HighlightForm
@@ -130,7 +129,6 @@ def get_highlights_data(request, matter, matter_id):
         "keyword": keyword,
         "order_by": order_by,
         "current_order": current_order,
-        "sort_desc": sort_is_desc(current_order),
         "importance_choices": range(7, 0, -1),
         "importances": list(range(7, 0, -1)),
         "importance_value": importance_value,

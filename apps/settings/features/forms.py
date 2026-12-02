@@ -1,12 +1,11 @@
 from django import forms
 
-from apps.calendar.widgets import DropdownSelect
 from apps.settings.models import Firm
 from config.helpers import YESNO_CHOICES
 
 
 def _switch(label, help_text):
-    # The choice posts "True"/"False" strings, and bool("False") is True,
+    # The Select posts "True"/"False" strings, and bool("False") is True,
     # so coerce compares. Not required: a partial post reads as off.
     return forms.TypedChoiceField(
         coerce=lambda v: v in (True, "True"),
@@ -14,7 +13,6 @@ def _switch(label, help_text):
         required=False,
         label=label,
         help_text=help_text,
-        widget=DropdownSelect,
     )
 
 

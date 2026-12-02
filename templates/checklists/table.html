@@ -1,14 +1,5 @@
-{% if search_count %}
-  {# After a search, the toolbar's count follows the table #}
-  <span id="checklists-count"
-        class="app-badge app-badge-lg"
-        aria-live="polite"
-        hx-swap-oob="true">Count: {{ templates|length }}</span>
-{% endif %}
 <div class="table-container">
-  <table id="checklists-list"
-         class="table checklists-list row-targets"
-         data-sort-dir="{% if sort_desc %}desc{% else %}asc{% endif %}">
+  <table id="checklists-list" class="table checklists-list">
     <tr>
       <th class="col-select">
         {% url 'checklists:select-all' as select_all_url %}

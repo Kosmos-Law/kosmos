@@ -1,6 +1,5 @@
 from django import forms
 
-from apps.calendar.widgets import DropdownSelect
 from apps.settings.models import Firm
 
 
@@ -12,7 +11,6 @@ class AccountingSettingsForm(forms.ModelForm):
         model = Firm
         fields = ["tax_form", "accounting_basis"]
         labels = {"tax_form": "Tax return", "accounting_basis": "Accounting basis"}
-        widgets = {"tax_form": DropdownSelect, "accounting_basis": DropdownSelect}
         help_texts = {
             "tax_form": (
                 "Schedule C for a sole proprietor or a single-member LLC; "

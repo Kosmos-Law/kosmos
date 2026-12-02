@@ -14,10 +14,12 @@
   {% if entry.invoice and not entry.invoice.status == 'DRAFT' %}
     {{ entry.description }}
   {% else %}
-    <button type="button"
-            class="button-link row-primary"
-            hx-get="/activity/flat-fees/{{ entry.id }}/edit"
-            hx-target="#htmx-modal-container">{{ entry.description }}</button>
+    <a href="#"
+       hx-get="/activity/flat-fees/{{ entry.id }}/edit"
+       hx-target="#htmx-modal-container"
+       hx-trigger="click"
+       data-bs-toggle="modal"
+       data-bs-target="#htmx-modal-container">{{ entry.description }}</a>
   {% endif %}
 </td>
 <td class="amount">

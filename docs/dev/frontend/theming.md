@@ -2,178 +2,93 @@
 
 Theming is **token-first**, with **co-located structural overrides**.
 
-There are **four themes** in Appearance, resolved before first paint by
-`static/js/theme-boot.js` (loaded in `<head>` by every page that carries
-the themes; `theme.js` builds the settings and the favicon on it). Each
-puts a `data-theme` on `<html>`, and the Genmaicha look adds
-`data-look="genmaicha"`:
+There are **nine themes**. Five are light: `light` (Matcha, with an
+optional gradient: a still wash of green and lavender, warm with sunlit
+yellow, behind the page, see-through cards, veiled chrome), `basic`
+(after the 2017 LawPay UI: white ground, navy buttons, azure accents;
+formerly `oxford`, and the `--oxford-*` palette keeps the source name),
+`nord-light` (Nord's Snow Storm surfaces, Polar Night text, frost blue
+links, frost cyan selection) and `paper` (Matcha on warm paper: the stone ladder
+brought down onto the colours of the Mint-Y-Paper desktop theme, the
+lime turned a few degrees greener and off the paper's yellow, selection a
+deeper step of the paper with its words in the lavender, and the pale
+tints lowered under the ground and set against its warmth, so each
+reads as its own hue on the paper), and `genmaicha` (after the Booklist
+app: Paper's ladder with two grounds only, the page and a lighter card;
+one warm line, at full strength round a thing and a little over half
+between its rows; a warm ink; one muted green for links, selection and
+everything Matcha gives the lavender. What its tokens cannot reach is in
+`static/css/genmaicha.css`, one file for the whole look as
+`matcha-gradient.css` is for the gradient: heads and form labels in
+small capitals at 1rem, names in tables in the ink, a lit switch turned
+inside out, the finishing button filled green, dialogs without rules
+across them, tick boxes drawn in the theme's colours; the open page is
+a tab, and the tabs stack). Genmaicha alone has a dark side as well,
+Booklist's dark, which is Gruvbox: it is not a theme of its own but
+`data-theme="dark"` marked `data-look="genmaicha"`, so it takes every
+dark rule there is, and its block in `colors.css`
+(`[data-theme="dark"][data-look="genmaicha"]`) says only where it
+differs. `genmaicha.css` is scoped to the look on either side and draws
+in the look's own names (`--genmaicha-page`, `-card`, `-line`, ...),
+which each side's block sets. Appearance offers Adapt, Light or Dark
+under Genmaicha, kept per device in `localStorage` as
+`genmaicha-scheme`; `theme.js` and every template's pre-paint script
+resolve it. Four are dark:
+`dark` (Gruvbox), `cosmic` (Nord), `kosmic` (Nord under the landing
+page's animated night sky) and `everforest` (green-gray surfaces, cream
+text, signature-green links).
 
-| Setting | Light side | Dark side |
-| --- | --- | --- |
-| Genmaicha (the default) | `genmaicha` | `dark` (Gruvbox) |
-| Matcha | `matcha` | none |
-| Cosmic | `nord-light` (under the dawn: `data-sky="dawn"`) | `cosmic`, or `kosmic` under the night sky |
-| Prism | `prism` | `dark` marked `data-look="prism"` |
-
-Genmaicha, Cosmic and Prism follow the device unless this device is
-held to one side: Appearance's **Light or dark** (Adapt, Light, Dark), kept in
-`localStorage` as `scheme`. Cosmic can stand under a sky: **Sky** (Off,
-Still, Animated), kept as `sky`. On, the dark side is the landing page's
-night sky (`data-theme="kosmic"`) and the light side a cool dawn
-(`nord-light` still); either way `<html>` carries `data-sky` (`night` or
-`dawn`), and Still sets `data-sky-motion="off"`. Under the moving night sky, **Aurora** (On,
-Off), kept as `aurora`, sets `data-sky-aurora` (not `data-aurora`, which marks the aurora's own display for `kosmic-aurora.js`); off, `kosmic.css` hides the
-aurora and `kosmic-aurora.js` stops drawing it. The setting itself is
-also put on `<html>` as `data-theme-setting`, which `settings.css` reads
-to show Light or dark only under the themes that have two sides, and Sky
-only under Cosmic, under Light or dark.
-
-**Every theme but Prism wears one look, Genmaicha's.** After the Booklist app: two
-grounds only, the page and a lighter card; one line, at full strength
-round a thing and a little over half between its rows. What tokens
-cannot reach is in `static/css/genmaicha.css`, one file for the whole
-look (heads and form labels in small capitals at 1rem, names in tables
-in the ink, a lit switch turned inside out, the finishing button filled,
-dialogs without rules across them, tick boxes drawn in the theme's
-colours; the open page is a tab, and the tabs stack). It is scoped to
-the look and draws in the look's own names: `--genmaicha-page`, `-card`,
-`-line`, `-ink`, `-muted`, `-green` (what acts: links, the finishing
-button, today) and `-mark` (what is chosen: ticks, switches, the sorted
-column, selection). The shared block
-`:is([data-theme="genmaicha"], [data-theme="matcha"], [data-theme="nord-light"])` in `colors.css`
-builds the semantic tokens from those sources; each theme's own block
-says what the sources are:
-
-- **Genmaicha**: Booklist's warm paper (the `--paper-*` ladder in
-  `palette.css`), a warm ink, one muted green that is the mark as well
-  and takes over the violet steps. Its dark side is Booklist's dark,
-  which is Gruvbox: not a theme of its own but `data-theme="dark"`
-  marked `data-look="genmaicha"`, so it takes every dark rule there is,
-  and `[data-theme="dark"][data-look="genmaicha"]` resets the sources.
-- **Cosmic**: the look in Nord's colours. By day the card is the brightest
-  snow and the page `nord5`, the ink Polar Night, the deep frost blue
-  acts and the frost cyan is the mark; its block repoints the stone
-  steps the look reads onto the snow. By night it is cosmic marked
-  `data-look="genmaicha"`: the dark block
-  `:is([data-theme="dark"], [data-theme="cosmic"], [data-theme="kosmic"])[data-look="genmaicha"]`
-  is drawn in the `--gb-*` ramp, which cosmic already repoints onto
-  Nord, so only the ink and the tick are its own. Under the night sky
-  (`kosmic`) the page is Polar Night let through, and the bars and
-  sidebar a little less, so the sky shows round what stands on it.
-  Tables are one wash with clear cells, and cards the same wash
-  (`--genmaicha-card-wash`), so it shows through them too,
-  and what is open, chosen or on (the open tab's name, the sort chip,
-  selection washes and ticks, a switch that is on, through
-  `--genmaicha-mark`, `--selected-color` and `--genmaicha-on*`) is in
-  Kosmic's pink (`--nord15-bright`, Nord15 pushed brighter).
-  The open page in the top bar and the tab rows is a pill in that
-  pink's wash, as under the old Kosmic, not Genmaicha's raised tab
-  (`genmaicha.css`, the `&[data-theme="kosmic"]` rules at its end),
-  in a row ruled above and below; a chosen button in a group is rounded
-  on its own, and nothing open or chosen is set bold, the pink being
-  the emphasis.
-- **Matcha**: the look in true grays (the `:root` ladder and ramps as
-  they are), the lime as the accent (the green and the mark both) and
-  the violet as the second colour, on the steps the look leaves it
-  (filter and sort icons, priority flags, AI marks, the brand's far
-  end). Light only.
-
-**Prism is Jira today.** A light theme after the Atlassian Design
-System's 2025 palette (the `--prism-*` ramps in `palette.css`, each with
-the hex it came from). Its block in `colors.css` first repoints Kosmos's
-ramps onto Jira's (the stone ladder onto the near-neutral greys, the
-violet accent and the blue onto the one interactive blue, the lime onto
-the green, the rest hue for hue), so components that reach a ramp step
-directly follow, then sets the roles: white grounds, a `#F8F8F8` table
-head, one `#DDDEE1` hairline, a `#292A2E` ink, and 6px and 8px corners
-(`--radius-sm`, `--radius-md`). `static/css/prism.css` holds what tokens
-cannot reach, together as `genmaicha.css` does: Inter (self-hosted in
-`static/fonts/inter`, fetched only under Prism), 600 headings and table
-heads in the grey, the place you are underlined in the blue (a left edge
-in the vertical sidebar), and the save button filled blue. An earlier
-Prism (2026-11-08, on a token-layer refactor that never landed) is kept
-on the local branch `archive/prism-theme`.
-
-**Prism's dark side is Jira's dark mode.** Like Genmaicha's, it is the
-dark theme (`data-theme="dark"`) marked with its look
-(`data-look="prism"`), so it takes every dark structural rule and
-`prism.css` (scoped to `:is([data-theme="prism"], [data-look="prism"])`)
-on both sides. Its block in `colors.css`,
-`[data-theme="dark"][data-look="prism"]`, repoints the `--gb-*` ramp onto
-the `--prism-dark-*` roles in `palette.css` (Atlassian's dark tokens,
-each with its hex) and sets the roles as by day: one near-black ground,
-a step up for a table's head and a hover, one hairline, a soft light
-ink, and the light blue (`#669DF1`) for everything that acts or is
-chosen, its primary and save buttons under the dark ink as Jira's
-Create. Charts read it as `prism-dark` (`activity-chart.js`). A device
-already on Prism when it gained a dark side was held to light, once
-(`theme-version` 5).
-
-**Cosmic and kosmic are the dark theme structurally.** They share the
+**Cosmic, kosmic and everforest are the dark theme structurally.** They share the
 dark token block and every dark structural rule, and only repoint the
 `--gb-*` ramp (theme blocks in `colors.css`, palettes in `palette.css`).
-Consequence: every "dark" selector is scoped to **all three** themes as
-`:is([data-theme="dark"], [data-theme="cosmic"], [data-theme="kosmic"])`.
+Consequence: every "dark" selector is scoped to **all four** themes as
+`:is([data-theme="dark"], [data-theme="cosmic"], [data-theme="kosmic"], [data-theme="everforest"])`.
 When you add a new dark structural rule, use that `:is(...)` selector so
 all the darks stay in sync.
 
-**The lights are the light theme structurally.** They inherit every
-`:root` (light) default and their blocks in `colors.css` only repoint
-colour tokens. Light structural rules are the unscoped defaults, so they
-get them for free. `:root`'s token set (the old Matcha's) is still the
-default, and `data-theme="light"` re-applies it on a subtree as a light
-island inside a dark page (the viewer's highlight cards); no setting
-resolves to it. Scope to
-`:is([data-theme="nord-light"], [data-theme="genmaicha"], [data-theme="matcha"], [data-theme="prism"])`
-(or the subset that needs it) when a light rule must not reach the darks.
+**The non-Matcha lights are the light theme structurally.** They inherit
+every `:root` (light) default and their blocks in `colors.css` only
+repoint colour tokens. Light structural rules are the unscoped defaults,
+so they get them for free; a rule scoped to `[data-theme="light"]` alone
+does NOT apply to them. Scope to
+`:is([data-theme="light"], [data-theme="nord-light"], [data-theme="basic"], [data-theme="paper"], [data-theme="genmaicha"])`
+(or the subset that needs it) when a light structural rule must reach the
+other light themes. Retired themes: `sky`, `kosmos`, `kosmos-dark`,
+`latte`, `mocha`, `everforest-light`, `letterhead` (stored settings move to
+`paper`), and `matcha-mist` / `matcha-lavender`,
+which became Matcha's gradient; renamed: `oxford` to `basic`
+(`theme.js` migrates stored settings).
 
-Retired 2026-12-01: `basic` (formerly `oxford`), `paper`, `everforest`,
-Gruvbox as a theme of its own, Matcha's gradient, **Auto**, and Kosmic
-as a theme of its own (now Cosmic's dark side with the sky; Nord took
-the name Cosmic). Earlier:
-`sky`, `kosmos`, `kosmos-dark`, `latte`, `mocha`, `everforest-light`,
-`letterhead`, `matcha-mist`, `matcha-lavender`. `theme-boot.js` moves
-any stored value to the nearest theme and side (the lights to Matcha,
-Auto to Genmaicha, the warm darks to Genmaicha's dark, `nord`,
-`nord-light` and a pre-rename `cosmic` to Cosmic's sides, `kosmic` to
-Cosmic's dark side under the sky, still if its motion was off) and
-carries the old `genmaicha-scheme` over to `scheme`. A stored `cosmic`
-is ambiguous (the old Nord dark, or the new setting), so the old reading
-is applied once per device, marked by `theme-version`.
+**Matcha's gradient is Matcha plus an atmosphere.** Appearance's
+**Gradient** (none, cool or warm) is a per-device setting like Kosmic's
+sky motion: `theme.js` keeps it in `localStorage` under `gradient` and,
+under Matcha and Paper alone, sets `data-wash` on `<html>` to `cool` or `warm`
+(before first paint in `base.html`); none, and every other theme, carry
+no attribute. The `[data-theme="light"][data-wash]` block in `colors.css`
+adds the light (`--mist-*`: the wash, the sun, the sheens, the veil, the
+see-through card colour) and darkens text, borders and selection a touch
+to hold against it; `[data-wash="cool"]` swaps in the wash without the
+sun. Paper has its own block of the same tokens,
+`[data-theme="paper"][data-wash]` (straw light and sage shade, after
+cpl's Matcha Paper Sage), and shares the rules. The rules that lay the wash behind the page and clear the surfaces
+over it live together in `static/css/matcha-gradient.css`, scoped the same
+way, rather than spread across the component files: they are one effect,
+and every card surface that lets the light through is listed there.
+Floating surfaces (dialogs, menus, the phone drawer and top bar) stay
+solid and take a sheen instead, so nothing under them shows through. A
+stored `matcha-lavender` (or `matcha-mist`) theme migrates to Matcha with
+the gradient set, cool from the old low intensity and warm otherwise.
 
-**Kosmic is cosmic plus the sky.** It shares cosmic's Nord ramp block
-and, as Cosmic's dark side, the look; `[data-theme="kosmic"][data-look="genmaicha"]`
-lets the page through. The sky itself is `templates/components/kosmic-sky.html`
+**Kosmic is cosmic plus the sky.** It shares cosmic's Nord ramp block,
+and its own block in `colors.css` only makes the ground surfaces
+(`--background-body`, `--background-sidebar`) translucent and table cells
+(`--background-td`) clear, so the sky shows through. Raised surfaces
+stay opaque. The sky itself is `templates/components/kosmic-sky.html`
 (included by `base.html`, hidden under every other theme) and
 `static/css/kosmic.css`. The markup and the images in
 `static/images/kosmic/` are generated from the landing page's
 `Sky.astro` by `scripts/build-kosmic-sky.mjs`; rerun it when that sky
 changes rather than editing the output.
-
-**The dawn is Cosmic's light side plus a sky.** `templates/components/cosmic-dawn.html`
-(hand-made: a handful of stars, the morning star, two low clouds, and,
-only while the sky moves, a shooting star either way every 7 minutes and a
-satellite every 4 and a half, 30 seconds across) and
-`static/css/cosmic-dawn.css` draw Nord's frost blue high up, lightening
-into Snow Storm, with Aurora's orange and yellow faint at the foot.
-`[data-theme="nord-light"][data-sky="dawn"]` in `colors.css` sets the
-snow wash over it (`--dawn-wash`, drawn inside the sky, since the body's
-own ground would lie beneath it), clears the bars and tab rows, and
-puts a little frost in the tab rules. Every 12 minutes by the wall clock
-(so a crossing carries on across page loads) birds cross it, a skein of
-geese or a few gulls in turn: `static/js/cosmic-dawn-birds.js` poses a
-small 3D model of each bird every frame (a spined body, wings jointed at
-shoulder and wrist, a bird's wingbeat with the downstroke longer and the
-hand folding on the upstroke) and draws its silhouette from below on the
-sky's canvas. The canvas is only as big as the flock and rides across
-the window on a transform, so a frame redraws a small patch, not the
-whole window (a window-sized canvas at twice the pixels made the birds
-hitch where the browser composites without the graphics card).
-`cosmicDawnBirds.fly("goose" | "gull")` in the console sends one over
-now; `?birds` in the address sends them from page load, one after
-another. The rules that let either sky
-through (clear bars, the raised open tab) are keyed on `data-sky` in
-`genmaicha.css`, not on a theme.
 
 All theme colour variables are authored in **oklch** (`palette.css` ramps and
 any literal colours in `colors.css` theme blocks): no hex. Derivation
@@ -181,7 +96,7 @@ formulas (`color-mix`) and component styles consume tokens as before.
 
 - **Tokens are the primary mechanism.** `static/css/colors.css` defines every
   semantic token in `:root` (light values) and re-defines the same tokens in a
-  single `:is([data-theme="dark"], [data-theme="cosmic"], [data-theme="kosmic"]) { … }` block (dark
+  single `:is([data-theme="dark"], [data-theme="cosmic"], [data-theme="kosmic"], [data-theme="everforest"]) { … }` block (dark
   `gb-*` values). Component stylesheets consume `var(--token)` and are
   theme-agnostic: they flip automatically when the tokens change underneath
   them.
@@ -228,11 +143,11 @@ formulas (`color-mix`) and component styles consume tokens as before.
   light and dark story in one file. The only thing centralized is the token
   block in `colors.css`.
 
-Files with co-located dark (shared by all three darks) blocks include `buttons.css`,
+Files with co-located dark (shared by all four darks) blocks include `buttons.css`,
 `badges.css`, `sidebar.css`, `detail.css`, `interface.css`, `viewer.css`,
 `apps/tasks.css`, `apps/calendar.css`, `apps/matters.css`,
 `apps/ai.css`, `apps/case/highlights.css`. Grep
-`:is([data-theme="dark"], [data-theme="cosmic"], [data-theme="kosmic"])` for the authoritative list.
+`:is([data-theme="dark"], [data-theme="cosmic"], [data-theme="kosmic"], [data-theme="everforest"])` for the authoritative list.
 
 Related: never use a new `font-size` below `1rem`. The smaller sizes
 already in the stylesheets are deliberate exceptions (the calendar's month

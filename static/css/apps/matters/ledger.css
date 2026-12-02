@@ -47,9 +47,7 @@
   padding: 0.625rem 1rem;
 }
 
-/* The labels sit on the values' ground, not the page's */
 .ledger-totals th {
-  background: var(--background-td);
   border-right: solid 1px var(--border-medium);
   font-weight: normal;
   text-align: left;

@@ -177,16 +177,6 @@ urlpatterns = [
         name="contacts-assign-update",
     ),
     path(
-        "matters/assign/<id>/group/<int:group_id>",
-        contacts.assign_set_group,
-        name="contacts-assign-set-group",
-    ),
-    path(
-        "matters/assign/<id>/role/<int:role_id>",
-        contacts.assign_set_role,
-        name="contacts-assign-set-role",
-    ),
-    path(
         "matters/assign/<id>/delete",
         contacts.assign_delete,
         name="contacts-assign-delete",
@@ -403,11 +393,6 @@ urlpatterns = [
         "matters/<int:id>/tasks/<int:task_id>/status/<slug:status>",
         tasks.tasks_set_status,
         name="tasks-set-status",
-    ),
-    path(
-        "matters/<int:id>/tasks/<int:task_id>/description",
-        tasks.tasks_description,
-        name="tasks-description",
     ),
     path(
         "matters/<int:id>/tasks/<int:task_id>/importance/<int:importance>",

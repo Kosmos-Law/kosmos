@@ -2,7 +2,6 @@ from apps.intakes.filter_intakes import IntakeFilter
 from apps.intakes.models import Note, UserIntakeView
 from apps.management.pagination import CustomPaginator
 from apps.matters.models import PracticeArea
-from config.helpers import sort_is_desc
 
 
 def get_table_data(request):
@@ -60,7 +59,6 @@ def get_table_data(request):
 
     # Get current order and strip leading '-' for comparison
     current_order = filter_data.get("order_by", "date") if filter_data else "date"
-    sort_desc = sort_is_desc(current_order)
     current_order = current_order.lstrip("-")
 
     practice_areas = PracticeArea.objects.filter(is_active=True).order_by("name")
@@ -73,7 +71,6 @@ def get_table_data(request):
         "number_intakes": number_intakes,
         "filter_label": filter_data.get("filter_label", None) if filter_data else None,
         "current_order": current_order,
-        "sort_desc": sort_desc,
         "practice_areas": practice_areas,
     }
 

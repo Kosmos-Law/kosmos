@@ -140,7 +140,6 @@ MIDDLEWARE = [
     "apps.accounts.middleware.PermissionMiddleware",
     "apps.accounts.middleware.AuthenticatorRequiredMiddleware",
     "simple_history.middleware.HistoryRequestMiddleware",
-    "utils.build.BuildStampMiddleware",
 ]
 
 ROOT_URLCONF = "config.urls"
@@ -166,7 +165,6 @@ TEMPLATES = [
                 "config.context.env",
                 "config.context.integrations",
                 "config.context.payments",
-                "config.context.build",
             ],
             "loaders": default_loaders if DEBUG else cached_loaders,
             "libraries": {

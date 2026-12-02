@@ -55,7 +55,7 @@
       </div>
     </div>
     <div class="table-container">
-      <table class="trust-transactions row-targets">
+      <table class="trust-transactions">
         <tr>
           <th class="client-id">Client ID</th>
           <th class="date">Date</th>
@@ -74,10 +74,11 @@
               <a href={% url 'trust:client-index' id=transaction.contact_id %}>{{ transaction.contact.name }}</a>
             </td>
             <td class="note">
-              <button type="button"
-                      class="button-link row-primary"
-                      hx-get="{% url 'trust:edit' id=transaction.id %}"
-                      hx-target="#htmx-modal-container">{{ transaction.description }}</button>
+              <a href="#"
+                 hx-get="{% url 'trust:edit' id=transaction.id %}"
+                 hx-target="#htmx-modal-container"
+                 data-bs-toggle="modal"
+                 data-bs-target="#htmx-modal-container">{{ transaction.description }}</a>
               {% if transaction.fell_through %}
                 <span class="app-badge badge-red"
                       title="The processor reported this deposit as {{ transaction.processor_status }} after it was confirmed. The money is not in trust: correct the ledger by hand.">Returned</span>
@@ -97,17 +98,13 @@
               {% endif %}
             </td>
             <td class="check">
-              <button type="button"
-                      class="btn-check"
-                      title="{% if transaction.confirmed %}Confirmed{% else %}Not confirmed{% endif %}"
-                      aria-pressed="{% if transaction.confirmed %}true{% else %}false{% endif %}"
-                      hx-post="{% url 'trust:confirmed' id=transaction.id %}">
+              <a href="#" hx-post={% url 'trust:confirmed' id=transaction.id %}>
                 {% if transaction.confirmed %}
                   <i class="icon-square-check"></i>
                 {% else %}
                   <i class="icon-square"></i>
                 {% endif %}
-              </button>
+              </a>
             </td>
           </tr>
         {% empty %}

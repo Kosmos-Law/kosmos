@@ -25,7 +25,28 @@
     <link rel="stylesheet" href="{% static_v 'css/combobox.css' %}">
     <link rel="stylesheet" href="{% static_v 'css/apps/case/labels.css' %}">
     <link rel="stylesheet" href="{% static_v 'css/viewer.css' %}">
-    <script src="{% static_v 'js/theme-boot.js' %}"></script>
+    <script>
+      /* Match the app's theme (set before paint); this standalone page has its
+         own <head>, mirroring the IIFE in base.html. */
+      (function () {
+        var setting = localStorage.getItem('theme') || 'auto';
+        var resolved = setting === 'auto'
+          ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+          : setting;
+        // Genmaicha has two sides: the light is its own theme, the dark is
+        // Gruvbox marked with Genmaicha's look (colors.css, genmaicha.css).
+        // The device says which, unless this device is held to one.
+        if (resolved === 'genmaicha') {
+          var scheme = localStorage.getItem('genmaicha-scheme');
+          document.documentElement.setAttribute('data-look', 'genmaicha');
+          if (scheme === 'dark' || (scheme !== 'light' &&
+              window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            resolved = 'dark';
+          }
+        }
+        document.documentElement.setAttribute('data-theme', resolved);
+      })();
+    </script>
     <script defer src="https://unpkg.com/alpinejs@3.14.3/dist/cdn.min.js"></script>
     <script src="{% static_v 'js/alpine-components.js' %}"></script>
   </head>

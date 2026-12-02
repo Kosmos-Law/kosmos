@@ -229,15 +229,6 @@ authenticated, all with `Cache-Control: no-store`:
   toast container, the modal containers, and the vendor scripts. The CSRF
   token is set once as `hx-headers` on `<body>`, so no HTMX form carries
   it. Pages extend it and fill `content` and, optionally, `body_class`.
-- `static_v` only helps a full page load, and the sidebar's links are
-  hx-boosted: a click swaps in the new body and keeps the `<head>` the
-  tab first loaded. So after a deploy, a boosted click loads in full
-  instead. `utils/build.py` stamps every response with `X-Kosmos-Build`
-  (the newest modification time among `static/` and `templates/`, read
-  once at start, so every worker agrees), `base.html` writes the stamp
-  into `<meta name="kosmos-build">`, and `static/js/build-check.js`,
-  on a boosted GET whose stamp differs, goes to the page as an ordinary
-  load. A boosted POST still swaps, so nothing is sent twice.
 - `templates/base-minimal.html` is the same head without the sidebar, for
   pages shown outside the shell: the public payment and intake-form
   pages and the AI prompt windows. It exposes `title`

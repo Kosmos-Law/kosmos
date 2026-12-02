@@ -481,14 +481,6 @@
   display: none;
 }
 
-/* The aurora turned off under Settings → Appearance (data-sky-aurora, per
-   device): the night sky moves on without it. Hidden, the display has no
-   size, so js/kosmic-aurora.js stops drawing it, and starts again when
-   it is turned back on. */
-[data-sky-aurora="off"] .kosmic-aurora {
-  display: none;
-}
-
 @media print {
   [data-theme="kosmic"] .kosmic-sky {
     display: none;

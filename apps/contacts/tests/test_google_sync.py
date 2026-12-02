@@ -88,7 +88,7 @@ def _url(contact):
 
 
 def _page(client, contact):
-    return client.get(reverse("contacts:select", args=[contact.id]))
+    return client.get(reverse("contacts:detail-details", args=[contact.id]))
 
 
 # ── The button ───────────────────────────────────────────────────────────
@@ -105,8 +105,7 @@ def test_the_button_copies_the_contact_to_my_google(client, user, contact, conne
     response = client.post(_url(contact), HTTP_HX_REQUEST="true")
 
     assert response.status_code == 204
-    # The panel reloads (its cloud lit), not the page
-    assert response.headers["HX-Trigger"] == "contactChanged"
+    assert response.headers["HX-Refresh"] == "true"
     copy = GoogleContactCopy.objects.get()
     assert (copy.user, copy.contact, copy.resource_name) == (
         user,

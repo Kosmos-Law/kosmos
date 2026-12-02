@@ -20,22 +20,6 @@ class TestCreditsListView:
         assert response.context["app"] == "invoicing"
         assert response.context["subapp"] == "credits"
 
-    def test_sort_direction(self, client, credit):
-        """With no sort stored the list runs newest first, though the Date
-        chip's key is plain "date"; the first click turns it oldest first."""
-        response = client.get(reverse("invoicing:credits-list"))
-        assert response.context["current_order"] == "date"
-        assert response.context["sort_desc"] is True
-        assert 'data-sort-dir="desc"' in response.content.decode()
-
-        client.post(reverse("invoicing:order-by-credits", args=["date"]))
-        response = client.get(reverse("invoicing:credits-list"))
-        assert response.context["sort_desc"] is False
-
-        client.post(reverse("invoicing:order-by-credits", args=["date"]))
-        response = client.get(reverse("invoicing:credits-list"))
-        assert response.context["sort_desc"] is True
-
 
 class TestCreditsAddView:
     def test_add_get(self, client):

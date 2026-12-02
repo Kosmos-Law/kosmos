@@ -4,8 +4,9 @@
        hx-trigger="load, profileReload from:body"
        hx-get="{% url 'settings:personal-profile' %}"
        hx-target="this">{% include "settings/profile/profile.html" %}</div>
-  <section class="card settings-card profile-icon">
-    <h2>Icon</h2>
+  <div class="profile-icon">
+    <h2 class="settings-section">Icon</h2>
+    <hr />
     <p class="detail-text">The icon that stands for you in the sidebar and opens your account menu.</p>
     <form method="post"
           action="{% url 'settings:nav-icon' %}"
@@ -23,5 +24,5 @@
         </button>
       {% endfor %}
     </form>
-  </section>
+  </div>
 {% endblock subcontent %}

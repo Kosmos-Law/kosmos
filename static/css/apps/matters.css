@@ -9,6 +9,25 @@ Matter Form
   width: 100%;
 }
 
+.edit-matter-work-status-input {
+  background: inherit;
+  border: none;
+  /* Padding for the focus wash, cancelled by negative margins so the glyphs
+     don't shift against the static text they replace and the row height
+     doesn't change. */
+  margin: -0.25rem;
+  padding: 0.25rem;
+  width: calc(100% + 0.5rem);
+}
+
+/* Seamless inline-edit field: the global input:focus inset ring boxes the
+   text in with zero padding, so signal edit mode with a faint wash of the
+   focus colour over the cell ground instead. */
+.edit-matter-work-status-input:focus {
+  background: color-mix(in srgb, var(--field-focus) 15%, transparent);
+  box-shadow: none;
+}
+
 .toolbar-search {
   border: 1px solid var(--border-medium);
   border-radius: var(--radius-sm);
@@ -101,15 +120,35 @@ Matter List
 
 /* Mobile: explode the matter list into cards via the shared .card-table
    primitive (matter name = card title, work status = card description,
-   proceeding = meta). The matter name is the row's primary, so a tap
-   anywhere on the card opens the matter (js/row-targets.js); the inline
-   work-status edit and the proceeding menu are off here — do those from
+   proceeding = meta). Tap anywhere on the card to open the matter; the inline
+   work-status edit and the proceeding menu are disabled here — do those from
    the matter detail. */
 @media (width <= 768px) {
-  .matter-list td.card-desc .cell-control {
+  /* Stretch the matter-name link over the whole card (the primitive disables
+     title links, expecting the stretch on card-desc instead). The absolutely
+     positioned ::after is laid out against the tr, so the title cell's
+     overflow:hidden doesn't clip it. */
+  .matter-list td.card-title a {
+    pointer-events: auto;
+  }
+
+  .matter-list td.card-title a::after {
+    content: "";
+    inset: 0;
+    position: absolute;
+  }
+
+  /* Work status is read-only on mobile (the stretched card link sits over it),
+     and the primitive's competing card-desc stretch is dropped. */
+  .matter-list td.card-desc a {
     pointer-events: none;
   }
 
+  .matter-list td.card-desc > a:first-child::after {
+    content: none;
+  }
+
+  /* Drop the proceeding menu so it isn't an interactive island over the card. */
   .matter-list td.case-no .dropdown {
     display: none;
   }
@@ -175,40 +214,19 @@ Matter Switcher
   }
 }
 
-/* The matter name is the page's title and a control (it opens the
-   matter list), so it reads as a title at rest and takes the table
-   controls' box (tables.css .cell-control) under the pointer and while
-   its list is open. The border is there but transparent at rest, its
-   width taken out of the padding, so the name doesn't move. */
 .toolbar .matter-switcher > button {
   background: none;
-  border: 1px solid transparent;
-  border-radius: var(--radius-sm);
+  border: none;
   cursor: pointer;
-  /* As tall as the action buttons beside it (toolbar.css: a 1.25 line,
-     0.5rem padding top and bottom, 1px borders), the name centred in it */
-  box-sizing: border-box;
-  min-height: calc(1.25rem + 2 * 0.5rem + 2px);
-  padding: 0 calc(0.75rem - 1px);
+  padding: 0.125rem 0.75rem;
 }
 
-.toolbar .matter-switcher > button:hover,
-.toolbar .matter-switcher > button[aria-expanded="true"] {
-  background: var(--background-control);
-  border-color: var(--border-medium-dark);
-}
-
-/* No margins on the name inside its button: the narrow header's h1
-   spacing (detail.css, width <= 1000px, made for a bare h1 that takes
-   its own row) would pad the hover box and drop the actions out of
-   line. The switcher shares its row, and the toolbar's gap spaces it
-   when the row wraps. */
-.detail-header .matter-switcher > button > h1 {
+.matter-switcher > button > h1 {
   align-items: center;
   display: flex;
   font-size: 1.3rem;
   gap: 0.5rem;
-  margin: 0;
+  margin-right: 0;
 }
 
 .matter-switcher .icon-chevron-down {
@@ -341,11 +359,11 @@ Mode Pills (Detail/Case toggle)
 /* Dark mode — mirror the sidebar's own surfaces: the unselected pill takes the
    nav (sidebar) background, the selected pill takes the active-tab background,
    so the segmented toggle reads as part of the same navigation system. */
-:is([data-theme="dark"], [data-theme="cosmic"], [data-theme="kosmic"]) .toolbar .mode-pill {
+:is([data-theme="dark"], [data-theme="cosmic"], [data-theme="kosmic"], [data-theme="everforest"]) .toolbar .mode-pill {
   background: var(--background-sidebar);
 }
 
-:is([data-theme="dark"], [data-theme="cosmic"], [data-theme="kosmic"]) .toolbar .mode-pill.active {
+:is([data-theme="dark"], [data-theme="cosmic"], [data-theme="kosmic"], [data-theme="everforest"]) .toolbar .mode-pill.active {
   background: var(--background-sidebar-active);
 }
 
@@ -465,15 +483,6 @@ Matter Overview tab
   white-space: normal;
 }
 
-/* The panels' rows open their items (the row is the target); the primary
-   wraps with the text, so an event's party follows its last word */
-.overview-cell-text > .row-primary {
-  display: inline;
-  overflow: visible;
-  overflow-wrap: anywhere;
-  vertical-align: baseline;
-}
-
 .overview-table tr:last-child th,
 .overview-table tr:last-child td {
   border-bottom: none;
@@ -586,7 +595,7 @@ Matter Overview tab
   background: var(--past-due-bg);
 }
 
-:is([data-theme="dark"], [data-theme="cosmic"], [data-theme="kosmic"]) .overview-task-overdue td:first-child {
+:is([data-theme="dark"], [data-theme="cosmic"], [data-theme="kosmic"], [data-theme="everforest"]) .overview-task-overdue td:first-child {
   box-shadow: inset 3px 0 0 0 var(--past-due-rail);
 }
 
@@ -785,6 +794,18 @@ Matter Overview tab
   justify-content: space-between;
 }
 
+/* Long category names ellipse instead of stretching the Category column
+   (the picker button is the cell's content, so the cap lives on it:
+   13rem column minus the 1rem cell padding each side). */
+.matter-activity td.category .button-link {
+  display: inline-block;
+  max-width: 11rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: top;
+  white-space: nowrap;
+}
+
 /* Same for the categories table's name cell — the flex row needs min-width
    0 before its child can shrink enough to truncate. */
 .categories-table .name-cell-content .dropdown {
@@ -803,4 +824,40 @@ Matter Overview tab
   align-items: center;
   display: flex;
   gap: 0.5rem;
+}
+
+/* Basic — the mode pills (the header's Detail/Case switcher and the
+   activity tab's Time/Expenses/Categories group) take the house
+   emphasis pair: azure wash inside a rail-azure border (tokens in
+   colors.css). Lifted above the neighbours so the azure border wins
+   the group's shared edges. */
+[data-theme="basic"] .toolbar .mode-pill.active {
+  background: var(--control-active-bg);
+  border-color: var(--control-active-line);
+  color: var(--control-active-color);
+  position: relative;
+  z-index: 1;
+}
+
+/* The active pill keeps all four borders (the group collapses interior
+   edges); the -1px margin overlaps the neighbour's left border so the
+   group width holds, and the z-index lift paints azure over gray. */
+[data-theme="basic"] .toolbar .mode-pill.active:not(:last-child) {
+  border-right: 1px solid var(--control-active-line);
+  margin-right: -1px;
+}
+
+/* Paper — the active pill is a rounded chip lifted out of the group:
+   its own corners, all four borders (the -1px margin overlaps the
+   neighbour's left border so the group width holds) and a z-index
+   lift so its ring paints over the neighbours' edges. */
+[data-theme="paper"] .toolbar .mode-pills .mode-pill.active {
+  border-radius: var(--radius-sm);
+  position: relative;
+  z-index: 1;
+}
+
+[data-theme="paper"] .toolbar .mode-pills .mode-pill.active:not(:last-child) {
+  border-right: 1px solid var(--selected-border);
+  margin-right: -1px;
 }

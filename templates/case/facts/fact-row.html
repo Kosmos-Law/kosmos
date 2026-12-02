@@ -10,10 +10,10 @@
     </span>
   </td>
   <td class="description{% if fact.color %} hl-{{ fact.color|lower }}{% endif %}">
-    <button type="button"
-            class="button-link row-primary fact-text"
-            hx-get="{% url 'case:facts-edit' fact.id %}"
-            hx-target="#htmx-modal-container">{{ fact.description }}</button>
+    <a href="#"
+       class="fact-text"
+       hx-get="{% url 'case:facts-edit' fact.id %}"
+       hx-target="#htmx-modal-container">{{ fact.description }}</a>
   </td>
   <td class="sources{% if fact.color %} hl-{{ fact.color|lower }}{% endif %}">
     {% for highlight in fact.highlights.all %}
@@ -85,13 +85,12 @@
       </span>
     {% endfor %}
     {% if not fact.highlights.all and not fact.documents.all %}
-      <button type="button"
-              class="add-icon"
-              title="Add a source"
-              hx-get="{% url 'case:fact-sources' fact.id %}"
-              hx-target="#htmx-modal-container">
+      <a href="#"
+         class="add-icon"
+         hx-get="{% url 'case:fact-sources' fact.id %}"
+         hx-target="#htmx-modal-container">
         <i class="icon-link-2"></i>
-      </button>
+      </a>
     {% endif %}
   </td>
   <td class="labels{% if fact.color %} hl-{{ fact.color|lower }}{% endif %}">
@@ -99,13 +98,12 @@
       {% url 'case:facts-filter-label' fact.matter_id label.id as label_filter_url %}
       {% include "case/labels/badge.html" with object_type="fact" object=fact filter_url=label_filter_url filter_target="#facts" %}
     {% empty %}
-      <button type="button"
-              class="add-icon"
-              title="Add a label"
-              hx-get="{% url 'case:labels-apply-modal' 'fact' fact.id %}"
-              hx-target="#htmx-modal-container">
+      <a href="#"
+         class="add-icon"
+         hx-get="{% url 'case:labels-apply-modal' 'fact' fact.id %}"
+         hx-target="#htmx-modal-container">
         <i class="icon-tag"></i>
-      </button>
+      </a>
     {% endfor %}
   </td>
   <td class="importance{% if fact.color %} hl-{{ fact.color|lower }}{% endif %}">

@@ -1,31 +1,27 @@
 /* ==========================================================================
-   THEMING CONVENTION (three light themes + three dark themes)
+   THEMING CONVENTION (five light themes + four dark themes)
    --------------------------------------------------------------------------
    Theming is token-first. `:root` below defines every semantic token in its
    LIGHT value; the dark block further down RE-DEFINES those same tokens with
    dark (gb-*) values. Component CSS consumes var(--token) and stays
    theme-agnostic — it flips automatically when the tokens change.
 
-   Seven data-theme values behind four settings (static/js/theme-boot.js).
-   Four light — genmaicha (Genmaicha's light: warm paper, one green),
-   matcha (the same look in true grays and lime), nord-light (Cosmic's
-   light side, Nord's Snow Storm), prism (after Jira) — and three dark —
-   dark (Gruvbox, which with data-look="genmaicha" is Genmaicha's dark,
-   and with data-look="prism" is Prism's, in Jira's dark colours),
-   cosmic (Cosmic's dark side, Nord's Polar Night) and kosmic (the same
-   under the night sky). Genmaicha, Cosmic and Prism each have a light
-   and a dark side; Matcha is light only. All but Prism wear one look,
-   genmaicha.css; Prism wears its own, prism.css, on both sides.
-   The other darks ARE the dark theme structurally — they share the dark
-   token block and every dark structural rule, and only repoint the
+   EIGHT themes. Four light — light (Matcha, with an optional gradient: a
+   wash of light behind see-through surfaces, data-wash on <html>;
+   matcha-gradient.css), nord-light (Nord Snow Storm),
+   basic (after the 2017 LawPay UI: white ground, navy buttons, azure
+   accents), paper (Matcha on the warm paper of the Mint-Y-Paper desktop
+   theme, with a deeper, quieter lavender) — and four dark — dark
+   (Gruvbox), cosmic (Nord), kosmic (Nord under the sky), everforest.
+   The non-Gruvbox darks ARE the dark theme structurally — they share the
+   dark token block and every dark structural rule, and only repoint the
    --gb-* ramp (see the blocks after the dark block). So any "dark" rule is
-   scoped to ALL THREE:
-   `:is([data-theme="dark"], [data-theme="cosmic"], [data-theme="kosmic"])`.
-   The lights are light structurally: they inherit every :root default
-   (Matcha's old token set, still the default and the light island below)
-   and their blocks only repoint colour tokens; dark structural rules
-   never apply. (Retired: sky, kosmos, kosmos-dark, latte, mocha, basic,
-   paper, everforest, and Auto; theme-boot.js migrates stored settings.)
+   scoped to ALL FOUR:
+   `:is([data-theme="dark"], [data-theme="cosmic"], [data-theme="kosmic"], [data-theme="everforest"])`.
+   The non-Matcha lights are light structurally: they inherit every :root
+   default and their blocks below only repoint colour tokens; dark
+   structural rules never apply. (Retired: sky, kosmos, kosmos-dark —
+   theme.js migrates stored settings to light/dark.)
 
    RULE OF THUMB:
    1. If dark only needs a different *value*, add/repoint a token here. Do NOT
@@ -33,7 +29,7 @@
    2. Only when dark needs a structurally *different rule* (e.g. filled vs
       outline buttons, accent rail vs fill — where the colour moves to a
       different property) add a
-      `:is([data-theme="dark"], [data-theme="cosmic"], [data-theme="kosmic"]) .component`
+      `:is([data-theme="dark"], [data-theme="cosmic"], [data-theme="kosmic"], [data-theme="everforest"]) .component`
       block, co-located at the bottom of that component's own CSS file under a
       "Dark mode —" comment. Keep the colour decision in a token, the
       structural rule in the component. Do not start a monolithic dark.css.
@@ -120,10 +116,6 @@
      (toolbars, buttons, chips) repoint this alone. */
   --background-th: var(--background-control);
   --background-td: var(--stone-125);
-  /* A row that opens under the pointer (tables.css, .row-targets): a
-     breath of the link hue in the cell ground. Derived, so every theme
-     has one; a theme may point it at its own hover instead. */
-  --row-hover: color-mix(in oklch, var(--link) 7%, var(--background-td));
   --background-medium-light: var(--stone-75);
   --background-light: var(--stone-50);
   /* AI chat standalone surface ramp — its own light palette (frame darker than
@@ -202,12 +194,6 @@
   --selected-background: var(--violet-150);
   --selected-color: var(--stone-700);
   --selected-border: var(--border-medium-dark);
-
-  /* A tooltip (the sidebar's, collapsed or across the top): the ink's
-     darkest step, lettered in its lightest. The lights repoint the stone
-     steps, so it follows them; the darks set their own below. */
-  --tooltip-background: var(--stone-700);
-  --tooltip-color: var(--stone-100);
 
   /* ==========================================================================
      Status & Feedback
@@ -305,7 +291,128 @@
 }
 
 /* ==========================================================================
-   Nord Light — Nord's light side, cosmic's daytime counterpart.
+   Matcha's gradient — Matcha with weather: morning mist over a tea field.
+   Adapted from cpl's Matcha Lavender (theme-matcha-lavender.css). On when
+   Appearance's Gradient is cool or warm (data-wash on <html>, set before
+   first paint in base.html and kept in step by theme.js).
+
+   It IS Matcha: every :root token stands, and this block only
+   adds the light and repoints the colours that have to hold against it.
+   The page is a still wash of light that falls from the top left carrying
+   the tea's green, and where it runs out the shade is lavender. The chrome
+   (top bar, sidebar, detail headers, subnavs) is a thin stone veil over that
+   wash; the cards and tables are the card colour taken halfway to white and
+   let through, so the wash shows behind them. Text, borders and selection
+   go a touch darker to hold on the see-through surfaces. The rules that put
+   all this on the page are in matcha-gradient.css.
+   ========================================================================== */
+[data-theme="light"][data-wash] {
+  /* ------------------------------------------------------------------
+     The light. Turn these dials and every surface follows.
+     ------------------------------------------------------------------ */
+  --mist-light: var(--lime-100);
+  --mist-shade: var(--violet-200);
+
+  /* The sun: the warm yellow where the light breaks through, a little
+     left of centre, around the middle of the page */
+  --mist-sun: var(--yellow-150);
+
+  /* The page (the warm gradient): the sun breaking through in the
+     middle, green along the top left and low on the left, lavender high
+     on the right and gathering in the far corner, a little sea-green
+     underfoot. The top is the strongest, so the bar over it runs green to
+     lavender. The sun is the top layer, so it glows over the colours it
+     meets. */
+  --mist-wash:
+    radial-gradient(75vmax 32vmax at 45% 52%, color-mix(in oklab, var(--mist-sun) 50%, transparent), transparent 75%),
+    radial-gradient(55vmax 22vmax at 15% 0%, color-mix(in oklab, var(--mist-light) 90%, transparent), transparent 70%),
+    radial-gradient(60vmax 45vmax at 5% 60%, color-mix(in oklab, var(--mist-light) 95%, transparent), transparent 70%),
+    radial-gradient(50vmax 40vmax at 95% 10%, color-mix(in oklab, var(--mist-shade) 85%, transparent), transparent 70%),
+    radial-gradient(60vmax 50vmax at 90% 100%, color-mix(in oklab, var(--mist-shade) 75%, transparent), transparent 70%),
+    radial-gradient(55vmax 40vmax at 35% 110%, color-mix(in oklab, var(--emerald-100) 85%, transparent), transparent 70%);
+
+  /* Grain over the wash: tone-on-tone, the ink at this strength */
+  --mist-ink: var(--stone-700);
+  --mist-grain: 0.07;
+
+  /* The sheens, for surfaces that float over the page (dialogs, menus, the
+     phone drawer): a pool of light in the lit corner and a pool of shade
+     in the far one, each a fixed size so a tall dialog is lit like a short
+     one. Soft for menus, plain for dialogs and the drawer. */
+  --mist-sheen-soft:
+    radial-gradient(24rem 12rem at 0% 0%, color-mix(in oklab, var(--mist-light) 24%, transparent), transparent),
+    radial-gradient(20rem 10rem at 100% 100%, color-mix(in oklab, var(--mist-shade) 16%, transparent), transparent);
+  --mist-sheen:
+    radial-gradient(48rem 18rem at 0% 0%, color-mix(in oklab, var(--mist-light) 42%, transparent), transparent),
+    radial-gradient(40rem 16rem at 100% 100%, color-mix(in oklab, var(--mist-shade) 26%, transparent), transparent);
+
+  /* Shadows take the light's colour too: green-gray, not black */
+  --mist-shadow: color-mix(in oklab, var(--lime-950) 28%, transparent);
+  --mist-card-shadow: color-mix(in oklab, var(--lime-950) 16%, transparent);
+
+  /* The chrome is the wash carried on up, a step darker: a thin stone veil
+     over the page's own light. Hover lays a second veil over it. */
+  --mist-veil: color-mix(in oklab, var(--stone-600) 13%, transparent);
+  --mist-veil-hover: color-mix(in oklab, var(--stone-600) 9%, transparent);
+
+  /* Cards carry no light of their own: they are the card colour taken
+     halfway to white, let through so the wash shows behind them. Body text
+     keeps better than 6:1 against them; the cards stop reading as panels,
+     somewhere under 60%, long before the text suffers. */
+  --mist-card-opacity: 65%;
+  --mist-card: color-mix(in srgb, color-mix(in oklab, var(--background-section) 50%, white) var(--mist-card-opacity), transparent);
+
+  /* ------------------------------------------------------------------
+     Matcha's tokens, adjusted to hold against the light
+     ------------------------------------------------------------------ */
+
+  /* Text a touch darker than Matcha's, halfway to the next stone */
+  --color-primary: color-mix(in oklab, var(--stone-600) 50%, var(--stone-700));
+
+  /* The selection lavender a step darker than Matcha's, to hold on the
+     see-through cards and the veiled bar */
+  --selected-background: color-mix(in oklab, var(--violet-100) 35%, var(--violet-200));
+
+  /* Borders a touch darker, so the lines in the cards hold against the
+     wash coming through them */
+  --border-medium: color-mix(in oklab, var(--stone-300) 75%, var(--stone-400));
+  --border-medium-dark: color-mix(in oklab, var(--stone-350) 80%, var(--stone-400));
+  --border-dark: color-mix(in oklab, var(--stone-400) 85%, var(--stone-500));
+  --input-border: var(--border-medium);
+
+  /* The chrome takes the veil */
+  --background-sidebar: var(--mist-veil);
+  --background-sidebar-hover: var(--mist-veil-hover);
+  --background-subnav: var(--mist-veil);
+
+  /* Table cells clear so the table's card shows through; the heads are
+     the control colour, let through as the cards are, or the head would
+     sit on the card as a solid band. The row washes follow the clear
+     cells and come out as tints over the card. */
+  --background-td: transparent;
+  --background-th: color-mix(in srgb, var(--background-control) var(--mist-card-opacity), transparent);
+
+  /* The due and past-due yellow, let through as the cards are, and half a
+     step stronger than Matcha's own: the 50 step is all but white, and
+     over a see-through card on a sunlit wash it went with the rest of the
+     light; the full 100 step was louder than the yellow on solid stone. */
+  --due-soon-bg: color-mix(in srgb, color-mix(in oklab, var(--yellow-50), var(--yellow-100)) 80%, transparent);
+  --past-due-bg: var(--due-soon-bg);
+}
+
+/* The cool gradient: the same light without the sun. Green and lavender
+   only, as the wash was before the sun was added. */
+[data-theme="light"][data-wash="cool"] {
+  --mist-wash:
+    radial-gradient(55vmax 22vmax at 15% 0%, color-mix(in oklab, var(--mist-light) 90%, transparent), transparent 70%),
+    radial-gradient(60vmax 45vmax at 5% 60%, color-mix(in oklab, var(--mist-light) 95%, transparent), transparent 70%),
+    radial-gradient(50vmax 40vmax at 95% 10%, color-mix(in oklab, var(--mist-shade) 85%, transparent), transparent 70%),
+    radial-gradient(60vmax 50vmax at 90% 100%, color-mix(in oklab, var(--mist-shade) 75%, transparent), transparent 70%),
+    radial-gradient(55vmax 40vmax at 35% 110%, color-mix(in oklab, var(--emerald-100) 85%, transparent), transparent 70%);
+}
+
+/* ==========================================================================
+   Nord Light — the second LIGHT theme, cosmic's daytime counterpart.
 
    Snow Storm surfaces (nord4-6 plus the interpolated --nord-snow-* steps in
    palette.css), Polar Night text, frost deep-blue links and primary buttons,
@@ -443,273 +550,337 @@
 }
 
 /* ==========================================================================
-   Prism — a LIGHT theme after Jira today (the Atlassian Design System's
-   2025 palette, the --prism-* ramps in palette.css). White everywhere a
-   thing sits, a pale grey head on a table, one hairline grey, a
-   near-black ink with two greys below it, and one blue for everything
-   that acts or is chosen: links, the primary button, tabs, ticks,
-   switches, selection, focus. Status is a tinted lozenge in its hue
-   with a line a step darker.
+   Basic — a light theme after the 2017 LawPay UI (palette sampled
+   from the reference screenshot; the --oxford-* palette keeps its
+   source name, as the nord and gb palettes do). Formerly
+   data-theme="oxford"; theme.js migrates stored settings.
 
-   Structurally a light theme: the block repoints Kosmos's ramps onto
-   Jira's first, as Genmaicha repoints its ladder, so every component
-   that reaches a ramp step directly follows, and then sets the roles.
-   What tokens cannot reach (the face, sentence-case table heads,
-   underline tabs, lozenge lines) is in prism.css.
+   White content ground under a pale mist chrome tier; the window-chrome
+   slate serves as the dark neutral (menu icons, outline borders). Deep
+   navy primary buttons, steel-blue links darkening to navy on hover,
+   azure accent icons, the 'Paid' green on success. Structurally a light
+   theme: token-only block, no scoped rules.
    ========================================================================== */
-[data-theme="prism"] {
+[data-theme="basic"] {
   color-scheme: light;
 
-  /* The ladder: white surfaces, the near-neutral greys, the ink */
---stone-25: var(--prism-neutral-0);
-  --stone-50: var(--prism-neutral-0);
-  --stone-75: var(--prism-neutral-100);
-  --stone-100: var(--prism-neutral-100);
-  --stone-125: var(--prism-neutral-200);
-  --stone-150: var(--prism-neutral-200);
-  --stone-175: var(--prism-neutral-200);
-  --stone-200: var(--prism-neutral-200);
-  --stone-215: var(--prism-neutral-300);
-  --stone-225: var(--prism-neutral-300);
-  --stone-250: var(--prism-neutral-300);
-  --stone-300: var(--prism-neutral-300);
-  --stone-350: var(--prism-neutral-400);
-  --stone-375: var(--prism-neutral-400);
-  --stone-400: var(--prism-neutral-500);
-  --stone-500: var(--prism-neutral-700);
-  --stone-600: var(--prism-neutral-800);
-  --stone-700: var(--prism-neutral-1000);
-  --stone-800: var(--prism-neutral-1000);
-  --stone-900: var(--prism-neutral-1000);
+  /* Typography & Text — slate over white */
+  --color-primary: var(--oxford-slate);
+  --color-darker: var(--oxford-slate-dark);
+  --color-muted: var(--oxford-gray);
+  --color-muted-more: var(--oxford-gray-soft);
+  --color-lighter: var(--oxford-line-dark);
 
-  /* Slate is the ladder too */
-  --slate-50: var(--prism-neutral-100);
-  --slate-100: var(--prism-neutral-200);
-  --slate-300: var(--prism-neutral-300);
-  --slate-400: var(--prism-neutral-500);
-  --slate-500: var(--prism-neutral-700);
-  --slate-600: var(--prism-neutral-800);
-  --slate-800: var(--prism-neutral-1000);
+  /* Links — steel blue, deepening to the brand navy on hover */
+  --link: var(--oxford-steel);
+  --link-hover: var(--oxford-navy);
 
-  /* Matcha's violet (filters, sort, switches, ticks, selection) is the blue */
-  --violet-50: var(--prism-blue-100);
-  --violet-75: var(--prism-blue-100);
-  --violet-100: var(--prism-blue-100);
-  --violet-150: var(--prism-blue-200);
-  --violet-200: var(--prism-blue-200);
-  --violet-300: var(--prism-blue-300);
-  --violet-400: var(--prism-blue-400);
-  --violet-500: var(--prism-blue-600);
-  --violet-600: var(--prism-blue-700);
-  --violet-700: var(--prism-blue-700);
-  --violet-800: var(--prism-blue-800);
-  --violet-900: var(--prism-blue-900);
-  --violet-950: var(--prism-blue-1000);
+  /* Backgrounds — white ground and cells under a mist chrome tier.
+     --background-nav is not a bar surface in this app (it colours menu/dot
+     icons, outline-button borders, dropdown click-flashes) — the chrome
+     slate suits that neutral. Nav/sidebar text inherits the slate ink. */
+  --background-nav: var(--oxford-chrome);
+  --background-body: var(--oxford-paper);
+  --background-subnav: var(--oxford-mist);
+  --background-subnav-contrast: var(--oxford-line-dark);
+  --background-section: var(--oxford-mist-dark);
+  --background-th: var(--oxford-mist);
+  --background-control: var(--oxford-mist-dark);
+  --background-td: var(--oxford-paper);
+  --background-medium-light: var(--oxford-mist);
+  --background-light: var(--oxford-mist);
+  --ai-frame: var(--oxford-line);
+  --ai-surface: var(--oxford-paper);
+  --ai-raised: var(--oxford-mist);
 
-  /* Matcha's lime (success, the add mark, the money greens) is the green */
-  --lime-50: var(--prism-green-100);
-  --lime-100: var(--prism-green-100);
-  --lime-200: var(--prism-green-200);
-  --lime-300: var(--prism-green-300);
-  --lime-400: var(--prism-green-400);
-  --lime-500: var(--prism-green-500);
-  --lime-600: var(--prism-green-600);
-  --lime-700: var(--prism-green-700);
-  --lime-750: var(--prism-green-700);
-  --lime-800: var(--prism-green-800);
-  --lime-900: var(--prism-green-900);
-  --lime-950: var(--prism-green-1000);
+  /* Sidebar — white like the reference, labels in the muted gray */
+  --background-sidebar: var(--oxford-mist);
+  --background-sidebar-hover: var(--oxford-mist-dark);
+  --background-sidebar-active: var(--oxford-gray-select);
 
-  --green-50: var(--prism-green-100);
-  --green-400: var(--prism-green-400);
-  /* The hues, step for step */
-  --blue-50: var(--prism-blue-100);
-  --blue-100: var(--prism-blue-100);
-  --blue-200: var(--prism-blue-200);
-  --blue-300: var(--prism-blue-300);
-  --blue-400: var(--prism-blue-400);
-  --blue-500: var(--prism-blue-500);
-  --blue-600: var(--prism-blue-700);
-  --blue-700: var(--prism-blue-800);
-  --blue-800: var(--prism-blue-800);
-  --blue-900: var(--prism-blue-900);
-  --blue-950: var(--prism-blue-1000);
+  /* Buttons — the SEND QUICK BILL navy under white text */
+  --button-primary-background: var(--oxford-navy);
+  --button-primary-color: var(--oxford-paper);
 
-  --red-50: var(--prism-red-100);
-  --red-100: var(--prism-red-100);
-  --red-200: var(--prism-red-200);
-  --red-300: var(--prism-red-300);
-  --red-400: var(--prism-red-400);
-  --red-500: var(--prism-red-500);
-  --red-600: var(--prism-red-700);
-  --red-700: var(--prism-red-800);
-  --red-800: var(--prism-red-800);
-  --red-900: var(--prism-red-900);
-  --red-950: var(--prism-red-1000);
-  --orange-50: var(--prism-orange-100);
-  --orange-100: var(--prism-orange-100);
-  --orange-200: var(--prism-orange-200);
-  --orange-300: var(--prism-orange-300);
-  --orange-400: var(--prism-orange-400);
-  --orange-500: var(--prism-orange-500);
-  --orange-600: var(--prism-orange-700);
-  --orange-700: var(--prism-orange-800);
-  --orange-800: var(--prism-orange-800);
-  --orange-900: var(--prism-orange-900);
-  --orange-950: var(--prism-orange-1000);
-  --yellow-50: var(--prism-yellow-100);
-  --yellow-100: var(--prism-yellow-100);
-  --yellow-200: var(--prism-yellow-200);
-  --yellow-300: var(--prism-yellow-300);
-  --yellow-400: var(--prism-yellow-400);
-  --yellow-500: var(--prism-yellow-500);
-  --yellow-600: var(--prism-yellow-600);
-  --yellow-700: var(--prism-yellow-700);
-  --yellow-800: var(--prism-yellow-800);
-  --yellow-900: var(--prism-yellow-900);
-  --yellow-950: var(--prism-yellow-1000);
-  --amber-50: var(--prism-yellow-100);
-  --amber-100: var(--prism-yellow-100);
-  --amber-300: var(--prism-yellow-300);
-  --amber-500: var(--prism-yellow-500);
-  --amber-600: var(--prism-yellow-600);
-  --amber-700: var(--prism-yellow-700);
-  --purple-100: var(--prism-purple-100);
-  --purple-400: var(--prism-purple-400);
+  /* Forms & Inputs */
+  --input-border: var(--oxford-line-dark);
+  --input-background: var(--oxford-paper);
+  --input-placeholder: var(--oxford-gray-soft);
 
-  /* Corners: Jira's 6px on buttons and fields, 8px on tables and cards */
-  --radius-sm: 0.375rem;
-  --radius-md: 0.5rem;
+  /* Borders — cool hairlines */
+  --border-light: var(--oxford-line);
+  --border-medium: var(--oxford-line);
+  --border-medium-dark: var(--oxford-line-dark);
+  --border-dark: var(--oxford-gray-soft);
 
-  /* Type: the ink, the head grey, the subtlest grey */
-  --color-primary: var(--prism-neutral-1000);
-  --color-darker: var(--prism-neutral-1000);
-  --color-muted: var(--prism-neutral-800);
-  --color-muted-more: var(--prism-neutral-700);
-  --color-lighter: var(--prism-neutral-400);
+  /* Selection — a darker executive gray under the heading slate; azure
+     survives only on the accent icons (the sober revision) */
+  --selected-background: var(--oxford-gray-select);
+  --selected-color: var(--oxford-slate-dark);
 
-  /* Links and the brand: the blue, deepening on hover; the brand runs
-     out into Jira's purple */
-  --link: var(--prism-blue-700);
-  --link-hover: var(--prism-blue-800);
-  --brand-grad-to: var(--prism-purple-700);
+  /* Active CONTROLS (toggled toolbar buttons, mode pills, active dropdown
+     items, sidebar active, calendar view buttons) fill with the rail's
+     azure under inverted text — the reference UI's signature. Row/item
+     SELECTION stays on the quiet --selected-* grays so selected table rows
+     keep their readable content. Structural rules co-located in
+     interface.css / sidebar.css / apps/calendar.css. The subnav tabs
+     (matter + case pages) share this fill via detail.css. */
+  /* One emphasis language for every active/selected control — nav
+     items, subnav tabs, toolbar toggles, mode pills, calendar view
+     buttons: the azure wash inside a rail-azure border under slate
+     text. (The azure-ink fill with inverted text, and later a pill-rail
+     experiment, both retired 2026-07-23.) */
+  --control-active-bg: var(--oxford-azure-tint);
+  --control-active-line: color-mix(
+    in oklch,
+    var(--oxford-azure) 80%,
+    var(--oxford-paper)
+  );
+  --control-active-color: var(--oxford-slate-dark);
 
-  /* Focus: the blue itself, not the derivation's grey mix */
-  --focus-ring: var(--prism-blue-700);
-  --field-focus: var(--prism-blue-700);
+  /* The brand (sidebar kappa/wordmark, auth monogram) anchors in the deep
+     navy — one job per blue: navy = brand + primary actions, steel =
+     links, azure = active state. */
+  --brand-ink: var(--oxford-navy);
+  /* Brand gradient — all blue: the brand navy lifting into the
+     active-state azure */
+  --brand-grad-to: var(--oxford-azure);
 
-  /* Grounds: white; the first grey for a table's head and the second
-     for a hover */
-  --background-nav: var(--prism-neutral-0);
-  --background-body: var(--prism-neutral-0);
-  --background-subnav: var(--prism-neutral-0);
-  --background-subnav-contrast: var(--prism-neutral-200);
-  --background-control: var(--prism-neutral-0);
-  --background-section: var(--prism-neutral-0);
-  --background-th: var(--prism-neutral-100);
-  --background-td: var(--prism-neutral-0);
-  --row-hover: var(--prism-neutral-100);
-  --background-medium-light: var(--prism-neutral-100);
-  --background-light: var(--prism-neutral-0);
-  --ai-frame: var(--prism-neutral-200);
-  --ai-surface: var(--prism-neutral-0);
-  --ai-raised: var(--prism-neutral-100);
-  --past-due-bg: var(--prism-yellow-100);
-  --due-soon-bg: var(--prism-yellow-100);
-  --toast-warning-header-bg: var(--prism-yellow-200);
-  --toast-warning-body-bg: var(--prism-yellow-100);
+  /* Accent icons (filter, active sort, badges) — violet, the one hue no
+     other Oxford role uses; the azure blended into the blue family and
+     the sort chevrons vanished (green would read as money here) */
+  --icon-violet: var(--violet-600);
+  --icon-violet-muted: var(--violet-400);
 
-  /* Navigation: one white bar ruled along its foot; the place you are is
-     underlined in the blue (prism.css) */
-  --color-nav: var(--prism-neutral-800);
-  --background-nav-tab-active: var(--prism-neutral-0);
-  --background-subnav-tab-active: var(--prism-neutral-0);
-  --subnav-divider: var(--prism-neutral-300);
-  --background-sidebar: var(--prism-neutral-0);
-  --background-sidebar-hover: var(--prism-neutral-200);
-  --background-sidebar-active: var(--prism-blue-100);
+  /* Status — the 'Paid' green carries success; Add follows it. The
+     functional accents run at the azure's intensity (vivid green, true
+     yellow icons, orange-700 urgency, brighter button washes) so they
+     hold their own beside the filled actives. */
+  --success: var(--oxford-green-ink);
+  --true: var(--oxford-green-ink);
+  /* Footer fills — back on the house light-tint/dark-text pattern
+     (the solid inverted fills dated from the azure-actives era, retired
+     2026-07-23); the derived borders intensify each fill's own hue. */
+  --btn-success-bg: var(--status-green-bg);
+  --btn-danger-bg: var(--hl-red);
+  --btn-secondary-bg: var(--oxford-azure-tint);
 
-  /* Buttons: the primary is the blue under white; the rest are white in
-     the hairline, the save button too (prism.css fills it) */
-  --button-primary-background: var(--prism-blue-700);
-  --button-primary-color: var(--prism-neutral-0);
-  --button-secondary-background: var(--prism-neutral-0);
-  --button-secondary-color: var(--prism-neutral-800);
-  --button-toolbar: var(--prism-neutral-800);
-  --button-border: var(--prism-neutral-300);
-  --btn-secondary-bg: var(--prism-neutral-0);
-  --btn-success-bg: var(--prism-blue-700);
-  --btn-danger-bg: var(--prism-red-100);
+  /* Status-green chips take the theme's own green family */
+  --status-green-bg: oklch(0.936 0.036 163);
+  --status-green-ink: oklch(0.474 0.1143 155.8);
+  --status-green-line: oklch(0.818 0.101 160.7);
+  --status-green-hover: oklch(0.906 0.055 163);
 
-  /* Fields: white in the hairline, the blue when focused */
-  --input-border: var(--prism-neutral-300);
-  --input-background: var(--prism-neutral-0);
-  --input-placeholder: var(--prism-neutral-700);
+  /* Row highlights, labels, and the soft washes — Oxford's own cool
+     tints on white (the inherited Matcha 100-tints were its last
+     residue; violet stays inherited, it IS the accent family) */
+  --hl-blue: oklch(0.931 0.026 239);
+  --hl-green: var(--status-green-bg);
+  --hl-orange: oklch(0.931 0.043 65);
+  --hl-red: oklch(0.92 0.036 22);
+  --hl-yellow: oklch(0.943 0.054 92);
 
-  /* Rules: one hairline grey; the tick box's darker line for emphasis */
-  --border-light: var(--prism-neutral-200);
-  --border-medium: var(--prism-neutral-300);
-  --border-medium-dark: var(--prism-neutral-300);
-  --border-dark: var(--prism-neutral-500);
+  /* Calendar entries: the control grays, no lime; the dot is the link */
+  --calendar-chip: var(--background-control);
+  --calendar-allday: var(--background-control);
+  --calendar-task: var(--background-light);
+  --calendar-chip-border: var(--border-medium-dark);
+  --calendar-dot: var(--link);
+  --calendar-holiday: var(--hl-blue);
+  --calendar-today: #d9ebf8;
+  --label-green: var(--status-green-bg);
+  --label-orange: oklch(0.931 0.043 65);
+  --label-red: oklch(0.92 0.036 22);
+  --label-yellow: oklch(0.943 0.054 92);
+  --past-due-bg: oklch(0.966 0.036 93);
+  --due-soon-bg: oklch(0.966 0.036 93);
+  --toast-warning-header-bg: oklch(0.943 0.054 92);
+  --toast-warning-body-bg: oklch(0.966 0.036 93);
+  --error-background: oklch(0.931 0.043 65);
+  --add: var(--oxford-green);
+  --icon-yellow: var(--yellow-600);
+  --urgent: var(--orange-700);
+  --warning: var(--orange-700);
+}
 
-  /* Selection: the palest blue under the blue's ink */
-  --selected-background: var(--prism-blue-100);
-  --selected-color: var(--prism-blue-800);
-  --selected-border: var(--prism-blue-300);
+/* ==========================================================================
+   Paper — the fourth LIGHT theme, Matcha on warm paper (the Mint-Y-Paper
+   desktop theme and the Matcha Paper Obsidian theme; cpl's Matcha Paper
+   is the same port). The grounds take the desktop's colours by
+   repointing --stone-* at the --paper-* ramp in palette.css — the idiom
+   the non-Gruvbox darks use for --gb-* — so every :root token that reads
+   a stone step follows without being named here: the content ground is
+   the desktop's base, the chrome its bg_color, the fields its paper.
+   The ink and the lime stay Matcha's. Selection is a deeper step of the
+   paper with its words in the lavender, not a lavender wash, which goes
+   grey against the paper's yellow; the lavender is one deeper, quieter
+   violet wherever Matcha uses its own; and the pale tints come down
+   under the paper. Structurally a light theme: token-only block; its
+   gradient follows below.
+   ========================================================================== */
+[data-theme="paper"] {
+  color-scheme: light;
 
-  /* Status */
-  --urgent: var(--prism-red-700);
-  --warning: var(--prism-orange-700);
-  --success: var(--prism-green-700);
-  --true: var(--prism-green-700);
-  --error-background: var(--prism-red-100);
-  --status-green-bg: var(--prism-green-100);
-  --status-green-ink: var(--prism-green-800);
-  --status-green-line: var(--prism-green-300);
-  --status-green-hover: var(--prism-green-200);
+  /* The ladder — Matcha's steps on the paper; 500 and darker (the ink)
+     stay Matcha's */
+  --stone-25: var(--paper-25);
+  --stone-50: var(--paper-50);
+  --stone-75: var(--paper-75);
+  --stone-100: var(--paper-100);
+  --stone-125: var(--paper-125);
+  --stone-150: var(--paper-150);
+  --stone-175: var(--paper-175);
+  --stone-200: var(--paper-200);
+  --stone-215: var(--paper-215);
+  --stone-225: var(--paper-225);
+  --stone-250: var(--paper-250);
+  --stone-300: var(--paper-300);
+  --stone-350: var(--paper-350);
+  --stone-375: var(--paper-375);
+  --stone-400: var(--paper-400);
 
-  /* Labels: the lozenge tints (In Progress's blue is the 200 step) */
-  --label-gray: var(--prism-neutral-200);
-  --label-green: var(--prism-green-200);
-  --label-orange: var(--prism-orange-200);
-  --label-purple: var(--prism-purple-200);
-  --label-red: var(--prism-red-200);
-  --label-yellow: var(--prism-yellow-200);
+  /* The top bar: lighter than the rule step Matcha gives it */
+  --background-nav: var(--paper-nav);
 
-  /* Icons: the head grey; the blue for what is on */
-  --icon-default: var(--prism-neutral-800);
-  --icon-muted: var(--prism-neutral-700);
-  --icon-muted-more: var(--prism-neutral-500);
-  --icon-violet: var(--prism-blue-700);
-  --icon-violet-muted: var(--prism-blue-400);
-  --icon-yellow: var(--prism-yellow-700);
-  --add: var(--prism-blue-700);
+  /* The lavender — every step Matcha uses at strength is the one
+     colour or a lighter step of it. --icon-violet, the brand gradient's
+     far end, the priority flags and the AI marks follow from :root and
+     the component stylesheets. */
+  --violet-400: var(--paper-lavender-lighter);
+  --violet-500: var(--paper-lavender-light);
+  --violet-600: var(--paper-lavender-mid);
+  --violet-700: var(--paper-lavender);
+  --violet-800: var(--paper-lavender);
 
-  /* Row highlights: the pale tints */
-  --hl-gray: var(--prism-neutral-200);
-  --hl-blue: var(--prism-blue-100);
-  --hl-slate: var(--prism-neutral-100);
-  --hl-green: var(--prism-green-100);
-  --hl-orange: var(--prism-orange-100);
-  --hl-violet: var(--prism-purple-100);
-  --hl-red: var(--prism-red-100);
-  --hl-yellow: var(--prism-yellow-100);
+  /* The green — the lime steps Matcha uses at strength, turned off the
+     paper's yellow. --link, its hover, --success, --true and the
+     status-green ink follow from :root. */
+  --lime-600: var(--paper-green-light);
+  --lime-700: var(--paper-green-mid);
+  --lime-750: var(--paper-green);
+  --lime-800: var(--paper-green-ink);
 
-  /* Calendar: events in the blue tint under the blue's ink, ruled a
-     step darker; tasks in the purple; holidays in the teal; today the
-     palest blue */
-  --calendar-chip: var(--prism-blue-100);
-  --calendar-allday: var(--prism-blue-200);
-  --calendar-allday-color: var(--prism-blue-900);
-  --calendar-task: var(--prism-purple-100);
-  --calendar-task-color: var(--prism-purple-900);
-  --calendar-task-icon: var(--prism-purple-700);
-  --calendar-chip-border: var(--prism-blue-300);
-  --calendar-dot: var(--prism-blue-700);
-  --calendar-allday-dot: var(--prism-blue-700);
-  --calendar-holiday: var(--prism-teal-200);
-  --calendar-holiday-color: var(--prism-teal-900);
-  --calendar-today: var(--prism-blue-100);
+  /* The tints — the 50 and 100 steps, under the paper. The labels, row
+     highlights, status chips, button washes, past-due and warning
+     surfaces and today's cell all read these steps and follow. */
+  --blue-50: var(--paper-blue-wash);
+  --blue-100: var(--paper-blue-tint);
+  --slate-50: var(--paper-slate-wash);
+  --slate-100: var(--paper-slate-tint);
+  --lime-50: var(--paper-lime-wash);
+  --lime-100: var(--paper-lime-tint);
+  --orange-50: var(--paper-orange-wash);
+  --orange-100: var(--paper-orange-tint);
+  --red-50: var(--paper-red-wash);
+  --red-100: var(--paper-red-tint);
+  --yellow-50: var(--paper-yellow-wash);
+  --yellow-100: var(--paper-yellow-tint);
+  --amber-50: var(--paper-amber-wash);
+  --amber-100: var(--paper-amber-tint);
+  --violet-50: var(--paper-violet-wash);
+  --violet-75: var(--paper-violet-wash);
+  --violet-100: var(--paper-violet-tint);
+  --violet-150: var(--paper-violet-deep);
+
+  /* Selection — two and a half steps under the chrome's paper
+     (bg_color), so it shows on the bars and toolbars as well as on the
+     content ground, ruled in the border step, with its words in the
+     lavender */
+  --selected-background: color-mix(in oklab, var(--stone-225) 50%, var(--stone-250));
+  --selected-border: var(--stone-350);
+  --selected-color: var(--paper-lavender);
+
+  /* Calendar entries — the same breath of the link green, at the
+     paper's lightness for the step each stands on and a little stronger,
+     so it still reads as green against the warmth */
+  --calendar-allday: oklch(0.85 0.038 128);
+  --calendar-task: oklch(0.89 0.033 128);
+}
+
+/* ==========================================================================
+   Paper's gradient — a sheet of paper in the shade of leaves. Adapted
+   from cpl's Matcha Paper Sage (theme-matcha-paper-sage.css). On when
+   Appearance's Gradient is cool or warm under Paper; the rules that put
+   it on the page are Matcha's own, in matcha-gradient.css.
+
+   The light is a pale straw barely warmer than the paper, and where it
+   runs out the shade is sage. Both stay in the paper's warm family: a
+   pale cool tint goes grey on this ground, so the lavender is kept out
+   of the wash and left as the small pop it is. The wash lies on the
+   diagonal, straw at the top left to sage at the bottom right, with the
+   shade reaching round into the other corners and the light breaking
+   through again on the right. Cool is that alone; warm adds a patch of
+   sun in the middle, as Matcha's does.
+   ========================================================================== */
+[data-theme="paper"][data-wash] {
+  --mist-light: oklch(0.955 0.034 100);
+  --mist-shade: oklch(0.8 0.05 150);
+  /* a third note, low on the page: the paper's own tan, a little deeper */
+  --mist-ground: oklch(0.87 0.028 85);
+  /* the sun: the straw a little stronger, with no red in it */
+  --mist-sun: oklch(0.95 0.055 97);
+
+  --mist-leaves:
+    /* the light: where it comes in, and where it breaks through again */
+    radial-gradient(60vmax 28vmax at 8% 0%, color-mix(in oklab, var(--mist-light) 62%, transparent), transparent 70%),
+    radial-gradient(38vmax 26vmax at 30% 42%, color-mix(in oklab, var(--mist-light) 40%, transparent), transparent 70%),
+    radial-gradient(34vmax 24vmax at 80% 58%, color-mix(in oklab, var(--mist-light) 42%, transparent), transparent 70%),
+    /* the shade: deepest at the bottom right, reaching round both ways */
+    radial-gradient(48vmax 30vmax at 96% 4%, color-mix(in oklab, var(--mist-shade) 30%, transparent), transparent 70%),
+    radial-gradient(42vmax 34vmax at 6% 96%, color-mix(in oklab, var(--mist-shade) 28%, transparent), transparent 70%),
+    radial-gradient(70vmax 50vmax at 92% 104%, color-mix(in oklab, var(--mist-shade) 42%, transparent), transparent 70%),
+    radial-gradient(44vmax 22vmax at 56% 26%, color-mix(in oklab, var(--mist-shade) 20%, transparent), transparent 70%),
+    radial-gradient(40vmax 26vmax at 50% 78%, color-mix(in oklab, var(--mist-ground) 34%, transparent), transparent 70%),
+    /* the diagonal under them all */
+    linear-gradient(135deg, color-mix(in oklab, var(--mist-light) 22%, transparent), transparent 45%, color-mix(in oklab, var(--mist-shade) 20%, transparent));
+  --mist-wash:
+    radial-gradient(75vmax 32vmax at 45% 52%, color-mix(in oklab, var(--mist-sun) 55%, transparent), transparent 75%),
+    var(--mist-leaves);
+
+  /* More grain than Matcha's: on paper it is the sheet's own tooth */
+  --mist-ink: oklch(0.36 0.02 70);
+  --mist-grain: 0.09;
+
+  --mist-sheen-soft:
+    radial-gradient(24rem 12rem at 0% 0%, color-mix(in oklab, var(--mist-light) 30%, transparent), transparent),
+    radial-gradient(20rem 10rem at 100% 100%, color-mix(in oklab, var(--mist-shade) 14%, transparent), transparent);
+  --mist-sheen:
+    radial-gradient(48rem 18rem at 0% 0%, color-mix(in oklab, var(--mist-light) 48%, transparent), transparent),
+    radial-gradient(40rem 16rem at 100% 100%, color-mix(in oklab, var(--mist-shade) 22%, transparent), transparent);
+
+  /* Shadows take the paper's colour: a warm brown, not black */
+  --mist-shadow: oklch(0.3 0.04 70 / 26%);
+  --mist-card-shadow: oklch(0.3 0.04 70 / 18%);
+
+  /* The chrome: a thin warm veil over the page's own light */
+  --mist-veil: oklch(0.45 0.03 80 / 13%);
+  --mist-veil-hover: oklch(0.45 0.03 80 / 9%);
+
+  /* Cards: the card colour taken a little way to the lightest paper
+     (white would bleach it), let through so the wash shows behind */
+  --mist-card-opacity: 68%;
+  --mist-card: color-mix(in srgb, color-mix(in oklab, var(--background-section) 60%, var(--stone-50)) var(--mist-card-opacity), transparent);
+
+  /* Paper's tokens, adjusted to hold against the light, as Matcha's are */
+  --color-primary: color-mix(in oklab, var(--stone-600) 50%, var(--stone-700));
+  --selected-background: var(--stone-250);
+  --border-medium: color-mix(in oklab, var(--stone-300) 75%, var(--stone-400));
+  --border-medium-dark: color-mix(in oklab, var(--stone-350) 80%, var(--stone-400));
+  --border-dark: color-mix(in oklab, var(--stone-400) 85%, var(--stone-500));
+  --input-border: var(--border-medium);
+  --background-sidebar: var(--mist-veil);
+  --background-sidebar-hover: var(--mist-veil-hover);
+  --background-subnav: var(--mist-veil);
+  --background-td: transparent;
+  --background-th: color-mix(in srgb, var(--background-control) var(--mist-card-opacity), transparent);
+  --due-soon-bg: color-mix(in srgb, var(--yellow-50) 80%, transparent);
+  --past-due-bg: var(--due-soon-bg);
+  --calendar-chip: color-mix(in oklab, var(--stone-300) 80%, transparent);
+}
+
+/* The cool gradient: the leaves without the sun */
+[data-theme="paper"][data-wash="cool"] {
+  --mist-wash: var(--mist-leaves);
 }
 
 /* ==========================================================================
@@ -729,22 +900,22 @@
 /* Dark mode — bright "line" colour per highlight class, for contexts that show
    the colour as an accent (underline / rail / swatch) rather than a muddy dark
    fill. Harmless on the generic .hl-* fills, which ignore it. */
-:is([data-theme="dark"], [data-theme="cosmic"], [data-theme="kosmic"]) .hl-yellow { --hl-line: var(--yellow-400); }
-:is([data-theme="dark"], [data-theme="cosmic"], [data-theme="kosmic"]) .hl-red    { --hl-line: var(--red-400); }
-:is([data-theme="dark"], [data-theme="cosmic"], [data-theme="kosmic"]) .hl-orange { --hl-line: var(--orange-400); }
-:is([data-theme="dark"], [data-theme="cosmic"], [data-theme="kosmic"]) .hl-green  { --hl-line: var(--lime-400); }
-:is([data-theme="dark"], [data-theme="cosmic"], [data-theme="kosmic"]) .hl-blue   { --hl-line: var(--blue-400); }
-:is([data-theme="dark"], [data-theme="cosmic"], [data-theme="kosmic"]) :is(.hl-violet, .hl-purple) { --hl-line: var(--violet-400); }
-:is([data-theme="dark"], [data-theme="cosmic"], [data-theme="kosmic"]) :is(.hl-slate, .hl-gray) { --hl-line: var(--slate-400); }
+:is([data-theme="dark"], [data-theme="cosmic"], [data-theme="kosmic"], [data-theme="everforest"]) .hl-yellow { --hl-line: var(--yellow-400); }
+:is([data-theme="dark"], [data-theme="cosmic"], [data-theme="kosmic"], [data-theme="everforest"]) .hl-red    { --hl-line: var(--red-400); }
+:is([data-theme="dark"], [data-theme="cosmic"], [data-theme="kosmic"], [data-theme="everforest"]) .hl-orange { --hl-line: var(--orange-400); }
+:is([data-theme="dark"], [data-theme="cosmic"], [data-theme="kosmic"], [data-theme="everforest"]) .hl-green  { --hl-line: var(--lime-400); }
+:is([data-theme="dark"], [data-theme="cosmic"], [data-theme="kosmic"], [data-theme="everforest"]) .hl-blue   { --hl-line: var(--blue-400); }
+:is([data-theme="dark"], [data-theme="cosmic"], [data-theme="kosmic"], [data-theme="everforest"]) :is(.hl-violet, .hl-purple) { --hl-line: var(--violet-400); }
+:is([data-theme="dark"], [data-theme="cosmic"], [data-theme="kosmic"], [data-theme="everforest"]) :is(.hl-slate, .hl-gray) { --hl-line: var(--slate-400); }
 
 /* Dark mode — any table row flagged with a highlight colour shows it as a bright
    left rail on the first cell, never a full-row fill (dark fills go muddy and
    dominate). Covers facts/timeline, calendar & event rows, dash totals, etc. */
-:is([data-theme="dark"], [data-theme="cosmic"], [data-theme="kosmic"]) tr[class*="hl-"],
-:is([data-theme="dark"], [data-theme="cosmic"], [data-theme="kosmic"]) tr[class*="hl-"] > td {
+:is([data-theme="dark"], [data-theme="cosmic"], [data-theme="kosmic"], [data-theme="everforest"]) tr[class*="hl-"],
+:is([data-theme="dark"], [data-theme="cosmic"], [data-theme="kosmic"], [data-theme="everforest"]) tr[class*="hl-"] > td {
   background: transparent !important;
 }
-:is([data-theme="dark"], [data-theme="cosmic"], [data-theme="kosmic"]) tr[class*="hl-"] > td:first-child {
+:is([data-theme="dark"], [data-theme="cosmic"], [data-theme="kosmic"], [data-theme="everforest"]) tr[class*="hl-"] > td:first-child {
   box-shadow: inset 3px 0 0 0 var(--hl-line);
 }
 
@@ -775,111 +946,25 @@
 }
 
 /* ==========================================================================
-   Genmaicha, Matcha and Nord Light — three LIGHT themes, after the
-   Booklist app, and one look (genmaicha.css, data-look="genmaicha"). Two grounds and no
-   more: the page, and a card a little lighter than it, which is what a
-   table, a control, the bars and a field on the page are made of. One
-   line rules everything, at full strength round a thing and at a little
-   over half between its rows.
+   Genmaicha — the fifth LIGHT theme, after the Booklist app. Two grounds
+   and no more: the page, and a card a little lighter than it, which is
+   what a table, a control, the bars and a field on the page are made of.
+   One warm line rules everything, at full strength round a thing and at
+   a little over half between its rows. The ink is a warm near-black, and
+   one muted green does all the accent's work: links, what is on, what is
+   chosen, the focus ring. There is no lavender; the strong violet steps
+   are the green, and the pale ones stay Paper's so a violet label is
+   still told from a green one.
 
-   The block below is the look, said in the --genmaicha-* sources; each
-   theme's own block after it says what the sources are.
-   - Genmaicha: Booklist's warm paper and warm ink, and one muted green
-     that does all the accent's work (the mark is the green too). It
-     stands on Paper's ladder, so its block repoints the ramp steps.
-   - Matcha: the same look in true grays, with the lime doing the
-     accent's work (what acts and what is chosen alike) and the violet
-     left to its own steps: the filter and sort icons, the priority
-     flags, the AI marks, the far end of the brand. It stands on the
-     :root ladder and ramps as they are.
-   - Nord Light: the same look on Snow Storm under Polar Night ink, the
-     deep frost blue for what acts and the frost cyan for what is chosen,
-     as Nord's dark side has it. Its block repoints the stone steps the
-     look stands on onto the snow.
-   What tokens cannot reach (the small capitals, the inverted switches,
-   the dialogs without rules) is in genmaicha.css.
+   It stands on Paper's ladder (Paper's base and paper are Booklist's page
+   and card), so the block repoints the ramp steps first, as Paper does,
+   and then the semantic tokens whose step changes. Structurally a light
+   theme. What tokens cannot reach (the small capitals, the inverted
+   switches, the dialogs without rules) is in genmaicha.css.
    ========================================================================== */
-:is([data-theme="genmaicha"], [data-theme="matcha"], [data-theme="nord-light"]) {
+[data-theme="genmaicha"] {
   color-scheme: light;
 
-  /* Corners: rounder than Matcha's, as Booklist's are. Tables, cards
-     and dialogs are rounder still (genmaicha.css). */
-  --radius-sm: 0.5rem;
-  --radius-md: 0.5rem;
-
-  /* The look's two grounds by name, what is written on the green, and the
-     tick in a ticked box: genmaicha.css draws with these on both sides */
-  --genmaicha-page: var(--stone-125);
-  --genmaicha-on-green: var(--genmaicha-card);
-  --genmaicha-tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E");
-
-  /* The line, and the same at a little over half strength on the card */
-  --genmaicha-line-soft: color-mix(in srgb, var(--genmaicha-line) 55%, var(--stone-50));
-  --genmaicha-line-strong: color-mix(in srgb, var(--genmaicha-muted) 45%, var(--genmaicha-line));
-  /* A breath of the mark in the card, and twice that for what is chosen */
-  --genmaicha-hover: color-mix(in srgb, var(--genmaicha-mark) 7%, var(--stone-50));
-  --genmaicha-selected: color-mix(in srgb, var(--genmaicha-mark) 14%, var(--stone-50));
-
-  /* Grounds: the page is the base; everything that stands on it is the
-     card. The bars are cards laid across the page, ruled along the foot. */
-  --background-nav: var(--stone-50);
-  --background-subnav: var(--stone-125);
-  --background-subnav-contrast: var(--genmaicha-hover);
-  --background-control: var(--stone-50);
-  --background-section: var(--stone-50);
-  --background-th: var(--stone-50);
-  --background-td: var(--stone-50);
-  --row-hover: var(--genmaicha-hover);
-  --background-sidebar: var(--stone-50);
-  --background-sidebar-hover: var(--genmaicha-hover);
-  --background-sidebar-active: var(--genmaicha-selected);
-  --subnav-divider: var(--genmaicha-line);
-
-  /* Type */
-  --color-lighter: var(--stone-50);
-
-  /* Rules: the soft line between rows and cells, the full line round a
-     table, a button and a field */
-  --border-light: var(--genmaicha-line-soft);
-  --border-medium: var(--genmaicha-line-soft);
-  --border-medium-dark: var(--genmaicha-line);
-  --border-dark: var(--genmaicha-line-strong);
-  --button-border: var(--genmaicha-line);
-  --input-border: var(--genmaicha-line);
-  --input-placeholder: var(--genmaicha-muted-light);
-
-  /* Buttons: Cancel and Delete are the card inside the line, the one
-     that finishes the job is the green (their words: genmaicha.css) */
-  --btn-secondary-bg: var(--stone-50);
-  --btn-success-bg: var(--genmaicha-green);
-  --btn-danger-bg: var(--stone-50);
-
-  /* Selection */
-  --selected-background: var(--genmaicha-selected);
-  --selected-border: color-mix(in srgb, var(--genmaicha-mark) 40%, var(--genmaicha-line));
-  --selected-color: var(--stone-700);
-
-  /* Status */
-  --urgent: var(--genmaicha-red);
-  --warning: var(--genmaicha-red);
-  --icon-yellow: var(--genmaicha-gold);
-  --label-gray: var(--stone-125);
-  --hl-gray: var(--stone-125);
-
-  /* Calendar entries: an all-day event is the selected wash a step
-     deeper, ruled in the green let into the line; a task is a hollow,
-     the page's colour; a dot is the green */
-  --calendar-chip: var(--stone-125);
-  --calendar-allday: color-mix(in srgb, var(--genmaicha-green) 20%, var(--stone-50));
-  --calendar-task: var(--stone-125);
-  --calendar-task-icon: var(--genmaicha-muted);
-  --calendar-chip-border: color-mix(in srgb, var(--genmaicha-green) 30%, var(--genmaicha-line));
-  --calendar-dot: var(--genmaicha-green);
-  --calendar-today: color-mix(in srgb, var(--genmaicha-gold) 12%, var(--stone-50));
-}
-
-/* Genmaicha — the warm paper, the warm ink and the green */
-[data-theme="genmaicha"] {
   /* The ladder — Paper's, with the ink steps Booklist's warm ink */
   /* The card is a step lighter than Paper's (and Booklist's), so the tab,
      the cards and the fields hollowed in them stand clear of the page */
@@ -938,104 +1023,82 @@
   --violet-100: var(--paper-violet-tint);
   --violet-150: var(--paper-violet-deep);
 
-  /* What is chosen is the green, as everything else is */
-  --genmaicha-mark: var(--genmaicha-green);
-  --genmaicha-mark-ink: var(--genmaicha-green-ink);
+  /* Corners: rounder than Matcha's, as Booklist's are. Tables, cards
+     and dialogs are rounder still (genmaicha.css). */
+  --radius-sm: 0.5rem;
+  --radius-md: 0.5rem;
 
   /* The brand: the green into the gold, tea and toasted rice */
   --brand-grad-to: var(--genmaicha-gold);
-}
 
-/* Matcha — the look in true grays: the lime is the accent, the violet
-   the second colour. The ladder, the ramps and the brand are :root's;
-   only the sources move. */
-[data-theme="matcha"] {
-  --genmaicha-card: var(--stone-50);
-  --genmaicha-ink: var(--stone-600);
-  --genmaicha-ink-strong: var(--stone-700);
-  --genmaicha-muted: var(--stone-500);
-  --genmaicha-muted-light: var(--stone-400);
-  --genmaicha-line: var(--stone-375);
-  --genmaicha-green: var(--lime-750);
-  --genmaicha-green-ink: var(--lime-800);
-  --genmaicha-green-mid: var(--lime-700);
-  --genmaicha-green-light: var(--lime-600);
-  --genmaicha-mark: var(--lime-750);
-  --genmaicha-mark-ink: var(--lime-800);
-  --genmaicha-gold: var(--amber-500);
-  --genmaicha-red: var(--red-700);
+  /* The look's two grounds by name, what is written on the green, and the
+     tick in a ticked box: genmaicha.css draws with these on both sides */
+  --genmaicha-page: var(--stone-125);
+  --genmaicha-on-green: var(--genmaicha-card);
+  --genmaicha-tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E");
 
-  /* The washes come from the bright lime, mixed in oklch: the link lime
-     mixed in srgb, as the look does, greys out to olive on the white */
-  --genmaicha-hover: color-mix(in oklch, var(--lime-400) 24%, var(--stone-50));
-  /* What is chosen is the same wash as what is under the pointer */
-  --genmaicha-selected: var(--genmaicha-hover);
-  --calendar-allday: var(--genmaicha-hover);
-  /* The sorted column's chip is the hover's lime too, in the all-day
-     event's line */
-  --genmaicha-chip: var(--genmaicha-hover);
-  --genmaicha-chip-line: var(--calendar-chip-border);
-  --calendar-chip-border: color-mix(in oklch, var(--lime-500) 55%, var(--genmaicha-line));
-}
+  /* The line, and the same at a little over half strength on the card */
+  --genmaicha-line-soft: color-mix(in srgb, var(--genmaicha-line) 55%, var(--stone-50));
+  --genmaicha-line-strong: color-mix(in srgb, var(--genmaicha-muted) 45%, var(--genmaicha-line));
+  /* A breath of the green in the card, and twice that for what is chosen */
+  --genmaicha-hover: color-mix(in srgb, var(--genmaicha-green) 7%, var(--stone-50));
+  --genmaicha-selected: color-mix(in srgb, var(--genmaicha-green) 14%, var(--stone-50));
 
-/* Nord Light — the look on the snow: the card is the brightest snow, the
-   page the step below it, the line a dimmed snow; the deep frost blue
-   acts and the frost cyan is chosen. The stone steps the look reads
-   (the card, the page, the chosen ink) are repointed onto the snow, so
-   whatever else reaches them is snow too. */
-[data-theme="nord-light"] {
-  --stone-25: var(--nord-snow-bright);
-  --stone-50: var(--nord-snow-bright);
-  --stone-125: var(--nord5);
-  --stone-700: var(--nord1);
+  /* Grounds: the page is the base; everything that stands on it is the
+     card. The bars are cards laid across the page, ruled along the foot. */
+  --background-nav: var(--stone-50);
+  --background-subnav: var(--stone-125);
+  --background-subnav-contrast: var(--genmaicha-hover);
+  --background-control: var(--stone-50);
+  --background-section: var(--stone-50);
+  --background-th: var(--stone-50);
+  --background-td: var(--stone-50);
+  --background-sidebar: var(--stone-50);
+  --background-sidebar-hover: var(--genmaicha-hover);
+  --background-sidebar-active: var(--genmaicha-selected);
+  --subnav-divider: var(--genmaicha-line);
 
-  --genmaicha-card: var(--nord-snow-bright);
-  --genmaicha-ink: var(--nord2);
-  --genmaicha-ink-strong: var(--nord0);
-  --genmaicha-muted: var(--nord3-bright);
-  --genmaicha-muted-light: var(--nord-gray);
-  --genmaicha-line: var(--nord4-mid);
-  --genmaicha-green: var(--nord10);
-  --genmaicha-green-ink: var(--nord10-deep);
-  --genmaicha-green-mid: var(--nord9);
-  --genmaicha-green-light: var(--nord9);
-  --genmaicha-mark: var(--nord8-ink);
-  --genmaicha-mark-ink: var(--nord8-ink);
-  --genmaicha-gold: var(--nord13-ink);
-  --genmaicha-red: var(--nord11-ink);
+  /* Type */
+  --color-lighter: var(--stone-50);
 
-  /* The washes from the frost cyan itself, mixed in oklch so they stay
-     frost rather than grey */
-  --genmaicha-hover: color-mix(in oklch, var(--nord8) 16%, var(--nord-snow-bright));
-  --genmaicha-selected: color-mix(in oklch, var(--nord8) 30%, var(--nord-snow-bright));
-  --genmaicha-chip: var(--genmaicha-selected);
+  /* Rules: the soft line between rows and cells, the full line round a
+     table, a button and a field */
+  --border-light: var(--genmaicha-line-soft);
+  --border-medium: var(--genmaicha-line-soft);
+  --border-medium-dark: var(--genmaicha-line);
+  --border-dark: var(--genmaicha-line-strong);
+  --button-border: var(--genmaicha-line);
+  --input-border: var(--genmaicha-line);
+  --input-placeholder: var(--genmaicha-muted-light);
 
-  /* Nord Light's own block grounds the page on nord6, a step lighter than
-     the look's page; the bars and the open tab are the page, so the page
-     is too */
-  --background-body: var(--genmaicha-page);
-}
+  /* Buttons: Cancel and Delete are the card inside the line, the one
+     that finishes the job is the green (their words: genmaicha.css) */
+  --btn-secondary-bg: var(--stone-50);
+  --btn-success-bg: var(--genmaicha-green);
+  --btn-danger-bg: var(--stone-50);
 
-/* Under the dawn (Cosmic's light side with the sky on, data-sky="dawn",
-   cosmic-dawn.css): as under the night sky, the page is its ground let
-   through, once (--dawn-wash, drawn over the sky's gradient), and what lies on the page (the bars, the
-   tab rows, the open tabs) is clear, so the sky reads as a pale frost
-   wash behind them. The vertical sidebar is a little more solid. Tables,
-   cards, fields and dialogs stay solid snow. */
-[data-theme="nord-light"][data-sky="dawn"] {
-  --dawn-wash: color-mix(in oklch, var(--genmaicha-page) 58%, transparent);
-  --background-subnav: transparent;
-  --background-sidebar: color-mix(in oklch, var(--genmaicha-page) 80%, transparent);
-  --genmaicha-tab: transparent;
-  /* The cards and tables: snow, a little let through (cosmic-dawn.css),
-     their cells clear so a table is one pane. Opaque enough that the ink
-     keeps its contrast; the sky only tints them. */
-  --dawn-glass: color-mix(in oklch, var(--nord-snow-bright) 80%, transparent);
-  --background-td: transparent;
-  --background-th: transparent;
-  /* The tab rows' rules with a little of the frost blue in them, so the
-     open tab's outline holds against the pale sky */
-  --genmaicha-tab-line: color-mix(in oklch, var(--nord10) 35%, var(--nord4-mid));
+  /* Selection */
+  --selected-background: var(--genmaicha-selected);
+  --selected-border: color-mix(in srgb, var(--genmaicha-green) 40%, var(--genmaicha-line));
+  --selected-color: var(--stone-700);
+
+  /* Status */
+  --urgent: var(--genmaicha-red);
+  --warning: var(--genmaicha-red);
+  --icon-yellow: var(--genmaicha-gold);
+  --label-gray: var(--stone-125);
+  --hl-gray: var(--stone-125);
+
+  /* Calendar entries: an all-day event is the selected wash a step
+     deeper, ruled in the green let into the line; a task is a hollow,
+     the page's colour; a dot is the green */
+  --calendar-chip: var(--stone-125);
+  --calendar-allday: color-mix(in srgb, var(--genmaicha-green) 20%, var(--stone-50));
+  --calendar-task: var(--stone-125);
+  --calendar-task-icon: var(--genmaicha-muted);
+  --calendar-chip-border: color-mix(in srgb, var(--genmaicha-green) 30%, var(--genmaicha-line));
+  --calendar-dot: var(--genmaicha-green);
+  --calendar-today: color-mix(in srgb, var(--genmaicha-gold) 12%, var(--stone-50));
 }
 
 /* ==========================================================================
@@ -1046,7 +1109,7 @@
    The bootstrap script in base.html resolves "auto" to either "light" or
    "dark" before paint, so CSS only handles the two concrete states.
    ========================================================================== */
-:is([data-theme="dark"], [data-theme="cosmic"], [data-theme="kosmic"]) {
+:is([data-theme="dark"], [data-theme="cosmic"], [data-theme="kosmic"], [data-theme="everforest"]) {
   /* Native form controls (radios, checkboxes) + scrollbars render dark */
   color-scheme: dark;
 
@@ -1151,11 +1214,6 @@
   /* Selection & Active States */
   --selected-background: var(--background-control);
   --selected-color: var(--gb-bright-purple);
-  /* A tooltip: a step lifted off the dark ground, in the light ink; the
-     ramp is repointed by Cosmic, the night sky and Prism's dark, so it
-     follows each */
-  --tooltip-background: var(--gb-dark3);
-  --tooltip-color: var(--gb-light);
   --selected-border: var(--gb-dark3);
 
   /* Status & Feedback */
@@ -1228,7 +1286,7 @@
    Cosmic — the dark theme, on the Nord palette.
 
    Cosmic IS the dark theme structurally: it shares the entire token mapping
-   above and every co-located `:is([data-theme="dark"], [data-theme="cosmic"], [data-theme="kosmic"])`
+   above and every co-located `:is([data-theme="dark"], [data-theme="cosmic"], [data-theme="kosmic"], [data-theme="everforest"])`
    rule. The ONLY thing it changes is the underlying ramp — the --gb-* tokens
    are repointed from Gruvbox to Nord. Because the semantic tokens above resolve
    var(--gb-*) per element, swapping the ramp re-skins the whole UI to Nord.
@@ -1284,6 +1342,43 @@
 }
 
 /* ==========================================================================
+   Everforest — the forest scheme's dark half, sharing the dark structure.
+
+   Like cosmic, everforest IS the dark theme structurally: it shares the
+   entire dark token mapping and every co-located dark rule, and only
+   repoints the --gb-* ramp — green-gray surfaces under cream text, the
+   signature green as the link/accent family, and the scheme's own soft
+   aurora-like status hues.
+   ========================================================================== */
+[data-theme="everforest"] {
+  /* Green-gray surfaces — dimmed base, lifting */
+  --gb-dark:      var(--ef-bg-dim);
+  --gb-dark-soft: var(--ef-bg0);
+  --gb-dark1:     var(--ef-bg1);
+  --gb-dark2:     var(--ef-bg2);
+  --gb-dark3:     var(--ef-bg3);
+  --gb-dark4:     var(--ef-grey0);
+
+  /* Cream text ramp */
+  --gb-light:  var(--ef-fg);
+  --gb-light3: var(--ef-fg-soft);
+  --gb-light4: var(--ef-fg-dim);
+  --gb-gray:   var(--ef-grey1);
+
+  /* The signature green as the link/accent family */
+  --gb-bright-aqua: var(--ef-green);
+  --gb-aqua:        var(--ef-aqua);
+  --gb-faded-aqua:  var(--ef-green-deep);
+
+  /* Status accents */
+  --gb-bright-red:    var(--ef-red);
+  --gb-bright-orange: var(--ef-orange);
+  --gb-bright-green:  var(--ef-green);
+  --gb-bright-purple: var(--ef-purple);
+  --gb-bright-yellow: var(--ef-yellow);
+}
+
+/* ==========================================================================
    Genmaicha's dark side — Booklist's dark, which is Gruvbox. It is the
    Gruvbox theme (data-theme="dark") marked data-look="genmaicha", so it
    takes every dark rule there is and this block only says where it
@@ -1292,14 +1387,8 @@
    aqua does all the accent's work, as the green does by day. The look's
    own names (--genmaicha-*) are reset to their dark values first, so
    genmaicha.css draws the same rules in them.
-
-   Cosmic's dark side wears it too, with or without the night sky
-   (cosmic, kosmic): those repoint the --gb-* ramp onto Polar Night, Snow
-   Storm and Frost, so this block draws the look in Nord, and the blocks
-   after it give the two values that are not ramp steps (the ink, the
-   tick) and let the sky through.
    ========================================================================== */
-:is([data-theme="dark"], [data-theme="cosmic"], [data-theme="kosmic"])[data-look="genmaicha"] {
+[data-theme="dark"][data-look="genmaicha"] {
   --genmaicha-page: var(--gb-dark);
   --genmaicha-card: var(--gb-dark1);
   --genmaicha-ink: oklch(0.829 0.052 89.8);          /* gb light1, 88% on the page */
@@ -1311,16 +1400,14 @@
   --genmaicha-green-ink: var(--gb-bright-aqua);
   --genmaicha-green-mid: var(--gb-aqua);
   --genmaicha-green-light: var(--gb-aqua);
-  --genmaicha-mark: var(--gb-bright-aqua);
-  --genmaicha-mark-ink: var(--gb-bright-aqua);
   --genmaicha-gold: var(--gb-bright-yellow);
   --genmaicha-red: var(--gb-bright-red);
   --genmaicha-on-green: var(--gb-dark);
   --genmaicha-tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23282828' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E");
   --genmaicha-line-soft: color-mix(in srgb, var(--genmaicha-line) 55%, var(--genmaicha-card));
   --genmaicha-line-strong: var(--gb-dark3);
-  --genmaicha-hover: color-mix(in srgb, var(--genmaicha-mark) 7%, var(--genmaicha-card));
-  --genmaicha-selected: color-mix(in srgb, var(--genmaicha-mark) 14%, var(--genmaicha-card));
+  --genmaicha-hover: color-mix(in srgb, var(--genmaicha-green) 7%, var(--genmaicha-card));
+  --genmaicha-selected: color-mix(in srgb, var(--genmaicha-green) 14%, var(--genmaicha-card));
 
   /* The strong violets are the aqua, as they are the green by day */
   --violet-400: var(--gb-bright-aqua);
@@ -1345,7 +1432,6 @@
   --background-control: var(--genmaicha-card);
   --background-section: var(--genmaicha-card);
   --background-td: var(--genmaicha-card);
-  --row-hover: var(--genmaicha-hover);
   --background-sidebar: var(--genmaicha-card);
   --background-sidebar-hover: var(--genmaicha-hover);
   --background-sidebar-active: var(--genmaicha-selected);
@@ -1391,235 +1477,4 @@
   --calendar-dot: var(--genmaicha-green);
   --calendar-allday-dot: var(--genmaicha-green);
   --calendar-today: color-mix(in srgb, var(--genmaicha-gold) 12%, var(--genmaicha-card));
-}
-
-/* Nord's dark ink is the Snow Storm, a step down for the body; the tick
-   is drawn in Polar Night on the frost cyan */
-:is([data-theme="cosmic"], [data-theme="kosmic"])[data-look="genmaicha"] {
-  --genmaicha-ink: var(--nord4);
-  --genmaicha-ink-strong: var(--nord6);
-  --genmaicha-tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232e3440' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E");
-  /* Polar Night's lightest step for the rules: nord2, the ramp's dark2,
-     is barely off the ground in Nord */
-  --genmaicha-line: var(--nord3);
-  --genmaicha-line-strong: var(--nord3-bright);
-}
-
-/* Under the night sky (Cosmic's dark side with the sky on, data-theme=
-   "kosmic"): the page is Polar Night let through, once, on the body.
-   What lies on the page (the title area, the tab rows, the open tabs,
-   the top bar, genmaicha.css) is clear, so an open tab is the sky and
-   the page below it, unbroken; only the rules draw them. The vertical
-   sidebar is a little more solid. A table is one wash and its cells are
-   clear (rows past due or picked out too), and a card is the same wash,
-   so the sky shows through them as it did under Kosmic; fields, menus
-   and dialogs, which float, stay solid.
-
-   And Kosmic's colour: what is open, chosen or on is drawn in the
-   aurora's purple pushed to a pink that glows (--nord15-bright): the
-   open tab's name, the sort, the selection washes and ticks, a switch
-   that is on, lettered and ruled in it, with the frost cyan left to
-   what acts. */
-[data-theme="kosmic"][data-look="genmaicha"] {
-  --background-body: color-mix(in oklch, var(--nord0) 64%, transparent);
-  --background-subnav: transparent;
-  --background-sidebar: color-mix(in oklch, var(--nord1) 85%, transparent);
-  --background-td: transparent;
-  --past-due-bg: transparent;
-  --task-highlight-bg: transparent;
-  --genmaicha-card-wash: var(--background-body);
-  --genmaicha-tab: transparent;
-  /* The tab rows' rules a step brighter, against the stars' glow */
-  --genmaicha-tab-line: var(--nord3-bright);
-  --genmaicha-mark: var(--nord15-bright);
-  --genmaicha-mark-ink: var(--nord15-bright);
-  --selected-color: var(--nord15-bright);
-  --selected-border: var(--genmaicha-on-line);
-  /* A switch that is on: the purple's wash, ruled and lettered in it */
-  --genmaicha-on: color-mix(in oklch, var(--nord15-bright) 22%, transparent);
-  --genmaicha-on-line: color-mix(in oklch, var(--nord15-bright) 75%, var(--genmaicha-line));
-  --genmaicha-chip-line: color-mix(in oklch, var(--nord15-bright) 75%, var(--genmaicha-line));
-  --genmaicha-on-ink: var(--nord15-bright);
-}
-
-/* ==========================================================================
-   Prism's dark side — Jira's dark mode. Like Genmaicha's dark, it is the
-   dark theme (data-theme="dark") marked with its look, data-look="prism",
-   so it takes every dark rule there is (and prism.css, the face, the
-   underline rails and the filled save button, on both sides). This block
-   first repoints the dark ramp (--gb-*) onto Jira's dark (the
-   --prism-dark-* roles in palette.css), so the shared dark rules draw in
-   it, then sets the roles as Prism does by day: one ground, a step up for
-   a table's head and a hover, one hairline, a soft light ink, and the one
-   blue for everything that acts or is chosen. Each hue is a light ink
-   over a deep wash of itself.
-   ========================================================================== */
-[data-theme="dark"][data-look="prism"] {
-  /* The ramp: grounds lifting, the inks, the hues */
-  --gb-dark: var(--prism-dark-surface);
-  --gb-dark-soft: var(--prism-dark-surface-raised);
-  --gb-dark1: var(--prism-dark-surface-raised);
-  --gb-dark2: var(--prism-dark-surface-overlay);
-  --gb-dark3: var(--prism-dark-line);
-  --gb-dark4: var(--prism-dark-line-bold);
-  --gb-light: var(--prism-dark-text-bright);
-  --gb-light3: var(--prism-dark-text);
-  --gb-light4: var(--prism-dark-text);
-  --gb-gray: var(--prism-dark-text-subtle);
-  --gb-bright-aqua: var(--prism-dark-blue);
-  --gb-aqua: var(--prism-dark-blue-hover);
-  --gb-faded-aqua: var(--prism-dark-blue);
-  --gb-bright-red: var(--prism-dark-red);
-  --gb-bright-orange: var(--prism-dark-orange);
-  --gb-bright-green: var(--prism-dark-green);
-  --gb-bright-purple: var(--prism-dark-purple);
-  --gb-bright-yellow: var(--prism-dark-yellow);
-
-  /* Matcha's violet (filters, sort, switches, ticks, selection) is the
-     blue, as by day */
-  --violet-300: var(--prism-dark-blue);
-  --violet-400: var(--prism-dark-blue);
-  --violet-500: var(--prism-dark-blue);
-  --violet-600: var(--prism-dark-blue);
-  --violet-700: var(--prism-dark-blue-hover);
-  --violet-800: var(--prism-dark-blue-wash-strong);
-  --violet-900: var(--prism-dark-blue-wash);
-  --violet-950: var(--prism-dark-blue-wash);
-
-  /* Corners, as by day */
-  --radius-sm: 0.375rem;
-  --radius-md: 0.5rem;
-
-  /* Type: the soft ink, the brighter ink for emphasis, the two greys */
-  --color-primary: var(--prism-dark-text);
-  --color-darker: var(--prism-dark-text-bright);
-  --color-muted: var(--prism-dark-text-subtle);
-  --color-muted-more: var(--prism-dark-text-subtlest);
-  --color-lighter: var(--prism-dark-text-bright);
-
-  /* Links, focus and the brand: the light blue, into Jira's purple */
-  --link: var(--prism-dark-blue);
-  --link-hover: var(--prism-dark-blue-hover);
-  --accent-link: var(--prism-dark-blue);
-  --focus-ring: var(--prism-dark-blue);
-  --field-focus: var(--prism-dark-blue);
-  --brand-grad-to: var(--prism-dark-purple);
-
-  /* Grounds: one, everywhere a thing sits; a step up for a table's head,
-     a hover and the AI's raised panels */
-  --background-nav: var(--prism-dark-surface);
-  --background-body: var(--prism-dark-surface);
-  --background-subnav: var(--prism-dark-surface);
-  --background-subnav-contrast: var(--prism-dark-surface-overlay);
-  --background-control: var(--prism-dark-surface);
-  --background-section: var(--prism-dark-surface);
-  --background-th: var(--prism-dark-surface-raised);
-  --background-td: var(--prism-dark-surface);
-  --row-hover: var(--prism-dark-surface-overlay);
-  --background-medium-light: var(--prism-dark-surface-raised);
-  --background-light: var(--prism-dark-surface);
-  --ai-frame: var(--prism-dark-surface-sunken);
-  --ai-surface: var(--prism-dark-surface);
-  --ai-raised: var(--prism-dark-surface-raised);
-
-  /* Navigation: one bar ruled along its foot; the place you are is the
-     blue underline (prism.css), or in the vertical sidebar the blue wash */
-  --color-nav: var(--prism-dark-text-subtle);
-  --background-nav-tab-active: var(--prism-dark-surface);
-  --background-subnav-tab-active: var(--prism-dark-surface);
-  --subnav-divider: var(--prism-dark-line);
-  --background-sidebar: var(--prism-dark-surface);
-  --background-sidebar-hover: var(--prism-dark-surface-overlay);
-  --background-sidebar-active: var(--prism-dark-blue-wash);
-
-  /* Buttons: the primary and the save button are the light blue under
-     the dark ink, as Jira's Create; the rest sit on the ground in the
-     hairline */
-  --button-primary-background: var(--prism-dark-blue);
-  --button-primary-color: var(--prism-dark-surface);
-  --button-secondary-background: var(--prism-dark-surface);
-  --button-secondary-color: var(--prism-dark-text);
-  --button-toolbar: var(--prism-dark-text);
-  --button-border: var(--prism-dark-line);
-  --btn-secondary-bg: var(--prism-dark-surface);
-  --btn-success-bg: var(--prism-dark-blue);
-  --btn-danger-bg: var(--prism-dark-red-wash);
-
-  /* Fields: the ground in the input line, the blue when focused */
-  --input-border: var(--prism-dark-line-bold);
-  --input-background: var(--prism-dark-surface);
-  --input-placeholder: var(--prism-dark-text-subtlest);
-
-  /* Rules: one hairline; the bolder one for emphasis */
-  --border-light: var(--prism-dark-line);
-  --border-medium: var(--prism-dark-line);
-  --border-medium-dark: var(--prism-dark-line);
-  --border-dark: var(--prism-dark-line-bold);
-
-  /* Selection: the blue wash under the blue */
-  --selected-background: var(--prism-dark-blue-wash);
-  --selected-color: var(--prism-dark-blue);
-  --selected-border: var(--prism-dark-blue-wash-strong);
-
-  /* Status */
-  --urgent: var(--prism-dark-red);
-  --warning: var(--prism-dark-orange);
-  --success: var(--prism-dark-green);
-  --true: var(--prism-dark-green);
-  --error-background: var(--prism-dark-red-wash);
-  --status-green-bg: var(--prism-dark-green-wash);
-  --status-green-ink: var(--prism-dark-green);
-  --status-green-line: var(--prism-dark-green);
-  --status-green-hover: var(--prism-dark-green-wash);
-
-  /* Labels: each hue's wash, its light ink on the line (badges.css draws
-     the dark side's outline pills) */
-  --label-gray: var(--prism-dark-surface-overlay);
-  --label-green: var(--prism-dark-green-wash);
-  --label-orange: var(--prism-dark-orange-wash);
-  --label-purple: var(--prism-dark-purple-wash);
-  --label-red: var(--prism-dark-red-wash);
-  --label-yellow: var(--prism-dark-yellow-wash);
-  --label-blue-line: var(--prism-dark-blue);
-  --label-gray-line: var(--prism-dark-text-subtle);
-  --label-green-line: var(--prism-dark-green);
-  --label-lime-line: var(--prism-dark-green);
-  --label-orange-line: var(--prism-dark-orange);
-  --label-purple-line: var(--prism-dark-purple);
-  --label-red-line: var(--prism-dark-red);
-  --label-yellow-line: var(--prism-dark-yellow);
-
-  /* Icons: the subtle grey; the blue for what is on */
-  --icon-default: var(--prism-dark-text-subtle);
-  --icon-muted: var(--prism-dark-text-subtle);
-  --icon-muted-more: var(--prism-dark-text-subtlest);
-  --icon-violet: var(--prism-dark-blue);
-  --icon-violet-muted: var(--prism-dark-blue-hover);
-  --icon-yellow: var(--prism-dark-yellow);
-  --add: var(--prism-dark-blue);
-
-  /* Row highlights: the washes (the dark rows draw them as a rail) */
-  --hl-gray: var(--prism-dark-surface-overlay);
-  --hl-blue: var(--prism-dark-blue-wash);
-  --hl-slate: var(--prism-dark-surface-raised);
-  --hl-green: var(--prism-dark-green-wash);
-  --hl-orange: var(--prism-dark-orange-wash);
-  --hl-violet: var(--prism-dark-purple-wash);
-  --hl-red: var(--prism-dark-red-wash);
-  --hl-yellow: var(--prism-dark-yellow-wash);
-
-  /* Calendar: events in the blue wash, tasks in the purple, holidays in
-     the teal, each under its light ink; today the blue wash */
-  --calendar-chip: var(--prism-dark-blue-wash);
-  --calendar-allday: var(--prism-dark-blue-wash-strong);
-  --calendar-allday-color: var(--prism-dark-text-bright);
-  --calendar-task: var(--prism-dark-purple-wash);
-  --calendar-task-color: var(--prism-dark-text);
-  --calendar-task-icon: var(--prism-dark-purple);
-  --calendar-chip-border: var(--prism-dark-blue-wash-strong);
-  --calendar-dot: var(--prism-dark-blue);
-  --calendar-allday-dot: var(--prism-dark-blue);
-  --calendar-holiday: var(--prism-dark-teal-wash);
-  --calendar-holiday-color: var(--prism-dark-teal);
-  --calendar-today: var(--prism-dark-blue-wash);
 }

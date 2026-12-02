@@ -96,16 +96,3 @@ def test_the_list_orders_one_dates_entries_by_time(client, matter, user):
 
     assert "9:00 AM" in html and "4:00 PM" in html
     assert html.index("9:00 AM") < html.index("4:00 PM")
-
-
-def test_the_settlement_row_opens_its_entry(client, matter, entry):
-    """The row is the target: the table is marked for it and the Type
-    cell holds the button that opens the entry's edit dialog."""
-    html = client.get(f"/matters/{matter.id}/settlement/list/").content.decode()
-
-    assert "row-targets" in html
-    edit_url = f"/matters/{matter.id}/settlement/{entry.id}/edit"
-    assert (
-        f'class="button-link row-primary"\n                      hx-get="{edit_url}"'
-        in html
-    )

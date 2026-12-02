@@ -369,16 +369,16 @@
  the left edge, as the task boards' do
 ========================================================================== */
 
-:is([data-theme="dark"], [data-theme="cosmic"], [data-theme="kosmic"]) .event-card {
+:is([data-theme="dark"], [data-theme="cosmic"], [data-theme="kosmic"], [data-theme="everforest"]) .event-card {
   border-left: 3px solid var(--border-medium);
 }
 
-:is([data-theme="dark"], [data-theme="cosmic"], [data-theme="kosmic"]) .event-card.is-soon {
+:is([data-theme="dark"], [data-theme="cosmic"], [data-theme="kosmic"], [data-theme="everforest"]) .event-card.is-soon {
   background: var(--background-body);
   border-left-color: var(--yellow-400);
 }
 
-:is([data-theme="dark"], [data-theme="cosmic"], [data-theme="kosmic"]) .event-card.past-due {
+:is([data-theme="dark"], [data-theme="cosmic"], [data-theme="kosmic"], [data-theme="everforest"]) .event-card.past-due {
   background: var(--background-body);
   border-left-color: var(--past-due-rail);
 }

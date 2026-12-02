@@ -25,10 +25,6 @@
       {% endif %}
     </div>
     <div class="modal-footer">
-      <button type="button"
-              class="btn btn-danger"
-              hx-confirm="Are you sure you want to delete this payment?"
-              hx-delete="{% url 'invoicing:payments-delete' payment.id %}">Delete</button>
       <button type="submit" form="payment-edit-form" class="btn btn-success">Submit</button>
     </div>
   </div>

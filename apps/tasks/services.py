@@ -468,23 +468,3 @@ def create_task_from_ai_entry(entry, requesting_user):
         user=resolve_assignee_name(entry.get("user"), requesting_user),
         matter=resolve_matter_name(entry.get("matter"), requesting_user),
     )
-
-
-def set_task_description(task, text) -> Optional[str]:
-    """Save a description typed in place in a task list.
-
-    It is one line (the list's field is), so runs of whitespace, newlines
-    among them, become single spaces. Returns why it was refused, or None
-    once saved.
-    """
-    from apps.tasks.models import Task
-
-    limit = Task._meta.get_field("description").max_length
-    text = " ".join((text or "").split())
-    if not text:
-        return "A task needs a description."
-    if len(text) > limit:
-        return f"A description is at most {limit} characters."
-    task.description = text
-    task.save()
-    return None

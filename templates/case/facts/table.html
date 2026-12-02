@@ -1,7 +1,5 @@
 <div class="table-container">
-  <table id="facts-list"
-         class="table facts-list row-targets"
-         data-sort-dir="{% if sort_desc %}desc{% else %}asc{% endif %}">
+  <table id="facts-list" class="table facts-list">
     <tr>
       <th class="col-select">
         {% url 'case:facts-select-all' matter.id as select_all_url %}

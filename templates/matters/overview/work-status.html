@@ -1,13 +1,5 @@
-{% comment %}
-The matter's work status on its Overview, edited in place: the control
-turns into the field in the same box (tables.css .cell-control and
-.cell-edit; matters/overview/work-status-edit.html).
-{% endcomment %}
-<button type="button"
-        class="cell-control"
-        title="Edit the work status"
-        hx-get="{% url 'matters:overview-work-status-edit' matter_id=matter.id %}"
-        hx-target="#overview-work-status"
-        hx-swap="innerHTML">
-  <span class="cell-control-label">{{ matter.work_status|default:"—" }}</span>
-</button>
+<a class="button-link"
+   href="#"
+   hx-get="{% url 'matters:overview-work-status-edit' matter_id=matter.id %}"
+   hx-target="#overview-work-status"
+   hx-swap="innerHTML">{{ matter.work_status|default:"—" }}</a>

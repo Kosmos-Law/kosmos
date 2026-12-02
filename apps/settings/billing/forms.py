@@ -20,8 +20,8 @@ class BillingForm(forms.ModelForm):
         ]
         widgets = {
             "invoice_bcc": forms.Textarea(attrs={"rows": 2}),
-            "payment_terms": forms.Textarea(attrs={"rows": 5}),
-            "invoice_trust_note": forms.Textarea(attrs={"rows": 6}),
+            "payment_terms": forms.Textarea(attrs={"rows": 3}),
+            "invoice_trust_note": forms.Textarea(attrs={"rows": 3}),
         }
         labels = {
             "billing_email": "Billing Email",

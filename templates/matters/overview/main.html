@@ -109,7 +109,7 @@
       {% endif %}
     </div>
     <div class="overview-side-col">
-      <table class="overview-table overview-events-table row-targets">
+      <table class="overview-table overview-events-table">
         <colgroup>
           <col class="col-date">
           <col>
@@ -132,10 +132,10 @@
           <tr>
             <td class="overview-cell-date">{{ event.date|date:"Y-m-d" }}</td>
             <td class="overview-cell-text">
-              <button type="button"
-                      class="button-link row-primary"
-                      hx-get="{% url 'calendar:detail-origin' id=event.id origin='matters' %}"
-                      hx-target="#htmx-modal-container">{{ event.description }}</button>
+              <a href="#"
+                 class="overview-link"
+                 hx-get="{% url 'calendar:detail-origin' id=event.id origin='matters' %}"
+                 hx-target="#htmx-modal-container">{{ event.description }}</a>
               {% if event.party %}<span class="overview-cell-meta">· {{ event.party }}</span>{% endif %}
             </td>
           </tr>
@@ -147,7 +147,7 @@
           </tr>
         {% endfor %}
       </table>
-      <table class="overview-table overview-tasks-table row-targets">
+      <table class="overview-table overview-tasks-table">
         <colgroup>
           <col class="col-date">
           <col class="col-user">
@@ -175,10 +175,10 @@
               {% if task.user %}{{ task.user.initials }}{% endif %}
             </td>
             <td class="overview-cell-text">
-              <button type="button"
-                      class="button-link row-primary"
-                      hx-get="{% url 'matters:tasks-edit' matter.id task.id %}"
-                      hx-target="#htmx-modal-container">{{ task.description }}</button>
+              <a href="#"
+                 class="overview-link"
+                 hx-get="{% url 'matters:tasks-edit' matter.id task.id %}"
+                 hx-target="#htmx-modal-container">{{ task.description }}</a>
             </td>
             <td class="overview-task-priority">
               {% if task.importance == 7 %}
@@ -204,7 +204,7 @@
           </tr>
         {% endfor %}
       </table>
-      <table class="overview-table overview-actions row-targets">
+      <table class="overview-table overview-actions">
         {# Fixed layout reads widths from the first row — here the colspan heading — so the cols carry them. #}
         <colgroup>
           <col class="col-date">
@@ -237,10 +237,10 @@
               {% if entry.locked %}
                 {{ entry.actions }}
               {% else %}
-                <button type="button"
-                        class="button-link row-primary"
-                        hx-get="{% url 'activity:time-edit' id=entry.id %}"
-                        hx-target="#htmx-modal-container">{{ entry.actions }}</button>
+                <a href="#"
+                   class="overview-link"
+                   hx-get="{% url 'activity:time-edit' id=entry.id %}"
+                   hx-target="#htmx-modal-container">{{ entry.actions }}</a>
               {% endif %}
             </td>
           </tr>

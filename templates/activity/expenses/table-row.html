@@ -15,13 +15,14 @@
     {% if expense.category %}{{ expense.category }} -{% endif %}
     {{ expense.description }}
   {% else %}
-    <button type="button"
-            class="button-link row-primary"
-            hx-get="/activity/expenses/{{ expense.id }}/edit"
-            hx-target="#htmx-modal-container">
+    <a href="#"
+       hx-get="/activity/expenses/{{ expense.id }}/edit"
+       hx-target="#htmx-modal-container"
+       hx-trigger="click"
+       data-bs-toggle="modal"
+       data-bs-target="#htmx-modal-container">
       {% if expense.category %}{{ expense.category }} -{% endif %}
-      {{ expense.description }}
-    </button>
+    {{ expense.description }}</a>
   {% endif %}
 </td>
 <td class="amount">

@@ -17,13 +17,8 @@ window.KosmosActivityChart = (function () {
   // re-swap or a theme change can rebuild with the same selection.
   const registry = {};
 
-  // The palette's name for the page's theme: data-theme, except Prism's
-  // dark side, which is the dark theme marked with Prism's look
   function currentTheme() {
-    const root = document.documentElement;
-    const theme = root.getAttribute("data-theme") || "light";
-    if (theme === "dark" && root.getAttribute("data-look") === "prism") return "prism-dark";
-    return theme;
+    return document.documentElement.getAttribute("data-theme") || "light";
   }
 
   function readPayload(dataElId) {
@@ -380,10 +375,10 @@ window.KosmosActivityChart = (function () {
     if (themeObserverStarted) return;
     themeObserverStarted = true;
     new MutationObserver(function (mutations) {
-      if (mutations.length) rerenderAll();
+      if (mutations.some((m) => m.attributeName === "data-theme")) rerenderAll();
     }).observe(document.documentElement, {
       attributes: true,
-      attributeFilter: ["data-theme", "data-look"],
+      attributeFilter: ["data-theme"],
     });
   }
 
