@@ -735,6 +735,13 @@
     line-height: 1;
   }
 
+  /* The lists' names, in proportion to their shorter headers: a step
+     above their items, under the contact's name */
+  .contacts-page .card > .detail-header h1,
+  .contacts-page .card > .folders > .detail-header h1 {
+    font-size: 1.125rem;
+  }
+
   /* The header without a button keeps the height of those with one */
   .contacts-page .card > .folders > .detail-header .toolbar-left::after {
     height: 1.875rem;
