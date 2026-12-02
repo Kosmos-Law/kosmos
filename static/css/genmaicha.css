@@ -680,8 +680,9 @@
    pointer, so a header is no taller than its title.
    ========================================================================== */
 :is([data-theme="genmaicha"], [data-look="genmaicha"]) {
+  /* The cards' own ground (.card, above), which the night sky lets through */
   .contacts-page .contacts-detail > .detail {
-    background: var(--genmaicha-card);
+    background: var(--genmaicha-card-wash, var(--genmaicha-card));
     /* Ruled as the lists' cards are */
     border-color: var(--genmaicha-line);
   }
