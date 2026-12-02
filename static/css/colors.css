@@ -1430,12 +1430,17 @@
   --calendar-dot: var(--genmaicha-green);
   --calendar-allday-dot: var(--genmaicha-green);
   --calendar-today: color-mix(in srgb, var(--genmaicha-gold) 12%, var(--genmaicha-card));
-}
 
-/* Genmaicha's dark alone (not Cosmic's): a pending all-day event due by
-   the day after tomorrow, or past, in a wash of the gold, as by day */
-[data-theme="dark"][data-look="genmaicha"] {
-  --calendar-allday-soon: color-mix(in srgb, var(--genmaicha-gold) 18%, var(--genmaicha-card));
+  /* The chips are not filled: a colour is a signal on a rail at the
+     chip's left (calendar.css): the green for an all-day event, the
+     yellow of the dashboard's soon for a pending one due by the day after
+     tomorrow or past, a blue for a holiday */
+  --calendar-allday: transparent;
+  --calendar-allday-soon: transparent;
+  --calendar-holiday: transparent;
+  --calendar-allday-rail: var(--genmaicha-green);
+  --calendar-allday-soon-rail: var(--yellow-400);
+  --calendar-holiday-rail: oklch(from var(--genmaicha-green) l c 250);
 }
 
 /* Nord's dark ink is the Snow Storm, a step down for the body; the tick
@@ -1675,6 +1680,16 @@
   --calendar-dot: var(--prism-dark-blue);
   --calendar-allday-dot: var(--prism-dark-blue);
   --calendar-holiday: var(--prism-dark-teal-wash);
+
+  /* ...but drawn unfilled, the colour a rail at the chip's left
+     (calendar.css): the blue for an all-day event, the yellow for a
+     pending one due soon, the teal for a holiday */
+  --calendar-allday: transparent;
+  --calendar-allday-soon: transparent;
+  --calendar-holiday: transparent;
+  --calendar-allday-rail: var(--prism-dark-blue);
+  --calendar-allday-soon-rail: var(--prism-dark-yellow);
+  --calendar-holiday-rail: var(--prism-dark-teal);
   --calendar-holiday-color: var(--prism-dark-teal);
   --calendar-today: var(--prism-dark-blue-wash);
 }

@@ -1067,3 +1067,21 @@
     box-shadow: none;
   }
 }
+
+/* ==========================================================================
+   Dark mode — a chip's colour is a signal on a rail at its left, not a
+   fill (the --calendar-*-rail tokens, colors.css); the chip is ruled in
+   the line
+   ========================================================================== */
+:is([data-theme="dark"], [data-theme="cosmic"], [data-theme="kosmic"]) .fc-event.fc-daygrid-block-event:not(.fc-event-task) {
+  border-color: var(--border-medium) !important;
+  border-left: 3px solid var(--calendar-allday-rail) !important;
+}
+
+:is([data-theme="dark"], [data-theme="cosmic"], [data-theme="kosmic"]) .fc-event.fc-daygrid-block-event.fc-event-pending.fc-event-soon:not(.fc-event-task) {
+  border-left-color: var(--calendar-allday-soon-rail) !important;
+}
+
+:is([data-theme="dark"], [data-theme="cosmic"], [data-theme="kosmic"]) .fc-event.fc-event-holiday.fc-daygrid-block-event {
+  border-left-color: var(--calendar-holiday-rail) !important;
+}
