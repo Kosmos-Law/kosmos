@@ -224,7 +224,7 @@ authenticated, all with `Cache-Control: no-store`:
 - `templates/base.html` is the application shell: every stylesheet
   (linked through the `static_v` tag from
   `apps/management/templatetags/cache_buster.py`, which appends the
-  file's modification time), the theme bootstrap script that sets
+  file's modification time), the theme bootstrap script (`static/js/theme-boot.js`) that sets
   `data-theme` before first paint, the sidebar, the mobile top bar, the
   toast container, the modal containers, and the vendor scripts. The CSRF
   token is set once as `hx-headers` on `<body>`, so no HTMX form carries

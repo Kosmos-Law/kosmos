@@ -32,8 +32,9 @@ differs. `genmaicha.css` is scoped to the look on either side and draws
 in the look's own names (`--genmaicha-page`, `-card`, `-line`, ...),
 which each side's block sets. Appearance offers Adapt, Light or Dark
 under Genmaicha, kept per device in `localStorage` as
-`genmaicha-scheme`; `theme.js` and every template's pre-paint script
-resolve it. Four are dark:
+`genmaicha-scheme`; `theme.js` and the pre-paint script
+(`static/js/theme-boot.js`, loaded in the `<head>` of every page that
+wears the themes) resolve it. Four are dark:
 `dark` (Gruvbox), `cosmic` (Nord), `kosmic` (Nord under the landing
 page's animated night sky) and `everforest` (green-gray surfaces, cream
 text, signature-green links).
@@ -63,7 +64,7 @@ which became Matcha's gradient; renamed: `oxford` to `basic`
 **Gradient** (none, cool or warm) is a per-device setting like Kosmic's
 sky motion: `theme.js` keeps it in `localStorage` under `gradient` and,
 under Matcha and Paper alone, sets `data-wash` on `<html>` to `cool` or `warm`
-(before first paint in `base.html`); none, and every other theme, carry
+(before first paint, in `theme-boot.js`); none, and every other theme, carry
 no attribute. The `[data-theme="light"][data-wash]` block in `colors.css`
 adds the light (`--mist-*`: the wash, the sun, the sheens, the veil, the
 see-through card colour) and darkens text, borders and selection a touch

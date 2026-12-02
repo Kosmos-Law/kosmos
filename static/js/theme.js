@@ -184,8 +184,8 @@
     apply(current());
   };
 
-  // Kosmic's sky can be stilled, per device like the theme. The inline
-  // script in base.html sets data-sky-motion before first paint; this keeps
+  // Kosmic's sky can be stilled, per device like the theme. theme-boot.js
+  // sets data-sky-motion before first paint; this keeps
   // it in step and backs the Appearance dropdown.
   var SKY_MOTION_KEY = 'sky-motion';
 
