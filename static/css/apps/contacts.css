@@ -29,6 +29,15 @@
   width: 0;
 }
 
+/* The contact's own buttons (copy all, Google, edit) are small (btn-sm),
+   the size of the copy buttons in its sections */
+.contacts-page .contacts-detail .detail-header .toolbar-right .btn-sm {
+  align-items: center;
+  height: 1.83rem;
+  justify-content: center;
+  padding: 0.25rem 0.5rem;
+}
+
 .contacts-page .detail-header.toolbar button {
   background: var(--background-body);
   border-color: var(--border-medium-dark);
