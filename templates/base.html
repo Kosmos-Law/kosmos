@@ -108,6 +108,32 @@
       document.documentElement.setAttribute('data-nav', 'horizontal');
     {% endif %}
     (function () {
+      // A setting the rolled-back four-theme Appearance saved (it marked
+      // them theme-version 5: genmaicha, matcha, cosmic or prism, with
+      // the side in "scheme" and the sky in "sky") becomes this page's
+      // own, once. Matcha was Matcha here ("light"); Cosmic is Nord's
+      // light or dark, or Kosmic under the sky; Prism is not here, so auto.
+      try {
+        if (localStorage.getItem('theme-version') === '5') {
+          var was = localStorage.getItem('theme');
+          var side = localStorage.getItem('scheme');
+          var deviceDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var dark = side === 'dark' || (side !== 'light' && deviceDark);
+          var sky = localStorage.getItem('sky');
+          var now = {
+            genmaicha: 'genmaicha',
+            matcha: 'light',
+            cosmic: dark ? (sky === 'on' || sky === 'still' ? 'kosmic' : 'cosmic') : 'nord-light',
+            prism: 'auto'
+          }[was] || 'auto';
+          localStorage.setItem('theme', now);
+          if (was === 'genmaicha' && (side === 'light' || side === 'dark')) {
+            localStorage.setItem('genmaicha-scheme', side);
+          }
+          if (sky === 'still') localStorage.setItem('sky-motion', 'off');
+          ['theme-version', 'scheme', 'sky'].forEach(function (k) { localStorage.removeItem(k); });
+        }
+      } catch (e) {}
       var setting = localStorage.getItem('theme') || 'auto';
       // Retired themes map before first paint so a stored kosmos-dark doesn't
       // flash light; theme.js repairs the stored value on load.
