@@ -693,9 +693,21 @@
   .contacts-page .card > .folders > .detail-header.toolbar button {
     background: var(--genmaicha-card);
     border-color: var(--button-border);
+    align-items: center;
     height: 1.875rem;
-    padding: 0 0.4rem;
+    justify-content: center;
+    padding: 0;
     width: 1.875rem;
+  }
+
+  .contacts-page .card > .detail-header.toolbar button i,
+  .contacts-page .card > .folders > .detail-header.toolbar button i {
+    line-height: 1;
+  }
+
+  /* The open tab is the ground under it, now the card's */
+  .contacts-page .contacts-detail .subnav {
+    --genmaicha-tab: var(--genmaicha-card);
   }
 
   /* The header without a button keeps the height of those with one */
