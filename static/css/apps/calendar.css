@@ -1071,10 +1071,10 @@
 /* ==========================================================================
    Dark mode — a chip's colour is a signal on a rail at its left, not a
    fill (the --calendar-*-rail tokens, colors.css); the chip is ruled in
-   the line
+   a line strong enough to stand off the dark (--calendar-chip-line)
    ========================================================================== */
 :is([data-theme="dark"], [data-theme="cosmic"], [data-theme="kosmic"]) .fc-event.fc-daygrid-block-event:not(.fc-event-task) {
-  border-color: var(--border-medium) !important;
+  border-color: var(--calendar-chip-line, var(--border-dark)) !important;
   border-left: 3px solid var(--calendar-allday-rail) !important;
 }
 
