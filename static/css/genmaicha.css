@@ -204,12 +204,13 @@
 
   .btn-secondary,
   .btn-secondary:focus,
-  .btn-secondary:active,
-  .btn-danger {
+  .btn-secondary:active {
     border-color: var(--genmaicha-line);
   }
 
+  /* Delete: worded and outlined in the red */
   .btn-danger {
+    border-color: var(--genmaicha-red);
     color: var(--genmaicha-red);
   }
 
