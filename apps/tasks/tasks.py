@@ -1,3 +1,5 @@
+from datetime import timedelta
+
 from django.db.models import F, Q
 from django.utils import timezone
 
@@ -438,6 +440,8 @@ def get_board_data(request):
     return {
         "columns": columns,
         "view_mode": "board",
+        # Due by the day after tomorrow reads as soon, as on the calendar
+        "soon_horizon": today + timedelta(days=2),
         "trigger_key": "tasksListChanged",
         "today": today,
         "users": users,

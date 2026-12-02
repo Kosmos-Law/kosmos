@@ -131,3 +131,26 @@
     color: var(--button-primary-color);
   }
 }
+
+/* Prism names each person in their colour (the --person-* tokens,
+   colors.css): their initials on a board card, tinted, and their filter
+   chip until it is chosen. The other themes keep both grey. */
+:is([data-theme="prism"], [data-look="prism"]) {
+  .person-0 { --person: var(--person-0); }
+  .person-1 { --person: var(--person-1); }
+  .person-2 { --person: var(--person-2); }
+  .person-3 { --person: var(--person-3); }
+  .person-4 { --person: var(--person-4); }
+  .person-5 { --person: var(--person-5); }
+  .person-6 { --person: var(--person-6); }
+
+  .kanban-card-user {
+    background: color-mix(in oklch, var(--person) 14%, transparent);
+    border-color: color-mix(in oklch, var(--person) 45%, transparent);
+    color: var(--person);
+  }
+
+  .user-chips .user-chip[class*="person-"]:not(.toggle-active) {
+    color: var(--person);
+  }
+}

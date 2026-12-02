@@ -174,6 +174,13 @@ class CustomUser(AbstractUser):
         return (self.initials or self.username[:2]).upper()
 
     @property
+    def person_hue(self):
+        """Which of the seven person colours marks this user (--person-0
+        to -6, colors.css; Prism wears them): fixed by the id, so a person
+        keeps theirs."""
+        return self.id % 7
+
+    @property
     def title_display(self):
         """Job title for display and AI context; the attorney flag is the
         fallback when no explicit title has been set."""

@@ -20,7 +20,7 @@ Context: user_chips, users, user_id, chip_pinned_ids {% endcomment %}
           {% if chips_target %}hx-target="{{ chips_target }}"{% else %}hx-swap="none"{% endif %}>All</button>
   {% for u in user_chips %}
     <button type="button"
-            class="user-chip {% if u.id == user_id %}toggle-active{% endif %}"
+            class="user-chip person-{{ u.person_hue }} {% if u.id == user_id %}toggle-active{% endif %}"
             title="{{ u.full_name }}"
             hx-post="{% url filter_user_url u.id %}"
             {% if chips_target %}hx-target="{{ chips_target }}"{% else %}hx-swap="none"{% endif %}>

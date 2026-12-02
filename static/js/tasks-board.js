@@ -167,7 +167,7 @@
         draggable: ".kanban-card",
         // Don't start a drag from the interactive controls (priority dropdown,
         // checklist/notes buttons); let their click (and htmx request) through.
-        filter: ".kanban-card-btn, .kanban-card-priority",
+        filter: ".kanban-card-btn, .kanban-card-priority, .kanban-card-due, .kanban-card-assignee",
         preventOnFilter: false,
         // Sortable's own drag impl with a small pixel threshold so a click
         // (under 5px of movement) never registers as a drag.
