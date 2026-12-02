@@ -8,9 +8,14 @@
 
 .filter input[type="date"] {
   box-sizing: border-box;
-  margin-left: 0.25rem;
   max-width: 100%;
   width: 8.5rem;
+}
+
+/* A date range is "from - to": the space after the dash, to match the
+   one before it. The first field keeps the column's left edge. */
+.filter input[type="date"] ~ input[type="date"] {
+  margin-left: 0.25rem;
 }
 
 form .errorlist {
@@ -191,6 +196,17 @@ textarea:focus {
   border-color: var(--field-focus);
   box-shadow: inset 0 0 0 1px var(--field-focus);
   outline: none;
+}
+
+/* A textarea marked data-autogrow grows with its text, so a long entry
+   is read whole: never shorter than three lines, never taller than most
+   of the screen (it scrolls past that). Browsers without field-sizing
+   get the height from js/main.js. */
+textarea[data-autogrow] {
+  field-sizing: content;
+  max-height: 60vh;
+  min-height: calc(3lh + 1rem + 2px);
+  resize: vertical;
 }
 
 

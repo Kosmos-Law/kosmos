@@ -959,3 +959,30 @@ document.addEventListener('keydown', function(event) {
   event.preventDefault();
   window.location.assign(target);
 });
+
+// Textareas marked data-autogrow grow with their text. Where CSS
+// field-sizing works (forms.css) it does it; elsewhere (Firefox) the
+// height is set here, when the field arrives, when it is focused (it may
+// have arrived hidden) and as it is typed in.
+(function () {
+  if (window.CSS && CSS.supports('field-sizing', 'content')) return;
+  var SELECTOR = 'textarea[data-autogrow]';
+
+  function fit(el) {
+    el.style.height = 'auto';
+    el.style.height = el.scrollHeight + el.offsetHeight - el.clientHeight + 'px';
+  }
+
+  function onField(event) {
+    if (event.target.matches && event.target.matches(SELECTOR)) fit(event.target);
+  }
+
+  document.addEventListener('input', onField);
+  document.addEventListener('focusin', onField);
+
+  htmx.onLoad(function (root) {
+    if (!root.querySelectorAll) return;
+    if (root.matches(SELECTOR)) fit(root);
+    root.querySelectorAll(SELECTOR).forEach(fit);
+  });
+})();
