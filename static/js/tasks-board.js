@@ -135,7 +135,13 @@
     if (!board.dataset.clickInit) {
       board.dataset.clickInit = "1";
       board.addEventListener("click", function (e) {
-        if (board._suppressClick) return;
+        // The click that ends a drag is swallowed whole: it must not open
+        // the editor, nor follow a link it lands on (the matter's name)
+        if (board._suppressClick) {
+          e.preventDefault();
+          e.stopPropagation();
+          return;
+        }
         var card = e.target.closest(".kanban-card");
         // Shift-click toggles selection instead of opening the editor.
         if (e.shiftKey) {
