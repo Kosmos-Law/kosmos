@@ -74,6 +74,29 @@
   margin: 0 0 2rem 1rem;
 }
 
+/* Kosmic's two: Animate the sky, and under it Aurora, their selects in
+   one column. Aurora shows only while the sky moves, and not on phones
+   and tablets, which never draw it (kosmic.css). */
+[data-theme="kosmic"] .sky-motion-option {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 1rem 0.75rem;
+}
+
+.aurora-option {
+  display: none;
+}
+
+[data-theme="kosmic"][data-sky-motion="on"] .aurora-option {
+  display: contents;
+}
+
+@media (pointer: coarse) {
+  [data-theme="kosmic"][data-sky-motion="on"] .aurora-option {
+    display: none;
+  }
+}
+
 /* ==========================================================================
 Profile Form
 ========================================================================== */

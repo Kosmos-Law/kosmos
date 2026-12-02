@@ -51,8 +51,9 @@
         </label>
       </fieldset>
       {% comment %}
-        Kosmic only (settings.css shows it under that theme): stills the sky.
-        Outside the fieldset, whose onchange would take the value as a theme.
+        Kosmic only (settings.css shows it under that theme): stills the sky,
+        and under it, while the sky moves, turns its aurora off. Outside the
+        fieldset, whose onchange would take the value as a theme.
       {% endcomment %}
       <div class="sky-motion-option">
         <label for="sky-motion">Animate the sky</label>
@@ -60,6 +61,13 @@
           <option value="on">Yes</option>
           <option value="off">No</option>
         </select>
+        <div class="aurora-option">
+          <label for="sky-aurora">Aurora</label>
+          <select id="sky-aurora" onchange="setAurora(this.value)">
+            <option value="on">On</option>
+            <option value="off">Off</option>
+          </select>
+        </div>
       </div>
       {% comment %}
         Genmaicha and Prism only (settings.css shows it under them): the

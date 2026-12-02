@@ -202,6 +202,21 @@
 
   document.documentElement.setAttribute('data-sky-motion', skyMotion());
 
+  // Kosmic's aurora can be turned off, per device; theme-boot.js sets
+  // data-sky-aurora before first paint, and this backs the dropdown.
+  var AURORA_KEY = 'aurora';
+
+  function aurora() {
+    return localStorage.getItem(AURORA_KEY) === 'off' ? 'off' : 'on';
+  }
+
+  window.setAurora = function (value) {
+    localStorage.setItem(AURORA_KEY, value);
+    document.documentElement.setAttribute('data-sky-aurora', aurora());
+  };
+
+  document.documentElement.setAttribute('data-sky-aurora', aurora());
+
   // Reflect the stored setting onto the settings-page radios. Runs on load and
   // after every htmx swap, since the settings content arrives via a boosted
   // swap where an inline script would not reliably re-run.
@@ -212,6 +227,8 @@
     if (input) input.checked = true;
     var sky = document.getElementById('sky-motion');
     if (sky) sky.value = skyMotion();
+    var auroraSelect = document.getElementById('sky-aurora');
+    if (auroraSelect) auroraSelect.value = aurora();
     var wash = document.getElementById('gradient');
     if (wash) wash.value = gradient();
     var scheme = document.getElementById('genmaicha-scheme');

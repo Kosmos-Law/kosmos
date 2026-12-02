@@ -68,4 +68,9 @@
     'data-sky-motion',
     localStorage.getItem('sky-motion') === 'off' ? 'off' : 'on'
   );
+  // The night sky's aurora, on unless turned off (kosmic.css)
+  root.setAttribute(
+    'data-sky-aurora',
+    localStorage.getItem('aurora') === 'off' ? 'off' : 'on'
+  );
 })();
