@@ -874,10 +874,11 @@
 
 /* Genmaicha — the warm paper, the warm ink and the green */
 [data-theme="genmaicha"] {
-  /* A pending all-day event due by the day after tomorrow, or past, in a
-     wash of the gold (.fc-event-soon, calendar.css); the rest keep the
-     green's */
-  --calendar-allday-soon: color-mix(in srgb, var(--genmaicha-gold) 20%, var(--genmaicha-card));
+  /* A pending all-day event due by the day after tomorrow, or past, in
+     the highlight yellow (.fc-event-soon, calendar.css), and today in its
+     paler step; the rest keep the green's */
+  --calendar-allday-soon: var(--yellow-100);
+  --calendar-today: var(--yellow-50);
 
   /* The ladder — Paper's, with the ink steps Booklist's warm ink */
   /* The card is a step lighter than Paper's (and Booklist's), so the tab,
