@@ -1,0 +1,364 @@
+/* ==========================================================================
+   Cosmic dawn — the sky behind Cosmic's light side (data-sky="dawn").
+
+   The night sky's morning: Nord's deep frost blue high up, lightening
+   through the frost into Snow Storm, a faint warmth of Aurora's orange
+   and yellow at the foot of the window where the sun is about to come
+   up, a handful of stars still showing at the top, the morning star the
+   brightest, and two low clouds lit from below. The page is Snow Storm
+   let through (colors.css), so the sky is a pale wash behind the bars
+   and tab rows and in the margins; tables, cards, fields and dialogs
+   stay solid snow. Moving, the stars fade in and out slowly, the glow
+   breathes over minutes, the clouds drift, and now and then a shooting
+   star, a satellite or a few birds pass; still (data-sky-motion off, or
+   reduced motion), it is a picture. Hidden, it costs nothing.
+   ========================================================================== */
+
+.cosmic-dawn {
+  display: none;
+}
+
+[data-sky="dawn"] {
+  background-color: var(--nord6);
+}
+
+/* The body isolates, so the sky's z-index: -1 puts it above the page's
+   own ground and below everything on it, as under the night sky */
+[data-sky="dawn"] body {
+  background-color: transparent;
+  isolation: isolate;
+}
+
+[data-sky="dawn"] .cosmic-dawn {
+  animation: cosmic-dawn-fade 1.4s ease both;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in oklch, var(--nord10) 82%, var(--nord9)) 0%,
+    var(--nord9) 22%,
+    color-mix(in oklch, var(--nord8) 55%, var(--nord5)) 52%,
+    var(--nord5) 78%,
+    var(--nord6) 100%
+  );
+  display: block;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  position: fixed;
+  z-index: -1;
+}
+
+/* The page's ground, let through (its colour a token in colors.css). It
+   is drawn here, over the sky's gradient and under the glow and the
+   stars, not on the body: the sky stands in the body's stacking context,
+   so the body's own background would lie beneath it. */
+.cosmic-dawn::before {
+  background: var(--dawn-wash);
+  content: "";
+  inset: 0;
+  position: absolute;
+}
+
+/* The light coming, below the foot of the window: mostly the pale gold,
+   a little orange where it is strongest */
+.cosmic-dawn-glow {
+  background:
+    radial-gradient(
+      120% 38% at 62% 108%,
+      color-mix(in oklch, var(--nord12) 30%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      160% 55% at 55% 112%,
+      color-mix(in oklch, var(--nord13) 34%, transparent),
+      transparent 75%
+    );
+  inset: 0;
+  position: absolute;
+  transform-origin: 58% 100%;
+}
+
+.cosmic-dawn-stars {
+  inset: 0;
+  position: absolute;
+}
+
+/* The morning star's glint: two soft spikes crossing at it */
+.cosmic-dawn-spikes {
+  background:
+    linear-gradient(to right, transparent, color-mix(in oklch, white 70%, transparent), transparent) center / 34px 1px no-repeat,
+    linear-gradient(to bottom, transparent, color-mix(in oklch, white 70%, transparent), transparent) center / 1px 34px no-repeat;
+  height: 34px;
+  left: calc(86.5% - 17px);
+  position: absolute;
+  top: calc(20% - 17px);
+  width: 34px;
+}
+
+@keyframes cosmic-dawn-fade {
+  from { opacity: 0; }
+}
+
+/* Moving: each star fades and returns in its own time (each its own
+   period and place in it, below); the glow brightens and dims over
+   a minute and a half */
+@media (prefers-reduced-motion: no-preference) {
+  [data-sky="dawn"][data-sky-motion="on"] .cosmic-dawn-star {
+    animation: cosmic-dawn-twinkle var(--twinkle) ease-in-out var(--delay) infinite;
+  }
+
+  [data-sky="dawn"][data-sky-motion="on"] .cosmic-dawn-glow {
+    animation: cosmic-dawn-breathe 90s ease-in-out infinite;
+  }
+
+  [data-sky="dawn"][data-sky-motion="on"] :is(.cosmic-dawn-morning-star, .cosmic-dawn-spikes) {
+    animation: cosmic-dawn-morning 14s ease-in-out infinite;
+  }
+}
+
+/* Each star's period and its place in it, so no two fade together */
+.cosmic-dawn-t1 { --delay: -2.9s; --twinkle: 7.8s; }
+.cosmic-dawn-t2 { --delay: -5.9s; --twinkle: 7.4s; }
+.cosmic-dawn-t3 { --delay: -4.8s; --twinkle: 8.8s; }
+.cosmic-dawn-t4 { --delay: -0.5s; --twinkle: 9.5s; }
+.cosmic-dawn-t5 { --delay: -0.3s; --twinkle: 9.2s; }
+.cosmic-dawn-t6 { --delay: -0.6s; --twinkle: 7.5s; }
+.cosmic-dawn-t7 { --delay: -3.8s; --twinkle: 11.1s; }
+.cosmic-dawn-t8 { --delay: -1.1s; --twinkle: 8.1s; }
+.cosmic-dawn-t9 { --delay: -5.6s; --twinkle: 11.7s; }
+.cosmic-dawn-t10 { --delay: -5.2s; --twinkle: 9.0s; }
+.cosmic-dawn-t11 { --delay: -8.8s; --twinkle: 7.2s; }
+.cosmic-dawn-t12 { --delay: -7.7s; --twinkle: 8.4s; }
+.cosmic-dawn-t13 { --delay: -1.3s; --twinkle: 7.6s; }
+.cosmic-dawn-t14 { --delay: -2.8s; --twinkle: 11.1s; }
+
+@keyframes cosmic-dawn-twinkle {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+@keyframes cosmic-dawn-breathe {
+  0%, 100% { opacity: 0.8; scale: 1; }
+  50% { opacity: 1; scale: 1.06; }
+}
+
+@keyframes cosmic-dawn-morning {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.8; }
+}
+
+/* ==========================================================================
+   What passes over the dawn. The clouds are part of the picture; the
+   rest come only while the sky moves (below), each on its own long
+   cycle, staggered so that two seldom pass at once:
+     a late shooting star, one way or the other, every 7 minutes;
+     a satellite, still in the sunlight, every 4 and a half;
+     birds, every 12 (drawn by js/cosmic-dawn-birds.js, not here).
+   ========================================================================== */
+
+/* Two long, flat clouds low in the sky, lit from below by the light that
+   is coming: snow above, the gold and a little of the orange beneath */
+.cosmic-dawn-cloud {
+  position: absolute;
+}
+
+/* Each is a few soft lobes run together, uneven along their length,
+   their undersides catching the gold (the first) or the orange */
+.cosmic-dawn-cloud-1 {
+  background:
+    radial-gradient(28% 34% at 30% 68%, color-mix(in oklch, var(--nord13) 34%, transparent), transparent),
+    radial-gradient(22% 30% at 64% 72%, color-mix(in oklch, var(--nord13) 26%, transparent), transparent),
+    radial-gradient(24% 48% at 22% 48%, color-mix(in oklch, var(--nord6) 66%, transparent), transparent),
+    radial-gradient(30% 56% at 46% 44%, color-mix(in oklch, var(--nord6) 72%, transparent), transparent),
+    radial-gradient(22% 40% at 72% 54%, color-mix(in oklch, var(--nord6) 60%, transparent), transparent),
+    radial-gradient(16% 30% at 88% 60%, color-mix(in oklch, var(--nord6) 44%, transparent), transparent);
+  height: 8vh;
+  left: 6%;
+  top: 77%;
+  width: 40vw;
+}
+
+.cosmic-dawn-cloud-2 {
+  background:
+    radial-gradient(30% 32% at 44% 70%, color-mix(in oklch, var(--nord12) 26%, transparent), transparent),
+    radial-gradient(20% 44% at 18% 56%, color-mix(in oklch, var(--nord6) 56%, transparent), transparent),
+    radial-gradient(28% 52% at 42% 46%, color-mix(in oklch, var(--nord6) 66%, transparent), transparent),
+    radial-gradient(24% 42% at 70% 52%, color-mix(in oklch, var(--nord6) 58%, transparent), transparent);
+  height: 6vh;
+  left: 54%;
+  top: 85%;
+  width: 30vw;
+}
+
+/* A shooting star, as at night, but against a pale sky: the head burns
+   white in a frost-blue glow, and the tail is the frost blue thinning to
+   nothing behind it, so it shows on the light */
+.cosmic-dawn-shooting-star,
+.cosmic-dawn-satellite {
+  display: none;
+  opacity: 0;
+  position: absolute;
+}
+
+.cosmic-dawn-shooting-star {
+  filter: drop-shadow(0 0 2px color-mix(in oklch, var(--nord10) 45%, transparent));
+  height: 6px;
+  width: 110px;
+}
+
+.cosmic-dawn-shooting-star::before,
+.cosmic-dawn-shooting-star::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+}
+
+.cosmic-dawn-shooting-star::before {
+  height: 2px;
+  left: 0;
+  margin-top: -1px;
+  right: 0;
+}
+
+.cosmic-dawn-shooting-star::after {
+  background: radial-gradient(
+    circle,
+    white 0 22%,
+    color-mix(in oklch, var(--nord9) 70%, transparent) 40%,
+    transparent 72%
+  );
+  border-radius: 50%;
+  height: 6px;
+  margin-top: -3px;
+  width: 6px;
+}
+
+/* Both cross the top bar's band, nearly level, where nothing on the
+   page covers them. Left to right: the head leads at the right */
+.cosmic-dawn-ltr {
+  left: -6%;
+  top: 5.5%;
+}
+
+.cosmic-dawn-ltr::before {
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in oklch, var(--nord10) 45%, transparent) 65%,
+    color-mix(in oklch, var(--nord9) 90%, white)
+  );
+  clip-path: polygon(0 50%, 100% 0, 100% 100%);
+}
+
+.cosmic-dawn-ltr::after {
+  right: -3px;
+}
+
+/* Right to left: the head leads at the left */
+.cosmic-dawn-rtl {
+  right: -6%;
+  top: 4%;
+  width: 90px;
+}
+
+.cosmic-dawn-rtl::before {
+  background: linear-gradient(
+    90deg,
+    color-mix(in oklch, var(--nord9) 90%, white),
+    color-mix(in oklch, var(--nord10) 40%, transparent) 35%,
+    transparent
+  );
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+
+.cosmic-dawn-rtl::after {
+  left: -3px;
+}
+
+/* The satellite: one steady point, no twinkle, crossing the top of the
+   sky slowly and evenly. Its steadiness is what tells it from a star. */
+.cosmic-dawn-satellite {
+  background: white;
+  border-radius: 50%;
+  box-shadow: 0 0 4px 1px color-mix(in oklch, white 70%, transparent);
+  height: 2.5px;
+  left: -2%;
+  top: 5%;
+  width: 2.5px;
+}
+
+/* The birds' canvas (js/cosmic-dawn-birds.js draws them, and only while
+   the sky moves; between crossings it is blank). Only as big as the
+   flock, sized and moved across the window by the script. */
+.cosmic-dawn-birds {
+  left: 0;
+  position: absolute;
+  top: 0;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-sky="dawn"][data-sky-motion="on"] :is(.cosmic-dawn-shooting-star, .cosmic-dawn-satellite) {
+    display: block;
+  }
+
+  /* The clouds drift, a few widths of a window either way, over minutes */
+  [data-sky="dawn"][data-sky-motion="on"] .cosmic-dawn-cloud-1 {
+    animation: cosmic-dawn-drift 260s ease-in-out infinite alternate;
+  }
+
+  [data-sky="dawn"][data-sky-motion="on"] .cosmic-dawn-cloud-2 {
+    animation: cosmic-dawn-drift 340s ease-in-out -120s infinite alternate-reverse;
+  }
+
+  /* 7 minutes each, the streak itself under 2 seconds; half a cycle
+     apart, so a shooting star comes every 3 and a half */
+  [data-sky="dawn"][data-sky-motion="on"] .cosmic-dawn-ltr {
+    animation: cosmic-dawn-shoot 420s linear 40s infinite;
+  }
+
+  [data-sky="dawn"][data-sky-motion="on"] .cosmic-dawn-rtl {
+    animation: cosmic-dawn-shoot-rtl 420s linear 250s infinite;
+  }
+
+  /* 4 and a half minutes, 30 seconds of it crossing */
+  [data-sky="dawn"][data-sky-motion="on"] .cosmic-dawn-satellite {
+    animation: cosmic-dawn-satellite 270s linear 100s infinite;
+  }
+}
+
+@keyframes cosmic-dawn-drift {
+  from { translate: -6vw 0; }
+  to { translate: 6vw 0; }
+}
+
+@keyframes cosmic-dawn-shoot {
+  0% { opacity: 0; transform: rotate(3deg) translate3d(0, 0, 0); }
+  0.08% { opacity: 0.95; }
+  0.45%, 100% { opacity: 0; transform: rotate(3deg) translate3d(75vw, 0, 0); }
+}
+
+@keyframes cosmic-dawn-shoot-rtl {
+  0% { opacity: 0; transform: rotate(-3deg) translate3d(0, 0, 0); }
+  0.08% { opacity: 0.95; }
+  0.42%, 100% { opacity: 0; transform: rotate(-3deg) translate3d(-70vw, 0, 0); }
+}
+
+@keyframes cosmic-dawn-satellite {
+  0% { opacity: 0; transform: translate3d(0, 0, 0); }
+  0.8% { opacity: 0.85; }
+  10.3% { opacity: 0.85; }
+  11.1%, 100% { opacity: 0; transform: translate3d(104vw, 9vh, 0); }
+}
+
+/* ==========================================================================
+   Glass. Under the dawn the cards and the tables are snow a little
+   let through (--dawn-glass, colors.css), so the sky shows faintly behind
+   them; their cells are clear there, so a table is one pane, not a pane
+   per cell. No blur behind them: a backdrop filter would hold the menus
+   that open from a table's cells inside the table. Fields, buttons,
+   menus and dialogs stay solid.
+   ========================================================================== */
+[data-sky="dawn"] :is(.card, .table),
+[data-sky="dawn"] .card-table tbody tr {
+  background: var(--dawn-glass);
+}

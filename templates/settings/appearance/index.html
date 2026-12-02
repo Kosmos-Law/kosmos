@@ -51,16 +51,27 @@
         </label>
       </fieldset>
       {% comment %}
-        Kosmic only (settings.css shows it under that theme): stills the sky,
-        and under it, while the sky moves, turns its aurora off. Outside the
-        fieldset, whose onchange would take the value as a theme.
+        The skies (settings.css shows each only where it applies): under
+        Nord (light), Dawn sky puts it under a cool dawn; under Kosmic, or
+        Nord (light) under the dawn, Animate the sky stills it; under
+        Kosmic, while its sky moves, Aurora turns the aurora off. Outside
+        the fieldset, whose onchange would take the value as a theme.
       {% endcomment %}
       <div class="sky-motion-option">
-        <label for="sky-motion">Animate the sky</label>
-        <select id="sky-motion" onchange="setSkyMotion(this.value)">
-          <option value="on">Yes</option>
-          <option value="off">No</option>
-        </select>
+        <div class="dawn-option">
+          <label for="sky-dawn">Dawn sky</label>
+          <select id="sky-dawn" onchange="setDawn(this.value)">
+            <option value="off">Off</option>
+            <option value="on">On</option>
+          </select>
+        </div>
+        <div class="animate-option">
+          <label for="sky-motion">Animate the sky</label>
+          <select id="sky-motion" onchange="setSkyMotion(this.value)">
+            <option value="on">Yes</option>
+            <option value="off">No</option>
+          </select>
+        </div>
         <div class="aurora-option">
           <label for="sky-aurora">Aurora</label>
           <select id="sky-aurora" onchange="setAurora(this.value)">

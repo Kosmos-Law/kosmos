@@ -63,6 +63,7 @@
 }
 
 [data-theme="kosmic"] .sky-motion-option,
+[data-theme="nord-light"] .sky-motion-option,
 [data-theme="light"] .gradient-option,
 [data-theme="paper"] .gradient-option,
 [data-look="genmaicha"] .genmaicha-option,
@@ -74,17 +75,26 @@
   margin: 0 0 2rem 1rem;
 }
 
-/* Kosmic's two: Animate the sky, and under it Aurora, their selects in
-   one column. Aurora shows only while the sky moves, and not on phones
-   and tablets, which never draw it (kosmic.css). */
-[data-theme="kosmic"] .sky-motion-option {
+/* The skies' choices, their selects in one column: Dawn sky under Nord
+   (light); Animate the sky under Kosmic, or Nord (light) under the dawn;
+   Aurora under Kosmic while its sky moves, and not on phones and tablets,
+   which never draw it (kosmic.css). */
+:is([data-theme="kosmic"], [data-theme="nord-light"]) .sky-motion-option {
   display: grid;
   grid-template-columns: auto auto;
   gap: 1rem 0.75rem;
 }
 
+.dawn-option,
+.animate-option,
 .aurora-option {
   display: none;
+}
+
+[data-theme="nord-light"] .dawn-option,
+[data-theme="kosmic"] .animate-option,
+[data-theme="nord-light"][data-sky="dawn"] .animate-option {
+  display: contents;
 }
 
 [data-theme="kosmic"][data-sky-motion="on"] .aurora-option {

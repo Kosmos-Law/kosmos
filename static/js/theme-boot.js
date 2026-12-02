@@ -30,6 +30,10 @@
         localStorage.setItem('genmaicha-scheme', side);
       }
       if (sky === 'still') localStorage.setItem('sky-motion', 'off');
+      // Cosmic's light side under its sky was the dawn: Nord (light) with it
+      if (was === 'cosmic' && !dark && (sky === 'on' || sky === 'still')) {
+        localStorage.setItem('dawn', 'on');
+      }
       ['theme-version', 'scheme', 'sky'].forEach(function (k) { localStorage.removeItem(k); });
     }
   } catch (e) {}
@@ -61,6 +65,11 @@
     if (scheme === 'dark' || (scheme !== 'light' && deviceDark)) resolved = 'dark';
   }
   root.setAttribute('data-theme', resolved);
+  // Nord (light) under a cool dawn, where this device asks for it
+  // (cosmic-dawn.css); no sky otherwise
+  if (resolved === 'nord-light' && localStorage.getItem('dawn') === 'on') {
+    root.setAttribute('data-sky', 'dawn');
+  }
   if ((resolved === 'light' || resolved === 'paper') && (gradient === 'cool' || gradient === 'warm')) {
     root.setAttribute('data-wash', gradient);
   }

@@ -51,6 +51,19 @@ Prism), heads at 500 in the grey, the place you are underlined in the
 blue, and a filled blue save button. Its charts are categorical, a hue per
 series (`chart-palette.js`, `prism` and `prism-dark`).
 
+**The dawn** is Nord (light) under a cool dawn, as Kosmic is Nord's dark
+under the night sky: a per-device **Dawn sky** setting (`dawn` in
+`localStorage`, off unless asked for) shown under Nord (light), which
+`theme-boot.js` and `theme.js` put on `<html>` as `data-sky="dawn"`.
+`cosmic-dawn.css` and `components/cosmic-dawn.html` draw it (the frost
+blue lightening into Snow Storm, a few stars, two clouds and, while it
+moves, a shooting star, a satellite and birds, `js/cosmic-dawn-birds.js`);
+the `[data-theme="nord-light"][data-sky="dawn"]` block in `colors.css`
+makes the page ground clear and the cards and tables snow glass. It
+shares Kosmic's **Animate the sky** (`sky-motion`). Kosmic's **Aurora**
+(`aurora`, put on `<html>` as `data-sky-aurora`) hides the night sky's
+aurora.
+
 **Cosmic, kosmic and everforest are the dark theme structurally.** They share the
 dark token block and every dark structural rule, and only repoint the
 `--gb-*` ramp (theme blocks in `colors.css`, palettes in `palette.css`).

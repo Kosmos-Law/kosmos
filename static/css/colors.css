@@ -571,6 +571,25 @@
   --label-yellow: var(--nord13-tint);
 }
 
+/* Under the dawn (Nord's light under a sky, data-sky="dawn",
+   cosmic-dawn.css): as under Kosmic's night sky, the page is its ground
+   let through, once (--dawn-wash, drawn over the sky's gradient), and
+   what lies on the page (the header bands, the tab rows) is clear, so the
+   sky reads as a pale frost wash behind them. The bars are a little more
+   solid. The cards and tables are snow, a little let through
+   (--dawn-glass), their cells clear so a table is one pane; fields,
+   buttons, menus and dialogs stay solid. */
+[data-theme="nord-light"][data-sky="dawn"] {
+  --dawn-wash: color-mix(in oklch, var(--nord6) 58%, transparent);
+  --background-body: transparent;
+  --background-subnav: transparent;
+  --background-nav: color-mix(in oklch, var(--nord4) 70%, transparent);
+  --background-sidebar: color-mix(in oklch, var(--nord5) 80%, transparent);
+  --dawn-glass: color-mix(in oklch, var(--nord-snow-bright) 80%, transparent);
+  --background-td: transparent;
+  --background-th: transparent;
+}
+
 /* ==========================================================================
    Basic — a light theme after the 2017 LawPay UI (palette sampled
    from the reference screenshot; the --oxford-* palette keeps its

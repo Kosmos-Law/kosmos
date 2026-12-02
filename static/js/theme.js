@@ -153,6 +153,27 @@
     }
   }
 
+  // Nord (light) under a cool dawn (cosmic-dawn.css), per device; off
+  // unless asked for. theme-boot.js sets data-sky before first paint.
+  var DAWN_KEY = 'dawn';
+
+  function dawn() {
+    return localStorage.getItem(DAWN_KEY) === 'on' ? 'on' : 'off';
+  }
+
+  function applyDawn(resolved) {
+    if (resolved === 'nord-light' && dawn() === 'on') {
+      document.documentElement.setAttribute('data-sky', 'dawn');
+    } else {
+      document.documentElement.removeAttribute('data-sky');
+    }
+  }
+
+  window.setDawn = function (value) {
+    localStorage.setItem(DAWN_KEY, value);
+    applyDawn(document.documentElement.getAttribute('data-theme'));
+  };
+
   window.setGradient = function (value) {
     localStorage.setItem(GRADIENT_KEY, value);
     applyGradient(document.documentElement.getAttribute('data-theme'));
@@ -167,6 +188,7 @@
     }
     document.documentElement.setAttribute('data-theme', resolved);
     applyGradient(resolved);
+    applyDawn(resolved);
     paintFavicon();
   }
 
@@ -227,6 +249,8 @@
     if (input) input.checked = true;
     var sky = document.getElementById('sky-motion');
     if (sky) sky.value = skyMotion();
+    var dawnSelect = document.getElementById('sky-dawn');
+    if (dawnSelect) dawnSelect.value = dawn();
     var auroraSelect = document.getElementById('sky-aurora');
     if (auroraSelect) auroraSelect.value = aurora();
     var wash = document.getElementById('gradient');
