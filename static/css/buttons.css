@@ -57,7 +57,7 @@
 .btn-outline-primary:hover,
 .btn-outline-primary:focus {
   background: transparent;
-  border-color: var(--background-nav);
+  border-color: var(--button-border);
   box-shadow: none;
   color: var(--color-primary);
 }

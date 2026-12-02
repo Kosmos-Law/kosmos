@@ -29,6 +29,15 @@
   width: 0;
 }
 
+/* The contact's own buttons (copy all, Google, edit) are small (btn-sm),
+   the size of the copy buttons in its sections */
+.contacts-page .contacts-detail .detail-header .toolbar-right .btn-sm {
+  align-items: center;
+  height: 1.83rem;
+  justify-content: center;
+  padding: 0.25rem 0.5rem;
+}
+
 .contacts-page .detail-header.toolbar button {
   background: var(--background-body);
   border-color: var(--border-medium-dark);
@@ -75,6 +84,8 @@
 }
 
 .contact .detail-body {
+  padding-left: 1.5rem;
+  padding-right: 1.5rem;
   padding-top: 1rem;
 }
 
@@ -193,7 +204,7 @@
   align-items: center;
   display: flex;
   flex: 1;
-  gap: 0.5rem;
+  gap: 1rem;
 }
 
 .contact-card-text-vertical {
@@ -220,7 +231,7 @@
   align-items: center;
   display: flex;
   flex: 1;
-  gap: 0.5rem;
+  gap: 1rem;
 }
 
 .contact-phone-buttons {
@@ -240,8 +251,46 @@
   }
 }
 
+/* In the Details tab the sections (the address, the emails, the phones,
+   the website) are not cards in the card: each is ruled off from the
+   next by a line across the whole panel (the body's 1.5rem padding taken
+   back by the margins). The first stands under the tabs' own rule. */
 .contact-tab-content .contact-card {
-  /* margin-bottom: 0; */
+  border: 0;
+  /* in the line that parts a list's items */
+  border-bottom: 1px solid var(--border-medium);
+  border-radius: 0;
+  margin: 0 -1.5rem;
+  padding: 1.5rem;
+}
+
+/* The first stands as far under the tabs' rule as the rest under theirs:
+   the body's and the tab content's padding are the section's */
+.contact-tab-content > .contact-card:nth-child(1 of .contact-card) {
+  padding-top: 0;
+}
+
+/* The matter buttons under the last rule have a little more room about
+   them than a section: 1.75rem above, and the body's 1.5rem and a
+   little below */
+.contact-matter-actions .action-buttons {
+  margin-bottom: 0.25rem;
+  margin-top: 1.75rem;
+}
+
+/* The address stands beside its mailbox as an email beside its envelope:
+   the icon level with the first line, the lines under one another */
+.contact-address-text {
+  align-items: flex-start;
+}
+
+.contact-address-text > i {
+  line-height: inherit;
+}
+
+/* The address's last line ends the section, without a paragraph's margin */
+.contact-tab-content .contact-card p:last-child {
+  margin-bottom: 0;
 }
 
 .contact-phone-list .contact-item:last-child {
@@ -358,7 +407,7 @@
 
 .action-buttons .btn-outline-primary:hover {
   background-color: transparent;
-  border-color: var(--border-medium);
+  border-color: var(--button-border);
   color: var(--color-darker);
 }
 
