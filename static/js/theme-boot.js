@@ -12,7 +12,7 @@
   // theme-version 5: genmaicha, matcha, cosmic or prism, with the side in
   // "scheme" and the sky in "sky") becomes this page's own, once. Matcha
   // was Matcha here ("light"); Cosmic is Nord's light or dark, or Kosmic
-  // under the sky; Prism is not here, so auto.
+  // under the sky; Prism is Prism.
   try {
     if (localStorage.getItem('theme-version') === '5') {
       var was = localStorage.getItem('theme');
@@ -23,10 +23,10 @@
         genmaicha: 'genmaicha',
         matcha: 'light',
         cosmic: dark ? (sky === 'on' || sky === 'still' ? 'kosmic' : 'cosmic') : 'nord-light',
-        prism: 'auto'
+        prism: 'prism'
       }[was] || 'auto';
       localStorage.setItem('theme', now);
-      if (was === 'genmaicha' && (side === 'light' || side === 'dark')) {
+      if ((was === 'genmaicha' || was === 'prism') && (side === 'light' || side === 'dark')) {
         localStorage.setItem('genmaicha-scheme', side);
       }
       if (sky === 'still') localStorage.setItem('sky-motion', 'off');
@@ -51,12 +51,13 @@
   }
   if (legacy[setting]) setting = legacy[setting];
   var resolved = setting === 'auto' ? (deviceDark ? 'dark' : 'light') : setting;
-  // Genmaicha has two sides: the light is its own theme, the dark is
-  // Gruvbox marked with Genmaicha's look (colors.css, genmaicha.css).
-  // The device says which, unless this device is held to one.
-  if (resolved === 'genmaicha') {
+  // Genmaicha and Prism have two sides: the light is the theme's own, the
+  // dark is Gruvbox's dark theme marked with the theme's look (colors.css;
+  // genmaicha.css, prism.css). The device says which, unless this device
+  // is held to one (genmaicha-scheme, which both share).
+  if (resolved === 'genmaicha' || resolved === 'prism') {
     var scheme = localStorage.getItem('genmaicha-scheme');
-    root.setAttribute('data-look', 'genmaicha');
+    root.setAttribute('data-look', resolved);
     if (scheme === 'dark' || (scheme !== 'light' && deviceDark)) resolved = 'dark';
   }
   root.setAttribute('data-theme', resolved);

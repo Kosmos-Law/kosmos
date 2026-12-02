@@ -35,10 +35,12 @@
     localStorage.setItem(STORAGE_KEY, LEGACY[stored]);
   }
 
-  // Genmaicha has two sides. The light is its own theme; the dark is
-  // Gruvbox (data-theme="dark") marked data-look="genmaicha", so it takes
-  // every dark rule and adds Genmaicha's own (colors.css, genmaicha.css).
-  // The device says which, unless this device is held to one.
+  // Genmaicha and Prism have two sides. The light is the theme's own; the
+  // dark is Gruvbox (data-theme="dark") marked with the theme's look
+  // (data-look="genmaicha" or "prism"), so it takes every dark rule and
+  // adds the look's own (colors.css; genmaicha.css, prism.css). The device
+  // says which, unless this device is held to one: the key keeps
+  // Genmaicha's name, and Prism shares it.
   var SCHEME_KEY = 'genmaicha-scheme';
 
   function genmaichaScheme() {
@@ -50,10 +52,10 @@
     if (setting === 'auto') {
       return media.matches ? 'dark' : 'light';
     }
-    if (setting === 'genmaicha') {
+    if (setting === 'genmaicha' || setting === 'prism') {
       var scheme = genmaichaScheme();
       var dark = scheme === 'dark' || (scheme === 'adapt' && media.matches);
-      return dark ? 'dark' : 'genmaicha';
+      return dark ? 'dark' : setting;
     }
     return setting;
   }
@@ -158,8 +160,8 @@
 
   function apply(setting) {
     var resolved = resolve(setting);
-    if (setting === 'genmaicha') {
-      document.documentElement.setAttribute('data-look', 'genmaicha');
+    if (setting === 'genmaicha' || setting === 'prism') {
+      document.documentElement.setAttribute('data-look', setting);
     } else {
       document.documentElement.removeAttribute('data-look');
     }
@@ -221,7 +223,7 @@
   document.body.addEventListener('htmx:afterSwap', syncRadios);
 
   media.addEventListener('change', function () {
-    if (current() === 'auto' || current() === 'genmaicha') {
+    if (current() === 'auto' || current() === 'genmaicha' || current() === 'prism') {
       apply(current());
     }
   });

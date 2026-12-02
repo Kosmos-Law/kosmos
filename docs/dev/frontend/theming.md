@@ -39,6 +39,18 @@ wears the themes) resolve it. Four are dark:
 page's animated night sky) and `everforest` (green-gray surfaces, cream
 text, signature-green links).
 
+**Prism** (after Jira today) has two sides as Genmaicha does, and shares
+its `genmaicha-scheme` setting. Its light side is `data-theme="prism"`, a
+block in `colors.css` that repoints Kosmos's ramps onto the `--prism-*`
+ramps in `palette.css` (the Atlassian Design System's 2025 palette) and
+sets the roles. Its dark side is `dark` marked `data-look="prism"`, whose
+block repoints the `--gb-*` ramp onto the `--prism-dark-*` roles, so it
+takes every dark rule. `prism.css` holds what tokens can't reach, on both
+sides: Inter (self-hosted in `static/fonts/inter`, fetched only under
+Prism), heads at 500 in the grey, the place you are underlined in the
+blue, and a filled blue save button. Its charts are categorical, a hue per
+series (`chart-palette.js`, `prism` and `prism-dark`).
+
 **Cosmic, kosmic and everforest are the dark theme structurally.** They share the
 dark token block and every dark structural rule, and only repoint the
 `--gb-*` ramp (theme blocks in `colors.css`, palettes in `palette.css`).

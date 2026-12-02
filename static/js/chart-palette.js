@@ -1,13 +1,15 @@
 /**
  * KosmosChartPalette
  * ---------------------
- * Generates muted, theme-aware series colours for Chart.js so charts blend with
- * the project's monochrome + two-accent aesthetic instead of reading as a loud
- * rainbow. Colours are built in OKLCH at low, constant chroma, anchored on each
- * theme's accent hue (violet / gruvbox aqua / Nord frost / everforest green /
- * catppuccin mauve); a gentle hue arc plus
- * a lightness ramp keeps adjacent stacked segments distinguishable. Chart.js v4
- * accepts oklch(...) strings directly as fill / grid / tick colours.
+ * Generates theme-aware series colours for Chart.js. Most themes are
+ * monochrome + one accent, so their charts are too: colours built in OKLCH at
+ * low, constant chroma, anchored on the theme's accent hue (violet / gruvbox
+ * aqua / Nord frost / everforest green); a gentle hue arc plus a lightness
+ * ramp keeps adjacent stacked segments distinguishable. Prism, after Jira,
+ * uses many colours, so its charts are categorical instead: one hue per
+ * series from its own ramps (a `categorical` list), repeated a step lighter
+ * past the end. Chart.js v4 accepts oklch(...) strings directly as fill /
+ * grid / tick colours.
  *
  * make(n, theme)  -> array of n oklch() strings
  * axes(theme)     -> { grid, tick } oklch() strings for scales / legend
@@ -37,6 +39,40 @@ window.KosmosChartPalette = (function () {
       // Cosmic under the sky: the same frost arc and polar axes.
       hue: 210, hueSpan: 90, chroma: 0.055, lMin: 0.55, lMax: 0.8, otherL: 0.55,
       grid: "oklch(0.37 0.02 250)", tick: "oklch(0.78 0.03 250)",
+    },
+    prism: {
+      // Jira's many colours, one per series, from the --prism-* ramps
+      // (palette.css; the hex each came from): the most distinct first, red
+      // last so a small chart does not read as an alarm. Neutral axes on the
+      // hairline grey.
+      hue: 259, otherL: 0.9,
+      categorical: [
+        [0.601, 0.177, 259], // blue-600     #357DE8
+        [0.668, 0.216, 311], // purple-500   #BF63F3
+        [0.716, 0.112, 224], // teal-500     #42B2D7
+        [0.735, 0.155, 53],  // orange-500   #F38A3F
+        [0.704, 0.148, 160], // green-500    #2ABB7F
+        [0.666, 0.171, 345], // magenta-500  #DA62AC
+        [0.785, 0.16, 89],   // yellow-400   #E2B203
+        [0.666, 0.187, 27],  // red-500      #F15B50
+      ],
+      grid: "oklch(0.901 0.004 271)", tick: "oklch(0.439 0.01 271)",
+    },
+    "prism-dark": {
+      // Prism's dark side: the same hues a step brighter (the 400s, as
+      // Jira's dark charts), on the dark hairline and the subtle grey
+      hue: 259, otherL: 0.45,
+      categorical: [
+        [0.695, 0.137, 259], // blue-400     #669DF1
+        [0.714, 0.183, 312], // purple-400   #C97CF4
+        [0.773, 0.093, 222], // teal-400     #6CC3E0
+        [0.794, 0.135, 55],  // orange-400   #FEA362
+        [0.765, 0.14, 162],  // green-400    #4BCE97
+        [0.713, 0.164, 344], // magenta-400  #E774BB
+        [0.785, 0.16, 89],   // yellow-400   #E2B203
+        [0.709, 0.167, 26],  // red-400      #F87168
+      ],
+      grid: "oklch(0.367 0.007 264)", tick: "oklch(0.741 0.006 265)",
     },
     "nord-light": {
       // Cosmic's frost arc at light-theme lightness; cool polar axes.
@@ -81,6 +117,15 @@ window.KosmosChartPalette = (function () {
         out.push(`oklch(${t.otherL.toFixed(3)} 0.012 ${t.hue.toFixed(1)})`);
         continue;
       }
+      // A categorical theme: the list in order, a step lighter each time
+      // round
+      if (t.categorical) {
+        const [l, c, h] = t.categorical[i % t.categorical.length];
+        const round = Math.floor(i / t.categorical.length);
+        const lighter = Math.min(l + round * 0.08, 0.9);
+        out.push(`oklch(${lighter.toFixed(3)} ${c} ${h})`);
+        continue;
+      }
       const f = colored === 1 ? 0.5 : i / (colored - 1);
       const hue = t.hue - t.hueSpan / 2 + f * t.hueSpan;
       const l = t.lMin + f * (t.lMax - t.lMin);
@@ -103,6 +148,8 @@ window.KosmosChartPalette = (function () {
     cosmic: "oklch(0.62 0.006 250)",
     kosmic: "oklch(0.62 0.006 250)",
     "nord-light": "oklch(88.5% 0.008 250)",
+    prism: "oklch(0.901 0.004 271)",
+    "prism-dark": "oklch(0.439 0.01 271)",
     basic: "oklch(90% 0.005 240)",
     paper: "oklch(0.88 0.021 88)",
     genmaicha: "oklch(0.88 0.021 88)",
@@ -122,6 +169,8 @@ window.KosmosChartPalette = (function () {
     cosmic: "oklch(0.452 0.035 264)",
     kosmic: "oklch(0.452 0.035 264)",
     "nord-light": "oklch(0.815 0.015 250)",
+    prism: "oklch(0.786 0.007 269)",
+    "prism-dark": "oklch(0.24 0.004 286)",
     basic: "oklch(0.852 0.014 234)",
     paper: "oklch(0.822 0.03 88)",
     genmaicha: "oklch(0.756 0.041 82.3)",

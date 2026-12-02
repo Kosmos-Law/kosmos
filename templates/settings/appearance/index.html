@@ -45,6 +45,10 @@
           <input type="radio" name="theme" value="paper">
           <span>Paper <small>(light)</small></span>
         </label>
+        <label class="theme-option">
+          <input type="radio" name="theme" value="prism">
+          <span>Prism <small>(light and dark)</small></span>
+        </label>
       </fieldset>
       {% comment %}
         Kosmic only (settings.css shows it under that theme): stills the sky.
@@ -58,8 +62,9 @@
         </select>
       </div>
       {% comment %}
-        Genmaicha only (settings.css shows it under that look): its light side,
-        its dark, or whichever the device is set to. Outside the fieldset, as above.
+        Genmaicha and Prism only (settings.css shows it under them): the
+        theme's light side, its dark, or whichever the device is set to.
+        Outside the fieldset, as above.
       {% endcomment %}
       <div class="genmaicha-option">
         <label for="genmaicha-scheme">Light or dark</label>
