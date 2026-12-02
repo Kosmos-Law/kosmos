@@ -93,7 +93,7 @@ Detail Layout (header / subnav / body)
    otherwise matches the subnav's own gb-dark1 surface (no contrast). */
 :is([data-theme="dark"], [data-theme="cosmic"], [data-theme="kosmic"], [data-theme="everforest"]) .subnav .active {
   background: var(--background-subnav-tab-active);
-  border: none;
+  border: var(--nav-active-border, none);
 }
 
 /* Detail Body - main content area */

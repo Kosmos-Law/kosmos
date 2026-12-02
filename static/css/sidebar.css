@@ -141,10 +141,12 @@
 
 /* Dark mode — active item matches the hover fill (gb-dark2) with no border;
    the purple text alone marks it active. The shared --selected-background
-   otherwise matches the sidebar's own gb-dark1, leaving no fill contrast. */
+   otherwise matches the sidebar's own gb-dark1, leaving no fill contrast.
+   A theme may rule it instead (--nav-active-border: Nord and Kosmic, the
+   pink line round no fill). */
 :is([data-theme="dark"], [data-theme="cosmic"], [data-theme="kosmic"], [data-theme="everforest"]) .sidebar-nav li.active a {
   background: var(--background-sidebar-active);
-  border: none;
+  border: var(--nav-active-border, none);
 }
 
 

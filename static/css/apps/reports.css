@@ -117,8 +117,8 @@
 /* The chosen one, raised above its neighbours, is ruled all round in its
    own line and rounded at every corner */
 .toolbar .chart-toggle button.toggle-active {
-  background: var(--selected-background);
-  border: 1px solid var(--selected-border);
+  background: var(--chosen-background, var(--selected-background));
+  border: 1px solid var(--chosen-border, var(--selected-border));
   border-radius: var(--radius-sm);
   color: var(--selected-color);
   position: relative;

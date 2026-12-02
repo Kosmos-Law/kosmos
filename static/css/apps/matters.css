@@ -354,8 +354,8 @@ Mode Pills (Detail/Case toggle)
 }
 
 .toolbar .mode-pill.active {
-  background: var(--selected-background);
-  border: 1px solid var(--selected-border);
+  background: var(--chosen-background, var(--selected-background));
+  border: 1px solid var(--chosen-border, var(--selected-border));
   color: var(--selected-color);
 }
 

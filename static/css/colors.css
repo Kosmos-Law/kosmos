@@ -1352,6 +1352,16 @@
 
   /* Add stays green (the dark block points it at --link, frost cyan here) */
   --add: var(--gb-bright-green);
+
+  /* What is open or chosen (the page in the bar, a tab, a toolbar toggle,
+     a mode pill, the calendar's span) is the pink in its line and its
+     letters, with no fill under it: the cyan is what acts, the pink what
+     is chosen */
+  --background-sidebar-active: transparent;
+  --background-subnav-tab-active: transparent;
+  --nav-active-border: solid 1px var(--selected-color);
+  --chosen-background: transparent;
+  --chosen-border: var(--selected-color);
 }
 
 /* ==========================================================================

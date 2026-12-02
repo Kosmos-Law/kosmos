@@ -307,7 +307,7 @@
   --fc-button-text-color: var(--button-toolbar);
   --fc-button-hover-bg-color: var(--background-subnav);
   --fc-button-hover-border-color: var(--border-dark);
-  --fc-button-active-bg-color: var(--selected-background);
+  --fc-button-active-bg-color: var(--chosen-background, var(--selected-background));
   --fc-button-active-border-color: var(--selected-border);
   --fc-today-bg-color: var(--calendar-today, var(--hl-yellow));
   --fc-event-bg-color: var(--event-background);
@@ -370,8 +370,8 @@
 }
 
 .fc .fc-button-primary:not(:disabled).fc-button-active {
-  background: var(--selected-background) !important;
-  border-color: var(--selected-border) !important;
+  background: var(--chosen-background, var(--selected-background)) !important;
+  border-color: var(--chosen-border, var(--selected-border)) !important;
   color: var(--selected-color) !important;
 }
 

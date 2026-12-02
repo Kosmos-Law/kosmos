@@ -112,11 +112,14 @@
   background: var(--background-light);
 }
 
+/* What is chosen in a group or a bar reads --chosen-background and
+   --chosen-border where a theme sets them (Nord and Kosmic: no fill, the
+   line in the pink), else the selection's own */
 .toggle-active,
 .toolbar button.toggle-active,
 .toolbar a.toggle-active {
-  background: var(--selected-background);
-  border: solid 1px var(--selected-border);
+  background: var(--chosen-background, var(--selected-background));
+  border: solid 1px var(--chosen-border, var(--selected-border));
   color: var(--selected-color);
 }
 
