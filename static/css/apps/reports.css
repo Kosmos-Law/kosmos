@@ -117,8 +117,8 @@
 /* The chosen one, raised above its neighbours, is ruled all round in its
    own line and rounded at every corner */
 .toolbar .chart-toggle button.toggle-active {
-  background: var(--chosen-background, var(--selected-background));
-  border: 1px solid var(--chosen-border, var(--selected-border));
+  background: var(--selected-background);
+  border: 1px solid var(--selected-border);
   border-radius: var(--radius-sm);
   color: var(--selected-color);
   position: relative;
@@ -298,25 +298,10 @@
    the sidebar surface and the selected segment the active-tab surface, so the
    chart toggle reads as part of the same navigation system.
    ========================================================================== */
-:is([data-theme="dark"], [data-theme="cosmic"], [data-theme="kosmic"], [data-theme="everforest"]) .toolbar .chart-toggle button {
+:is([data-theme="dark"], [data-theme="cosmic"], [data-theme="kosmic"]) .toolbar .chart-toggle button {
   background: var(--background-sidebar);
 }
 
-:is([data-theme="dark"], [data-theme="cosmic"], [data-theme="kosmic"], [data-theme="everforest"]) .toolbar .chart-toggle button.toggle-active {
+:is([data-theme="dark"], [data-theme="cosmic"], [data-theme="kosmic"]) .toolbar .chart-toggle button.toggle-active {
   background: var(--background-sidebar-active);
-}
-
-/* Paper — the active segment is a rounded chip lifted out of the
-   group (as the matters mode pills): its own corners, all four borders
-   with the -1px margin holding the group width, and a z-index lift so
-   its ring paints over the neighbours' edges. */
-[data-theme="paper"] .toolbar .chart-toggle button.toggle-active {
-  border-radius: var(--radius-sm);
-  position: relative;
-  z-index: 1;
-}
-
-[data-theme="paper"] .toolbar .chart-toggle button.toggle-active:not(:last-child) {
-  border-right: 1px solid var(--selected-border);
-  margin-right: -1px;
 }

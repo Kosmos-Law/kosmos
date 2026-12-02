@@ -1,36 +1,45 @@
 /* ==========================================================================
-   Genmaicha — what its tokens cannot reach (the token block is in
-   colors.css). After the Booklist app: heads and labels in small
+   The Genmaicha look — what its tokens cannot reach (the token blocks
+   are in colors.css). After the Booklist app: heads and labels in small
    capitals, names in tables in the ink, a switch that is on turned
    inside out, the finishing button filled with the green, dialogs with
-   no rules across them.
+   no rules across them. The rules live together here rather than at
+   the foot of each component's file: they are one look, and read as one.
 
-   The rules live together here rather than at the foot of each
-   component's file, as Matcha's gradient's do (matcha-gradient.css):
-   they are one look, and read as one.
-
-   The look has a light side and a dark. The light is the theme
-   data-theme="genmaicha"; the dark is Gruvbox, data-theme="dark", marked
-   data-look="genmaicha" (theme.js), so every dark rule in the component
-   files reaches it. The rules here name the look's own colours
-   (--genmaicha-page, -card, -line and the rest), which each side's token
-   block in colors.css sets, so one set of rules serves both.
+   Every theme but Prism and Kosmic wears it, marked data-look="genmaicha"
+   (theme-boot.js):
+   Genmaicha's light (data-theme="genmaicha"), its dark (Gruvbox,
+   data-theme="dark", so every dark rule in the component files reaches
+   it), Matcha (data-theme="matcha", the look in true grays, the lime
+   its accent and the violet its second colour) and Nord, light
+   (data-theme="nord-light") and dark (data-theme="cosmic"). The rules here name the look's own colours
+   (--genmaicha-page, -card, -line, -green, -mark and the rest), which each
+   theme's block in colors.css sets, so one set of rules serves them all.
+   The green is what acts and the mark what is chosen; in both lights
+   they are one colour (Genmaicha's green, Matcha's lime), kept apart so
+   a theme can part them.
    ========================================================================== */
 
 :is([data-theme="genmaicha"], [data-look="genmaicha"]) {
+  /* How far an open tab's corners run on as the row's rule: past any
+     row's end, where the row clips them */
+  --tab-rule-reach: 200vw;
+
   /* ----------------------------------------------------------------------
-     Type: weight at 500, never bold (headings, a table's heads and a
-     field's name, a total, the open page, what is on or chosen, the
-     finishing button, the calendar's title)
+     Type: weight at 500, never bold — headings, a table's heads and a
+     field's name (in the muted ink), a total, the open page, what is on
+     or chosen, the button that finishes the job, the calendar's span
      ---------------------------------------------------------------------- */
   h1,
   h2,
   .modal-title,
-  .confirm-modal-title {
+  .confirm-modal-title,
+  .fc .fc-toolbar-title,
+  .btn-primary,
+  .btn-success {
     font-weight: 500;
   }
 
-  /* A head or a field's name is in the muted ink */
   th,
   .table > :not(caption) > * > th,
   .form-compact .form-group > label,
@@ -78,14 +87,20 @@
     color: var(--color-primary);
   }
 
-  td a:not(.btn):hover,
-  td .button-link:hover {
-    color: var(--link);
+  /* A theme may keep its names in its link colour (Matcha, colors.css);
+     the calendar's day numbers stay as the theme has them */
+  td :is(a:not(.btn), .button-link):not(.fc *) {
+    color: var(--genmaicha-name, var(--color-primary));
   }
 
-  /* A total is told by a green wash under it: the control colour it
-     took is the cells' own here, and the page's is the ground around
-     the table (and under a table's labels) */
+  td a:not(.btn):hover,
+  td .button-link:hover {
+    color: var(--genmaicha-name-hover, var(--link));
+  }
+
+  /* A total is told by a green wash under it: the control colour it took
+     is the cells' own here, and the page's is the ground around the table
+     (and under a table's labels) */
   .total,
   tr.total th,
   tr.total td {
@@ -105,15 +120,15 @@
   .card {
     --card-radius: 0.75rem;
 
-    background: var(--genmaicha-card);
+    /* A theme may let the sky through (the night sky, colors.css) */
+    background: var(--genmaicha-card-wash, var(--genmaicha-card));
     border-color: var(--genmaicha-line);
     border-radius: var(--card-radius);
   }
 
   .card,
   .table,
-  .modal-content,
-  .confirm-modal-dialog {
+  &:not([data-theme="matcha"]) :is(.modal-content, .confirm-modal-dialog) {
     --input-background: var(--genmaicha-page);
   }
 
@@ -121,7 +136,10 @@
      Bars and tabs: the open page's name at 500
      ---------------------------------------------------------------------- */
   .sidebar-nav li.active a,
-  .subnav .active a {
+  .subnav .active a,
+  .dropdown-item.active,
+  .dropdown-menu li.active > a,
+  .dropdown-menu a.toggle-active {
     font-weight: 500;
   }
 
@@ -156,19 +174,11 @@
   .toolbar .mode-pills .mode-pill.active,
   .fc .fc-button-group > .fc-button.fc-button-active,
   .fc .fc-button-primary:not(:disabled).fc-button-active {
-    background: var(--color-primary);
-    border-color: var(--color-primary);
-    color: var(--genmaicha-page);
+    /* A theme may draw it otherwise (the night sky, colors.css) */
+    background: var(--genmaicha-on, var(--color-primary));
+    border-color: var(--genmaicha-on-line, var(--color-primary));
+    color: var(--genmaicha-on-ink, var(--genmaicha-page));
     font-weight: 500;
-  }
-
-  /* The calendar's chosen span is drawn as the toolbar's chosen items
-     are; calendar.css sets its own with !important, so this says it so
-     too (the look's root in the selector carries it over) */
-  .fc .fc-button-primary:not(:disabled).fc-button-active {
-    background: var(--color-primary) !important;
-    border-color: var(--color-primary) !important;
-    color: var(--genmaicha-page) !important;
   }
 
   .toggle-active:not(.dropdown-menu *) i,
@@ -176,15 +186,19 @@
     color: inherit;
   }
 
+  /* The calendar's chosen span is drawn as the toolbar's chosen items
+     are; calendar.css sets its own with !important, so this says it so
+     too (the look's root in the selector carries it over) */
+  .fc .fc-button-primary:not(:disabled).fc-button-active {
+    background: var(--genmaicha-on, var(--color-primary)) !important;
+    border-color: var(--genmaicha-on-line, var(--color-primary)) !important;
+    color: var(--genmaicha-on-ink, var(--genmaicha-page)) !important;
+  }
+
   /* ----------------------------------------------------------------------
      Buttons: the one that finishes the job is the green with the card's
      colour for its words; Delete is worded in the red
      ---------------------------------------------------------------------- */
-  .btn-primary,
-  .btn-success {
-    font-weight: 500;
-  }
-
   /* Filled on both sides: the dark themes outline these (buttons.css),
      so the fill is said here and not left to the tokens */
   .btn-primary,
@@ -232,42 +246,45 @@
     background: var(--genmaicha-hover);
   }
 
-  .dropdown-item.active,
-  .dropdown-menu li.active > a,
-  .dropdown-menu a.toggle-active {
-    font-weight: 500;
-  }
-
   /* ----------------------------------------------------------------------
      Dialogs: rounder, ruled in the full line, with no rules across them;
-     the heading and the buttons are set off by space alone
+     the heading and the buttons are set off by space alone. Matcha keeps
+     the app's own dialogs (modals.css), in the original Matcha's colours:
+     the stone a step down, its fields the near-white.
      ---------------------------------------------------------------------- */
-  .modal-content,
-  .confirm-modal-dialog {
-    border-color: var(--genmaicha-line);
-    border-radius: 1rem;
+  &:not([data-theme="matcha"]) {
+    .modal-content,
+    .confirm-modal-dialog {
+      border-color: var(--genmaicha-line);
+      border-radius: 1rem;
+    }
+
+    .modal-header,
+    .confirm-modal-header {
+      border-bottom: 0;
+      padding: 1.25rem 1.25rem 0;
+    }
+
+    .modal-body,
+    .confirm-modal-content {
+      padding: 1.25rem;
+    }
+
+    .modal-footer,
+    .confirm-modal-actions {
+      border-top: 0;
+      padding: 0.25rem 1.25rem 1.25rem;
+    }
+
+    .modal-header button:hover,
+    .confirm-modal-close:hover {
+      background: var(--genmaicha-page);
+    }
   }
 
-  .modal-header,
-  .confirm-modal-header {
-    border-bottom: 0;
-    padding: 1.25rem 1.25rem 0;
-  }
-
-  .modal-body,
-  .confirm-modal-content {
-    padding: 1.25rem;
-  }
-
-  .modal-footer,
-  .confirm-modal-actions {
-    border-top: 0;
-    padding: 0.25rem 1.25rem 1.25rem;
-  }
-
-  .modal-header button:hover,
-  .confirm-modal-close:hover {
-    background: var(--genmaicha-page);
+  &[data-theme="matcha"] :is(.modal-content, .confirm-modal-dialog) {
+    --input-background: var(--stone-50);
+    background: var(--stone-150);
   }
 
   /* ----------------------------------------------------------------------
@@ -294,14 +311,14 @@
   }
 
   input[type="checkbox"]:checked {
-    background-color: var(--genmaicha-green);
+    background-color: var(--genmaicha-mark);
     background-image: var(--genmaicha-tick);
-    border-color: var(--genmaicha-green);
+    border-color: var(--genmaicha-mark);
   }
 
   input[type="radio"]:checked {
-    background: var(--genmaicha-green);
-    border-color: var(--genmaicha-green);
+    background: var(--genmaicha-mark);
+    border-color: var(--genmaicha-mark);
     box-shadow: inset 0 0 0 0.25rem var(--genmaicha-page);
   }
 
@@ -310,20 +327,18 @@
   }
 
   .toggle-switch input:checked + .toggle-track {
-    background: var(--genmaicha-green);
+    background: var(--genmaicha-mark);
   }
 
   /* ----------------------------------------------------------------------
-     Calendar: the span's name at 500, and today a disc of the green
+     Calendar: today a disc of the green
      ---------------------------------------------------------------------- */
-  .fc .fc-toolbar-title {
-    font-weight: 500;
-  }
-
+  /* (A theme may circle it in its own colour: Matcha's lavender,
+     colors.css) */
   .fc .fc-day-today .fc-daygrid-day-number {
-    background-color: var(--genmaicha-green);
+    background-color: var(--genmaicha-today, var(--genmaicha-green));
     box-shadow: none;
-    color: var(--genmaicha-on-green);
+    color: var(--genmaicha-today-ink, var(--genmaicha-on-green));
   }
 
   /* ----------------------------------------------------------------------
@@ -363,11 +378,13 @@
     padding-top: 0.5rem;
   }
 
-  /* The band's rule is one line along the foot of the row, which the
-     open tab and its corners cover: a border, so it stays one screen
-     pixel at any zoom, with each tab let down over it (below) */
+  /* The band's rule is drawn by the open tab's corners (below), each
+     stretched out to its end of the row, so the rule and the corners are
+     one line: nothing runs under the open tab or behind a corner, which
+     a clear tab under the night sky would show, and the two cannot round
+     to different pixels at 90% or 120%. A row with no open tab keeps a
+     rule of its own. The row clips the long corners at its ends. */
   .subnav:not(.subnav-vertical) ul {
-    border-bottom: 1px solid var(--genmaicha-line);
     box-sizing: border-box;
     display: flex;
     flex: 1 0 auto;
@@ -375,8 +392,14 @@
     /* As wide as its tabs where they run off a phone's screen, so the
        rule runs under all of them */
     min-width: 100%;
+    overflow-x: clip;
     padding: 0 1rem;
     width: max-content;
+  }
+
+  .subnav:not(.subnav-vertical) ul:not(:has(> li.active)),
+  &:is([data-theme="cosmic"], [data-theme="kosmic"], [data-theme="matcha"]) .subnav:not(.subnav-vertical) {
+    border-bottom: 1px solid var(--genmaicha-tab-line, var(--genmaicha-line));
   }
 
   .subnav:not(.subnav-vertical) li {
@@ -384,15 +407,15 @@
     border-bottom: 0;
     border-radius: var(--radius-lg) var(--radius-lg) 0 0;
     flex: none;
-    /* down over the band's rule, so the open tab covers it */
-    margin-bottom: -1px;
     padding: 0.5rem 1rem 0.75rem;
     position: relative;
   }
 
   .subnav:not(.subnav-vertical) li.active {
-    background: var(--genmaicha-page);
-    border-color: var(--genmaicha-line);
+    background: var(--genmaicha-tab, var(--genmaicha-page));
+    border-color: var(--genmaicha-tab-line, var(--genmaicha-line));
+    /* above the tabs beside it, whose feet its corners run under */
+    z-index: 1;
   }
 
   /* The words sit a pixel low, toward the open foot of the tab */
@@ -407,34 +430,72 @@
     bottom: 0;
   }
 
+  /* Each corner curves out of the tab's side and runs on as the row's
+     rule to that end of the row (--tab-rule-reach, clipped by the row).
+     The page colour round the curve masks the bar's own ground there;
+     under the night sky there is none, and the mask is clear. */
   :is(.subnav:not(.subnav-vertical), .sidebar-nav) li.active::before,
   :is(.subnav:not(.subnav-vertical), .sidebar-nav) li.active::after {
-    border-bottom: 1px solid var(--genmaicha-line);
-    box-shadow: 0 0 0 var(--radius-lg) var(--genmaicha-page);
+    border-bottom: 1px solid var(--genmaicha-tab-line, var(--genmaicha-line));
+    box-shadow: 0 0 0 var(--radius-lg) var(--genmaicha-tab, var(--genmaicha-page));
     box-sizing: border-box;
     height: var(--radius-lg);
     pointer-events: none;
     position: absolute;
-    width: var(--radius-lg);
+    width: calc(var(--radius-lg) + var(--tab-rule-reach));
   }
 
   :is(.subnav:not(.subnav-vertical), .sidebar-nav) li.active::before {
     border-bottom-right-radius: var(--radius-lg);
-    border-right: 1px solid var(--genmaicha-line);
-    clip-path: inset(1px -1px -1px 1px);
-    left: calc(-1 * var(--radius-lg));
+    border-right: 1px solid var(--genmaicha-tab-line, var(--genmaicha-line));
+    clip-path: inset(1px -1px -1px 0);
+    left: calc(-1 * (var(--radius-lg) + var(--tab-rule-reach)));
   }
 
   :is(.subnav:not(.subnav-vertical), .sidebar-nav) li.active::after {
     border-bottom-left-radius: var(--radius-lg);
-    border-left: 1px solid var(--genmaicha-line);
-    clip-path: inset(1px 1px -1px -1px);
-    right: calc(-1 * var(--radius-lg));
+    border-left: 1px solid var(--genmaicha-tab-line, var(--genmaicha-line));
+    clip-path: inset(1px 0 -1px -1px);
+    right: calc(-1 * (var(--radius-lg) + var(--tab-rule-reach)));
   }
 
   .subnav:not(.subnav-vertical) li.active::before,
   .subnav:not(.subnav-vertical) li.active::after {
     content: "";
+  }
+
+  /* Under a sky (the night's or the dawn's, data-sky) the corners'
+     page-coloured mask is clear, and it was what hid the foot of the
+     open tab's sides, which would run on straight beside each curve. So the open tab ends where its corners
+     begin, raised off the row's foot by the corner's height (the words
+     stay where they were), and the corners hang below it: each side runs
+     unbroken into its curve, and nothing is left beside it. Its foot is
+     a clear border, not none: with none, Chrome smears a rounded tab's
+     sides along the foot where it falls between screen pixels (at 120%).
+     The corners hang from the padding box, above that border. */
+  /* In Cosmic's dark, sky or none, the open tab's name is in its pink
+     (--selected-color, colors.css) */
+  &:is([data-theme="cosmic"], [data-theme="kosmic"]) :is(.subnav:not(.subnav-vertical), .sidebar-nav) li.active a {
+    color: var(--selected-color);
+  }
+
+  &[data-sky] .subnav:not(.subnav-vertical) li.active {
+    border-bottom: 1px solid transparent;
+    margin-bottom: calc(var(--radius-lg) - 1px);
+    padding-bottom: calc(0.75rem - var(--radius-lg));
+  }
+
+  &[data-sky] :is(.subnav:not(.subnav-vertical), .sidebar-nav) li.active::before,
+  &[data-sky] :is(.subnav:not(.subnav-vertical), .sidebar-nav) li.active::after {
+    bottom: calc(-1 * var(--radius-lg));
+  }
+
+  &[data-sky] :is(.subnav:not(.subnav-vertical), .sidebar-nav) li.active::before {
+    clip-path: inset(0 -1px -1px 0);
+  }
+
+  &[data-sky] :is(.subnav:not(.subnav-vertical), .sidebar-nav) li.active::after {
+    clip-path: inset(0 0 -1px -1px);
   }
 
   /* The top bar, where the nav is laid across the page: the items stand
@@ -443,6 +504,18 @@
     &[data-nav="horizontal"] .sidebar-nav {
       align-items: flex-end;
       align-self: stretch;
+    }
+
+    /* The bar's rule, like a tab row's, is the open tab's corners run
+       out to the bar's ends (clipped there); its own border stays, clear,
+       for its pixel, and shows only where no tab is open */
+    &[data-nav="horizontal"] .sidebar {
+      border-bottom-color: var(--genmaicha-tab-line, var(--genmaicha-line));
+      overflow-x: clip;
+    }
+
+    &[data-nav="horizontal"] .sidebar:has(.sidebar-nav li.active) {
+      border-bottom-color: transparent;
     }
 
     &[data-nav="horizontal"] .sidebar-nav-main,
@@ -454,8 +527,8 @@
       border: 1px solid transparent;
       border-bottom: 0;
       border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-      /* down over the bar's rule (a border, sidebar.css), so the open
-         tab covers it */
+      /* down over the bar's (clear) border, so its corners stand where
+         the bar's rule is */
       margin-bottom: -1px;
       padding-bottom: calc(0.5rem - 1px);
       position: relative;
@@ -472,15 +545,127 @@
       color: var(--genmaicha-ink-strong);
     }
 
+    /* Under a sky the bar is clear, as the open tab is (colors.css), so
+       the tab is the sky below it */
+    &[data-sky][data-nav="horizontal"] .sidebar {
+      background: transparent;
+    }
+
     &[data-nav="horizontal"] .sidebar-nav li.active {
-      background: var(--genmaicha-page);
-      border-color: var(--genmaicha-line);
+      background: var(--genmaicha-tab, var(--genmaicha-page));
+      border-color: var(--genmaicha-tab-line, var(--genmaicha-line));
     }
 
     &[data-nav="horizontal"] .sidebar-nav li.active::before,
     &[data-nav="horizontal"] .sidebar-nav li.active::after {
       bottom: 0;
       content: "";
+    }
+
+    /* Under a sky, raised off the bar's foot by the corner's
+       height as the tab rows' are (above): the tab's own foot and the
+       link's give the height, so the words stay put */
+    &[data-sky][data-nav="horizontal"] .sidebar-nav li.active {
+      border-bottom: 1px solid transparent;
+      margin-bottom: calc(var(--radius-lg) - 2px);
+      padding-bottom: 0;
+    }
+
+    &[data-sky][data-nav="horizontal"] .sidebar-nav li.active a {
+      padding-bottom: calc(1rem - 1px - var(--radius-lg));
+    }
+
+    &[data-sky][data-nav="horizontal"] .sidebar-nav li.active::before,
+    &[data-sky][data-nav="horizontal"] .sidebar-nav li.active::after {
+      bottom: calc(-1 * var(--radius-lg));
+    }
+  }
+
+  /* ----------------------------------------------------------------------
+     In Cosmic's dark, sky or none, and in Matcha (the original Matcha's
+     lavender pills), the open page is a pill, not a tab: the wash of a switch
+     that is on, ruled and lettered in its colour (--genmaicha-on*,
+     colors.css), in a row that keeps its own rule. The tab's corners,
+     and the lift that made room for them, go.
+     ---------------------------------------------------------------------- */
+  &:is([data-theme="cosmic"], [data-theme="kosmic"], [data-theme="matcha"]) .subnav:not(.subnav-vertical) {
+    align-items: center;
+    /* ruled above as below, a band between the header and the page */
+    border-top: 1px solid var(--genmaicha-tab-line, var(--genmaicha-line));
+    padding-bottom: 0.5rem;
+  }
+
+  &:is([data-theme="cosmic"], [data-theme="kosmic"], [data-theme="matcha"]) .subnav:not(.subnav-vertical) ul {
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  &:is([data-theme="cosmic"], [data-theme="kosmic"], [data-theme="matcha"]) .subnav:not(.subnav-vertical) li {
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    margin-bottom: 0;
+    padding: 0.375rem 0.875rem;
+  }
+
+  &:is([data-theme="cosmic"], [data-theme="kosmic"], [data-theme="matcha"]) .subnav:not(.subnav-vertical) li.active {
+    background: var(--genmaicha-on);
+    border: 1px solid var(--genmaicha-on-line);
+    margin-bottom: 0;
+    padding: 0.375rem 0.875rem;
+  }
+
+  &:is([data-theme="cosmic"], [data-theme="kosmic"], [data-theme="matcha"]) :is(.subnav:not(.subnav-vertical), .sidebar-nav) li.active::before,
+  &:is([data-theme="cosmic"], [data-theme="kosmic"], [data-theme="matcha"]) :is(.subnav:not(.subnav-vertical), .sidebar-nav) li.active::after {
+    content: none;
+  }
+
+  &:is([data-theme="cosmic"], [data-theme="kosmic"], [data-theme="matcha"]) .subnav:not(.subnav-vertical) li a {
+    top: 0;
+  }
+
+  /* The pink is the emphasis (Cosmic's dark), so what is open, on or
+     chosen keeps the weight of what is around it; in Matcha the violet is */
+  &:is([data-theme="cosmic"], [data-theme="kosmic"], [data-theme="matcha"]) :is(.sidebar-nav li.active a, .subnav .active a, .subnav-vertical .active),
+  &:is([data-theme="cosmic"], [data-theme="kosmic"], [data-theme="matcha"]) :is(
+      .toggle-active:not(.dropdown-menu *),
+      .toolbar .mode-pills .mode-pill.active,
+      .fc .fc-button-group > .fc-button.fc-button-active,
+      .fc .fc-button-primary:not(:disabled).fc-button-active,
+      .dropdown-item.active,
+      .dropdown-menu li.active > a,
+      .dropdown-menu a.toggle-active
+    ) {
+    font-weight: inherit;
+  }
+
+  @media (width > 768px) {
+    &:is([data-theme="cosmic"], [data-theme="kosmic"], [data-theme="matcha"])[data-nav="horizontal"] .sidebar,
+    &:is([data-theme="cosmic"], [data-theme="kosmic"], [data-theme="matcha"])[data-nav="horizontal"] .sidebar:has(.sidebar-nav li.active) {
+      border-bottom-color: var(--genmaicha-tab-line, var(--genmaicha-line));
+    }
+
+    &:is([data-theme="cosmic"], [data-theme="kosmic"], [data-theme="matcha"])[data-nav="horizontal"] :is(.sidebar-nav, .sidebar-nav-main, .sidebar-nav-utils) {
+      align-items: center;
+    }
+
+    /* On the top bar the item is the pill and the link pads it */
+    &:is([data-theme="cosmic"], [data-theme="kosmic"], [data-theme="matcha"])[data-nav="horizontal"] .sidebar-nav li,
+    &:is([data-theme="cosmic"], [data-theme="kosmic"], [data-theme="matcha"])[data-nav="horizontal"] .sidebar-nav li.active {
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      margin-bottom: 0;
+      padding: 0;
+    }
+
+    &:is([data-theme="cosmic"], [data-theme="kosmic"], [data-theme="matcha"])[data-nav="horizontal"] .sidebar-nav li.active {
+      background: var(--genmaicha-on);
+      border-color: var(--genmaicha-on-line);
+    }
+
+    &:is([data-theme="cosmic"], [data-theme="kosmic"], [data-theme="matcha"])[data-nav="horizontal"] .sidebar-nav li a,
+    &:is([data-theme="cosmic"], [data-theme="kosmic"], [data-theme="matcha"])[data-nav="horizontal"] .sidebar-nav li.active a {
+      padding: 0.375rem 0.75rem;
+      top: 0;
     }
   }
 }

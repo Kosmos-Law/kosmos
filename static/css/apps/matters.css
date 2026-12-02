@@ -354,8 +354,8 @@ Mode Pills (Detail/Case toggle)
 }
 
 .toolbar .mode-pill.active {
-  background: var(--chosen-background, var(--selected-background));
-  border: 1px solid var(--chosen-border, var(--selected-border));
+  background: var(--selected-background);
+  border: 1px solid var(--selected-border);
   color: var(--selected-color);
 }
 
@@ -380,11 +380,11 @@ Mode Pills (Detail/Case toggle)
 /* Dark mode — mirror the sidebar's own surfaces: the unselected pill takes the
    nav (sidebar) background, the selected pill takes the active-tab background,
    so the segmented toggle reads as part of the same navigation system. */
-:is([data-theme="dark"], [data-theme="cosmic"], [data-theme="kosmic"], [data-theme="everforest"]) .toolbar .mode-pill {
+:is([data-theme="dark"], [data-theme="cosmic"], [data-theme="kosmic"]) .toolbar .mode-pill {
   background: var(--background-sidebar);
 }
 
-:is([data-theme="dark"], [data-theme="cosmic"], [data-theme="kosmic"], [data-theme="everforest"]) .toolbar .mode-pill.active {
+:is([data-theme="dark"], [data-theme="cosmic"], [data-theme="kosmic"]) .toolbar .mode-pill.active {
   background: var(--background-sidebar-active);
 }
 
@@ -616,7 +616,7 @@ Matter Overview tab
   background: var(--past-due-bg);
 }
 
-:is([data-theme="dark"], [data-theme="cosmic"], [data-theme="kosmic"], [data-theme="everforest"]) .overview-task-overdue td:first-child {
+:is([data-theme="dark"], [data-theme="cosmic"], [data-theme="kosmic"]) .overview-task-overdue td:first-child {
   box-shadow: inset 3px 0 0 0 var(--past-due-rail);
 }
 
@@ -845,40 +845,4 @@ Matter Overview tab
   align-items: center;
   display: flex;
   gap: 0.5rem;
-}
-
-/* Basic — the mode pills (the header's Detail/Case switcher and the
-   activity tab's Time/Expenses/Categories group) take the house
-   emphasis pair: azure wash inside a rail-azure border (tokens in
-   colors.css). Lifted above the neighbours so the azure border wins
-   the group's shared edges. */
-[data-theme="basic"] .toolbar .mode-pill.active {
-  background: var(--control-active-bg);
-  border-color: var(--control-active-line);
-  color: var(--control-active-color);
-  position: relative;
-  z-index: 1;
-}
-
-/* The active pill keeps all four borders (the group collapses interior
-   edges); the -1px margin overlaps the neighbour's left border so the
-   group width holds, and the z-index lift paints azure over gray. */
-[data-theme="basic"] .toolbar .mode-pill.active:not(:last-child) {
-  border-right: 1px solid var(--control-active-line);
-  margin-right: -1px;
-}
-
-/* Paper — the active pill is a rounded chip lifted out of the group:
-   its own corners, all four borders (the -1px margin overlaps the
-   neighbour's left border so the group width holds) and a z-index
-   lift so its ring paints over the neighbours' edges. */
-[data-theme="paper"] .toolbar .mode-pills .mode-pill.active {
-  border-radius: var(--radius-sm);
-  position: relative;
-  z-index: 1;
-}
-
-[data-theme="paper"] .toolbar .mode-pills .mode-pill.active:not(:last-child) {
-  border-right: 1px solid var(--selected-border);
-  margin-right: -1px;
 }
