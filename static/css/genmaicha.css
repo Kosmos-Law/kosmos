@@ -84,18 +84,18 @@
   }
 
   td a:not(.btn),
-  td .button-link {
+  td .button-link:not(.importance *) {
     color: var(--color-primary);
   }
 
   /* A theme may keep its names in its link colour (Matcha, colors.css);
-     the calendar's day numbers stay as the theme has them */
-  td :is(a:not(.btn), .button-link):not(.fc *) {
+     the calendar's day numbers stay as the theme has them, and a
+     priority keeps its own colour (apps/tasks.css) */
+  td :is(a:not(.btn), .button-link):not(.fc *, .importance *) {
     color: var(--genmaicha-name, var(--color-primary));
   }
 
-  td a:not(.btn):hover,
-  td .button-link:hover {
+  td :is(a:not(.btn), .button-link):not(.importance *):hover {
     color: var(--genmaicha-name-hover, var(--link));
   }
 

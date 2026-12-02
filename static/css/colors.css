@@ -1430,12 +1430,34 @@
   --calendar-dot: var(--genmaicha-green);
   --calendar-allday-dot: var(--genmaicha-green);
   --calendar-today: color-mix(in srgb, var(--genmaicha-gold) 12%, var(--genmaicha-card));
+
+  /* The chips are not filled: a colour is a signal on a rail at the
+     chip's left (calendar.css): the green for an all-day event, the
+     yellow of the dashboard's soon for a pending one due by the day after
+     tomorrow or past, a blue for a holiday */
+  --calendar-allday: transparent;
+  --calendar-allday-soon: transparent;
+  --calendar-holiday: transparent;
+  --calendar-chip-line: var(--genmaicha-line-strong);
+  --calendar-allday-rail: var(--genmaicha-green);
+  --calendar-allday-soon-rail: var(--yellow-400);
+  --calendar-holiday-rail: oklch(from var(--genmaicha-green) l c 250);
 }
 
-/* Genmaicha's dark alone (not Cosmic's): a pending all-day event due by
-   the day after tomorrow, or past, in a wash of the gold, as by day */
+/* Genmaicha's dark alone (Cosmic's is drawn in its pink, below): what is
+   open, chosen or on is drawn in the line and the letter, not a wash,
+   both in the cream of the ink, the dark side's counterpart of the light
+   side's filled ink; the aqua stays with what acts */
 [data-theme="dark"][data-look="genmaicha"] {
-  --calendar-allday-soon: color-mix(in srgb, var(--genmaicha-gold) 18%, var(--genmaicha-card));
+  --genmaicha-on-line: color-mix(in oklch, var(--genmaicha-ink-strong) 70%, var(--genmaicha-line));
+  --genmaicha-chip-line: var(--genmaicha-on-line);
+  --genmaicha-on-ink: var(--genmaicha-ink-strong);
+  --selected-color: var(--genmaicha-ink-strong);
+  --selected-border: var(--genmaicha-on-line);
+  --genmaicha-on: transparent;
+  --genmaicha-selected: transparent;
+  --genmaicha-chip: transparent;
+  --selected-background: transparent;
 }
 
 /* Nord's dark ink is the Snow Storm, a step down for the body; the tick
@@ -1585,7 +1607,7 @@
   --subnav-divider: var(--prism-dark-line);
   --background-sidebar: var(--prism-dark-surface);
   --background-sidebar-hover: var(--prism-dark-surface-overlay);
-  --background-sidebar-active: var(--prism-dark-blue-wash);
+  --background-sidebar-active: transparent;
 
   /* Buttons: the primary and the save button are the light blue under
      the dark ink, as Jira's Create; the rest sit on the ground in the
@@ -1612,9 +1634,10 @@
   --border-dark: var(--prism-dark-line-bold);
 
   /* Selection: the blue wash under the blue */
-  --selected-background: var(--prism-dark-blue-wash);
+  /* What is chosen is drawn in the blue's line and letter, not a wash */
+  --selected-background: transparent;
   --selected-color: var(--prism-dark-blue);
-  --selected-border: var(--prism-dark-blue-wash-strong);
+  --selected-border: var(--prism-dark-blue);
 
   /* Status */
   --urgent: var(--prism-dark-red);
@@ -1675,6 +1698,17 @@
   --calendar-dot: var(--prism-dark-blue);
   --calendar-allday-dot: var(--prism-dark-blue);
   --calendar-holiday: var(--prism-dark-teal-wash);
+
+  /* ...but drawn unfilled, the colour a rail at the chip's left
+     (calendar.css): the blue for an all-day event, the yellow for a
+     pending one due soon, the teal for a holiday */
+  --calendar-allday: transparent;
+  --calendar-allday-soon: transparent;
+  --calendar-holiday: transparent;
+  --calendar-chip-line: var(--border-dark);
+  --calendar-allday-rail: var(--prism-dark-blue);
+  --calendar-allday-soon-rail: var(--prism-dark-yellow);
+  --calendar-holiday-rail: var(--prism-dark-teal);
   --calendar-holiday-color: var(--prism-dark-teal);
   --calendar-today: var(--prism-dark-blue-wash);
 }
