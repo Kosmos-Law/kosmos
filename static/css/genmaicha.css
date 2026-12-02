@@ -83,12 +83,13 @@
     color: var(--link);
   }
 
-  /* A total is told by the page's colour under it, since
-     the control colour it took is the cells' own here */
+  /* A total is told by a green wash under it: the control colour it
+     took is the cells' own here, and the page's is the ground around
+     the table (and under a table's labels) */
   .total,
   tr.total th,
   tr.total td {
-    background: var(--genmaicha-page);
+    background: color-mix(in srgb, var(--genmaicha-green) 12%, var(--background-td));
     font-weight: 500;
   }
 
