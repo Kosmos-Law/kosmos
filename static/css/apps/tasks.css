@@ -951,7 +951,8 @@ tr > td.importance.complete .button-link {
 }
 
 .kanban-card {
-  background: var(--background-body);
+  /* A theme may raise its cards off the lane (colors.css) */
+  background: var(--kanban-card, var(--background-body));
   border: solid 1px var(--border-medium);
   border-radius: var(--radius-md);
   box-shadow: 0 1px 2px rgb(0 0 0 / 6%);
