@@ -51,10 +51,6 @@ Detail Layout (header / subnav / body)
   border: none;
 }
 
-.subnav .subnav-back {
-  padding-left: 0.5rem;
-  margin-right: 0;
-}
 
 /* Subnav - tab navigation. The top divider (title bar / subnav seam) is a
    token so a theme can dissolve it when both surfaces match. */
@@ -87,6 +83,25 @@ Detail Layout (header / subnav / body)
 
 .subnav .active a {
   color: var(--selected-color);
+}
+
+/* A detail page's way back to its list, ahead of its tabs and spaced as
+   they are: the chevron and the muted ink tell it apart */
+.subnav li.subnav-back a {
+  align-items: center;
+  color: var(--color-muted);
+  display: inline-flex;
+  gap: 0.25rem;
+}
+
+/* The chevron's glyph sits high in its box: down a pixel to the words */
+.subnav li.subnav-back a i {
+  position: relative;
+  top: 1px;
+}
+
+.subnav li.subnav-back a:hover {
+  color: var(--link-hover);
 }
 
 /* Dark mode — active tab takes the lighter fill with no border; --selected-background

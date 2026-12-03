@@ -655,3 +655,24 @@ Pane visibility (Forms | Notes | Assessment segmented control)
   flex: 1;
   min-height: 10rem;
 }
+
+/* The way back to the list, ahead of the intake's name: the toolbar's
+   button, made round about its chevron (an intake has no tab row for the
+   muted way back the others lead with, detail.css .subnav-back) */
+.intake-sidebar .toolbar a.intake-back {
+  border-radius: 50%;
+  flex: none;
+  height: 2.25rem;
+  justify-content: center;
+  /* close to the name, against the toolbar's wider gap */
+  margin-right: -0.5rem;
+  padding: 0;
+  width: 2.25rem;
+}
+
+/* The chevron's glyph sits high and right in its box */
+.intake-back i {
+  position: relative;
+  right: 1px;
+  top: 1px;
+}
