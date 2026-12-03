@@ -49,11 +49,12 @@ th,
   text-align: center;
 }
 
-/* Sideways tables (row headers) - no background on th */
+/* Sideways tables (row headers): the label stands on the cells' ground,
+   as headers do along the top, not on a header grey or the page's */
 .totals-table th,
 .ledger-totals th,
 .intake-details th {
-  background: transparent;
+  background: var(--background-td);
 }
 
 th:last-child,

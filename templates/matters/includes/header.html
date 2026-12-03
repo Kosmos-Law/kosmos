@@ -11,6 +11,13 @@ the add-time and add-expense buttons.
 <div class="detail-header">
   <div class="toolbar matter-toolbar">
     <div class="toolbar-left">
+      {% if mode != "case" %}
+        {# The way back to the list (toolbar.css, .back-button) #}
+        <a class="back-button"
+           href="{% url 'matters:index' %}"
+           title="Back to Matters"
+           aria-label="Back to Matters"><i class="icon-chevron-left"></i></a>
+      {% endif %}
       {% include "matters/includes/switcher.html" %}
       <button type="button"
               class="matter-edit"

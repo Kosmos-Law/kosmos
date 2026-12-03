@@ -106,3 +106,24 @@
 .month-labels > .shown {
   visibility: visible;
 }
+
+/* A detail page's way back to its list, ahead of its name (an intake, a
+   matter, an invoice): the toolbar's button, made round about a chevron,
+   and close to the name against the toolbar's wider gap */
+.toolbar a.back-button {
+  border-radius: 50%;
+  flex: none;
+  height: 1.925rem;
+  justify-content: center;
+  margin-left: 0.25rem;
+  margin-right: -0.5rem;
+  padding: 0;
+  width: 1.925rem;
+}
+
+/* The chevron's glyph sits high and right in its box */
+.back-button i {
+  position: relative;
+  right: 1px;
+  top: 1px;
+}
