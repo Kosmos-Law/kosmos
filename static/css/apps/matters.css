@@ -181,6 +181,12 @@ Matter Switcher
   justify-content: flex-start;
 }
 
+/* +Time and +Expense add, so they wear the add accent (--add: the green
+   in Genmaicha), as the "+" buttons elsewhere do */
+.toolbar.matter-toolbar button:is(.time-action, .expense-action) {
+  color: var(--add);
+}
+
 /* Mobile: pare the matter title to the name + the +Time action. Hides the
    link between the record and the case file (the sidebar reaches both),
    the +Expense action, and the edit/print tools; +Time stays, pushed to the far
