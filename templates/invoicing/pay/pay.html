@@ -256,6 +256,13 @@
   {% endif %}
   <script>
     function payForm(opts) {
+      // The Confido SDK lives out here, not on the component: anything kept on
+      // the component is wrapped in Alpine's reactive proxy, and the SDK called
+      // through that proxy ends up probing its cross-origin iframes
+      // (SecurityError on '__v_raw'). The card form then never finishes
+      // loading, the card-type (BIN) lookup goes out without the number, and
+      // every card payment fails with "binData is required for card payments".
+      let confido = null, confidoReady = null;
       return {
         method: opts.echeck ? 'bank' : 'card',  // card-only unless eCheck is offered
         // card
@@ -267,7 +274,7 @@
         // Live tokenization handles: AffiniPay hosted-fields (one per method),
         // the Stripe.js card Element, and the Confido hosted-fields singleton.
         _cardFields: null, _bankFields: null, _stripe: null, _stripeCard: null,
-        _confido: null, _confidoReady: null, _cardType: '',
+        _cardType: '',
 
         // Mount AffiniPay hosted fields once, in live mode only. Dev mode uses
         // plain inputs + magic tokens, so this is skipped there.
@@ -280,7 +287,7 @@
             // data straight to Confido.
             const CF = window.gravityLegal || window.confidoHostedFields;
             if (!CF) { this.error = 'Payment form failed to load. Please refresh.'; return; }
-            this._confido = CF;
+            confido = CF;
             // Surface real per-field load/validation errors to the console
             // (the iframe otherwise only shows a generic "error loading field").
             if (CF.addChangeListener) {
@@ -299,7 +306,7 @@
               border: 'none', color: '#374151', width: '100%',
               'font-size': '16px', 'font-family': opts.iframeFont,
             };
-            this._confidoReady = CF.init({
+            confidoReady = CF.init({
               paymentToken: opts.publicKey,
               activeForm: this.method === 'bank' ? 'ach' : 'card',
               fields: {
@@ -318,7 +325,7 @@
             // field").
             this.$watch('method', (m) => {
               this.$nextTick(() => {
-                this._confido.setActiveForm(m === 'bank' ? 'ach' : 'card');
+                confido.setActiveForm(m === 'bank' ? 'ach' : 'card');
               });
             });
             return;
@@ -446,13 +453,29 @@
             // No client-returned token: submitFields() sends the iframed data to
             // Confido, and the server completes the session we were rendered
             // with. So the "token" we hand back is that session token.
-            await this._confidoReady;
-            await this._confido.submitFields();
+            await confidoReady;
+            // submitFields() does not throw on a bad or incomplete field: it
+            // resolves with { error }. Stop here on one — going on to complete
+            // the session would fail at Confido and show the client its raw
+            // API message ("binData" and the like).
+            const submitted = await confido.submitFields();
+            if (submitted && submitted.error) {
+              console.warn('Confido submit error:', submitted.error);
+              const err = submitted.error;
+              const msg = typeof err === 'string' ? err
+                : (typeof err.message === 'string' && err.message)
+                || (typeof err.result === 'string' && err.result) || '';
+              throw new Error(/^card number is required$/i.test(msg)
+                ? 'Please enter your card number.'
+                : this.method === 'bank'
+                  ? 'Please check your bank details and try again.'
+                  : 'Please check your card details and try again.');
+            }
             // Confido validates the completion method against the card's real
             // type (credit vs debit), which only the fields' BIN lookup knows —
             // read it from the SDK state and send it up with the charge.
             try {
-              const state = this._confido.getState ? this._confido.getState() : null;
+              const state = confido.getState ? confido.getState() : null;
               this._cardType = (state && state.cardData && state.cardData.cardType) || '';
             } catch (e) { this._cardType = ''; }
             return opts.publicKey;
