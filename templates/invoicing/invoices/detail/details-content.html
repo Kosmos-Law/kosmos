@@ -1,40 +1,122 @@
 {% load humanize %}
-{% if invoice.comment %}<p>{{ invoice.comment }}</p>{% endif %}
-<div class="invoices-table-container">
-  <table class="invoices-detail-table">
-    <tr>
-      <th>Date Limit</th>
-      <td>{{ invoice.date_limit|date:"Y-m-d" }}</td>
-    </tr>
-    <tr>
-      <th>Created by</th>
-      <td>{{ invoice.created_by.username|title }}</td>
-    </tr>
-    <tr>
-      <th>Created at</th>
-      <td>{{ invoice.created_at|date:"Y-m-d H:i" }}</td>
-    </tr>
-  </table>
-  <table class="invoices-detail-table">
-    <tr>
-      <th>Issue date</th>
-      <td>{{ invoice.date_issued|date:"Y-m-d" }}</td>
-    </tr>
-    <tr>
-      <th>Total amount</th>
-      <td>${{ invoice.value.final_total|floatformat:2|intcomma }}</td>
-    </tr>
-    <tr>
-      <th>Status</th>
-      <td>{{ invoice.status|lower|capfirst }}</td>
-    </tr>
-  </table>
-  {% if invoice.discount %}
-    <table class="invoices-detail-table">
-      <tr>
-        <th>Discount</th>
-        <td>${{ invoice.discount|floatformat:2|intcomma }}</td>
-      </tr>
-    </table>
-  {% endif %}
-</div>
+{% comment %}
+The Details tab. Reloads itself (invoiceDetailsChanged) when the discount,
+message or comment is saved from its modal (invoicing:invoices-edit-field).
+The discount and message print on the invoice, so they can be changed only
+while it is Draft or Approved; the comment is the firm's own and can be
+changed at any time.
+{% endcomment %}
+{% with unsent=invoice.is_unsent %}
+  <div id="invoice-details"
+       hx-trigger="invoiceDetailsChanged from:body"
+       hx-get="{% url 'invoicing:invoice-tab-content' invoice.id 'details' %}"
+       hx-target="this"
+       hx-swap="outerHTML"
+       hx-disinherit="*">
+    <div class="invoices-table-container">
+      <table class="invoices-detail-table">
+        <tr>
+          <th>Date Limit</th>
+          <td>{{ invoice.date_limit|date:"Y-m-d" }}</td>
+        </tr>
+        <tr>
+          <th>Created by</th>
+          <td>{{ invoice.created_by.username|title }}</td>
+        </tr>
+        <tr>
+          <th>Created at</th>
+          <td>{{ invoice.created_at|date:"Y-m-d H:i" }}</td>
+        </tr>
+      </table>
+      <table class="invoices-detail-table">
+        <tr>
+          <th>Issue date</th>
+          <td>{{ invoice.date_issued|date:"Y-m-d" }}</td>
+        </tr>
+        <tr>
+          <th>Total amount</th>
+          <td>${{ invoice.value.final_total|floatformat:2|intcomma }}</td>
+        </tr>
+        <tr>
+          <th>Status</th>
+          <td>{{ invoice.status|lower|capfirst }}</td>
+        </tr>
+      </table>
+      {% if invoice.discount or unsent %}
+        <table class="invoices-detail-table">
+          <tr>
+            <th>Discount</th>
+            <td>
+              {% if unsent %}
+                <button type="button"
+                        class="{% if invoice.discount %}button-link{% else %}accent-link{% endif %}"
+                        hx-get="{% url 'invoicing:invoices-edit-field' invoice.id 'discount' %}"
+                        hx-target="#htmx-modal-container">
+                  {% if invoice.discount %}
+                    ${{ invoice.discount|floatformat:2|intcomma }}
+                  {% else %}
+                    + Add
+                  {% endif %}
+                </button>
+              {% else %}
+                ${{ invoice.discount|floatformat:2|intcomma }}
+              {% endif %}
+            </td>
+          </tr>
+        </table>
+      {% endif %}
+    </div>
+    <div class="invoice-notes">
+      {% if invoice.message or unsent %}
+        <section class="invoice-note">
+          <header>
+            <h2>
+              Message <small>on the invoice</small>
+            </h2>
+            {% if unsent and invoice.message %}
+              <button type="button"
+                      class="btn-icon"
+                      title="Edit the message"
+                      hx-get="{% url 'invoicing:invoices-edit-field' invoice.id 'message' %}"
+                      hx-target="#htmx-modal-container">
+                <i class="icon-pencil"></i>
+              </button>
+            {% endif %}
+          </header>
+          {% if invoice.message %}
+            <p>{{ invoice.message }}</p>
+          {% else %}
+            <button type="button"
+                    class="accent-link"
+                    hx-get="{% url 'invoicing:invoices-edit-field' invoice.id 'message' %}"
+                    hx-target="#htmx-modal-container">+ Add a message</button>
+          {% endif %}
+        </section>
+      {% endif %}
+      <section class="invoice-note">
+        <header>
+          <h2>
+            Comment <small>internal</small>
+          </h2>
+          {% if invoice.comment %}
+            <button type="button"
+                    class="btn-icon"
+                    title="Edit the comment"
+                    hx-get="{% url 'invoicing:invoices-edit-field' invoice.id 'comment' %}"
+                    hx-target="#htmx-modal-container">
+              <i class="icon-pencil"></i>
+            </button>
+          {% endif %}
+        </header>
+        {% if invoice.comment %}
+          <p>{{ invoice.comment }}</p>
+        {% else %}
+          <button type="button"
+                  class="accent-link"
+                  hx-get="{% url 'invoicing:invoices-edit-field' invoice.id 'comment' %}"
+                  hx-target="#htmx-modal-container">+ Add a comment</button>
+        {% endif %}
+      </section>
+    </div>
+  </div>
+{% endwith %}

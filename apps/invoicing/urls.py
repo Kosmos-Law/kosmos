@@ -36,6 +36,7 @@ from apps.invoicing.invoices.views import (
     invoices_detail,
     invoices_detail_index,
     invoices_edit,
+    invoices_edit_field,
     invoices_edit_status,
     invoices_filter,
     invoices_filter_status,
@@ -146,6 +147,11 @@ urlpatterns = [
     ),
     path("invoicing/invoices-add/", invoices_add, name="invoices-add"),
     path("invoicing/invoices-edit/<int:pk>/", invoices_edit, name="invoices-edit"),
+    path(
+        "invoicing/invoices-edit/<int:pk>/<str:field>/",
+        invoices_edit_field,
+        name="invoices-edit-field",
+    ),
     path("invoicing/invoices-filter/", invoices_filter, name="invoices-filter"),
     path(
         "invoicing/invoices-filter-status/<str:status>",
