@@ -17,7 +17,7 @@ Label color classes
   font-weight: normal;
 }
 
-.label-blue { --badge-bg: var(--blue-100); }
+.label-blue { --badge-bg: var(--label-blue, var(--blue-100)); }
 .label-gray { --badge-bg: var(--label-gray); }
 .label-green { --badge-bg: var(--label-green); }
 .label-orange { --badge-bg: var(--label-orange); }

@@ -956,6 +956,17 @@
   --violet-100: var(--paper-violet-tint);
   --violet-150: var(--paper-violet-deep);
 
+  /* A badge is filled with the wash a total row has (genmaicha.css), a
+     paper-quiet one: the green (Paid) off the theme's green, not the
+     lime's tint */
+  --label-green: color-mix(in srgb, var(--genmaicha-green) 12%, var(--background-td));
+  /* and the other badges the same wash, each off its own hue */
+  --label-blue: color-mix(in srgb, var(--blue-600) 12%, var(--background-td));
+  --label-orange: color-mix(in srgb, var(--orange-600) 12%, var(--background-td));
+  --label-purple: color-mix(in srgb, var(--purple-600) 12%, var(--background-td));
+  --label-red: color-mix(in srgb, var(--red-600) 12%, var(--background-td));
+  --label-yellow: color-mix(in srgb, var(--yellow-600) 12%, var(--background-td));
+
   /* What is chosen is the green, as everything else is */
   --genmaicha-mark: var(--genmaicha-green);
   --genmaicha-mark-ink: var(--genmaicha-green-ink);
@@ -1488,6 +1499,9 @@
   --genmaicha-chip: transparent;
   --selected-background: transparent;
   --kanban-past-due: var(--kanban-card, var(--background-body));
+  /* A green badge (Paid) is outlined in the green the links are, not
+     Gruvbox's brighter one */
+  --label-green-line: var(--link);
 }
 
 /* Nord's dark ink is the Snow Storm, a step down for the body; the tick
