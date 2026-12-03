@@ -85,24 +85,8 @@ Detail Layout (header / subnav / body)
   color: var(--selected-color);
 }
 
-/* A detail page's way back to its list, ahead of its tabs: muted, led by a
-   chevron, and ruled off from the tabs by a short line */
-.subnav li.subnav-back {
-  margin-right: 0.75rem;
-  padding-left: 0.25rem;
-  position: relative;
-}
-
-.subnav li.subnav-back::after {
-  /* in the tab row's own rule (a theme may draw that otherwise) */
-  border-right: 1px solid var(--subnav-back-line, var(--border-medium-dark));
-  bottom: 30%;
-  content: "";
-  position: absolute;
-  right: -0.375rem;
-  top: 30%;
-}
-
+/* A detail page's way back to its list, ahead of its tabs and spaced as
+   they are: the chevron and the muted ink tell it apart */
 .subnav li.subnav-back a {
   align-items: center;
   color: var(--color-muted);
