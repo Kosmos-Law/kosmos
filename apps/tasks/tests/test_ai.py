@@ -147,3 +147,76 @@ class TestQuickAddAiOptIn:
         )
         assert response.status_code == 204
         assert Task.objects.get().description == "Call the client"
+
+
+class TestMatterContext:
+    """The matters the model reads carry their people, so a line naming a
+    person finds the matter that person is on."""
+
+    def test_a_matter_lists_its_client_and_people(self, user, matter):
+        from apps.contacts.models import Contact
+        from apps.matters.models import Group, Relationship, Role
+        from apps.tasks.ai import _matter_lines
+
+        client = Contact.objects.create(user=user, name="Kannan Madasamy")
+        adversary = Contact.objects.create(user=user, name="Mike Rucker")
+        matter.client = client
+        matter.description = "Construction"
+        matter.save()
+        Relationship.objects.create(
+            matter=matter,
+            contact=client,
+            role=Role.objects.create(name="Client"),
+            group=Group.objects.create(name="Client", order=1),
+        )
+        Relationship.objects.create(
+            matter=matter,
+            contact=adversary,
+            role=Role.objects.create(name="Adversary"),
+            group=Group.objects.create(name="Adversary", order=2),
+        )
+
+        lines = _matter_lines(user)
+
+        assert (
+            "- Sample Test Matter — client: Kannan Madasamy; "
+            "people: Mike Rucker (Adversary, Adversary); Construction"
+        ) in lines
+
+
+class TestNearMissMatter:
+    """A matter name from the model that is close but not exact is read
+    as a typed prefix is: taken when one matter clearly fits."""
+
+    def _entry(self, monkeypatch, name):
+        monkeypatch.setattr(
+            "apps.tasks.views._quick_add_ai_entry",
+            lambda request: {
+                "description": "Draft the counteroffer",
+                "matter": name,
+                "user": None,
+                "due": None,
+                "importance": None,
+            },
+        )
+
+    @pytest.mark.parametrize("name", ["Sample-Test-Matter", "Sample Test"])
+    def test_a_near_miss_finds_the_matter(self, client, matter, monkeypatch, name):
+        self._entry(monkeypatch, name)
+        client.post(reverse("tasks:add-quick"), {"description": "draft it"})
+        assert Task.objects.get().matter == matter
+
+    def test_two_close_matters_are_not_guessed_between(
+        self, client, user, matter, practice_area, monkeypatch
+    ):
+        from apps.matters.models import Matter
+
+        Matter.objects.create(
+            user=user,
+            name="Sample Test Matters",
+            status="Open",
+            practice_area=practice_area,
+        )
+        self._entry(monkeypatch, "Sample")
+        client.post(reverse("tasks:add-quick"), {"description": "draft it"})
+        assert Task.objects.get().matter is None

@@ -51,6 +51,7 @@ from apps.tasks.models import (
 )
 from apps.tasks.services import (
     clamp_importance,
+    match_matter_name,
     merge_filter_post,
     parse_due_date,
     process_quick_task_description,
@@ -416,6 +417,11 @@ def tasks_add_quick(request):
         task.user = assignee
 
         matter = resolve_matter_name(entry.get("matter"), request.user)
+        if matter is None and entry.get("matter"):
+            # A near miss on the name ("Southernwood", a stray hyphen) is
+            # read as the legacy prefix matcher reads a typed one: taken
+            # when one matter clearly wins, never guessed between two
+            matter = match_matter_name(entry.get("matter"), request.user)
         if matter is None and not entry.get("matter"):
             matter = _filter_matter(request, filter_data)
         task.matter = matter

@@ -220,6 +220,23 @@ def resolve_matter_name(name, user=None):
     return _open_matters(user).filter(name__iexact=str(name).strip()).first()
 
 
+def match_matter_name(name, user=None):
+    """A matter name that is close but not exact, resolved as a typed
+    prefix is (_match_matter): the one matter that clearly fits, or None
+    when none does or two fit about equally."""
+    if not name:
+        return None
+    import re
+
+    # Punctuation is spacing here ("Madasamy-Southernwood")
+    wanted = re.sub(r"[^\w&']+", " ", str(name)).strip()
+    if not wanted:
+        return None
+    matters_list = [(m.name, m) for m in _open_matters(user)]
+    matter, status = _match_matter(wanted, matters_list)
+    return matter if status == "resolved" else None
+
+
 def resolve_assignee_name(name, requesting_user):
     """Match a full name among active users; fall back to the requester."""
     if not name:
