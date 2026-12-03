@@ -70,6 +70,8 @@ function initAbbreviationPreview() {
     const actionsTextarea = document.getElementById('id_actions');
     const previewContainer = document.getElementById('actions-preview');
     const previewText = document.getElementById('actions-preview-text');
+    // The "Expand abbreviations" checkbox (TimeEntryForm.apply_codes)
+    const applyCodes = document.getElementById('id_apply_codes');
 
     if (!actionsTextarea || !previewContainer || !previewText) {
         return; // Elements not found, exit early
@@ -103,11 +105,12 @@ function initAbbreviationPreview() {
         }
 
         // Show the preview (and its checkbox) whenever there's something to
-        // expand. The checkbox only controls whether the expansion is applied
-        // on save (server-side) — it never hides the preview.
+        // expand, so the checkbox stays in reach. It shows what will be saved:
+        // the expanded text, or, with the checkbox off, the text as typed.
         const hasCodes = originalText.trim() && expandedText !== originalText;
         if (hasCodes) {
-            previewText.textContent = expandedText;
+            const expanding = !applyCodes || applyCodes.checked;
+            previewText.textContent = expanding ? expandedText : originalText;
             previewContainer.style.display = 'flex';
         } else {
             previewContainer.style.display = 'none';
@@ -116,6 +119,7 @@ function initAbbreviationPreview() {
 
     // Add event listener for input changes
     actionsTextarea.addEventListener('input', updatePreview);
+    if (applyCodes) applyCodes.addEventListener('change', updatePreview);
 
     // Update preview on initial load (for edit mode)
     updatePreview();
