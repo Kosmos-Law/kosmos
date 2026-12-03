@@ -382,6 +382,9 @@
      the sidebar keep the selected wash.
      ---------------------------------------------------------------------- */
   --subnav-divider: transparent;
+  /* The pipe after a detail page's way back (detail.css) is in the tabs'
+     line */
+  --subnav-back-line: var(--genmaicha-tab-line, var(--genmaicha-line));
 
   .subnav:not(.subnav-vertical) {
     align-items: flex-end;

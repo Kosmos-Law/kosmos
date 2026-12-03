@@ -3,6 +3,14 @@
      class="subnav"
      {% if oob %}hx-swap-oob="true"{% endif %}>
   <ul>
+    {% comment %}
+      The way back to the list, ahead of the tabs: the Invoicing tab looks
+      chosen already, so clicking it again is no one's first guess
+      (detail.css, .subnav-back)
+    {% endcomment %}
+    <li class="subnav-back">
+      <a href="{% url 'invoicing:invoices-index' %}"><i class="icon-chevron-left" aria-hidden="true"></i>Invoices</a>
+    </li>
     <li {% if subapp == "details" %}class="active"{% endif %}>
       <a href="{% url 'invoicing:invoice-details-index' invoice.id %}"
          hx-get="{% url 'invoicing:invoice-tab-content' invoice.id 'details' %}"
