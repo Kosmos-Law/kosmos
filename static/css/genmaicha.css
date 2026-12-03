@@ -197,6 +197,26 @@
     color: inherit;
   }
 
+  /* In a menu the chosen item is the selected wash, in the menu's own
+     lines and ink (as .active is, interface.css); a menu in a table cell
+     is not a name, so it does not take the cell's link colour */
+  .dropdown-menu a.toggle-active,
+  .dropdown-menu .dropdown-item.toggle-active {
+    background: var(--selected-background);
+    color: var(--selected-color);
+  }
+
+  .dropdown-menu li:not(:first-child):has(.active, .toggle-active),
+  .dropdown-menu li.active:not(:first-child),
+  .dropdown-menu li:is(:has(.active, .toggle-active), .active) + li {
+    border-top-color: var(--genmaicha-line);
+  }
+
+  td .dropdown-menu :is(a:not(.btn), .button-link),
+  td .dropdown-menu :is(a:not(.btn), .button-link):hover {
+    color: var(--color-primary);
+  }
+
   /* The calendar's chosen span is drawn as the toolbar's chosen items
      are; calendar.css sets its own with !important, so this says it so
      too (the look's root in the selector carries it over) */

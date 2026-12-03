@@ -22,6 +22,7 @@ from apps.activity.time.summary import calculate_summary as calculate_time_summa
 from apps.invoicing.applications.models import PaymentApplication, apply_to_invoice
 from apps.invoicing.invoices.functions import generate_ledes_98b, ledes_available
 from apps.invoicing.invoices.get_invoice_data import get_invoice_data
+from apps.invoicing.months import month_filter_view
 from apps.invoicing.payments.forms import PaymentForm
 from apps.invoicing.payments.trust import sync_trust_withdrawal
 from apps.invoicing.templatetags.invoicing_extras import ledger_visible_to
@@ -867,6 +868,17 @@ def invoices_filter_status(request, status):
     request.session["invoices_filter"] = filter_data
 
     return HttpResponse(status=204, headers={"HX-Trigger": "invoicesChanged"})
+
+
+# Show the invoices issued in one month, or in any; an unfiltered list
+# stands on Sent (get_invoice_data), and stays there
+invoices_filter_month = month_filter_view(
+    "invoices_filter",
+    "date_issued",
+    "invoicesChanged",
+    "invoices_pagination",
+    default={"status": "SENT"},
+)
 
 
 @login_required

@@ -5,6 +5,7 @@ from django.db.models.functions import Coalesce
 
 from apps.invoicing.credits.filters import CreditsFilter
 from apps.invoicing.credits.models import Credit
+from apps.invoicing.months import month_context, shown_by_month
 from apps.management.pagination import CustomPaginator
 
 
@@ -42,12 +43,14 @@ def get_credits_data(request):
     current_order = filter_data.get("order_by", "date") if filter_data else "date"
     current_order = current_order.lstrip("-")
 
+    # A month in the dropdown lights it, not the Filter button
+    shown_elsewhere = {"order_by", "applied"} | shown_by_month(filter_data, "date")
     filter_active = bool(
         filter_data
         and any(
             v
             for k, v in filter_data.items()
-            if k not in ("order_by", "applied") and v not in (None, "")
+            if k not in shown_elsewhere and v not in (None, "")
         )
     )
 
@@ -61,4 +64,4 @@ def get_credits_data(request):
         "selected_application": selected_application,
     }
 
-    return context
+    return context | month_context(filter_data, "date")

@@ -9,6 +9,7 @@ from apps.invoicing.credits.views import (
     credits_edit,
     credits_filter,
     credits_filter_application,
+    credits_filter_month,
     credits_index,
     credits_list,
     order_by_credits,
@@ -39,6 +40,7 @@ from apps.invoicing.invoices.views import (
     invoices_edit_field,
     invoices_edit_status,
     invoices_filter,
+    invoices_filter_month,
     invoices_filter_status,
     invoices_index,
     invoices_list,
@@ -62,6 +64,7 @@ from apps.invoicing.payments.views import (
     payments_edit,
     payments_filter,
     payments_filter_application,
+    payments_filter_month,
     payments_index,
     payments_list,
 )
@@ -153,6 +156,11 @@ urlpatterns = [
         name="invoices-edit-field",
     ),
     path("invoicing/invoices-filter/", invoices_filter, name="invoices-filter"),
+    path(
+        "invoicing/invoices-filter-month/<str:month>/",
+        invoices_filter_month,
+        name="invoices-filter-month",
+    ),
     path(
         "invoicing/invoices-filter-status/<str:status>",
         invoices_filter_status,
@@ -304,6 +312,11 @@ urlpatterns = [
     ),
     path("invoicing/payments-filter/", payments_filter, name="payments-filter"),
     path(
+        "invoicing/payments/filter/month/<str:month>/",
+        payments_filter_month,
+        name="payments-filter-month",
+    ),
+    path(
         "invoicing/payments/filter/application/<str:applied>",
         payments_filter_application,
         name="payments-filter-application",
@@ -375,6 +388,11 @@ urlpatterns = [
         name="order-by-credits",
     ),
     path("invoicing/credits-filter/", credits_filter, name="credits-filter"),
+    path(
+        "invoicing/credits/filter/month/<str:month>/",
+        credits_filter_month,
+        name="credits-filter-month",
+    ),
     path(
         "invoicing/credits/filter/application/<str:applied>",
         credits_filter_application,

@@ -16,6 +16,7 @@ from apps.invoicing.credits.forms import CreditsForm
 from apps.invoicing.credits.get_credits_data import get_credits_data
 from apps.invoicing.credits.models import Credit
 from apps.invoicing.invoices.models import Invoice
+from apps.invoicing.months import month_filter_view
 from apps.management.filter_manager import filter_data_from_post
 from apps.matters.models import Matter
 
@@ -42,6 +43,12 @@ def credits_list(request):
     } | credits_data
 
     return render(request, "invoicing/credits/list.html", context)
+
+
+# Show the credits of one month, or of any
+credits_filter_month = month_filter_view(
+    "credits_filter", "date", "creditsChanged", "credits_pagination"
+)
 
 
 @login_required

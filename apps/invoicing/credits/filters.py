@@ -6,10 +6,12 @@ from config.helpers import MultipleOrderingFilter
 
 
 class CreditsFilter(django_filters.FilterSet):
+    # Every matter with credits, closed ones too: their credits stay on the
+    # list, and a filter saved on a matter that later closed must still hold
     matter = django_filters.ModelChoiceFilter(
-        queryset=Matter.objects.exclude(status__in=["Pending", "Closed"]).order_by(
-            "name"
-        ),
+        queryset=Matter.objects.filter(credit__isnull=False)
+        .distinct()
+        .order_by("name"),
         empty_label="All",
     )
     date = django_filters.DateFromToRangeFilter(

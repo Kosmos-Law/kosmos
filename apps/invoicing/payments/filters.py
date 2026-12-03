@@ -9,10 +9,12 @@ class PaymentFilter(django_filters.FilterSet):
     payment_method = django_filters.ChoiceFilter(
         choices=PAYMENT_METHOD_CHOICES, empty_label="All"
     )
+    # Every matter with payments, closed ones too: their payments stay on the
+    # list, and a filter saved on a matter that later closed must still hold
     matter = django_filters.ModelChoiceFilter(
-        queryset=Matter.objects.exclude(status__in=["Pending", "Closed"]).order_by(
-            "name"
-        ),
+        queryset=Matter.objects.filter(payment__isnull=False)
+        .distinct()
+        .order_by("name"),
         empty_label="All",
     )
     applied_status = django_filters.ChoiceFilter(
