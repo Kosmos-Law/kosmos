@@ -259,6 +259,46 @@ Detail View
   }
 }
 
+/* The message (printed on the invoice) and the comment (the firm's own),
+   side by side under the tables */
+.invoice-notes {
+  display: grid;
+  gap: 2rem;
+  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+  margin-top: 2rem;
+}
+
+.invoice-note header {
+  align-items: center;
+  display: flex;
+  gap: 0.5rem;
+  justify-content: space-between;
+  min-height: 2rem;
+}
+
+.invoice-note h2 {
+  font-size: 1rem;
+  font-weight: 600;
+  margin: 0;
+}
+
+.invoice-note h2 small {
+  color: var(--color-muted);
+  font-size: 1rem;
+  font-weight: 400;
+  margin-left: 0.25rem;
+}
+
+.invoice-note p {
+  margin: 0.25rem 0 0;
+  white-space: pre-line;
+}
+
+.invoice-note > button {
+  margin-top: 0.25rem;
+  padding: 0;
+}
+
 /* Invoice History tab: Delivery over Payment, stacked. These tables don't need
    the full page width, so the group is capped and both tables fill it (width
    100%) — identical widths, right edges aligned. Not made responsive on purpose
@@ -557,7 +597,7 @@ Credits
 }
 
 .txn-meta-label {
-  color: var(--text-muted);
+  color: var(--color-muted);
   display: block;
   margin-bottom: 0.25rem;
 }
@@ -599,4 +639,11 @@ Credits
 
 .total-applied {
   margin-left: 1rem;
+}
+
+/* The line saying where the discount, message or comment goes, over its
+   one field in the modal (invoices/edit-field.html) */
+.invoice-field-note {
+  color: var(--color-muted);
+  margin: 0 0 1rem;
 }

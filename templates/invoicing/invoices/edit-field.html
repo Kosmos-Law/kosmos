@@ -1,0 +1,33 @@
+<div class="modal-dialog modal-md">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h1 class="modal-title">{{ label }}</h1>
+      <div>
+        <button type="button" @click="$dispatch('close-modal')">
+          <i class="icon-x"></i>
+        </button>
+      </div>
+    </div>
+    <div class="modal-body">
+      <p class="invoice-field-note">
+        {% if field == "comment" %}
+          The firm's own note on invoice {{ invoice.id }}. The client does not see it.
+        {% elif field == "message" %}
+          Printed on invoice {{ invoice.id }}, under the totals.
+        {% else %}
+          Taken off invoice {{ invoice.id }}'s total.
+        {% endif %}
+      </p>
+      <form id="invoice-field-form"
+            hx-post="{% url 'invoicing:invoices-edit-field' invoice.id field %}"
+            hx-target="#htmx-modal-container"
+            class="form-compact">
+        {% csrf_token %}
+        {{ form }}
+      </form>
+    </div>
+    <div class="modal-footer">
+      <button type="submit" form="invoice-field-form" class="btn btn-success">Save</button>
+    </div>
+  </div>
+</div>
