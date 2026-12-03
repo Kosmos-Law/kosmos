@@ -29,6 +29,14 @@ Rules:
   Only fill a field the command actually states or clearly implies.
 - Matter names and team member names must come verbatim from the lists
   below; when nothing matches clearly, use null.
+- Each matter is listed with its client and the people on it. A person's
+  name in the command (a first name, a surname, a nickname) identifies
+  the matter that person is on, so "call Kannan" belongs to the matter
+  whose client is Kannan Madasamy. Prefer a matter whose client the name
+  fits over one where the person is a party, counsel or witness. When a
+  name fits more than one matter about equally, use null.
+- A team member's name is the assignee, not a matter's person, unless
+  the command plainly means otherwise.
 - Resolve relative dates from today's date below. "Friday" means the next
   upcoming Friday.
 - "high priority" is 6, "urgent" or "critical" is 7, "low priority" is 2.
@@ -42,17 +50,55 @@ def _today_line():
     return f"Today is {today.strftime('%A')}, {today.isoformat()}."
 
 
+# A matter's people listed beside its name: enough to place a task by a
+# client's first name or a party's surname without flooding the prompt
+PEOPLE_PER_MATTER = 15
+
+
 def _matter_lines(user):
-    # Only the matters the user may see: the model is told to answer with a
-    # name from this list, and its reply is echoed back in a toast.
-    names = (
+    """The open matters the user may see, each with its client and the
+    people on it by group and role, so a line naming a person ("call
+    Kannan") finds the matter that person is on.
+
+    Only the user's own matters: the model is told to answer with a name
+    from this list, and its reply is echoed back in a toast.
+    """
+    from apps.matters.models import Relationship
+
+    matters = list(
         filter_matters_for_user(
             Matter.objects.filter(status__in=["Pending", "Open"]), user
         )
+        .select_related("client")
         .order_by("name")
-        .values_list("name", flat=True)
     )
-    return "## Matters (Pending and Open)\n" + "\n".join(f"- {n}" for n in names)
+    people = {}
+    for rel in (
+        Relationship.objects.filter(matter__in=matters)
+        .select_related("contact", "role", "group")
+        .order_by("group__order", "contact__name")
+    ):
+        people.setdefault(rel.matter_id, []).append(rel)
+
+    lines = []
+    for matter in matters:
+        details = []
+        if matter.client:
+            details.append(f"client: {matter.client}")
+        named = [
+            f"{rel.contact} ({rel.role.name}, {rel.group.name})"
+            for rel in people.get(matter.id, [])
+            if rel.contact_id != matter.client_id
+        ][:PEOPLE_PER_MATTER]
+        if named:
+            details.append("people: " + ", ".join(named))
+        if matter.description:
+            details.append(matter.description.strip()[:60])
+        line = f"- {matter.name}"
+        if details:
+            line += " — " + "; ".join(details)
+        lines.append(line)
+    return "## Matters (Pending and Open)\n" + "\n".join(lines)
 
 
 def interpret_quick_add(text, user, recent_matter=None, model="gemini-flash"):
