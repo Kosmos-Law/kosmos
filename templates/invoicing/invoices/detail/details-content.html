@@ -1,12 +1,18 @@
 {% load humanize %}
 {% comment %}
-The Details tab. Reloads itself (invoiceDetailsChanged) when the discount,
-message or comment is saved from its modal (invoicing:invoices-edit-field).
-The discount and message print on the invoice, so they can be changed only
-while it is Draft or Approved; the comment is the firm's own and can be
-changed at any time.
+The Details tab. The discount (in its table), the message and the comment
+(in their cards) are edited in place, each saved when it loses focus
+(invoicing:invoices-edit-field). A saved discount reloads the tab
+(invoiceDetailsChanged), since the totals change; a saved message or
+comment shows "Saved" in its card's header.
+
+Each is added only while the invoice is a Draft. Once added, the discount
+and message print on the invoice, so they can be changed only while it is
+Draft or Approved; the comment is the firm's own and can be changed at any
+time. A card that is empty after Draft is left out, and the others keep
+their columns. With a discount, the total is shown before it and after.
 {% endcomment %}
-{% with unsent=invoice.is_unsent %}
+{% with unsent=invoice.is_unsent draft=invoice.is_draft value=invoice.value %}
   <div id="invoice-details"
        hx-trigger="invoiceDetailsChanged from:body"
        hx-get="{% url 'invoicing:invoice-tab-content' invoice.id 'details' %}"
@@ -33,90 +39,116 @@ changed at any time.
           <th>Issue date</th>
           <td>{{ invoice.date_issued|date:"Y-m-d" }}</td>
         </tr>
-        <tr>
-          <th>Total amount</th>
-          <td>${{ invoice.value.final_total|floatformat:2|intcomma }}</td>
-        </tr>
-        <tr>
-          <th>Status</th>
-          <td>{{ invoice.status|lower|capfirst }}</td>
-        </tr>
-      </table>
-      {% if invoice.discount or unsent %}
-        <table class="invoices-detail-table">
+        {% if invoice.discount %}
           <tr>
-            <th>Discount</th>
+            <th>Before discount</th>
+            <td>${{ value.pre_discount_total|floatformat:2|intcomma }}</td>
+          </tr>
+        {% endif %}
+        {% if invoice.discount or draft %}
+          <tr>
+            <th>
+              <label for="invoice-discount">Discount</label>
+            </th>
             <td>
-              {% if unsent %}
-                <button type="button"
-                        class="{% if invoice.discount %}button-link{% else %}accent-link{% endif %}"
-                        hx-get="{% url 'invoicing:invoices-edit-field' invoice.id 'discount' %}"
-                        hx-target="#htmx-modal-container">
+              {% if draft or unsent and invoice.discount %}
+                {# A plus (no discount) or the amount as a link, either opening the input #}
+                <div class="invoice-discount"
+                     x-data="{ editing: false }"
+                     @keydown.escape="editing = false">
                   {% if invoice.discount %}
-                    ${{ invoice.discount|floatformat:2|intcomma }}
+                    <button type="button"
+                            class="button-link"
+                            title="Change the discount"
+                            x-show="!editing"
+                            @click="editing = true; $nextTick(() => $refs.input.focus())">
+                      −&nbsp;${{ invoice.discount|floatformat:2|intcomma }}
+                    </button>
                   {% else %}
-                    + Add
+                    <button type="button"
+                            class="btn-check"
+                            title="Add a discount"
+                            x-show="!editing"
+                            @click="editing = true; $nextTick(() => $refs.input.focus())">
+                      <i class="icon-plus"></i>
+                    </button>
                   {% endif %}
-                </button>
+                  <span class="invoice-discount-field" x-show="editing" x-cloak>
+                    <span aria-hidden="true">−&nbsp;$</span>
+                    <input type="number"
+                           id="invoice-discount"
+                           name="discount"
+                           class="form-control"
+                           step="0.01"
+                           min="0"
+                           placeholder="0.00"
+                           x-ref="input"
+                           @blur="editing = false"
+                           value="{% if invoice.discount %}{{ invoice.discount }}{% endif %}"
+                           hx-post="{% url 'invoicing:invoices-edit-field' invoice.id 'discount' %}"
+                           hx-trigger="change"
+                           hx-swap="none">
+                  </span>
+                </div>
               {% else %}
-                ${{ invoice.discount|floatformat:2|intcomma }}
+                −&nbsp;${{ invoice.discount|floatformat:2|intcomma }}
               {% endif %}
             </td>
           </tr>
-        </table>
-      {% endif %}
+        {% endif %}
+        <tr>
+          <th>
+            {% if invoice.discount %}
+              After discount
+            {% else %}
+              Total amount
+            {% endif %}
+          </th>
+          <td>${{ value.final_total|floatformat:2|intcomma }}</td>
+        </tr>
+      </table>
     </div>
     <div class="invoice-notes">
-      {% if invoice.message or unsent %}
-        <section class="invoice-note">
+      {% if invoice.message or draft %}
+        <section class="card invoice-note">
           <header>
             <h2>
-              Message <small>on the invoice</small>
+              <label for="invoice-message">Message</label>
             </h2>
-            {% if unsent and invoice.message %}
-              <button type="button"
-                      class="btn-icon"
-                      title="Edit the message"
-                      hx-get="{% url 'invoicing:invoices-edit-field' invoice.id 'message' %}"
-                      hx-target="#htmx-modal-container">
-                <i class="icon-pencil"></i>
-              </button>
-            {% endif %}
+            <span class="invoice-note-status" id="invoice-message-status"></span>
           </header>
-          {% if invoice.message %}
-            <p>{{ invoice.message }}</p>
+          {% if unsent %}
+            <textarea id="invoice-message"
+                      name="message"
+                      class="form-control"
+                      rows="4"
+                      placeholder="Printed on the invoice"
+                      hx-post="{% url 'invoicing:invoices-edit-field' invoice.id 'message' %}"
+                      hx-trigger="change"
+                      hx-target="#invoice-message-status">{{ invoice.message|default:"" }}</textarea>
           {% else %}
-            <button type="button"
-                    class="accent-link"
-                    hx-get="{% url 'invoicing:invoices-edit-field' invoice.id 'message' %}"
-                    hx-target="#htmx-modal-container">+ Add a message</button>
+            <p>{{ invoice.message }}</p>
           {% endif %}
         </section>
       {% endif %}
-      <section class="invoice-note">
-        <header>
-          <h2>
-            Comment <small>internal</small>
-          </h2>
-          {% if invoice.comment %}
-            <button type="button"
-                    class="btn-icon"
-                    title="Edit the comment"
-                    hx-get="{% url 'invoicing:invoices-edit-field' invoice.id 'comment' %}"
-                    hx-target="#htmx-modal-container">
-              <i class="icon-pencil"></i>
-            </button>
-          {% endif %}
-        </header>
-        {% if invoice.comment %}
-          <p>{{ invoice.comment }}</p>
-        {% else %}
-          <button type="button"
-                  class="accent-link"
-                  hx-get="{% url 'invoicing:invoices-edit-field' invoice.id 'comment' %}"
-                  hx-target="#htmx-modal-container">+ Add a comment</button>
-        {% endif %}
-      </section>
+      {% if invoice.comment or draft %}
+        <section class="card invoice-note">
+          <header>
+            <h2>
+              <label for="invoice-comment">Comment</label>
+            </h2>
+            <span class="invoice-note-status" id="invoice-comment-status"></span>
+          </header>
+          <textarea id="invoice-comment"
+                    name="comment"
+                    class="form-control"
+                    rows="4"
+                    placeholder="For the firm; not on the invoice"
+                    hx-post="{% url 'invoicing:invoices-edit-field' invoice.id 'comment' %}"
+                    hx-trigger="change"
+                    hx-target="#invoice-comment-status">{{ invoice.comment|default:"" }}</textarea>
+        </section>
+      {% endif %}
     </div>
   </div>
 {% endwith %}

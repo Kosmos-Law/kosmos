@@ -126,6 +126,10 @@ class Invoice(AuditMixin, models.Model):
         self.status = "VOID"
 
     @property
+    def is_draft(self):
+        return self.status == "DRAFT"
+
+    @property
     def is_unsent(self):
         """Not yet gone out (Draft or Approved): what prints on it can change."""
         return self.status in UNSENT_STATUSES
