@@ -165,7 +165,7 @@
   /* The header's buttons stand on the card's ground. The matter's name,
      which opens the matter switcher, is the page's title, not a button,
      and keeps the header's ground (matters.css) */
-  .detail-header .toolbar a,
+  .detail-header .toolbar a:not(.title-link),
   .detail-header .toolbar button:not(.matter-switcher > button) {
     background: var(--genmaicha-card);
     border-color: var(--genmaicha-line);
