@@ -50,5 +50,15 @@
     {% endif %}
   </td>
   <td class="amount">${{ payment.amount|floatformat:2|intcomma }}</td>
-  <td class="amount">${{ payment.amount_unapplied|floatformat:2|intcomma }}</td>
+  <td class="amount">
+    {% if payment.amount_unapplied > 0 %}
+      <button type="button"
+              class="button-link"
+              title="Apply this payment"
+              hx-get="{% url 'invoicing:payments-apply' payment.id %}"
+              hx-target="#htmx-modal-container">${{ payment.amount_unapplied|floatformat:2|intcomma }}</button>
+    {% else %}
+      ${{ payment.amount_unapplied|floatformat:2|intcomma }}
+    {% endif %}
+  </td>
 </tr>
