@@ -35,6 +35,7 @@ from apps.tasks.models import (
     UserTaskNoteView,
 )
 from apps.tasks.services import refresh_date_preset
+from config.helpers import sort_is_desc
 
 # Most pinned user chips allowed on a toolbar's chip row. The pinned set
 # (CustomUser.task_user_chips) is shared by every tab that renders chips:
@@ -312,6 +313,7 @@ def get_list_data(request):
     current_order = (
         (filter_data.get("order_by") or "date_due") if filter_data else "date_due"
     )
+    sort_desc = sort_is_desc(current_order)
     current_order = current_order.lstrip("-")
 
     # Selection state
@@ -354,6 +356,7 @@ def get_list_data(request):
             ]
         ),
         "current_order": current_order,
+        "sort_desc": sort_desc,
         "selected_tasks": selected_tasks,
         "all_selected": all_selected,
         "new_task_ids": new_task_ids,

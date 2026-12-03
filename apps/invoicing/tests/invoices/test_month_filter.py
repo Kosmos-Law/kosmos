@@ -14,8 +14,8 @@ pytestmark = pytest.mark.django_db
 def test_recent_months_run_back_across_the_year():
     months = recent_months(date(2026, 2, 14), count=3)
     assert months == [
-        ("2026-02", "This month"),
-        ("2026-01", "Last month"),
+        ("2026-02", "This Month"),
+        ("2026-01", "Last Month"),
         ("2025-12", "December"),
     ]
 
@@ -88,7 +88,7 @@ def test_a_recent_month_is_named_as_the_menu_names_it():
     from apps.invoicing.months import month_label
 
     months = recent_months(date(2026, 12, 3))
-    assert month_label("2026-11", months) == "Last month"
+    assert month_label("2026-11", months) == "Last Month"
     assert month_label("2025-11", months) == "November 2025"
 
 
@@ -103,7 +103,7 @@ def test_payments_and_credits_take_a_month_on_their_dates(client, name):
         "date_max": "2026-02-28",
     }
     html = client.get(reverse(f"invoicing:{name}-list")).content.decode()
-    assert '<span class="shown">February 2026</span>' in html or "Last month" in html
+    assert '<span class="shown">February 2026</span>' in html or "Last Month" in html
     assert (
         client.get(reverse(f"invoicing:{name}-list")).context["filter_active"] is False
     )

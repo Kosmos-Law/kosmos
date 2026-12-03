@@ -49,7 +49,7 @@
               {% elif activity_period == "current_month" %}
                 Current Month
               {% else %}
-                All Activity
+                All Months
               {% endif %}
             </span>
             <small>
@@ -61,7 +61,7 @@
               <a class="dropdown-item{% if not activity_period %} active{% endif %}"
                  href="#"
                  hx-post="{% url 'invoicing:unbilled-filter-period' 'all' %}"
-                 hx-swap="none">All Activity</a>
+                 hx-swap="none">All Months</a>
             </li>
             <li>
               <a class="dropdown-item{% if activity_period == 'current_month' %} active{% endif %}"
@@ -85,7 +85,8 @@
   </div>
 </div>
 <div class="table-container">
-  <table class="table unbilled-list">
+  <table class="table unbilled-list"
+         data-sort-dir="{% if sort_desc %}desc{% else %}asc{% endif %}">
     <tr>
       <th class="col-select">
         {% url 'invoicing:unbilled-select-all' as select_all_url %}

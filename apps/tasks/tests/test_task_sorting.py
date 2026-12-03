@@ -65,3 +65,16 @@ def test_other_columns_still_toggle(all_client, tasks):
     assert all_client.session["tasks_filter"]["order_by"] == "-description"
     all_client.post(url)
     assert all_client.session["tasks_filter"]["order_by"] == "description"
+
+
+def test_sort_direction_follows_the_status_sort(all_client, tasks):
+    url = reverse("tasks:filter-sort", args=["status"])
+
+    first = all_client.post(url)
+    assert first.context["sort_desc"] is False
+    assert 'data-sort-dir="asc"' in first.content.decode()
+
+    second = all_client.post(url)
+    assert second.context["current_order"] == "status"
+    assert second.context["sort_desc"] is True
+    assert 'data-sort-dir="desc"' in second.content.decode()

@@ -34,7 +34,8 @@
     </div>
   </div>
   <div class="table-container">
-    <table class="table intake-list card-table">
+    <table class="table intake-list card-table"
+           data-sort-dir="{% if sort_desc %}desc{% else %}asc{% endif %}">
       <thead>
         <tr>
           <th class="intake-importance">

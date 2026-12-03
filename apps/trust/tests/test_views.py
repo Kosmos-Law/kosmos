@@ -118,3 +118,20 @@ def test_toggle_confirmed_nonexistent(client):
 def test_edit_nonexistent(client):
     response = client.get("/invoicing/trust/99999/edit")
     assert response.status_code == 404
+
+
+def test_sort_direction(client):
+    """Names A to Z by default; a second click on a column runs it down."""
+    response = client.get(reverse("trust:trust"))
+    assert response.context["sort_desc"] is False
+    assert 'data-sort-dir="asc"' in response.content.decode()
+
+    url = reverse("trust:order-by", args=["trust_available"])
+    client.get(url)
+    assert client.get(reverse("trust:trust")).context["sort_desc"] is False
+
+    client.get(url)
+    response = client.get(reverse("trust:trust"))
+    assert response.context["current_order"] == "trust_available"
+    assert response.context["sort_desc"] is True
+    assert 'data-sort-dir="desc"' in response.content.decode()

@@ -1,7 +1,8 @@
 {% block subcontent %}
   {% include "matters/events/toolbar.html" %}
   <div class="table-container">
-    <table class="table events-list card-table">
+    <table class="table events-list card-table"
+           data-sort-dir="{% if sort_desc %}desc{% else %}asc{% endif %}">
       <thead>
         <tr>
           <th class="col-select">

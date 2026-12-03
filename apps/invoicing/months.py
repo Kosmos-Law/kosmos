@@ -11,16 +11,16 @@ RECENT = 3
 
 def recent_months(today=None, count=RECENT):
     """This month and the ones before it, newest first, as (value, label):
-    ("2026-12", "This month"), ("2026-11", "Last month"), then the month's
+    ("2026-12", "This Month"), ("2026-11", "Last Month"), then the month's
     name ("2026-10", "October")."""
     today = today or date.today()
     year, month = today.year, today.month
     months = []
     for i in range(count):
         if i == 0:
-            label = "This month"
+            label = "This Month"
         elif i == 1:
-            label = "Last month"
+            label = "Last Month"
         else:
             label = calendar.month_name[month]
         months.append((f"{year}-{month:02d}", label))

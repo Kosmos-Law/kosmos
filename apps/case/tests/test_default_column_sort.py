@@ -76,3 +76,18 @@ def test_toggled_sort_key():
     ) == ("importance")
     # A stored key the list does not know counts as the default.
     assert toggled_sort_key({"order_by": "bogus"}, keys, "name", "name") == "-name"
+
+
+def test_the_chevron_follows_the_timeline_direction(client, matter):
+    """The table says which way the active sort runs: oldest first by
+    default, newest first after the first click on Date."""
+    response = client.get(f"/case/{matter.id}/facts/list/")
+    assert response.context["sort_desc"] is False
+    assert 'data-sort-dir="asc"' in response.content.decode()
+
+    client.get(f"/case/{matter.id}/facts/sort/date/")
+
+    response = client.get(f"/case/{matter.id}/facts/list/")
+    assert response.context["current_order"] == "-date"
+    assert response.context["sort_desc"] is True
+    assert 'data-sort-dir="desc"' in response.content.decode()

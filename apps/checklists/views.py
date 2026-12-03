@@ -29,6 +29,7 @@ from apps.management.selection import (
     toggle_id,
 )
 from apps.tasks.access import task_for_user
+from config.helpers import sort_is_desc
 
 CHECKLISTS_TRIGGER = "checklistsChanged"
 # The event the tasks tab and the matter Tasks tab both reload on.
@@ -241,6 +242,7 @@ def get_checklists_data(request):
     return {
         "templates": templates_list,
         "current_order": current_order,
+        "sort_desc": sort_is_desc(order_by),
         "keyword": keyword,
         "selected_checklists": selected_checklists,
         "all_selected": all_visible_selected(selected_checklists, visible_ids),
