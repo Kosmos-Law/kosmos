@@ -260,12 +260,28 @@ Detail View
 }
 
 /* The message (printed on the invoice) and the comment (the firm's own),
-   side by side under the tables */
+   each in its own card under the tables, in the tables' columns (their
+   width and gap): one left out leaves its column empty */
 .invoice-notes {
-  display: grid;
+  display: flex;
   gap: 2rem;
-  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
   margin-top: 2rem;
+}
+
+.invoice-note {
+  margin-bottom: 0;
+  padding: 1rem 1.25rem 1.25rem;
+  width: 30%;
+}
+
+@media (width <= 768px) {
+  .invoice-notes {
+    flex-direction: column;
+  }
+
+  .invoice-note {
+    width: 100%;
+  }
 }
 
 .invoice-note header {
@@ -273,7 +289,6 @@ Detail View
   display: flex;
   gap: 0.5rem;
   justify-content: space-between;
-  min-height: 2rem;
 }
 
 .invoice-note h2 {
@@ -282,21 +297,72 @@ Detail View
   margin: 0;
 }
 
-.invoice-note h2 small {
-  color: var(--color-muted);
-  font-size: 1rem;
-  font-weight: 400;
-  margin-left: 0.25rem;
-}
-
 .invoice-note p {
   margin: 0.25rem 0 0;
   white-space: pre-line;
 }
 
-.invoice-note > button {
-  margin-top: 0.25rem;
+.invoice-note textarea {
+  margin-top: 0.5rem;
+  resize: vertical;
+  width: 100%;
+}
+
+/* The labels name their fields in the heading's own type */
+.invoice-note h2 label,
+.invoices-detail-table th label {
+  cursor: pointer;
+  font: inherit;
+  margin: 0;
+}
+
+/* "Saved", after a message or comment is saved, fading out */
+.invoice-note-saved {
+  animation: invoice-note-saved 2.5s ease-in forwards;
+  color: var(--color-muted);
+}
+
+@keyframes invoice-note-saved {
+  0%,
+  60% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+/* The labels hold their column, so the divider does not move when the
+   discount's input opens */
+.invoices-detail-table th {
+  width: 45%;
+}
+
+/* The Details tab's values sit at the right, as figures do */
+.invoices-detail-table td {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+/* The discount: a plus, or the amount as a link, opening its input in the
+   cell, after its minus sign */
+.invoice-discount button {
   padding: 0;
+}
+
+.invoice-discount-field {
+  align-items: center;
+  display: inline-flex;
+  justify-content: flex-end;
+  gap: 0.25rem;
+}
+
+.invoice-discount-field input {
+  margin: -0.375rem 0;
+  padding-bottom: 0.25rem;
+  padding-top: 0.25rem;
+  width: 8rem;
 }
 
 /* Invoice History tab: Delivery over Payment, stacked. These tables don't need
@@ -639,11 +705,4 @@ Credits
 
 .total-applied {
   margin-left: 1rem;
-}
-
-/* The line saying where the discount, message or comment goes, over its
-   one field in the modal (invoices/edit-field.html) */
-.invoice-field-note {
-  color: var(--color-muted);
-  margin: 0 0 1rem;
 }

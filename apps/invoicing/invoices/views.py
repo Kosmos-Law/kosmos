@@ -41,7 +41,7 @@ from utils.toasts import toast_email_sent, toast_error
 
 from .filters import InvoiceFilter
 from .forms import (
-    INVOICE_FIELD_WIDGETS,
+    INVOICE_FIELDS,
     EditInvoiceForm,
     InvoiceForm,
     invoice_field_form,
@@ -676,46 +676,39 @@ def invoices_edit(request, pk):
     return render(request, "invoicing/invoices/edit.html", context)
 
 
-INVOICE_FIELD_LABELS = {
-    "discount": "Discount",
-    "message": "Message",
-    "comment": "Comment",
-}
 # The fields that print on the invoice, and so change only before it goes out
 INVOICE_PRINTED_FIELDS = ("discount", "message")
 
 
 @login_required
+@require_POST
 def invoices_edit_field(request, pk, field):
-    """Edit one of the invoice's discount, message or comment, in a small
-    modal from the Details tab."""
+    """Save one of the invoice's discount, message or comment, edited in
+    place on the Details tab (each saves when it loses focus). A new
+    discount changes the totals, so the tab reloads; a message or comment
+    answers with the "Saved" its card shows."""
     invoice = get_object_or_404(Invoice, pk=pk)
 
-    if field not in INVOICE_FIELD_WIDGETS:
+    if field not in INVOICE_FIELDS:
         return HttpResponse(status=404)
     if field in INVOICE_PRINTED_FIELDS and invoice.status not in UNSENT_STATUSES:
         return HttpResponse(status=403)
 
-    form_class = invoice_field_form(field)
-    if request.method == "POST":
-        form = form_class(request.POST, instance=invoice, use_required_attribute=False)
-        if form.is_valid():
-            form.save()
-            if field in INVOICE_PRINTED_FIELDS:
-                refresh_invoice_pdf_later(invoice)
-            return HttpResponse(
-                status=204, headers={"HX-Trigger": "invoiceDetailsChanged"}
-            )
-    else:
-        form = form_class(instance=invoice, use_required_attribute=False)
+    form = invoice_field_form(field)(request.POST, instance=invoice)
+    if not form.is_valid():
+        # The tab reloads to put back what is saved
+        response = HttpResponse(
+            status=204, headers={"HX-Trigger": "invoiceDetailsChanged"}
+        )
+        toast_error(response, " ".join(form.errors[field]))
+        return response
 
-    context = {
-        "form": form,
-        "invoice": invoice,
-        "field": field,
-        "label": INVOICE_FIELD_LABELS[field],
-    }
-    return render(request, "invoicing/invoices/edit-field.html", context)
+    form.save()
+    if field in INVOICE_PRINTED_FIELDS:
+        refresh_invoice_pdf_later(invoice)
+    if field == "discount":
+        return HttpResponse(status=204, headers={"HX-Trigger": "invoiceDetailsChanged"})
+    return HttpResponse('<span class="invoice-note-saved">Saved</span>')
 
 
 @login_required

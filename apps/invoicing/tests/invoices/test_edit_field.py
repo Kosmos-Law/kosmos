@@ -1,7 +1,7 @@
-"""The invoice's Details tab edits its discount, message and comment one at
-a time. The discount and message print on the invoice, so they change only
-while it is Draft or Approved (and remake its PDF); the comment is the
-firm's own and changes at any time."""
+"""The invoice's Details tab edits its discount, message and comment in
+place, one at a time, each added only while it is a Draft. The discount and message print
+on the invoice, so they change only while it is Draft or Approved (and
+remake its PDF); the comment is the firm's own and changes at any time."""
 
 from decimal import Decimal
 from unittest.mock import patch
@@ -42,23 +42,22 @@ def test_an_unsent_invoice_saves_each_field(client, invoice, field, value, expec
     with patch(_REFRESH) as refresh:
         response = client.post(_url(invoice, field), {field: value})
 
-    assert response.status_code == 204
-    assert response.headers["HX-Trigger"] == "invoiceDetailsChanged"
+    if field == "discount":
+        # The totals change, so the tab reloads
+        assert response.status_code == 204
+        assert response.headers["HX-Trigger"] == "invoiceDetailsChanged"
+    else:
+        assert response.status_code == 200
+        assert "Saved" in response.content.decode()
     invoice.refresh_from_db()
     assert getattr(invoice, field) == expected
     # Only what prints on the invoice remakes its PDF
     assert refresh.called == (field != "comment")
 
 
-def test_the_modal_shows_the_one_field(client, invoice):
+def test_a_get_is_refused(client, invoice):
     _set_status(invoice, "DRAFT")
-    response = client.get(_url(invoice, "message"))
-
-    assert response.status_code == 200
-    html = response.content.decode()
-    assert 'name="message"' in html
-    assert 'name="comment"' not in html
-    assert 'name="discount"' not in html
+    assert client.get(_url(invoice, "message")).status_code == 405
 
 
 @pytest.mark.parametrize("field", ["discount", "message"])
@@ -77,7 +76,7 @@ def test_a_sent_invoice_takes_a_comment(client, invoice):
     with patch(_REFRESH) as refresh:
         response = client.post(_url(invoice, "comment"), {"comment": "Called twice."})
 
-    assert response.status_code == 204
+    assert response.status_code == 200
     invoice.refresh_from_db()
     assert invoice.comment == "Called twice."
     refresh.assert_not_called()
@@ -87,8 +86,10 @@ def test_a_negative_discount_is_refused(client, invoice):
     _set_status(invoice, "DRAFT")
     response = client.post(_url(invoice, "discount"), {"discount": "-10"})
 
-    assert response.status_code == 200
-    assert "cannot be negative" in response.content.decode()
+    # Refused with a toast, and the tab reloads to put back what is saved
+    assert response.status_code == 204
+    assert response.headers["HX-Trigger"] == "invoiceDetailsChanged"
+    assert "cannot be negative" in response.headers["HX-Toast"]
     invoice.refresh_from_db()
     assert invoice.discount == 0
 
@@ -111,19 +112,57 @@ def test_other_fields_are_not_editable_here(client, invoice):
     assert response.status_code == 404
 
 
-@pytest.mark.parametrize(
-    "status, editable",
-    [("DRAFT", True), ("APPROVED", True), ("SENT", False), ("PAID", False)],
-)
-def test_the_details_tab_offers_what_can_change(client, invoice, status, editable):
+@pytest.mark.parametrize("status", ["DRAFT", "APPROVED", "SENT", "PAID"])
+def test_only_a_draft_offers_to_add(client, invoice, status):
+    """An empty discount, message or comment is offered only on a Draft;
+    after it, the empty ones are left out."""
     _set_status(invoice, status)
+    html = _details(client, invoice)
+
+    for field in ("discount", "message", "comment"):
+        assert (_url(invoice, field) in html) == (status == "DRAFT")
+
+
+@pytest.mark.parametrize(
+    "status, printed_editable",
+    [("APPROVED", True), ("SENT", False), ("PAID", False)],
+)
+def test_what_is_there_stays_editable_as_far_as_it_can(
+    client, invoice, status, printed_editable
+):
+    invoice.discount = Decimal("10")
+    invoice.message = "Thank you."
+    invoice.comment = "Slow payer."
+    _set_status(invoice, status)
+    html = _details(client, invoice)
+
+    assert "Thank you." in html
+    assert "Slow payer." in html
+    assert (_url(invoice, "discount") in html) == printed_editable
+    assert (_url(invoice, "message") in html) == printed_editable
+    assert _url(invoice, "comment") in html
+
+
+def _details(client, invoice):
     response = client.get(
         reverse(
             "invoicing:invoice-tab-content", kwargs={"pk": invoice.pk, "tab": "details"}
         )
     )
+    return response.content.decode()
 
-    html = response.content.decode()
-    assert (_url(invoice, "discount") in html) == editable
-    assert (_url(invoice, "message") in html) == editable
-    assert _url(invoice, "comment") in html
+
+def test_a_discount_shows_the_total_before_and_after(client, invoice):
+    invoice.discount = Decimal("10")
+    _set_status(invoice, "APPROVED")
+    value = invoice.value
+    html = _details(client, invoice)
+
+    assert "Before discount" in html
+    assert f"{value['pre_discount_total']:,.2f}" in html
+    assert f"{value['final_total']:,.2f}" in html
+
+
+def test_no_discount_shows_no_before(client, invoice):
+    _set_status(invoice, "DRAFT")
+    assert "Before discount" not in _details(client, invoice)
