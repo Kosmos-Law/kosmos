@@ -51,6 +51,24 @@ Detail Layout (header / subnav / body)
   border: none;
 }
 
+/* A name in a detail page's title that leads elsewhere (an invoice's
+   matter): the title's own ink, taking the link colour and a line under
+   the pointer, and none of the header's button look */
+.detail-header .toolbar h1 a.title-link {
+  background: none;
+  border: none;
+  color: inherit;
+  display: inline;
+  padding: 0;
+  text-decoration: none;
+}
+
+.detail-header .toolbar h1 a.title-link:hover {
+  color: var(--link-hover);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
 
 /* Subnav - tab navigation. The top divider (title bar / subnav seam) is a
    token so a theme can dissolve it when both surfaces match. */

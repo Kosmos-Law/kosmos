@@ -8,7 +8,14 @@
   <div class="detail-header">
     <div class="toolbar">
       <div class="toolbar-left">
-        <h1>Invoice {{ invoice.id }} - {{ invoice.matter.name }}</h1>
+        {# The matter's name is its way in, now that the invoice list's matter name opens the invoice #}
+        <h1>
+          Invoice {{ invoice.id }} -
+          {% if invoice.matter %}
+            <a class="title-link"
+               href="{% url 'matters:ledger' id=invoice.matter.id %}">{{ invoice.matter.name }}</a>
+          {% endif %}
+        </h1>
         <div class="filter-tools">
           {% include "invoicing/invoices/status.html" %}
           {% if invoice.status == 'DRAFT' %}
