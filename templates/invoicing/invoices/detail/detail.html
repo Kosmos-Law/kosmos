@@ -8,6 +8,11 @@
   <div class="detail-header">
     <div class="toolbar">
       <div class="toolbar-left">
+        {# The way back to the list: the Invoicing tab looks chosen already, so clicking it again is no one's first guess (toolbar.css, .back-button) #}
+        <a class="back-button"
+           href="{% url 'invoicing:invoices-index' %}"
+           title="Back to Invoices"
+           aria-label="Back to Invoices"><i class="icon-chevron-left"></i></a>
         {# The matter's name is its way in, now that the invoice list's matter name opens the invoice #}
         <h1>
           Invoice {{ invoice.id }} -

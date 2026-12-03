@@ -175,6 +175,13 @@ Matter Switcher
   }
 }
 
+/* After the way back to the list (toolbar.css, .back-button) the name
+   sits as far from it as an invoice's title does: the switcher's wider
+   left margin gives way to the name button's own padding */
+.matter-toolbar .toolbar-left > .back-button + .matter-switcher {
+  margin-left: 0;
+}
+
 /* Pack the toolbar left (override .toolbar's space-between): the stepper group
    sits first, the title + actions follow, free space trails on the right. */
 .matter-toolbar {
