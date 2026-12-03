@@ -11,30 +11,35 @@
                 data-bs-target="#htmx-modal-container">
           <i class="icon-list-filter with-text"></i>Filter
         </button>
-        <a type="button"
-           class="btn-icon {% if selected_status == "DRAFT" %}toggle-active{% endif %}"
-           href="#"
-           hx-post="{% url 'invoicing:invoices-filter-status' "DRAFT" %}">Draft</a>
-        <a type="button"
-           href="#"
-           class="btn-icon {% if selected_status == "APPROVED" %}toggle-active{% endif %}"
-           hx-post="{% url 'invoicing:invoices-filter-status' "APPROVED" %}">Approved</a>
-        <a type="button"
-           href="#"
-           class="btn-icon {% if selected_status == "SENT" %}toggle-active{% endif %}"
-           hx-post="{% url 'invoicing:invoices-filter-status' "SENT" %}">Sent</a>
-        <a type="button"
-           href="#"
-           class="btn-icon {% if selected_status == "DEFERRED" %}toggle-active{% endif %}"
-           hx-post="{% url 'invoicing:invoices-filter-status' "DEFERRED" %}">Deferred</a>
-        <a type="button"
-           href="#"
-           class="btn-icon {% if selected_status == "PAID" %}toggle-active{% endif %}"
-           hx-post="{% url 'invoicing:invoices-filter-status' "PAID" %}">Paid</a>
-        <a type="button"
-           href="#"
-           class="btn-icon {% if selected_status == "VOID" %}toggle-active{% endif %}"
-           hx-post="{% url 'invoicing:invoices-filter-status' "VOID" %}">Void</a>
+        {# The month the invoices were issued in #}
+        {% include "invoicing/month-dropdown.html" with month_url="invoicing:invoices-filter-month" %}
+        {# The statuses, close together as one set (toolbar.css, .chip-group) #}
+        <div class="chip-group" role="group" aria-label="Filter by status">
+          <a type="button"
+             class="btn-icon {% if selected_status == "DRAFT" %}toggle-active{% endif %}"
+             href="#"
+             hx-post="{% url 'invoicing:invoices-filter-status' "DRAFT" %}">Draft</a>
+          <a type="button"
+             href="#"
+             class="btn-icon {% if selected_status == "APPROVED" %}toggle-active{% endif %}"
+             hx-post="{% url 'invoicing:invoices-filter-status' "APPROVED" %}">Approved</a>
+          <a type="button"
+             href="#"
+             class="btn-icon {% if selected_status == "SENT" %}toggle-active{% endif %}"
+             hx-post="{% url 'invoicing:invoices-filter-status' "SENT" %}">Sent</a>
+          <a type="button"
+             href="#"
+             class="btn-icon {% if selected_status == "DEFERRED" %}toggle-active{% endif %}"
+             hx-post="{% url 'invoicing:invoices-filter-status' "DEFERRED" %}">Deferred</a>
+          <a type="button"
+             href="#"
+             class="btn-icon {% if selected_status == "PAID" %}toggle-active{% endif %}"
+             hx-post="{% url 'invoicing:invoices-filter-status' "PAID" %}">Paid</a>
+          <a type="button"
+             href="#"
+             class="btn-icon {% if selected_status == "VOID" %}toggle-active{% endif %}"
+             hx-post="{% url 'invoicing:invoices-filter-status' "VOID" %}">Void</a>
+        </div>
       </div>
     </div>
   </div>

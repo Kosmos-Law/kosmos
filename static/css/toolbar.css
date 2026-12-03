@@ -41,6 +41,15 @@
   gap: 1.25rem;
 }
 
+/* A set of one-click filters that belong together (the invoice statuses),
+   close as the user chips are (apps/tasks.css, .user-chips) */
+.chip-group {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
 .select-property {
   background-color: var(--background-control);
   border: solid 1px var(--button-border);
@@ -80,4 +89,20 @@
   .filter-tools .select-btn.filter-dropdown-button {
     min-width: 0;
   }
+}
+
+/* A dropdown button whose words change (the invoicing month): every label
+   it can show is stacked in one cell and only the chosen one is seen, so
+   the button is as wide as its widest label and holds still */
+.month-labels {
+  display: inline-grid;
+}
+
+.month-labels > * {
+  grid-area: 1 / 1;
+  visibility: hidden;
+}
+
+.month-labels > .shown {
+  visibility: visible;
 }

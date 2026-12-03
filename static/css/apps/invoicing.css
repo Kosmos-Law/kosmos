@@ -70,13 +70,12 @@ List View
 
 /* Muted-gray icon buttons — the app's muted-icon convention (matches
    .create-invoice-icon), clearly lighter than the table text. */
-.invoices .action-download .button-link,
-.invoices .action-send .button-link {
+/* table…tr outranks a theme's colour for links in cells (genmaicha.css) */
+table.invoices tr td:is(.action-download, .action-send) .button-link {
   color: var(--color-muted-more);
 }
 
-.invoices .action-download .button-link:hover,
-.invoices .action-send .button-link:hover {
+table.invoices tr td:is(.action-download, .action-send) .button-link:hover {
   color: var(--color-primary);
 }
 

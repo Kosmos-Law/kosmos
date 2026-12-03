@@ -44,22 +44,25 @@
                   data-bs-target="#htmx-modal-container">
             <i class="icon-list-filter with-text"></i>Filter
           </button>
-          <a type="button"
-             href="#"
-             class="btn-icon {% if not current_status %}toggle-active{% endif %}"
-             hx-post="{% url 'invoicing:requests-filter-status' 'all' %}">All</a>
-          <a type="button"
-             href="#"
-             class="btn-icon {% if current_status == 'SENT' %}toggle-active{% endif %}"
-             hx-post="{% url 'invoicing:requests-filter-status' 'SENT' %}">Sent</a>
-          <a type="button"
-             href="#"
-             class="btn-icon {% if current_status == 'PAID' %}toggle-active{% endif %}"
-             hx-post="{% url 'invoicing:requests-filter-status' 'PAID' %}">Paid</a>
-          <a type="button"
-             href="#"
-             class="btn-icon {% if current_status == 'CANCELED' %}toggle-active{% endif %}"
-             hx-post="{% url 'invoicing:requests-filter-status' 'CANCELED' %}">Canceled</a>
+          {# The statuses, close together as one set (toolbar.css, .chip-group) #}
+          <div class="chip-group" role="group" aria-label="Filter by status">
+            <a type="button"
+               href="#"
+               class="btn-icon {% if not current_status %}toggle-active{% endif %}"
+               hx-post="{% url 'invoicing:requests-filter-status' 'all' %}">All</a>
+            <a type="button"
+               href="#"
+               class="btn-icon {% if current_status == 'SENT' %}toggle-active{% endif %}"
+               hx-post="{% url 'invoicing:requests-filter-status' 'SENT' %}">Sent</a>
+            <a type="button"
+               href="#"
+               class="btn-icon {% if current_status == 'PAID' %}toggle-active{% endif %}"
+               hx-post="{% url 'invoicing:requests-filter-status' 'PAID' %}">Paid</a>
+            <a type="button"
+               href="#"
+               class="btn-icon {% if current_status == 'CANCELED' %}toggle-active{% endif %}"
+               hx-post="{% url 'invoicing:requests-filter-status' 'CANCELED' %}">Canceled</a>
+          </div>
         </div>
       </div>
     </div>

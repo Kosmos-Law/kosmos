@@ -22,18 +22,23 @@
                   data-bs-target="#htmx-modal-container">
             <i class="icon-list-filter with-text"></i>Filter
           </button>
-          <a type="button"
-             href="#"
-             class="btn-icon {% if not selected_application %}toggle-active{% endif %}"
-             hx-post="{% url 'invoicing:payments-filter-application' 'all' %}">All</a>
-          <a type="button"
-             href="#"
-             class="btn-icon {% if selected_application == 'applied' %}toggle-active{% endif %}"
-             hx-post="{% url 'invoicing:payments-filter-application' 'applied' %}">Applied</a>
-          <a type="button"
-             href="#"
-             class="btn-icon {% if selected_application == 'unapplied' %}toggle-active{% endif %}"
-             hx-post="{% url 'invoicing:payments-filter-application' 'unapplied' %}">Unapplied</a>
+          {# The month the payments were made in #}
+          {% include "invoicing/month-dropdown.html" with month_url="invoicing:payments-filter-month" %}
+          {# Applied or not, close together as one set (toolbar.css, .chip-group) #}
+          <div class="chip-group" role="group" aria-label="Filter by application">
+            <a type="button"
+               href="#"
+               class="btn-icon {% if not selected_application %}toggle-active{% endif %}"
+               hx-post="{% url 'invoicing:payments-filter-application' 'all' %}">All</a>
+            <a type="button"
+               href="#"
+               class="btn-icon {% if selected_application == 'applied' %}toggle-active{% endif %}"
+               hx-post="{% url 'invoicing:payments-filter-application' 'applied' %}">Applied</a>
+            <a type="button"
+               href="#"
+               class="btn-icon {% if selected_application == 'unapplied' %}toggle-active{% endif %}"
+               hx-post="{% url 'invoicing:payments-filter-application' 'unapplied' %}">Unapplied</a>
+          </div>
         </div>
       </div>
     </div>

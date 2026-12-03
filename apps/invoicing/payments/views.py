@@ -12,6 +12,7 @@ from apps.invoicing.applications.models import (
     delete_with_applications,
 )
 from apps.invoicing.invoices.models import Invoice
+from apps.invoicing.months import month_filter_view
 from apps.invoicing.payments.get_payment_data import get_payment_data
 from apps.management.filter_manager import filter_data_from_post
 from apps.matters.models import Matter
@@ -46,6 +47,12 @@ def payments_list(request):
     context = context | payment_data
 
     return render(request, "invoicing/payments/list.html", context)
+
+
+# Show the payments of one month, or of any
+payments_filter_month = month_filter_view(
+    "payments_filter", "date", "paymentsChanged", "payments_pagination"
+)
 
 
 @login_required

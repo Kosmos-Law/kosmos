@@ -24,6 +24,7 @@ from apps.invoicing.invoices.models import (
     Invoice,
     InvoiceTransmission,
 )
+from apps.invoicing.months import month_context, shown_by_month
 from apps.management.pagination import CustomPaginator
 
 
@@ -228,12 +229,16 @@ def get_invoice_data(request):
     )
 
     selected_status = filter_data.get("status", "") if filter_data else ""
+    # A month in the dropdown lights it, not the Filter button
+    shown_elsewhere = {"order_by", "status"} | shown_by_month(
+        filter_data, "date_issued"
+    )
     filter_active = bool(
         filter_data
         and any(
             v
             for k, v in filter_data.items()
-            if k not in ("order_by", "status") and v not in (None, "")
+            if k not in shown_elsewhere and v not in (None, "")
         )
     )
 
@@ -259,4 +264,4 @@ def get_invoice_data(request):
         "filter_active": filter_active,
     }
 
-    return context
+    return context | month_context(filter_data, "date_issued")
