@@ -15,11 +15,11 @@ Context: months, selected_month, selected_month_label, selected_month_listed
       <i class="icon-calendar with-text"></i>
       {# Every label the button can show, stacked in one place with only the chosen one seen, so the button is as wide as the widest (toolbar.css, .month-labels) #}
       <span class="month-labels">
-        <span {% if selected_month %}aria-hidden="true"{% else %}class="shown"{% endif %}>All months</span>
+        <span {% if selected_month %}aria-hidden="true"{% else %}class="shown"{% endif %}>All Months</span>
         {% for value, label in months %}
           <span {% if selected_month == value %}class="shown"{% else %}aria-hidden="true"{% endif %}>{{ label }}</span>
         {% endfor %}
-        <span {% if selected_month == "custom" %}class="shown"{% else %}aria-hidden="true"{% endif %}>Custom dates</span>
+        <span {% if selected_month == "custom" %}class="shown"{% else %}aria-hidden="true"{% endif %}>Custom Dates</span>
         {% if selected_month and selected_month != "custom" and not selected_month_listed %}
           <span class="shown">{{ selected_month_label }}</span>
         {% endif %}
@@ -34,7 +34,7 @@ Context: months, selected_month, selected_month_label, selected_month_listed
       <a class="dropdown-item{% if not selected_month %} active{% endif %}"
          href="#"
          hx-post="{% url month_url 'all' %}"
-         hx-swap="none">All months</a>
+         hx-swap="none">All Months</a>
     </li>
     {% for value, label in months %}
       <li>

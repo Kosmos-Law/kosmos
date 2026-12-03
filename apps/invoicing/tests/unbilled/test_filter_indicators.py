@@ -1,7 +1,7 @@
 """Tests for the Filter-button / activity_period dropdown coherence on Unbilled.
 
 The unbilled page has two filter surfaces: an activity_period quick-filter
-dropdown (Current Month / Prior Month / Last Week / Last Month / All Activity)
+dropdown (Current Month / Prior Month / Last Week / Last Month / All Months)
 and a Filter modal. The page's custom_filter_active correctly excludes
 activity_period (the dropdown shows it), watching only last_invoice_before.
 The fix here is the modal handler — it should preserve the activity_period

@@ -8,6 +8,7 @@ from apps.management.selection import (
     get_selected_ids,
     get_session_key,
 )
+from config.helpers import sort_is_desc
 
 logger = getLogger(__name__)
 
@@ -214,6 +215,7 @@ def get_table_data(request):
     current_order = filter.data.get("order_by", "date")
     if isinstance(current_order, list):
         current_order = current_order[0] if current_order else "date"
+    sort_desc = sort_is_desc(current_order)
     current_order = current_order.lstrip("-")
 
     table_data["pagination"] = pagination
@@ -221,6 +223,7 @@ def get_table_data(request):
     table_data["trigger_key"] = "eventsChanged"
     table_data["objects"] = event_list
     table_data["current_order"] = current_order
+    table_data["sort_desc"] = sort_desc
 
     return (
         table_data

@@ -21,6 +21,7 @@ from apps.management.sorting import (
     toggled_sort_key,
     with_valid_sort,
 )
+from config.helpers import sort_is_desc
 
 from .filters import WitnessesFilter
 from .forms import WitnessForm
@@ -71,6 +72,7 @@ def get_witnesses_data(request, matter, matter_id):
         "selected_witnesses": selected_witnesses,
         "all_selected": all_selected,
         "current_order": current_order,
+        "sort_desc": sort_is_desc(current_order),
         "keyword": keyword,
         "importances": list(range(7, 0, -1)),
         "importance_value": importance_value,

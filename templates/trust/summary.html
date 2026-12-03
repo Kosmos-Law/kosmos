@@ -43,7 +43,8 @@
       </div>
       <div class="toolbar-right"></div>
     </div>
-    <table class="trust-summary">
+    <table class="trust-summary"
+           data-sort-dir="{% if sort_desc %}desc{% else %}asc{% endif %}">
       <tr>
         <th class="client-id">Client ID</th>
         <th>

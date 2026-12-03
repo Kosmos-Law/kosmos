@@ -111,3 +111,17 @@ def test_export(client):
 def test_edit_nonexistent(client):
     response = client.get("/activity/time/99999/edit")
     assert response.status_code == 404
+
+
+def test_sort_direction(client):
+    """Newest first by default; a click on Date turns it oldest first."""
+    response = client.get(reverse("activity:time-list"))
+    assert response.context["current_order"] == "date"
+    assert response.context["sort_desc"] is True
+    assert 'data-sort-dir="desc"' in response.content.decode()
+
+    client.post(reverse("activity:time-order-by", args=["date"]))
+
+    response = client.get(reverse("activity:time-list"))
+    assert response.context["sort_desc"] is False
+    assert 'data-sort-dir="asc"' in response.content.decode()

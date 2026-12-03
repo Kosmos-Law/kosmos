@@ -1,6 +1,7 @@
 {% include "tasks/toolbar.html" %}
 <div class="table-container">
-  <table class="table tasks-table card-table">
+  <table class="table tasks-table card-table"
+         data-sort-dir="{% if sort_desc %}desc{% else %}asc{% endif %}">
     <thead>
       <tr>
         <th class="col-select">

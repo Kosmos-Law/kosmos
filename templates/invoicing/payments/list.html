@@ -43,7 +43,8 @@
       </div>
     </div>
     <div class="table-container">
-      <table class="table payments">
+      <table class="table payments"
+             data-sort-dir="{% if sort_desc %}desc{% else %}asc{% endif %}">
         <tr>
           <th class="id">ID</th>
           <th class="date">

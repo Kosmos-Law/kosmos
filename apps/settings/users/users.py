@@ -2,6 +2,7 @@ from django.core.paginator import Paginator
 
 from apps.activity.time.models import HoursAlert
 from apps.settings.users.filters import UserFilter
+from config.helpers import sort_is_desc
 
 # Default filter settings for user list
 DEFAULT_USER_FILTER = {"is_active": "True"}
@@ -27,6 +28,7 @@ def get_user_list(request):
     current_order = (
         filter_data.get("order_by", "username") if filter_data else "username"
     )
+    sort_desc = sort_is_desc(current_order)
     current_order = current_order.lstrip("-")
 
     context = {
@@ -34,6 +36,7 @@ def get_user_list(request):
         "users": pagination.object_list,
         "pagination": pagination,
         "current_order": current_order,
+        "sort_desc": sort_desc,
         # The employees the viewer watches with a low-hours alert.
         "alerted_ids": set(
             HoursAlert.objects.filter(recipient=request.user).values_list(
