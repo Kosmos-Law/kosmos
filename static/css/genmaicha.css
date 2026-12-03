@@ -57,6 +57,7 @@
      ---------------------------------------------------------------------- */
   .table,
   .totals-table table,
+  .ledger-totals,
   .overview-table {
     --radius-md: 0.75rem;
 
@@ -109,10 +110,12 @@
     font-weight: 500;
   }
 
-  /* and ruled off from the rows above in the table's own full line: the
-     row before it takes the line (the cells' borders sit under them, so
-     a top border on the total would double the rule) */
-  tr:has(+ tr.total) > :is(th, td) {
+  /* and ruled off from the rows around it in the table's own full line:
+     the row before it takes the line, and the total itself under it when
+     rows follow (the cells' borders sit under them, so a top border on
+     the total would double the rule) */
+  tr:has(+ tr.total) > :is(th, td),
+  tr.total:not(:last-child) > :is(th, td) {
     border-bottom-color: var(--genmaicha-line);
   }
 
