@@ -161,9 +161,9 @@
   }
 
   /* ----------------------------------------------------------------------
-     Cards: the lighter ground inside the line. A field in a card, a table
-     or a dialog is a hollow, the page's colour; on the page itself it is
-     the card's.
+     Cards: the lighter ground inside the line. A field in a card or a
+     table is a hollow, the page's colour; on the page itself, or in a
+     dialog (the page's colour), it is the card's.
      ---------------------------------------------------------------------- */
   .card {
     --card-radius: 0.75rem;
@@ -175,9 +175,16 @@
   }
 
   .card,
-  .table,
-  &:not([data-theme="matcha"]) :is(.modal-content, .confirm-modal-dialog) {
+  .table {
     --input-background: var(--genmaicha-page);
+  }
+
+  /* A dialog is the other way about, as Matcha's are: the page's colour,
+     its fields the card's, slips of paper on the sheet, so the brightest
+     thing in it is where one writes */
+  &:not([data-theme="matcha"]) :is(.modal-content, .confirm-modal-dialog) {
+    --input-background: var(--genmaicha-card);
+    background: var(--genmaicha-page);
   }
 
   /* ----------------------------------------------------------------------
@@ -291,10 +298,11 @@
     border-color: var(--genmaicha-line);
   }
 
-  /* Delete: worded and outlined in the red */
+  /* Delete: worded and outlined in the red (a theme may give Delete a
+     quieter red of its own, colors.css) */
   .btn-danger {
-    border-color: var(--genmaicha-red);
-    color: var(--genmaicha-red);
+    border-color: var(--genmaicha-delete, var(--genmaicha-red));
+    color: var(--genmaicha-delete, var(--genmaicha-red));
   }
 
   .action-btn {
@@ -346,7 +354,7 @@
 
     .modal-header button:hover,
     .confirm-modal-close:hover {
-      background: var(--genmaicha-page);
+      background: var(--genmaicha-card);
     }
   }
 

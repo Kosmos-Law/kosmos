@@ -548,6 +548,11 @@ Payments
   width: 9rem;
 }
 
+/* The total stands under the Unapplied column, as wide as it */
+.totals-table.payments-totals .numeric {
+  width: 9rem;
+}
+
 /* ==========================================================================
 Credits
 ========================================================================== */

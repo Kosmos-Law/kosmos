@@ -28,7 +28,26 @@
       anchors the bar (the board uses its per-column quick-adds instead),
       the add button opens the full dialog beside it, the everyday filters
       follow (chips, then the elastic date label last so the chips never
-      jitter), and Filter + the view toggle sit on the right. {% endcomment %}
+      jitter), and Filter sits on the right. The list or board toggle leads. {% endcomment %}
+      {# List or board leads the bar; on phones it keeps its own row (tasks.css) #}
+      <div class="filter-tools">
+        <div class="view-toggle">
+          <button type="button"
+                  class="{% if view_mode != 'board' %}toggle-active{% endif %}"
+                  hx-post="{% url 'tasks:view-mode' 'list' %}"
+                  hx-swap="none"
+                  title="List view">
+            <i class="icon-list"></i>
+          </button>
+          <button type="button"
+                  class="{% if view_mode == 'board' %}toggle-active{% endif %}"
+                  hx-post="{% url 'tasks:view-mode' 'board' %}"
+                  hx-swap="none"
+                  title="Board view">
+            <i class="icon-kanban"></i>
+          </button>
+        </div>
+      </div>
       {% if view_mode != 'board' %}
         {% include "tasks/form-quick.html" %}
       {% endif %}
@@ -170,22 +189,6 @@
                 hx-swap="#outerHTML">
           <i class="icon-list-filter"></i>Filter
         </button>
-        <div class="view-toggle">
-          <button type="button"
-                  class="{% if view_mode != 'board' %}toggle-active{% endif %}"
-                  hx-post="{% url 'tasks:view-mode' 'list' %}"
-                  hx-swap="none"
-                  title="List view">
-            <i class="icon-list"></i>
-          </button>
-          <button type="button"
-                  class="{% if view_mode == 'board' %}toggle-active{% endif %}"
-                  hx-post="{% url 'tasks:view-mode' 'board' %}"
-                  hx-swap="none"
-                  title="Board view">
-            <i class="icon-kanban"></i>
-          </button>
-        </div>
       </div>
     {% endif %}
   </div>

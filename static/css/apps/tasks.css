@@ -281,7 +281,7 @@ tr > td.importance.complete .button-link {
   padding-left: 1rem;
 }
 
-/* Right cluster: Filter + the view toggle. */
+/* Right cluster: the watch-list toggle and Filter. */
 .tasks-toolbar .tasks-view-tools {
   margin-left: auto;
 }

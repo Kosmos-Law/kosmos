@@ -892,6 +892,10 @@
 
 /* Genmaicha — the warm paper, the warm ink and the green */
 [data-theme="genmaicha"] {
+  /* Delete's words and line: a brick red as strong as the green, ink on
+     paper rather than the warning red's screen red */
+  --genmaicha-delete: oklch(0.5 0.1 30);
+
   /* A pending all-day event due by the day after tomorrow, or past, in
      the highlight yellow (.fc-event-soon, calendar.css), and today in its
      paler step; the rest keep the green's */
