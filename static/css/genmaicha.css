@@ -748,3 +748,11 @@
     height: 1.875rem;
   }
 }
+
+/* The board's counts are plain grey numbers, not pills: colour on the
+   board is for what acts or is urgent */
+:is([data-theme="genmaicha"], [data-look="genmaicha"]) .kanban-column-count {
+  background: transparent;
+  min-width: 0;
+  padding: 0;
+}
