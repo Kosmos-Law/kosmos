@@ -192,6 +192,7 @@ def delete(request, folder_id):
             response,
             f"Kept {kept} contact{'' if kept == 1 else 's'} that "
             f"{'is a client or has' if kept == 1 else 'are clients or have'} "
-            "trust activity or trust deposit requests. Find them under Unsorted.",
+            "trust activity, trust deposit requests or referrals. "
+            "Find them under Unsorted.",
         )
     return response

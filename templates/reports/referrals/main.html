@@ -1,0 +1,7 @@
+{% extends "reports/main.html" %}
+{% block subcontent %}
+  <div id="referrals-reports"
+       hx-trigger="reportsChanged from:body, referralsChanged from:body"
+       hx-get="{% url 'reports:referrals' %}"
+       hx-target="this">{% include "reports/referrals/list.html" %}</div>
+{% endblock subcontent %}

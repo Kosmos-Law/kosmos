@@ -15,6 +15,7 @@ REPORT_PAGES = [
     "/reports/realization/",
     "/reports/wip/",
     "/reports/intakes/",
+    "/reports/referrals/",
     "/reports/clients/",
     "/reports/aging/",
 ]

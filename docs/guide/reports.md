@@ -10,7 +10,7 @@ own books.
 
 Click **Reports** in the sidebar. It opens on **Revenue**. The tabs across
 the top are **Activity**, **Revenue**, **Realization**, **Work in
-Progress**, **Intakes**, **Clients** and **AR Aging**. You need the
+Progress**, **Intakes**, **Referrals**, **Clients** and **AR Aging**. You need the
 Reports permission for this. Ask your administrator.
 
 The Reports permission is switched off for a new user until an
@@ -211,6 +211,43 @@ How the figures are arrived at:
   **Total** rows agree.
 
 The only control is the pair of month arrows.
+
+## Referrals
+
+**Referrals** answers: who sends the firm its work, and what has that
+work come to? For recording a referral, see [Intakes](intakes.md).
+
+Choose the range of referral dates at the top: **Last 12 months** (this
+month and the eleven before it), **This year**, **Last year** or **All
+time**. A line under it gives the totals: referrals, how many became
+matters and the share converted, billed and collected.
+
+**By Firm** comes first when any source has a firm: a row for each firm
+in bold, with **People** (how many of its people referred), and under it
+a row for each of those people, and **The firm itself** for referrals from
+the firm with no one person named. A referral counts under the firm the
+person was at when it was made.
+
+**By Source** has a row for each source with a referral in the range:
+**Source** (a link to its Referrals tab), **Kind**, **Referrals**,
+**Matters**, **Converted**, **Billed**, **Collected** and **Last** (its
+latest referral in the range), most referrals first, and a **Total** row.
+**By Kind** has the same figures for each kind of source, with the number
+of **Sources**.
+
+How the figures are arrived at:
+
+- A referral belongs to the range by its own date. A referral with no
+  date is counted only under **All time**.
+- **Matters** counts the referred matters; **Converted** is Matters over
+  Referrals.
+- **Billed** and **Collected** are each referred matter's totals to date,
+  whenever billed or paid: its issued invoices, net of comps and
+  discounts, and its payments. They are the matter's own figures.
+- A matter referred by two sources counts in both rows, but once in the
+  totals.
+- A source that is no longer marked a source is listed under **No longer
+  a source**.
 
 ## Clients
 

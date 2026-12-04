@@ -78,8 +78,10 @@ would be the client, record the client here and the caller in a note.
 
 Click an intake's name. On the left are its details: **Email**, **Phone**,
 **Address**, **Disputed Property**, **Value**, **Status**, **Date**,
-**Area** (the practice area) and **Channel**. Click the status or the area
-to change it; the area menu ends with **None**, which clears it. Click
+**Area** (the practice area), **Channel** and **Referred by**. Click the
+status or the area to change it; the area menu ends with **None**, which
+clears it. See [Record who referred an intake](#record-who-referred-an-intake)
+for **Referred by**. Click
 the value (or the pencil, if there is none), type a
 whole number and press Enter. Anything else is refused with "Value must be
 a whole number, with no commas or cents." The flag beside the name sets
@@ -147,6 +149,32 @@ server instead of sent." and the **Email Out** note starts with **Not
 delivered.** The same warning replaces the "sent" message for invoices,
 payment requests and intake form links. Ask your administrator to set up
 email.
+
+
+## Record who referred an intake
+
+**Referred by** names the referral source who sent the intake, one source
+an intake. A source is a contact marked with a **Referral source** kind
+(see Contacts, "Mark a referral source").
+
+1. On the intake page, click the value beside **Referred by** (a dash when
+   there is none). **Referred By** opens.
+2. Under **Source**, type part of the source's name and click the match.
+   For someone not yet a source, click **Add a new source** and enter the
+   **Name** and the kind; Kosmos adds the contact, marked as a source.
+3. **Firm** fills in with the source's firm. Change it if the referral
+   came while they were somewhere else, or choose one for a source with no
+   firm yet (the source then keeps it for later referrals).
+4. Change **Date** if needed (it starts on the intake's date) and add any
+   **Notes**, then click **Save**.
+
+The row shows the source and, after a comma, the firm. The arrow beside
+it opens the source's contact. **Remove** in the
+dialog clears the referral. When the intake becomes a matter (its contact
+is the client of a new matter), the referral goes with it: the matter's
+**Overview** shows the same source under **Referred By**. A referral
+recorded after the matter was opened joins the matter too, if the
+intake's contact has just the one.
 
 ## Intakes that arrive by email
 

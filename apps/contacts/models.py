@@ -116,6 +116,17 @@ class Contact(AuditMixin, models.Model):
         blank=True,
         default="",
     )
+    # The firm a source works at (another source: an attorney's law firm).
+    # A referral copies it when it is made (Referral.firm), so a source who
+    # moves on leaves their referrals with the firm they were at
+    source_firm = models.ForeignKey(
+        "self",
+        verbose_name="Firm",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="firm_members",
+    )
     history = HistoricalRecords()
 
     objects = ContactQuerySet.as_manager()
@@ -141,6 +152,8 @@ class Contact(AuditMixin, models.Model):
             blockers.append("has trust activity")
         if self.trust_requests.exists():
             blockers.append("has trust deposit requests")
+        if self.referrals.exists() or self.firm_referrals.exists():
+            blockers.append("has made referrals")
         return blockers
 
     @property

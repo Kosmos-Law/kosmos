@@ -5,6 +5,7 @@ from .aging import views as aging
 from .clients import views as clients
 from .intakes import views as intakes
 from .realization import views as realization
+from .referrals import views as referrals
 from .revenue import views as revenue
 from .views import reports_index, reports_list
 from .wip import views as wip
@@ -61,6 +62,14 @@ urlpatterns = [
     path("reports/intakes/filter/", intakes.intakes_filter, name="intakes-filter"),
     path("reports/intakes/period/", intakes.intakes_period, name="intakes-period"),
     path("reports/intakes/pdf/", intakes.intakes_pdf, name="intakes-pdf"),
+    # Referrals
+    path("reports/referrals/", referrals.referrals_index, name="referrals-index"),
+    path("reports/referrals/list/", referrals.referrals_list, name="referrals"),
+    path(
+        "reports/referrals/range/<str:key>/",
+        referrals.referrals_range,
+        name="referrals-range",
+    ),
     # AR Aging
     path("reports/aging/", aging.aging_index, name="aging-index"),
     path("reports/aging/list/", aging.aging_list, name="aging"),

@@ -102,7 +102,7 @@ new folder is first, above a list that runs long.
       {% if folder.contact_count %}
         <div class="folder-manager-confirm" x-show="mode === 'purge'" x-cloak>
           <p>
-            Delete <strong>{{ folder.name }}</strong> and its {{ folder.contact_count }} contact{{ folder.contact_count|pluralize }} for good? Any that are clients, have trust activity or have trust deposit requests are kept, under Unsorted.
+            Delete <strong>{{ folder.name }}</strong> and its {{ folder.contact_count }} contact{{ folder.contact_count|pluralize }} for good? Any that are clients, or have trust activity, trust deposit requests or referrals, are kept, under Unsorted.
           </p>
           <div class="folder-manager-buttons">
             <button type="button" class="btn btn-secondary" @click="mode = 'delete'">Back</button>

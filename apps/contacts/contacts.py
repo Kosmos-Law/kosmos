@@ -5,6 +5,7 @@ from apps.contacts.access import (
     can_see_trust,
     matters_for_user,
     relationships_for_user,
+    show_referrals_tab,
     sidebar_offers,
     source_kind,
 )
@@ -163,6 +164,7 @@ def get_list_data(request):
         "confirmed_balance": confirmed_balance,
         "pending_balance": pending_balance,
         "client_folders": CLIENT_FOLDERS,
+        "show_referrals": show_referrals_tab(request.user, selected_contact),
     }
 
     return context | sidebar_context(request, client_status, selected_folder)

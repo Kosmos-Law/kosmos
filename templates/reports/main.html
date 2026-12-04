@@ -20,6 +20,9 @@
           <li {% if subapp == "intakes" %}class="active"{% endif %}>
             <a href="{% url 'reports:intakes-index' %}">Intakes</a>
           </li>
+          <li {% if subapp == "referrals" %}class="active"{% endif %}>
+            <a href="{% url 'reports:referrals-index' %}">Referrals</a>
+          </li>
           <li {% if subapp == "clients" %}class="active"{% endif %}>
             <a href="{% url 'reports:clients-index' %}">Clients</a>
           </li>

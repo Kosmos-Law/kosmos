@@ -240,6 +240,15 @@ def _matter_overview_context(request, matter):
         ),
         "today": today,
     }
+    # Who referred the matter, for users who see intakes (as the Sources
+    # list and the intake's Referred by are theirs)
+    from apps.intakes.access import can_see_intakes
+
+    if can_see_intakes(request.user):
+        from apps.intakes.referrals import referral_for_matter
+
+        context["show_referral"] = True
+        context["referral"] = referral_for_matter(matter)
     if show_financial:
         from apps.trust.available import trust_available_severity
         from apps.trust.trust import get_pending_client_balance
