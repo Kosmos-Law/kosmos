@@ -59,18 +59,20 @@ counts) is for users who see intakes.
           <i class="icon-folder"></i>
           <a href="{% url 'folders:unsorted' %}">Unsorted</a>
         </div>
+        <span class="sidebar-count">{{ unsorted_count }}</span>
       </li>
     </ul>
     <ul class="list-group"
         role="tabpanel"
         x-show="tab === 'clients'"
         {% if sidebar_tab != 'clients' %}style="display: none"{% endif %}>
-      {% for status in client_lists %}
+      {% for status, count in client_lists %}
         <li class="folder-item-container list-group-item{% if client_status == status %} item-selected-highlight{% endif %}">
           <div>
             <i class="icon-user"></i>
             <a href="{% url 'folders:client' status %}">{{ status }}</a>
           </div>
+          <span class="sidebar-count">{{ count }}</span>
         </li>
       {% endfor %}
     </ul>

@@ -358,6 +358,9 @@
   border: 1px solid var(--border-medium);
   border-radius: var(--radius-sm);
   line-height: 1.6;
+  /* clear of the line under the section above it, as far as the open
+     matters below sit (.contact-open-matters) */
+  margin-top: 1.5rem;
   padding: 1rem;
 }
 
@@ -588,9 +591,27 @@
   border-top: 0;
 }
 
-/* A Sources entry's count, muted at the row's end */
+/* An entry's count (a folder's, a Clients list's, a Sources kind's), muted
+   at the row's end */
 .sidebar-count {
-  color: var(--color-muted);
+  color: var(--color-muted-more);
   font-variant-numeric: tabular-nums;
   margin-right: 0.5rem;
+}
+
+/* A long name gives way to its count (in a phone's drawer): it ends in an
+   ellipsis, a gap short of the number */
+.sidebar-tabs .folder-item-container {
+  gap: 0.75rem;
+}
+
+.sidebar-tabs .folder-item-container > div {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sidebar-count {
+  flex: none;
 }

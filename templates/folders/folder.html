@@ -4,4 +4,5 @@
     <i class="icon-folder"></i>
     <a href="{% url 'folders:select' folder_id=folder.id %}">{{ folder.name|truncatechars:28 }}</a>
   </div>
+  <span class="sidebar-count">{{ folder.contact_count }}</span>
 </li>

@@ -35,7 +35,8 @@ Click **Contacts** in the sidebar. The page has three parts.
 - On the left, three tabs: **Folders** (the firm's folders by name, then
   **Unsorted**; the folder button beside the tabs manages them), **Clients** (**Pending**,
   **Current** and **Former**) and, if you can see intakes, **Sources**
-  (**All**, then each kind of referral source, with how many). The page
+  (**All**, then each kind of referral source). Every entry shows how
+many contacts it holds. The page
   opens on the tab holding the list you are looking at, **Folders** at
   first. Click an entry to choose what the middle list shows; click the
   highlighted one again to go back to **Unsorted**.

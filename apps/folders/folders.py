@@ -10,7 +10,8 @@ from apps.intakes.access import can_see_intakes
 def sidebar_context(request, client_status, selected_folder):
     """The Contacts sidebar: its three tabs (Folders, Clients, Sources)
     and the tab open on load, the one holding the list the middle column
-    shows (Folders when it is a folder or Unsorted)."""
+    shows (Folders when it is a folder or Unsorted). Every entry carries
+    how many contacts its list holds."""
     if client_status in CLIENT_LISTS:
         tab = "clients"
     elif source_kind(client_status) is not None:
@@ -19,12 +20,18 @@ def sidebar_context(request, client_status, selected_folder):
         tab = "folders"
 
     context = {
-        "folders": Folder.objects.filter(app="contacts").order_by("name"),
+        "folders": Folder.objects.filter(app="contacts")
+        .annotate(contact_count=Count("contact"))
+        .order_by("name"),
+        "unsorted_count": Contact.objects.filter(folder__isnull=True).count(),
         "client_status": client_status,
         "selected_folder": selected_folder,
         "can_see_intakes": can_see_intakes(request.user),
         "sidebar_tab": tab,
-        "client_lists": CLIENT_LISTS,
+        "client_lists": [
+            (status, Contact.objects.by_client_status(status).count())
+            for status in CLIENT_LISTS
+        ],
     }
     if context["can_see_intakes"]:
         counts = dict(

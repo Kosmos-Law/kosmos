@@ -135,3 +135,21 @@ def test_the_sidebar_opens_the_dialog(client, experts):
         "icon-ellipsis-vertical"
         not in body.split('id="folders"')[1].split("contacts-list")[0]
     )
+
+
+def test_the_sidebar_counts_folders_unsorted_and_clients(client, user, experts):
+    Contact.objects.create(user=user, folder=experts, name="Ada Vance")
+    Contact.objects.create(user=user, name="Bo Reyes")
+
+    context = client.get(reverse("contacts:index")).context
+
+    counts = {f.name: f.contact_count for f in context["folders"]}
+    assert counts["Experts"] == 1
+    assert (
+        context["unsorted_count"] == Contact.objects.filter(folder__isnull=True).count()
+    )
+    assert [status for status, _ in context["client_lists"]] == [
+        "Pending",
+        "Current",
+        "Former",
+    ]
