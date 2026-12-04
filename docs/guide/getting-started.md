@@ -208,9 +208,9 @@ Everything here is under **Settings** in the sidebar.
   this page after you sign in and lets you go nowhere else until it is
   done. If you lose your phone, ask an administrator to reset it.
 - **Settings → Appearance**: under **Theme**, pick **Cosmic** (cool
-  Nord blues), **Genmaicha** (warm paper and green, the default),
-  **Matcha** (grays and lime, light only) or **Prism** (white and blue,
-  after Jira, light only). Under Cosmic and Genmaicha, **Light or dark**
+  Nord blues), **Matcha** (grays and lime, light only), **Paper** (warm
+  paper and green, the default) or **Prism** (white and blue, after
+  Jira). Under Cosmic, Paper and Prism, **Light or dark**
   chooses a side: **Adapt** follows your computer. Under Cosmic,
   **Night sky** puts the dark side under the night sky from the Kosmos
   website, **Still** or **Animated**. Under

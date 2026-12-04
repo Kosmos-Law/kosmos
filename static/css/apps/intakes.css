@@ -472,11 +472,11 @@ Value Inline Edit
 
   /* Left accent rail by importance (mirrors the desktop flag colours). */
   .intake-list tbody tr.importance-7,
-  .intake-list tbody tr.importance-6 { border-left-color: var(--red-600); }
+  .intake-list tbody tr.importance-6 { border-left-color: var(--priority-high); }
   .intake-list tbody tr.importance-5 { border-left-color: var(--violet-600); }
-  .intake-list tbody tr.importance-3 { border-left-color: var(--slate-400); }
-  .intake-list tbody tr.importance-2 { border-left-color: var(--slate-500); }
-  .intake-list tbody tr.importance-1 { border-left-color: var(--slate-600); }
+  .intake-list tbody tr.importance-3 { border-left-color: var(--priority-low); }
+  .intake-list tbody tr.importance-2 { border-left-color: var(--priority-lower); }
+  .intake-list tbody tr.importance-1 { border-left-color: var(--priority-lowest); }
 }
 
 /* ==========================================================================

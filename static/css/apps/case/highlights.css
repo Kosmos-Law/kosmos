@@ -204,7 +204,7 @@ Table Layout
 
 .highlights-list tr.importance-7 > .importance .button-link,
 .highlights-list tr.importance-6 > .importance .button-link {
-  color: var(--red-600);
+  color: var(--priority-high);
 }
 
 .highlights-list tr.importance-5 > .importance .button-link {

@@ -10,12 +10,13 @@
           <span>Cosmic <small>(light and dark)</small></span>
         </label>
         <label class="theme-option">
-          <input type="radio" name="theme" value="genmaicha">
-          <span>Genmaicha <small>(light and dark)</small></span>
-        </label>
-        <label class="theme-option">
           <input type="radio" name="theme" value="matcha">
           <span>Matcha <small>(light)</small></span>
+        </label>
+        {# Paper is the genmaicha setting by its shown name #}
+        <label class="theme-option">
+          <input type="radio" name="theme" value="genmaicha">
+          <span>Paper <small>(light and dark)</small></span>
         </label>
         <label class="theme-option">
           <input type="radio" name="theme" value="prism">
@@ -25,7 +26,7 @@
       {% comment %}
       The theme's own choices, in a column beside the list, outside the
       fieldset (whose onchange would take a value as a theme). Light or
-      dark: Genmaicha, Cosmic and Prism (settings.css shows it under those
+      dark: Paper (genmaicha), Cosmic and Prism (settings.css shows it under those
       settings), their light side, their dark, or whichever the device is
       set to. Under it, Sky: Cosmic only (shown while it is the setting),
       off, still or moving; its dark side stands under the night sky from
