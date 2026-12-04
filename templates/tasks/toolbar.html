@@ -25,7 +25,8 @@
       </div>
     {% else %}
       {% comment %} One left-to-right sentence: the plain-language input
-      anchors the bar (the board uses its per-column quick-adds instead),
+      anchors the bar, on the board as in the list (the board's columns
+      add too, each in its own status),
       the add button opens the full dialog beside it, the everyday filters
       follow (chips, then the elastic date label last so the chips never
       jitter), and Filter sits on the right. The list or board toggle leads. {% endcomment %}
@@ -48,9 +49,7 @@
           </button>
         </div>
       </div>
-      {% if view_mode != 'board' %}
-        {% include "tasks/form-quick.html" %}
-      {% endif %}
+      {% include "tasks/form-quick.html" %}
       <div class="filter-tools tasks-primary-tools">
         <button type="button"
                 class="btn-icon"
