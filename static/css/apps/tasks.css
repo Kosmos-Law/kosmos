@@ -24,7 +24,7 @@ tr.importance-7 > td.importance .button-link,
 i.importance-7,
 tr.importance-6 > td.importance .button-link,
 i.importance-6 {
-  color: var(--red-600);
+  color: var(--priority-high);
 }
 
 tr.importance-5 > td.importance .button-link,
@@ -39,17 +39,17 @@ i.importance-5 {
 
 tr.importance-3 > td.importance .button-link,
 i.importance-3 {
-  color: var(--slate-400);
+  color: var(--priority-low);
 }
 
 tr.importance-2 > td.importance .button-link,
 i.importance-2 {
-  color: var(--slate-500);
+  color: var(--priority-lower);
 }
 
 tr.importance-1 > td.importance .button-link,
 i.importance-1 {
-  color: var(--slate-600);
+  color: var(--priority-lowest);
 }
 
 tr > td.importance.complete .button-link {
@@ -744,12 +744,12 @@ tr > td.importance.complete .button-link {
 
   /* Importance accent rail — same palette as the board's cards. */
   .tasks-table tbody tr.importance-7,
-  .tasks-table tbody tr.importance-6 { border-left-color: var(--red-600); }
+  .tasks-table tbody tr.importance-6 { border-left-color: var(--priority-high); }
   .tasks-table tbody tr.importance-5 { border-left-color: var(--violet-600); }
   .tasks-table tbody tr.importance-4 { border-left-color: var(--border-medium); }
-  .tasks-table tbody tr.importance-3 { border-left-color: var(--slate-400); }
-  .tasks-table tbody tr.importance-2 { border-left-color: var(--slate-500); }
-  .tasks-table tbody tr.importance-1 { border-left-color: var(--slate-600); }
+  .tasks-table tbody tr.importance-3 { border-left-color: var(--priority-low); }
+  .tasks-table tbody tr.importance-2 { border-left-color: var(--priority-lower); }
+  .tasks-table tbody tr.importance-1 { border-left-color: var(--priority-lowest); }
 
   .tasks-table tbody tr.past-due {
     background: var(--past-due-bg);
@@ -1027,7 +1027,7 @@ body.kanban-dragging .kanban-card {
 
 .kanban-card.importance-7 .kanban-card-priority .button-link,
 .kanban-card.importance-6 .kanban-card-priority .button-link {
-  color: var(--red-600);
+  color: var(--priority-high);
 }
 
 .kanban-card.importance-5 .kanban-card-priority .button-link {
@@ -1035,15 +1035,15 @@ body.kanban-dragging .kanban-card {
 }
 
 .kanban-card.importance-3 .kanban-card-priority .button-link {
-  color: var(--slate-400);
+  color: var(--priority-low);
 }
 
 .kanban-card.importance-2 .kanban-card-priority .button-link {
-  color: var(--slate-500);
+  color: var(--priority-lower);
 }
 
 .kanban-card.importance-1 .kanban-card-priority .button-link {
-  color: var(--slate-600);
+  color: var(--priority-lowest);
 }
 
 .kanban-card-description {

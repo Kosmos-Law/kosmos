@@ -134,6 +134,13 @@
   --due-soon-bg: var(--yellow-100);
   --due-soon-line: color-mix(in oklch, var(--yellow-400) 60%, transparent);
   --due-soon-ink: var(--yellow-900);
+  /* A task's priority flag (and the mobile rail): Highest and Higher, and
+     Low, Lower and Lowest in three steps. High is the violet (or the
+     theme's accent where the violets are repointed). */
+  --priority-high: var(--red-600);
+  --priority-low: var(--slate-400);
+  --priority-lower: var(--slate-500);
+  --priority-lowest: var(--slate-600);
   /* Due today/tomorrow card wash (dash + overview timeline) — same soft
      yellow-50 family as the past-due surfaces, NOT the stronger --hl-yellow
      text highlight. Dark themes drop the wash for a rail, so no dark value. */
@@ -895,6 +902,13 @@
   /* Delete's words and line: a brick red as strong as the green, ink on
      paper rather than the warning red's screen red */
   --genmaicha-delete: oklch(0.5 0.1 30);
+
+  /* The priority flags in the same brick red for the high ones and the
+     warm ink's steps for the low, not the screen red and the cool slates */
+  --priority-high: var(--genmaicha-delete);
+  --priority-low: var(--stone-400);
+  --priority-lower: var(--stone-500);
+  --priority-lowest: var(--stone-600);
 
   /* A pending all-day event due by the day after tomorrow, or past, in
      the highlight yellow (.fc-event-soon, calendar.css), and today in its

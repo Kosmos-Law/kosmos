@@ -53,7 +53,7 @@
 /* Importance icon colors in dropdowns */
 i.importance-7,
 i.importance-6 {
-  color: var(--red-600);
+  color: var(--priority-high);
 }
 
 i.importance-5 {
@@ -61,15 +61,15 @@ i.importance-5 {
 }
 
 i.importance-3 {
-  color: var(--slate-400);
+  color: var(--priority-low);
 }
 
 i.importance-2 {
-  color: var(--slate-500);
+  color: var(--priority-lower);
 }
 
 i.importance-1 {
-  color: var(--slate-600);
+  color: var(--priority-lowest);
 }
 
 /* OCR badge in file column */
