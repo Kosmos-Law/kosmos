@@ -13,13 +13,11 @@ from config.helpers import sort_is_desc
 def get_payment_data(request):
     filter_data = request.session.get("payments_filter", {})
 
+    # Newest first, same-day payments in the order they were entered, until a
+    # column's sort is picked (the filter's order_by replaces this)
+    payments = Payment.objects.all().select_related("matter").order_by("-date", "-id")
     if filter_data:
-        filter = PaymentFilter(filter_data)
-        payments = filter.qs
-    else:
-        payments = (
-            Payment.objects.all().select_related("matter").order_by("-date", "-id")
-        )
+        payments = PaymentFilter(filter_data, queryset=payments).qs
 
     # Applied / Unapplied is computed from PaymentApplication sums (amount vs the
     # amount applied), not a stored column, so annotate and filter on it here.
@@ -48,9 +46,8 @@ def get_payment_data(request):
     current_order = filter_data.get("order_by", "date") if filter_data else "date"
     current_order = current_order.lstrip("-")
 
-    # With no sort stored the list runs newest first (the unfiltered
-    # queryset's and Payment's own -date), though the Date chip's key reads
-    # plain "date".
+    # With no sort stored the list runs newest first (the queryset's -date,
+    # -id), though the Date chip's key reads plain "date".
     sort_desc = sort_is_desc(filter_data.get("order_by") or "-date")
 
     # A month in the dropdown lights it, not the Filter button

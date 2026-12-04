@@ -186,7 +186,9 @@ def get_invoice_data(request):
         filter_data = {"status": "SENT"}
 
     # Get annotated queryset
-    base_queryset = get_annotated_invoice_queryset().order_by("-created_at")
+    # Newest issued first, same-day invoices in the order they were created,
+    # until a column's sort is picked (the filter's order_by replaces this)
+    base_queryset = get_annotated_invoice_queryset().order_by("-date_issued", "-id")
 
     if filter_data:
         filter = InvoiceFilter(filter_data, queryset=base_queryset)
@@ -249,8 +251,8 @@ def get_invoice_data(request):
     )
     current_order = current_order.lstrip("-")
     # With no sort stored the list runs newest first (the base queryset's
-    # -created_at), under the Date chip.
-    sort_desc = sort_is_desc(filter_data.get("order_by") or "-created_at")
+    # -date_issued, -id), under the Date chip.
+    sort_desc = sort_is_desc(filter_data.get("order_by") or "-date_issued")
 
     context = {
         "pagination": pagination,

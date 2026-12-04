@@ -344,7 +344,12 @@ def payments_filter(request):
         )
 
     if request.method == "POST":
-        request.session["payments_filter"] = filter_data_from_post(request.POST)
+        filter_data = filter_data_from_post(request.POST)
+        # The dialog has no sort; keep the one picked from the column heads
+        order = request.session.get("payments_filter", {}).get("order_by")
+        if order and "order_by" not in filter_data:
+            filter_data["order_by"] = order
+        request.session["payments_filter"] = filter_data
 
         return HttpResponse(status=204, headers={"HX-Trigger": "paymentsChanged"})
     else:
