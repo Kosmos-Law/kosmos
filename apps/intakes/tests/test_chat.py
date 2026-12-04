@@ -183,7 +183,7 @@ def test_update_block_rejects_bad_values(client, intake, mock_gemini, monkeypatc
     monkeypatch.setattr(
         "apps.llm.gemini_client.send_to_gemini_streaming",
         lambda *a, **k: (
-            update_block({"status": "Vaporized", "source": "Carrier Pigeon"}),
+            update_block({"status": "Vaporized", "channel": "Carrier Pigeon"}),
             10,
             5,
         ),

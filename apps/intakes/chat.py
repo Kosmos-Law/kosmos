@@ -57,7 +57,7 @@ the intake's fields, end your reply with exactly one fenced block in this
 form, including ONLY the fields the user asked to change:
 
 ```update-intake
-{{"name": "<str>", "phone": "<str>", "email": "<str>", "address": "<str>", "disputed_property_address": "<str>", "value": <int>, "practice_area": "<one of: {areas}>", "source": "<one of: {sources}>", "status": "<one of: {statuses}>", "importance": <1-7>}}
+{{"name": "<str>", "phone": "<str>", "email": "<str>", "address": "<str>", "disputed_property_address": "<str>", "value": <int>, "practice_area": "<one of: {areas}>", "channel": "<one of: {channels}>", "status": "<one of: {statuses}>", "importance": <1-7>}}
 ```
 
 Discussing or suggesting a change is NOT direction to make it - never
@@ -85,7 +85,7 @@ def _system_prompt(intake, user):
         areas=", ".join(
             PracticeArea.objects.filter(is_active=True).values_list("name", flat=True)
         ),
-        sources=", ".join(v for v, _ in IntakeForm.Meta.SOURCES),
+        channels=", ".join(v for v, _ in IntakeForm.Meta.CHANNELS),
         statuses=", ".join(v for v, _ in IntakeForm.Meta.STATUSES),
     )
     parts = [
@@ -111,7 +111,7 @@ def _live_conversation(intake):
 
 UPDATE_BLOCK_RE = re.compile(r"```update-intake\s*\n(.*?)```", re.DOTALL)
 
-VALID_SOURCES = {v for v, _ in IntakeForm.Meta.SOURCES}
+VALID_CHANNELS = {v for v, _ in IntakeForm.Meta.CHANNELS}
 VALID_STATUSES = {v for v, _ in IntakeForm.Meta.STATUSES}
 
 
@@ -153,11 +153,11 @@ def _apply_update_entry(intake, data):
             lines.append(
                 f"- Practice area '{data['practice_area']}' not recognized - unchanged"
             )
-    if "source" in data:
-        if data["source"] in VALID_SOURCES:
-            set_field("source", data["source"])
+    if "channel" in data:
+        if data["channel"] in VALID_CHANNELS:
+            set_field("channel", data["channel"])
         else:
-            lines.append(f"- Source '{data['source']}' not recognized - unchanged")
+            lines.append(f"- Channel '{data['channel']}' not recognized - unchanged")
     if "status" in data:
         if data["status"] in VALID_STATUSES:
             set_field("status", data["status"])

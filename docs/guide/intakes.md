@@ -26,7 +26,7 @@ shows how many match.
 | The flag column | Importance, from **Highest** to **Lowest**. A new intake is **Normal**. Click the icon to change it. |
 | **Date** | The intake's open date. |
 | **Name** | Click it to open the intake. A note icon beside the name of an open intake means someone else added a note since you last opened it. |
-| **Phone**, **Source** | As recorded on the intake. |
+| **Phone**, **Channel** | As recorded on the intake. |
 | **Practice Area** | Click it to choose another. An intake with none shows a dash. |
 | **Status** | **Open**, **Pending**, **Accepted**, **Referred Out**, **Client Declined** or **Unresponsive**. Click it to change it. |
 
@@ -36,7 +36,7 @@ To narrow or reorder the list:
   your choice until you change it or sign out.
 - Click **Filter** to open **Filter Intakes**. **Status** is the only
   place to choose **Referred Out**, **Client Declined** or
-  **Unresponsive**. **Practice area** and **Source** narrow the list, the
+  **Unresponsive**. **Practice area** and **Channel** narrow the list, the
   two **Date** boxes set a range of open dates, and **Ordering** sorts by
   date, name or importance. Click **Apply**. **Restore Defaults** returns
   to open intakes, newest first.
@@ -62,7 +62,7 @@ status.
 |---|---|---|
 | **Status** | Yes | Starts on **Open**. |
 | **Open Date** | Yes | Starts as today. |
-| **Source** | Yes | **Unknown** (the default), **Internet**, **Agent**, **Attorney - Internal**, **Attorney - External** or **Other**. |
+| **Channel** | Yes | **Unknown** (the default), **Internet**, **Agent**, **Attorney - Internal**, **Attorney - External** or **Other**. |
 | **Name** | Yes | 2 to 50 characters. |
 | **Practice Area** | No | From the firm's list. An administrator maintains it under **Settings → Practice Areas**. |
 | **Phone** | No | A 10-digit US number, typed any way you like. |
@@ -78,7 +78,7 @@ would be the client, record the client here and the caller in a note.
 
 Click an intake's name. On the left are its details: **Email**, **Phone**,
 **Address**, **Disputed Property**, **Value**, **Status**, **Date**,
-**Area** (the practice area) and **Source**. Click the status or the area
+**Area** (the practice area) and **Channel**. Click the status or the area
 to change it; the area menu ends with **None**, which clears it. Click
 the value (or the pencil, if there is none), type a
 whole number and press Enter. Anything else is refused with "Value must be

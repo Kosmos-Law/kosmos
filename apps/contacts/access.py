@@ -17,6 +17,44 @@ from apps.matters.models import Matter, Relationship, Role
 # "Nonclient", which has no list of its own.
 CLIENT_LISTS = ("Pending", "Current", "Former")
 
+# The sidebar's Sources lists: every contact marked as a referral source
+# (Contact.source_type) as "Sources", and one kind as "Sources-<kind>"
+# (Sources-attorney), for users who see intakes. They ride the same
+# session slot as the Clients lists ("contacts_client_status"), so picking
+# a folder or Unsorted leaves them exactly as it leaves those.
+SOURCES_LIST = "Sources"
+
+
+def source_kind(value):
+    """For a Sources list's session value, the kind it lists ("" for all);
+    None for any other value."""
+    from apps.contacts.models import SOURCE_TYPES
+
+    if value == SOURCES_LIST:
+        return ""
+    prefix = f"{SOURCES_LIST}-"
+    if value and value.startswith(prefix):
+        kind = value.removeprefix(prefix)
+        if kind in dict(SOURCE_TYPES):
+            return kind
+    return None
+
+
+def source_list_for(contact):
+    """The Sources list of the contact's kind."""
+    return f"{SOURCES_LIST}-{contact.source_type}"
+
+
+def sidebar_offers(user, value):
+    """Whether the sidebar offers this user the list a session value names
+    (a Clients list, or a Sources list for a user who sees intakes)."""
+    from apps.intakes.access import can_see_intakes
+
+    if value in CLIENT_LISTS:
+        return True
+    return source_kind(value) is not None and can_see_intakes(user)
+
+
 # The client mirror row (Matter.client in the Client role) is managed via the
 # matter, not the parties list.
 CLIENT_ROW_GUARD_MSG = "The client is managed on the matter, not the parties list."

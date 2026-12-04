@@ -51,7 +51,7 @@ SIGNATURE_MAX_AGE = 300
 # Cap what is sent to the AI; forwarded chains can drag in huge histories.
 EXTRACTION_TEXT_LIMIT = 50_000
 
-VALID_SOURCES = {value for value, _ in IntakeForm.Meta.SOURCES}
+VALID_CHANNELS = {value for value, _ in IntakeForm.Meta.CHANNELS}
 
 # Lines that begin the forwarded portion in the major mail clients;
 # everything above the earliest one is the forwarder's own wrapper
@@ -80,7 +80,7 @@ Return ONLY a JSON object with this exact shape:
   "disputed_property_address": "<street address of the disputed property when it differs from the client's own address - an address only, never a description - or null>",
   "value": <approximate dollar value of the disputed property or dispute as an integer, or null>,
   "practice_area": "<one of: {area_names}, or null>",
-  "source": "<one of: Unknown, Internet, Agent, Attorney - Internal, Attorney - External, Other>",
+  "channel": "<one of: Unknown, Internet, Agent, Attorney - Internal, Attorney - External, Other>",
   "summary": "<1-2 sentence summary of what the person wants>",
   "transcript": "<voicemail only: the transcription text, or null for emails>"
 }}
@@ -94,7 +94,7 @@ Rules:
 - Use null for anything not stated in the message; never invent values.
 - "practice_area" must be copied exactly from the list above, or null if no
   clear fit.
-- "source": "Internet" if they found the firm online, "Attorney - External"
+- "channel": "Internet" if they found the firm online, "Attorney - External"
   if referred by an outside attorney, "Agent" if referred by a real estate
   agent or broker; otherwise "Unknown" unless the message clearly says.
 - "transcript": when the message is a voicemail transcription, copy the
@@ -317,9 +317,9 @@ def process_inbound_email(inbound_email_id):
             is_active=True, name__iexact=str(data["practice_area"]).strip()
         ).first()
 
-    source = data.get("source")
-    if source not in VALID_SOURCES:
-        source = "Unknown"
+    channel = data.get("channel")
+    if channel not in VALID_CHANNELS:
+        channel = "Unknown"
 
     try:
         value = int(data.get("value"))
@@ -377,7 +377,7 @@ def process_inbound_email(inbound_email_id):
             name=name[:100],
             date=now.date(),
             status="Open",
-            source=source,
+            channel=channel,
             phone=(phone or "").strip()[:50] or None,
             email=(data.get("email") or "").strip()[:100] or None,
             address=(data.get("address") or "").strip()[:255] or None,

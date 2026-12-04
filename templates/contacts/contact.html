@@ -16,6 +16,12 @@
               Nonclient
             {% endif %}
           </span>
+          {% if can_see_intakes and selected_contact.source_type %}
+            {# A referral source: the handshake alone, its kind on hover #}
+            <span class="app-badge app-badge-lg source-badge"
+                  title="Referral source · {{ selected_contact.get_source_type_display }}"
+                  aria-label="Referral source · {{ selected_contact.get_source_type_display }}"><i class="icon-handshake"></i></span>
+          {% endif %}
         </div>
       </div>
       <div class="toolbar-right">

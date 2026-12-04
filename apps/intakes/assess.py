@@ -92,7 +92,7 @@ def _intake_context(intake):
         f"Name: {intake.name}",
         f"Open date: {intake.date or ''}",
         f"Status: {intake.status}",
-        f"Source: {intake.source or ''}",
+        f"Channel: {intake.channel or ''}",
         f"Practice area: {intake.practice_area.name if intake.practice_area else ''}",
         f"Phone: {intake.phone or ''}",
         f"Email: {intake.email or ''}",

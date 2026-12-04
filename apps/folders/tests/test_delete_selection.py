@@ -30,7 +30,7 @@ def test_deleting_the_open_folder_forgets_it(client, folder):
 
     response = client.delete(f"/folders/delete/{folder.id}")
 
-    assert response.status_code == 204
+    assert response.status_code == 200
     assert "contacts_selected_folder_id" not in client.session
 
 

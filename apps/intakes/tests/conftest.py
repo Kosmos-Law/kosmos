@@ -69,7 +69,7 @@ def intake(practice_area):
         phone="123.456.7890",
         email="contact@example.com",
         practice_area=practice_area,
-        source="Internet",
+        channel="Internet",
     )
     intake.save()
     return intake

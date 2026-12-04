@@ -18,4 +18,9 @@
 
 .card .list-group .list-group-item:last-child {
   border-bottom: none;
+  /* The list runs to the card's foot, so its last row takes the card's
+     bottom corners (a pixel inside its line): a selected row's wash
+     would otherwise square them off */
+  border-radius: 0 0 calc(var(--card-radius, var(--radius-md)) - 1px)
+    calc(var(--card-radius, var(--radius-md)) - 1px);
 }

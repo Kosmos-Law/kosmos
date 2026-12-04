@@ -243,7 +243,7 @@ def receive_intake(request):
                 practice_area=practice_area,
                 date=timezone.localdate(),
                 status="Open",
-                source="Internet",
+                channel="Internet",
             )
 
         note = None

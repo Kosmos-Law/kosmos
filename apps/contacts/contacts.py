@@ -2,12 +2,14 @@ from django.core.exceptions import ObjectDoesNotExist
 
 import apps.contacts.google as google
 from apps.contacts.access import (
-    CLIENT_LISTS,
     can_see_trust,
     matters_for_user,
     relationships_for_user,
+    sidebar_offers,
+    source_kind,
 )
 from apps.contacts.models import Contact
+from apps.folders.folders import sidebar_context
 from apps.folders.models import CLIENT_FOLDERS, Folder
 from apps.matters.models import Relationship
 from apps.trust.models import Transaction
@@ -16,14 +18,14 @@ from apps.trust.trust import get_confirmed_client_balance, get_pending_client_ba
 
 def get_list_data(request):
 
-    folders = Folder.objects.filter(app="contacts").order_by("name")
     client_status = request.session.get("contacts_client_status")
     selected_folder_id = request.session.get("contacts_selected_folder_id")
 
-    # Only the lists the sidebar offers. Anything else in the session (an
-    # older "Nonclient", a typed address) would show a list with no entry
+    # Only the lists the sidebar offers this user. Anything else in the
+    # session (an older "Nonclient", a typed address, Sources for a user
+    # who does not see intakes) would show a list with no entry
     # highlighted, so it is dropped.
-    if client_status and client_status not in CLIENT_LISTS:
+    if client_status and not sidebar_offers(request.user, client_status):
         client_status = None
         request.session["contacts_client_status"] = None
 
@@ -40,7 +42,12 @@ def get_list_data(request):
     # pull the list of contacts matching the client_status
     # otherwise pull the list of contacts matching the folder
     # if neither value is set, get all contacts without a folder
-    if client_status:
+    kind = source_kind(client_status)
+    if kind is not None:
+        contacts = Contact.objects.referral_sources()
+        if kind:
+            contacts = contacts.filter(source_type=kind)
+    elif client_status:
         contacts = Contact.objects.by_client_status(client_status)
     elif selected_folder:
         contacts = Contact.objects.filter(folder_id=selected_folder_id)
@@ -143,9 +150,6 @@ def get_list_data(request):
     context = {
         "app": "contacts",
         "edit": False,
-        "folders": folders,
-        "client_status": client_status,
-        "selected_folder": selected_folder,
         "contacts": contacts,
         "selected_contact": selected_contact,
         "selected_contact_not_found": selected_contact_not_found,
@@ -161,4 +165,4 @@ def get_list_data(request):
         "client_folders": CLIENT_FOLDERS,
     }
 
-    return context
+    return context | sidebar_context(request, client_status, selected_folder)

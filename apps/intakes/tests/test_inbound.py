@@ -76,7 +76,7 @@ EXTRACTION = {
     "disputed_property_address": "14 Oak St, Atlanta, GA",
     "value": 250000,
     "practice_area": "General",
-    "source": "Internet",
+    "channel": "Internet",
     "summary": "Jane Roe has a boundary dispute with her neighbor.",
 }
 
@@ -187,7 +187,7 @@ def test_happy_path_creates_intake_and_note(user, mock_ai):
     # "General" is seeded by the matters migrations; match by name since
     # the fixture row would be a duplicate
     assert intake.practice_area.name == "General"
-    assert intake.source == "Internet"
+    assert intake.channel == "Internet"
     assert intake.status == "Open"
     assert intake.date == timezone.localdate()
 
@@ -323,7 +323,7 @@ def test_malformed_ai_response_still_creates_intake(user, mock_ai):
     intake = Intake.objects.get()
     assert intake.name == "FW: Boundary dispute"
     assert intake.status == "Open"
-    assert intake.source == "Unknown"
+    assert intake.channel == "Unknown"
 
     note = Note.objects.get()
     assert note.type == "Email In"
@@ -417,11 +417,11 @@ def test_missing_name_falls_back_to_phone(user, mock_ai):
     assert Intake.objects.get().name == "Unknown caller 4045550100"
 
 
-def test_invalid_source_and_phone_handled(user, mock_ai):
-    mock_ai({**EXTRACTION, "source": "Carrier Pigeon", "phone": "not a number"})
+def test_invalid_channel_and_phone_handled(user, mock_ai):
+    mock_ai({**EXTRACTION, "channel": "Carrier Pigeon", "phone": "not a number"})
     post_inbound()
     intake = Intake.objects.get()
-    assert intake.source == "Unknown"
+    assert intake.channel == "Unknown"
     assert intake.phone == "not a number"
 
 

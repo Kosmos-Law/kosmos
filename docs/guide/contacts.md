@@ -32,10 +32,14 @@ Only the matter's **Client** field counts. Placing a contact on a matter's
 
 Click **Contacts** in the sidebar. The page has three parts.
 
-- On the left, **Clients** lists **Pending**, **Current** and **Former**,
-  and **Folders** lists the firm's folders by name, then **Unsorted**.
-  Click one to choose what the middle list shows. Click the highlighted
-  one again to go back to **Unsorted**.
+- On the left, three tabs: **Folders** (the firm's folders by name, then
+  **Unsorted**; the folder button beside the tabs manages them), **Clients** (**Pending**,
+  **Current** and **Former**) and, if you can see intakes, **Sources**
+  (**All**, then each kind of referral source). Every entry shows how
+many contacts it holds. The page
+  opens on the tab holding the list you are looking at, **Folders** at
+  first. Click an entry to choose what the middle list shows; click the
+  highlighted one again to go back to **Unsorted**.
 - In the middle, **Contacts** lists the names in your choice, in name
   order. Click a name to open the contact.
 - On the right is the contact you opened.
@@ -43,8 +47,7 @@ Click **Contacts** in the sidebar. The page has three parts.
 The page starts on **Unsorted** (the contacts in no folder), then keeps
 your choice until you change it or sign out. The list has no search box,
 sort options or pages. An empty list reads "No contacts selected." On a
-phone, the round folder button at the bottom right opens **Clients** and
-**Folders**.
+phone, the round folder button at the bottom right opens the tabs.
 
 To find a contact wherever it is filed, use **Search** in the sidebar. See
 [Search](getting-started.md#search).
@@ -164,25 +167,46 @@ Deleting is permanent. Deleted with the contact:
 
 The intake a contact was created from is kept.
 
+## Mark a referral source
+
+A referral source is a contact who sends the firm work: an attorney, a
+real estate agent, a former client, another professional. If you can see
+intakes, the contact form has a **Referral source** field. Choose what
+kind of source the contact is (**Attorney**, **Real estate agent**,
+**Former client**, **Professional** or **Other**), or **No**.
+
+A source is listed on the **Sources** tab, under **All** and under its
+kind, whatever folder it is in, and its page shows a handshake badge beside the client badge (point
+at it for the source's kind). It stays
+an ordinary contact otherwise: it can be on matters, in a folder, or a
+client.
+
 ## Organize contacts in folders
 
 A folder is a named set of contacts, shared by the whole firm. A contact
 is in one folder or in none (**Unsorted**).
 
-- **Create a folder.** Click the **+** button beside **Folders**. In **Add
-  Folder**, enter the **Folder Name** (50 characters at most) and click
-  **Submit**.
-- **Rename a folder.** Click the menu button beside the folder, then
-  **Edit**. Change **Folder Name** and click **Submit**.
+Folders are managed in one place. On the **Folders** tab, click the
+folder button at the top right of the card. **Manage Folders** opens,
+listing every folder with how many contacts it holds. Close it with
+**Done** and the page refreshes with your changes.
+
+- **Create a folder.** Type its name (50 characters at most) in **New
+  folder** at the top and click **Add**, or press Enter. The box stays
+  ready for the next one.
+- **Rename a folder.** Click its name, or the pencil beside it. Change the
+  name and click **Save** (or press Enter); **Cancel** or Escape leaves it
+  as it was.
 - **Move a contact.** Open **Edit Contact**, choose another **Folder** (or
   the blank choice for **Unsorted**) and click **Submit**. Contacts move
   one at a time.
-- **Delete a folder.** Click the menu button beside the folder, then
-  **Delete**. **Delete Folder** opens. For an empty folder, click
-  **Delete**. If the folder holds contacts, it says how many and offers
-  two buttons. **Keep Contacts** deletes the folder and moves its contacts
-  to **Unsorted**. **Delete Folder and Contacts** deletes the folder and,
-  without asking again, the contacts in it, with everything listed under
+- **Delete a folder.** Click the bin beside it. For an empty folder,
+  click **Delete Folder**. If the folder holds contacts, Kosmos says how
+  many and asks where they go: choose another folder, or leave
+  **Unsorted**, and click **Delete Folder**. To delete the contacts with
+  the folder instead, click **Delete the contacts instead…**, read what
+  will happen, and click **Delete Folder and Contacts**. That deletes the
+  contacts with everything listed under
   [Delete a contact](#delete-a-contact).
 
 **Delete Folder and Contacts** never deletes a contact that Kosmos would

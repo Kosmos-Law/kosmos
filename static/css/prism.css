@@ -67,7 +67,7 @@
   }
 
   .sidebar-nav li.active a,
-  .subnav .active a {
+  .subnav .active :is(a, button) {
     color: var(--link);
   }
 

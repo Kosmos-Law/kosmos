@@ -1,0 +1,120 @@
+{% comment %}
+The Manage folders dialog's list. Each row is a folder: its name renames it
+in place, the bin deletes it. Deleting an empty folder asks once; a folder
+with contacts asks where they go (another folder, or Unsorted), or offers
+to delete them too, keeping the ones the firm must keep. The box for a
+new folder is first, above a list that runs long.
+{% endcomment %}
+<form class="folder-manager-add"
+      hx-post="{% url 'folders:add' %}"
+      hx-target="#folder-manager">
+  <input class="form-control"
+         name="name"
+         value="{{ new_name }}"
+         maxlength="50"
+         placeholder="New folder"
+         aria-label="New folder name"
+         {% if focus_add %}autofocus{% endif %}>
+  <button type="submit" class="btn btn-success">
+    <i class="icon-plus"></i> Add
+  </button>
+</form>
+{% if error %}<p class="folder-manager-error" role="alert">{{ error }}</p>{% endif %}
+<ul class="folder-manager-list">
+  {% for folder in folders %}
+    <li class="folder-manager-row" x-data="{ mode: 'view' }">
+      <div class="folder-manager-view" x-show="mode === 'view'">
+        <button type="button"
+                class="folder-manager-name"
+                title="Rename"
+                @click="mode = 'rename'; $nextTick(() => $refs.name.select())">
+          <i class="icon-folder"></i>
+          <span>{{ folder.name }}</span>
+        </button>
+        <span class="folder-manager-count">{{ folder.contact_count }} contact{{ folder.contact_count|pluralize }}</span>
+        <button type="button"
+                class="btn-icon folder-manager-action"
+                title="Rename"
+                aria-label="Rename {{ folder.name }}"
+                @click="mode = 'rename'; $nextTick(() => $refs.name.select())">
+          <i class="icon-pencil"></i>
+        </button>
+        <button type="button"
+                class="btn-icon folder-manager-action folder-manager-delete-button"
+                title="Delete"
+                aria-label="Delete {{ folder.name }}"
+                @click="mode = 'delete'">
+          <i class="icon-trash-2"></i>
+        </button>
+      </div>
+      <form class="folder-manager-rename"
+            x-show="mode === 'rename'"
+            x-cloak
+            hx-post="{% url 'folders:rename' folder.id %}"
+            hx-target="#folder-manager"
+            @keydown.escape.stop.prevent="mode = 'view'">
+        <input class="form-control"
+               name="name"
+               value="{{ folder.name }}"
+               maxlength="50"
+               required
+               aria-label="Folder name"
+               x-ref="name">
+        <button type="submit" class="btn btn-success">Save</button>
+        <button type="button" class="btn btn-secondary" @click="mode = 'view'">Cancel</button>
+      </form>
+      <div class="folder-manager-confirm" x-show="mode === 'delete'" x-cloak>
+        {% if folder.contact_count %}
+          <form hx-post="{% url 'folders:delete' folder.id %}"
+                hx-target="#folder-manager">
+            <p>
+              Delete <strong>{{ folder.name }}</strong>? Its {{ folder.contact_count }} contact{{ folder.contact_count|pluralize }} move{{ folder.contact_count|pluralize:"s," }} to
+              <select name="move_to"
+                      class="form-control folder-manager-move"
+                      aria-label="Move the contacts to">
+                <option value="">Unsorted</option>
+                {% for other in folders %}
+                  {% if other.id != folder.id %}<option value="{{ other.id }}">{{ other.name }}</option>{% endif %}
+                {% endfor %}
+              </select>
+            </p>
+            <div class="folder-manager-buttons">
+              <button type="button"
+                      class="button-link folder-manager-purge-link"
+                      @click="mode = 'purge'">Delete the contacts instead…</button>
+              <button type="button" class="btn btn-secondary" @click="mode = 'view'">Cancel</button>
+              <button type="submit" class="btn btn-danger">Delete Folder</button>
+            </div>
+          </form>
+        {% else %}
+          <p>
+            Delete <strong>{{ folder.name }}</strong>? It has no contacts.
+          </p>
+          <div class="folder-manager-buttons">
+            <button type="button" class="btn btn-secondary" @click="mode = 'view'">Cancel</button>
+            <button type="button"
+                    class="btn btn-danger"
+                    hx-post="{% url 'folders:delete' folder.id %}"
+                    hx-target="#folder-manager">Delete Folder</button>
+          </div>
+        {% endif %}
+      </div>
+      {% if folder.contact_count %}
+        <div class="folder-manager-confirm" x-show="mode === 'purge'" x-cloak>
+          <p>
+            Delete <strong>{{ folder.name }}</strong> and its {{ folder.contact_count }} contact{{ folder.contact_count|pluralize }} for good? Any that are clients, have trust activity or have trust deposit requests are kept, under Unsorted.
+          </p>
+          <div class="folder-manager-buttons">
+            <button type="button" class="btn btn-secondary" @click="mode = 'delete'">Back</button>
+            <button type="button"
+                    class="btn btn-danger"
+                    hx-post="{% url 'folders:delete' folder.id %}?delete_contacts=true"
+                    hx-target="#folder-manager">Delete Folder and Contacts</button>
+          </div>
+        </div>
+      {% endif %}
+    </li>
+  {% empty %}
+    <li class="folder-manager-row folder-manager-empty">No folders yet.</li>
+  {% endfor %}
+</ul>
