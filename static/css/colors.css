@@ -842,10 +842,10 @@
   --genmaicha-mark: var(--genmaicha-green);
   --genmaicha-mark-ink: var(--genmaicha-green-ink);
 
-  /* A name in a table is a link, in the green; what is chosen keeps its
-     fill */
-  --genmaicha-name: var(--link);
-  --genmaicha-name-hover: var(--link-hover);
+  /* A name in a table is in the ink, as a word, and turns green under
+     the pointer (genmaicha.css): the green kept for what does something
+     here. On trial from 2026-12-04; Paper at night and Cosmic still draw
+     their names in the green. */
 
   /* A task on the board is raised as a table is, on the page-coloured
      lane (.kanban-card, apps/tasks.css) */
