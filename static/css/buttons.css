@@ -180,8 +180,11 @@
   padding: 0;
 }
 
+/* The three-dot menu, in the muted ink of the icons beside it. It was the
+   nav's ground, which drew it light when the nav was dark and left it
+   unseen on the cards once the nav turned light. */
 .menu-icon {
-  color: var(--background-nav);
+  color: var(--icon-muted);
   padding: 0;
 }
 

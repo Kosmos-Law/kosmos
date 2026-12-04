@@ -50,7 +50,7 @@ def test_intake_edit_post(client, intake, practice_area):
         "phone": "123.456.7890",
         "email": "tutu@example.com",
         "practice_area": practice_area.id,
-        "source": "Internet",
+        "channel": "Internet",
         "status": "Open",
     }
     response = client.post(f"/intakes/{intake.id}/edit", data)
@@ -80,7 +80,7 @@ def test_filter_update(client):
         "area": "",
         "order_by": "date",
         "limit": "",
-        "source": "",
+        "channel": "",
     }
     response = client.post("/intakes/filter-intakes", data)
     assert response.status_code == 204

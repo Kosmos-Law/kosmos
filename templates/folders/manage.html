@@ -1,0 +1,29 @@
+{% comment %}
+Manage folders: every contacts folder with how many contacts it holds, to
+add, rename and delete in place (folders/manage-list.html, redrawn after
+each change). A change answers with "folders-changed"; closing the dialog
+after one reloads the page, so the sidebar and the middle list catch up.
+{% endcomment %}
+<div class="modal-dialog modal-md folder-manager"
+     x-data="{ changed: false }"
+     @folders-changed.window="changed = true"
+     @close-modal.window="if (changed) location.reload()">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h1 class="modal-title">Manage Folders</h1>
+      <div>
+        <button type="button" aria-label="Close" @click="$dispatch('close-modal')">
+          <i class="icon-x"></i>
+        </button>
+      </div>
+    </div>
+    <div class="modal-body">
+      <div id="folder-manager">{% include "folders/manage-list.html" %}</div>
+    </div>
+    <div class="modal-footer">
+      <button type="button"
+              class="btn btn-secondary"
+              @click="$dispatch('close-modal')">Done</button>
+    </div>
+  </div>
+</div>

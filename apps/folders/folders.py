@@ -1,11 +1,47 @@
+from django.db.models import Count
 from django.shortcuts import get_object_or_404
 
+from apps.contacts.access import CLIENT_LISTS, SOURCES_LIST, source_kind
+from apps.contacts.models import SOURCE_TYPES, Contact
 from apps.folders.models import Folder
+from apps.intakes.access import can_see_intakes
+
+
+def sidebar_context(request, client_status, selected_folder):
+    """The Contacts sidebar: its three tabs (Folders, Clients, Sources)
+    and the tab open on load, the one holding the list the middle column
+    shows (Folders when it is a folder or Unsorted)."""
+    if client_status in CLIENT_LISTS:
+        tab = "clients"
+    elif source_kind(client_status) is not None:
+        tab = "sources"
+    else:
+        tab = "folders"
+
+    context = {
+        "folders": Folder.objects.filter(app="contacts").order_by("name"),
+        "client_status": client_status,
+        "selected_folder": selected_folder,
+        "can_see_intakes": can_see_intakes(request.user),
+        "sidebar_tab": tab,
+        "client_lists": CLIENT_LISTS,
+    }
+    if context["can_see_intakes"]:
+        counts = dict(
+            Contact.objects.referral_sources()
+            .values_list("source_type")
+            .annotate(n=Count("id"))
+        )
+        context["sources_all"] = SOURCES_LIST
+        context["sources_total"] = sum(counts.values())
+        context["source_kinds"] = [
+            (f"{SOURCES_LIST}-{value}", label, counts.get(value, 0))
+            for value, label in SOURCE_TYPES
+        ]
+    return context
 
 
 def get_list_data(request):
-
-    folders = Folder.objects.filter(app="contacts").order_by("name")
     client_status = request.session.get("contacts_client_status")
     selected_folder_id = request.session.get("contacts_selected_folder_id")
 
@@ -14,11 +50,6 @@ def get_list_data(request):
     else:
         selected_folder = None
 
-    context = {
-        "app": "contacts",
-        "folders": folders,
-        "client_status": client_status,
-        "selected_folder": selected_folder,
-    }
-
-    return context
+    return {"app": "contacts"} | sidebar_context(
+        request, client_status, selected_folder
+    )

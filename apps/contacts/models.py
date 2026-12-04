@@ -22,6 +22,17 @@ def derive_client_status(statuses, has_intake=False):
     return "Pending" if has_intake else "Nonclient"  # no matters
 
 
+# A referral source's kind, for reporting who sends the firm its work. A
+# contact with no kind is not a source: the one field says both.
+SOURCE_TYPES = (
+    ("attorney", "Attorney"),
+    ("agent", "Real estate agent"),
+    ("client", "Former client"),
+    ("professional", "Professional"),
+    ("other", "Other"),
+)
+
+
 class ContactQuerySet(models.QuerySet):
     """DB-level filters mirroring derive_client_status, so the client
     dropdowns/reports can select by derived status without a stored field."""
@@ -62,6 +73,9 @@ class ContactQuerySet(models.QuerySet):
             | models.Q(_has_matter=False, intake__isnull=False)
         )
 
+    def referral_sources(self):
+        return self.exclude(source_type="")
+
     def by_client_status(self, value):
         """Dispatch a status string (from the sidebar session) to its filter."""
         return {
@@ -94,6 +108,14 @@ class Contact(AuditMixin, models.Model):
     map = models.CharField(max_length=255, blank=True, null=True)
     notes = models.CharField(max_length=255, blank=True, null=True)
     intake = models.ForeignKey(Intake, on_delete=models.SET_NULL, null=True)
+    # Blank unless the contact refers the firm work (see SOURCE_TYPES)
+    source_type = models.CharField(
+        "Referral source",
+        max_length=20,
+        choices=SOURCE_TYPES,
+        blank=True,
+        default="",
+    )
     history = HistoricalRecords()
 
     objects = ContactQuerySet.as_manager()
@@ -120,6 +142,10 @@ class Contact(AuditMixin, models.Model):
         if self.trust_requests.exists():
             blockers.append("has trust deposit requests")
         return blockers
+
+    @property
+    def is_referral_source(self):
+        return bool(self.source_type)
 
     @property
     def client_status(self):

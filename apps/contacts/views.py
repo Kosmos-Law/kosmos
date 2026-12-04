@@ -16,6 +16,8 @@ from apps.contacts.access import (
     posted_ids,
     relationship_for_user,
     relationships_for_user,
+    source_kind,
+    source_list_for,
 )
 from apps.contacts.contacts import get_list_data
 from apps.contacts.forms import ContactForm
@@ -27,14 +29,30 @@ from apps.matters.models import Group, Relationship
 from utils.toasts import toast_error, toast_warning
 
 
+def source_list_kept(request, contact):
+    """On a Sources list, keep a source on one that has it: all sources
+    stay, a kind gives way to the contact's own. True when kept."""
+    kind = source_kind(request.session.get("contacts_client_status"))
+    if kind is None or not contact.is_referral_source:
+        return False
+    if kind and kind != contact.source_type:
+        request.session["contacts_client_status"] = source_list_for(contact)
+    request.session["contacts_selected_folder_id"] = None
+    return True
+
+
 def show_list_for(request, contact):
     """Point the middle list at one the sidebar can show, with this contact
-    in it: its Clients list when the user was on one and the contact is a
-    client, else its folder, else Unsorted.
+    in it: a Sources list when the user was on one and the contact is a
+    source, its Clients list when the user was on one and the contact is
+    a client, else its folder, else Unsorted.
 
     A contact that is not a client has no Clients list. Storing its status
     ("Nonclient") left the page on a list no sidebar entry stands for."""
-    viewing_clients = request.session.get("contacts_client_status") in CLIENT_LISTS
+    if source_list_kept(request, contact):
+        return
+    viewing = request.session.get("contacts_client_status")
+    viewing_clients = viewing in CLIENT_LISTS
     status = contact.client_status
     if viewing_clients and status in CLIENT_LISTS:
         request.session["contacts_client_status"] = status
@@ -81,7 +99,9 @@ def add(request):
     selected_folder_id = request.session.get("contacts_selected_folder_id")
 
     if request.method == "POST":
-        form = ContactForm(request.POST, use_required_attribute=False)
+        form = ContactForm(
+            request.POST, user=request.user, use_required_attribute=False
+        )
         if form.is_valid():
             # link to its intake, if applicable
             intake, refusal = intake_for_new_contact(request)
@@ -108,7 +128,10 @@ def add(request):
                 # folder its Clients list (a contact made from an intake is
                 # Pending), or Unsorted.
                 status = contact.client_status
-                if contact.folder_id or status not in CLIENT_LISTS:
+                if source_list_kept(request, contact):
+                    # Added from a Sources list, a source stays on one
+                    pass
+                elif contact.folder_id or status not in CLIENT_LISTS:
                     request.session["contacts_selected_folder_id"] = contact.folder_id
                     request.session["contacts_client_status"] = None
                 else:
@@ -145,10 +168,12 @@ def add(request):
     else:
         if selected_folder_id:
             form = ContactForm(
-                initial={"folder": selected_folder_id}, use_required_attribute=False
+                initial={"folder": selected_folder_id},
+                user=request.user,
+                use_required_attribute=False,
             )
         else:
-            form = ContactForm(use_required_attribute=False)
+            form = ContactForm(user=request.user, use_required_attribute=False)
 
         form.fields["folder"].queryset = Folder.objects.filter(app="contacts").order_by(
             "name"
@@ -171,7 +196,12 @@ def edit(request, id):
     contact = get_object_or_404(Contact, pk=id)
 
     if request.method == "POST":
-        form = ContactForm(request.POST, instance=contact, use_required_attribute=False)
+        form = ContactForm(
+            request.POST,
+            instance=contact,
+            user=request.user,
+            use_required_attribute=False,
+        )
         form.fields["folder"].queryset = Folder.objects.filter(app="contacts").order_by(
             "name"
         )
@@ -202,7 +232,9 @@ def edit(request, id):
             }
 
     else:
-        form = ContactForm(instance=contact, use_required_attribute=False)
+        form = ContactForm(
+            instance=contact, user=request.user, use_required_attribute=False
+        )
         form.fields["folder"].queryset = Folder.objects.filter(app="contacts").order_by(
             "name"
         )

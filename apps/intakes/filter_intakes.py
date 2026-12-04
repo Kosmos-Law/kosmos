@@ -12,7 +12,7 @@ INTAKE_STATUS_CHOICES = (
     ("Unresponsive", "Unresponsive"),
 )
 
-SOURCE_CHOICES = (
+CHANNEL_CHOICES = (
     ("Unknown", "Unknown"),
     ("Internet", "Internet"),
     ("Agent", "Agent"),
@@ -50,7 +50,7 @@ class IntakeFilter(django_filters.FilterSet):
     date = django_filters.DateFromToRangeFilter(
         widget=django_filters.widgets.RangeWidget(attrs={"type": "date"})
     )
-    source = django_filters.ChoiceFilter(choices=SOURCE_CHOICES, empty_label="All")
+    channel = django_filters.ChoiceFilter(choices=CHANNEL_CHOICES, empty_label="All")
     order_by = IntakeOrderingFilter(
         fields=tuple((field, field) for field in ORDER_FIELDS),
         field_labels={

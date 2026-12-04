@@ -88,9 +88,20 @@ Detail Layout (header / subnav / body)
   padding: 0.5rem 1rem;
 }
 
-.subnav a {
+.subnav :is(a, button) {
   color: var(--color-nav);
   text-decoration: none;
+}
+
+/* A tab that shows a panel in place, rather than opening a page, is a
+   button, drawn as the links are */
+.subnav button {
+  appearance: none;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  font: inherit;
+  padding: 0;
 }
 
 .subnav .active {
@@ -99,7 +110,7 @@ Detail Layout (header / subnav / body)
   border-radius: var(--radius-md);
 }
 
-.subnav .active a {
+.subnav .active :is(a, button) {
   color: var(--selected-color);
 }
 

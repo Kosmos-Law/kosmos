@@ -18,7 +18,7 @@ class IntakeForm(forms.ModelForm):
         fields = (
             "status",
             "date",
-            "source",
+            "channel",
             "name",
             "practice_area",
             "phone",
@@ -37,7 +37,7 @@ class IntakeForm(forms.ModelForm):
             ("Unresponsive", "Unresponsive"),
         )
 
-        SOURCES = (
+        CHANNELS = (
             ("Unknown", "Unknown"),
             ("Internet", "Internet"),
             ("Agent", "Agent"),
@@ -67,7 +67,7 @@ class IntakeForm(forms.ModelForm):
             ),
             "value": forms.TextInput(),
             "status": forms.Select(choices=STATUSES),
-            "source": forms.Select(choices=SOURCES),
+            "channel": forms.Select(choices=CHANNELS),
             "date": forms.DateInput(attrs={"type": "date"}),
         }
 

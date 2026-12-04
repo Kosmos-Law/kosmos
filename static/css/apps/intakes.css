@@ -125,7 +125,7 @@ Detail View - Left Panel
   width: 11.25rem;
 }
 
-.intake-list .intake-source {
+.intake-list .intake-channel {
   width: 11.25rem;
 }
 
@@ -439,7 +439,7 @@ Value Inline Edit
 /* ==========================================================================
    Mobile (<=768px): pare the toolbar to Add + Filter and explode the intake
    list into cards via the shared .card-table primitive (tables.css). Name is
-   the card title/link; status, practice area, date, phone, source become meta;
+   the card title/link; status, practice area, date, phone, channel become meta;
    the importance flag is hidden (its urgency shows as the card's left rail).
    ========================================================================== */
 @media (width <= 768px) {
@@ -451,7 +451,7 @@ Value Inline Edit
     display: none;
   }
 
-  /* Card order: name, status, practice area, then date / phone / source. */
+  /* Card order: name, status, practice area, then date / phone / channel. */
   .intake-list td.intake-name {
     order: 1;
     display: block;
@@ -461,7 +461,7 @@ Value Inline Edit
   .intake-list td.intake-practice-area { order: 3; }
   .intake-list td.intake-date { order: 4; }
   .intake-list td.intake-phone { order: 5; }
-  .intake-list td.intake-source { order: 6; }
+  .intake-list td.intake-channel { order: 6; }
 
   /* The inline status / practice-area dropdowns are read-only on the card — the
      stretched name link opens the detail, where those are edited. */

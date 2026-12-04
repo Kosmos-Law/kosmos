@@ -40,6 +40,7 @@
 .list-group-item .icon-user,
 .list-group-item .icon-folder,
 .list-group-item .icon-folders,
+.list-group-item .icon-handshake,
 .list-group-item .icon-inbox {
   color: var(--icon-muted);
   margin-right: 0.75rem;
@@ -104,4 +105,134 @@
 
 .folder-ai-library-inherited {
   color: var(--icon-muted-more);
+}
+
+/* ==========================================================================
+   Manage folders (folders/manage.html): one row a folder, its name to
+   rename it, its count, and the rename and delete buttons; the row turns
+   into its rename box or its delete question in place
+   ========================================================================== */
+
+.folder-manager-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* A long list scrolls inside the dialog, which keeps the new folder box
+   above it and Done below it in the window */
+.folder-manager .folder-manager-list {
+  max-height: calc(100dvh - 17rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  /* The scrollbar runs in the dialog's right padding, clear of the bins:
+     the list reaches into the padding, and keeps a gap inside the bar */
+  margin-right: -1rem;
+  padding-right: 0.625rem;
+  scrollbar-gutter: stable;
+}
+
+.folder-manager-row {
+  border-bottom: 1px solid var(--border-light);
+  padding: 0.375rem 0;
+}
+
+.folder-manager-view,
+.folder-manager-rename,
+.folder-manager-add {
+  align-items: center;
+  display: flex;
+  gap: 0.75rem;
+}
+
+/* The name renames the folder: plain text, a text cursor over it */
+.folder-manager-name {
+  align-items: center;
+  background: none;
+  border: 0;
+  color: inherit;
+  cursor: text;
+  display: flex;
+  flex: 1;
+  font: inherit;
+  gap: 0.75rem;
+  min-width: 0;
+  padding: 0.25rem 0;
+  text-align: left;
+}
+
+.folder-manager-name span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.folder-manager-name .icon-folder {
+  color: var(--icon-muted);
+}
+
+.folder-manager-count {
+  color: var(--color-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.folder-manager-action {
+  color: var(--icon-muted);
+  padding: 0.25rem;
+}
+
+.folder-manager-action:hover {
+  color: var(--link);
+}
+
+.folder-manager-delete-button:hover {
+  color: var(--urgent);
+}
+
+.folder-manager-rename .form-control,
+.folder-manager-add .form-control {
+  flex: 1;
+  min-width: 0;
+}
+
+.folder-manager-confirm p {
+  margin: 0.25rem 0 0.75rem;
+}
+
+/* "Move to" sits in the sentence */
+.folder-manager-move {
+  display: inline-block;
+  margin-left: 0.25rem;
+  width: auto;
+}
+
+.folder-manager-buttons {
+  align-items: center;
+  display: flex;
+  gap: 0.5rem;
+  justify-content: flex-end;
+  padding-bottom: 0.25rem;
+}
+
+.folder-manager-purge-link,
+.folder-manager-purge-link:hover {
+  color: var(--urgent);
+  margin-right: auto;
+}
+
+.folder-manager-add {
+  margin-bottom: 0.75rem;
+}
+
+.folder-manager-error {
+  color: var(--urgent);
+}
+
+/* A little wider than modal-md, for long names beside their counts; on a
+   phone the dialog keeps the full width every dialog has there */
+@media (width >= 768px) {
+  .modal-dialog.folder-manager {
+    max-width: 640px;
+  }
 }

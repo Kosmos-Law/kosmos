@@ -25,7 +25,13 @@ def test_select(client, folder_data):
     assert response.status_code == 302
 
 
-def test_delete(client, folder_data):
-    client.delete(f"/folders/delete/{folder_data.id}")
-    found = Folder.objects.filter(id=folder_data.id).exists()
-    assert not found
+def test_delete(client):
+    folder = Folder.objects.create(app="contacts", name="Experts")
+    client.delete(f"/folders/delete/{folder.id}")
+    assert not Folder.objects.filter(id=folder.id).exists()
+
+
+def test_delete_leaves_other_apps_folders_alone(client, folder_data):
+    response = client.delete(f"/folders/delete/{folder_data.id}")
+    assert response.status_code == 404
+    assert Folder.objects.filter(id=folder_data.id).exists()

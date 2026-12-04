@@ -54,7 +54,7 @@ def test_receive_intake_creates_intake_and_note():
     assert intake.address == "12 Oak St, Atlanta, GA"
     assert intake.disputed_property == "14 Oak St, Atlanta, GA"
     assert intake.status == "Open"
-    assert intake.source == "Internet"
+    assert intake.channel == "Internet"
 
     note = Note.objects.get(id=body["note_id"])
     assert note.intake_id == intake.id

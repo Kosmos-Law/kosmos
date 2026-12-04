@@ -28,7 +28,9 @@ class Intake(AuditMixin, models.Model):
         blank=True,
         related_name="intakes",
     )
-    source = models.CharField(max_length=50, null=True)
+    # How the work reached the firm (IntakeForm.Meta.CHANNELS); who referred
+    # it is a referral source, a contact
+    channel = models.CharField(max_length=50, null=True)
     status = models.CharField(max_length=50, default="Open")
     # The current AI read on this intake (Assessment tab). Overwritten on
     # each run; only the latest matters, so no history table.

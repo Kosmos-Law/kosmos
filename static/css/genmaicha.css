@@ -191,7 +191,7 @@
      Bars and tabs: the open page's name at 500
      ---------------------------------------------------------------------- */
   .sidebar-nav li.active a,
-  .subnav .active a,
+  .subnav .active :is(a, button),
   .dropdown-item.active,
   .dropdown-menu li.active > a,
   .dropdown-menu a.toggle-active {
@@ -495,7 +495,7 @@
   }
 
   /* The words sit a pixel low, toward the open foot of the tab */
-  .subnav:not(.subnav-vertical) li a,
+  .subnav:not(.subnav-vertical) li :is(a, button),
   &[data-nav="horizontal"] .sidebar-nav-main li a {
     position: relative;
     top: 1px;
@@ -551,7 +551,7 @@
      The corners hang from the padding box, above that border. */
   /* In Cosmic's dark, sky or none, the open tab's name is in its pink
      (--selected-color, colors.css) */
-  &:is([data-theme="cosmic"], [data-theme="kosmic"]) :is(.subnav:not(.subnav-vertical), .sidebar-nav) li.active a {
+  &:is([data-theme="cosmic"], [data-theme="kosmic"]) :is(.subnav:not(.subnav-vertical), .sidebar-nav) li.active :is(a, button) {
     color: var(--selected-color);
   }
 
@@ -695,13 +695,13 @@
     content: none;
   }
 
-  &:is([data-theme="cosmic"], [data-theme="kosmic"], [data-theme="matcha"]) .subnav:not(.subnav-vertical) li a {
+  &:is([data-theme="cosmic"], [data-theme="kosmic"], [data-theme="matcha"]) .subnav:not(.subnav-vertical) li :is(a, button) {
     top: 0;
   }
 
   /* The pink is the emphasis (Cosmic's dark), so what is open, on or
      chosen keeps the weight of what is around it; in Matcha the violet is */
-  &:is([data-theme="cosmic"], [data-theme="kosmic"], [data-theme="matcha"]) :is(.sidebar-nav li.active a, .subnav .active a, .subnav-vertical .active),
+  &:is([data-theme="cosmic"], [data-theme="kosmic"], [data-theme="matcha"]) :is(.sidebar-nav li.active a, .subnav .active :is(a, button), .subnav-vertical .active),
   &:is([data-theme="cosmic"], [data-theme="kosmic"], [data-theme="matcha"]) :is(
       .toggle-active:not(.dropdown-menu *),
       .toolbar .mode-pills .mode-pill.active,
@@ -767,6 +767,7 @@
   }
 
   .contacts-page .contacts-detail .subnav,
+  .contacts-page .sidebar-tabs .subnav,
   .contacts-page .detail-header {
     background: transparent;
   }
@@ -775,11 +776,11 @@
      the foot of its sides, so it is solid, the card's, except under a
      sky, where the tab is raised clear of its corners (above) and the
      panel may be glass */
-  .contacts-page .contacts-detail .subnav {
+  .contacts-page :is(.contacts-detail, .sidebar-tabs) .subnav {
     --genmaicha-tab: var(--genmaicha-card);
   }
 
-  &[data-sky] .contacts-page .contacts-detail .subnav {
+  &[data-sky] .contacts-page :is(.contacts-detail, .sidebar-tabs) .subnav {
     --genmaicha-tab: transparent;
   }
 

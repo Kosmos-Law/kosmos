@@ -170,6 +170,12 @@
   .contacts-form-grid .field-notes textarea {
     height: 11.25rem;
   }
+
+  /* With the Referral source field (users who see intakes), the left
+     column is a field taller: Notes, across from it, grows to match */
+  .contacts-form-grid:has(.field-source_type) .field-notes textarea {
+    height: 16.875rem;
+  }
 }
 
 .contacts-assignment-select {
@@ -313,6 +319,7 @@
 /* Mobile: the contact detail now shows a single action button per card
    (Map / Call), so keep it inline to the right of its content — the base row
    layout — instead of stacking it full-width above (which looked stranded). */
+
 @media (width <= 768px) {
   /* Pin the header actions (cloud / edit) to the top-right so they sit beside
      or under the name. */
@@ -538,4 +545,52 @@
     font-size: 1.5rem;
     margin: 0;
   }
+}
+
+/* A referral source's badge on the contact (the handshake alone): as tall
+   as the client badge beside it, and near square */
+.contacts-detail .source-badge {
+  padding-inline: 0.5rem;
+}
+
+/* The sidebar's tabs (Folders, Clients, Sources): the pages' sub nav,
+   along the top of its card as the contact's runs under its header,
+   rounded to the card's corners. The tabs are a little narrower than a
+   page's, to fit a phone's drawer beside the "+". */
+.contacts-page .sidebar-tabs {
+  position: relative;
+}
+
+.contacts-page .sidebar-tabs .subnav {
+  --header-radius: calc(var(--card-radius, var(--radius-md)) - 1px);
+
+  border-radius: var(--header-radius) var(--header-radius) 0 0;
+  margin: -1.25rem -1rem 0;
+}
+
+.contacts-page .sidebar-tabs .subnav:not(.subnav-vertical) li {
+  padding-inline: 0.75rem;
+}
+
+/* The Folders tab's Manage folders button sits apart, at the card's top
+   right, over the row's rule, so showing it moves nothing */
+.contacts-page .sidebar-tabs .manage-folders-button {
+  position: absolute;
+  right: 0.75rem;
+  /* level with the tabs' names */
+  top: 1.25rem;
+}
+
+/* The open tab opens onto the list: the tabs' row draws the rule, so the
+   first entry carries none of its own (which closed the tab's foot and,
+   in Prism, doubled the row's line) */
+.contacts-page .sidebar-tabs .list-group > .list-group-item:first-child {
+  border-top: 0;
+}
+
+/* A Sources entry's count, muted at the row's end */
+.sidebar-count {
+  color: var(--color-muted);
+  font-variant-numeric: tabular-nums;
+  margin-right: 0.5rem;
 }

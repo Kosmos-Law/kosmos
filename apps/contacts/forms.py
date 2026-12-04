@@ -3,10 +3,11 @@ import re
 from django import forms
 from django.core.exceptions import ValidationError
 
+from apps.intakes.access import can_see_intakes
 from config.helpers import normalize_phone
 from config.settings import CustomFormRendererCompact
 
-from .models import Contact
+from .models import SOURCE_TYPES, Contact
 
 
 class ContactForm(forms.ModelForm):
@@ -17,6 +18,7 @@ class ContactForm(forms.ModelForm):
             "folder",
             "name",
             "company",
+            "source_type",
             "email",
             "email2",
             "address",
@@ -47,6 +49,7 @@ class ContactForm(forms.ModelForm):
                 }
             ),
             "company": forms.TextInput(attrs={"class": "span2"}),
+            "source_type": forms.Select(attrs={"class": "span2"}),
             "email": forms.TextInput(attrs={"class": "span2"}),
             "email2": forms.TextInput(attrs={"class": "span2"}),
             "website": forms.URLInput(attrs={"class": "span2"}),
@@ -67,9 +70,16 @@ class ContactForm(forms.ModelForm):
             "email2": "Email 2",
         }
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, user=None, **kwargs):
         super().__init__(*args, **kwargs)
         self.renderer = CustomFormRendererCompact()
+        # Referral sources are kept by those who see intakes; for anyone
+        # else (or a caller that names no user) the field is left out, and
+        # an edit leaves the contact's value as it was
+        if user is None or not can_see_intakes(user):
+            del self.fields["source_type"]
+        else:
+            self.fields["source_type"].choices = [("", "No")] + list(SOURCE_TYPES)
 
     def clean_name(self):
         name = self.cleaned_data["name"]

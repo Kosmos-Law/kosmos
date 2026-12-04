@@ -1,49 +1,54 @@
-<div class="card">
+{% comment %}
+The Contacts sidebar: one card, its lists in three tabs (Folders, Clients,
+Sources) switched by the sub nav along its top. The page opens
+on the tab holding the list the middle column shows (sidebar_tab, Folders
+by default); switching tabs only shows another tab's entries, and picking
+an entry changes the list. Sources (all of them, then one kind each, with
+counts) is for users who see intakes.
+{% endcomment %}
+<div class="card sidebar-tabs" x-data="{ tab: '{{ sidebar_tab }}' }">
   <div class="folders">
-    <div class="detail-header toolbar">
-      <div class="toolbar-left">
-        <h1>Clients</h1>
-      </div>
-    </div>
-    <ul class="list-group">
-      <li class="folder-item-container list-group-item{% if client_status == 'Pending' %} item-selected-highlight{% endif %}">
-        <div>
-          <i class="icon-user"></i>
-          <a href="{% url 'folders:client' 'Pending' %}">Pending</a>
-        </div>
-      </li>
-      <li class="folder-item-container list-group-item{% if client_status == 'Current' %} item-selected-highlight{% endif %}">
-        <div>
-          <i class="icon-user"></i>
-          <a href="{% url 'folders:client' 'Current' %}">Current</a>
-        </div>
-      </li>
-      <li class="folder-item-container list-group-item{% if client_status == 'Former' %} item-selected-highlight{% endif %}">
-        <div>
-          <i class="icon-user"></i>
-          <a href="{% url 'folders:client' 'Former' %}">Former</a>
-        </div>
-      </li>
-    </ul>
-  </div>
-</div>
-<div class="card">
-  <div class="folders">
-    <div class="detail-header toolbar">
-      <div class="toolbar-left">
-        <h1>Folders</h1>
-      </div>
-      <div class="toolbar-right">
-        <button class="button-link"
-                hx-get="{% url 'folders:add' %}"
-                hx-target="#htmx-modal-container"
-                data-bs-toggle="modal"
-                data-bs-target="#htmx-modal-container">
-          <i class="icon-plus"></i>
-        </button>
-      </div>
-    </div>
-    <ul class="list-group">
+    <nav class="subnav" aria-label="Contact lists">
+      <ul role="tablist">
+        <li class="{% if sidebar_tab == 'folders' %}active{% endif %}"
+            :class="{ active: tab === 'folders' }">
+          <button type="button"
+                  role="tab"
+                  :aria-selected="tab === 'folders'"
+                  @click="tab = 'folders'">Folders</button>
+        </li>
+        <li class="{% if sidebar_tab == 'clients' %}active{% endif %}"
+            :class="{ active: tab === 'clients' }">
+          <button type="button"
+                  role="tab"
+                  :aria-selected="tab === 'clients'"
+                  @click="tab = 'clients'">Clients</button>
+        </li>
+        {% if can_see_intakes %}
+          <li class="{% if sidebar_tab == 'sources' %}active{% endif %}"
+              :class="{ active: tab === 'sources' }">
+            <button type="button"
+                    role="tab"
+                    :aria-selected="tab === 'sources'"
+                    @click="tab = 'sources'">Sources</button>
+          </li>
+        {% endif %}
+      </ul>
+    </nav>
+    <button class="button-link manage-folders-button"
+            type="button"
+            title="Manage folders"
+            aria-label="Manage folders"
+            x-show="tab === 'folders'"
+            {% if sidebar_tab != 'folders' %}style="display: none"{% endif %}
+            hx-get="{% url 'folders:manage' %}"
+            hx-target="#htmx-modal-container">
+      <i class="icon-folder-cog"></i>
+    </button>
+    <ul class="list-group"
+        role="tabpanel"
+        x-show="tab === 'folders'"
+        {% if sidebar_tab != 'folders' %}style="display: none"{% endif %}>
       {% for folder in folders %}
         {% include "folders/folder.html" %}
       {% empty %}
@@ -56,5 +61,41 @@
         </div>
       </li>
     </ul>
+    <ul class="list-group"
+        role="tabpanel"
+        x-show="tab === 'clients'"
+        {% if sidebar_tab != 'clients' %}style="display: none"{% endif %}>
+      {% for status in client_lists %}
+        <li class="folder-item-container list-group-item{% if client_status == status %} item-selected-highlight{% endif %}">
+          <div>
+            <i class="icon-user"></i>
+            <a href="{% url 'folders:client' status %}">{{ status }}</a>
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+    {% if can_see_intakes %}
+      <ul class="list-group"
+          role="tabpanel"
+          x-show="tab === 'sources'"
+          {% if sidebar_tab != 'sources' %}style="display: none"{% endif %}>
+        <li class="folder-item-container list-group-item{% if client_status == sources_all %} item-selected-highlight{% endif %}">
+          <div>
+            <i class="icon-handshake"></i>
+            <a href="{% url 'folders:client' sources_all %}">All</a>
+          </div>
+          <span class="sidebar-count">{{ sources_total }}</span>
+        </li>
+        {% for value, label, count in source_kinds %}
+          <li class="folder-item-container list-group-item{% if client_status == value %} item-selected-highlight{% endif %}">
+            <div>
+              <i class="icon-handshake"></i>
+              <a href="{% url 'folders:client' value %}">{{ label }}</a>
+            </div>
+            <span class="sidebar-count">{{ count }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+    {% endif %}
   </div>
 </div>
