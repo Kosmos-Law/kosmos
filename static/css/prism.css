@@ -63,7 +63,7 @@
     background: none;
     border-color: transparent;
     border-radius: 0;
-    box-shadow: inset 0 -2px 0 var(--link);
+    box-shadow: inset 0 -2px 0 var(--prism-mark, var(--link));
   }
 
   .sidebar-nav li.active a,
@@ -90,6 +90,15 @@
     margin-block: 0;
   }
 
+  /* The tabs have no padding of their own (their line sits on the bar's
+     foot), so the row takes its height from the bar: the top bar's
+     height, which sidebar.css gives it in the horizontal layout, and here
+     in the vertical one, or it shrinks to its words */
+  &:not([data-nav="horizontal"]) .subnav:not(.subnav-vertical) {
+    display: flex;
+    min-height: var(--topnav-height);
+  }
+
   .subnav:not(.subnav-vertical) li {
     align-items: center;
     display: flex;
@@ -104,15 +113,29 @@
   &[data-nav="horizontal"] .sidebar-nav li.active a,
   .subnav:not(.subnav-vertical) .active {
     border-block: 3px solid transparent;
-    border-bottom-color: var(--link);
+    border-bottom-color: var(--prism-mark, var(--link));
     box-shadow: none;
   }
 
-  /* The vertical sidebar marks it down the left edge instead */
+  /* The vertical sidebar marks it with a short blue pill at the item's
+     left edge, as Jira's does: drawn apart from the item, so it stays
+     straight rather than bending round the item's rounded corners */
   &:not([data-nav="horizontal"]) .sidebar-nav li.active a {
     background: var(--background-sidebar-active);
     border-radius: var(--radius-sm);
-    box-shadow: inset 3px 0 0 var(--link);
+    box-shadow: none;
+    position: relative;
+  }
+
+  &:not([data-nav="horizontal"]) .sidebar-nav li.active a::before {
+    background: var(--prism-mark, var(--link));
+    border-radius: 999px;
+    content: "";
+    height: 60%;
+    left: 0;
+    position: absolute;
+    top: 20%;
+    width: 3px;
   }
 
   /* ----------------------------------------------------------------------
@@ -126,8 +149,8 @@
   }
 
   .btn-success:hover {
-    background: var(--link-hover);
-    border-color: var(--link-hover);
+    background: var(--prism-fill-hover, var(--link-hover));
+    border-color: var(--prism-fill-hover, var(--link-hover));
     color: var(--button-primary-color);
   }
 }

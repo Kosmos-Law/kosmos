@@ -1415,9 +1415,14 @@
   --color-lighter: var(--prism-dark-text-bright);
 
   /* Links, focus and the brand: the light blue, into Jira's purple */
-  --link: var(--prism-dark-blue);
-  --link-hover: var(--prism-dark-blue-hover);
-  --accent-link: var(--prism-dark-blue);
+  /* Blue words in the paler blue, read as easily as the grey; the
+     marks (the underline, the sidebar's pill, prism.css) and the save
+     button's hover keep the blue */
+  --link: var(--prism-dark-blue-text);
+  --link-hover: var(--prism-dark-blue-text-hover);
+  --accent-link: var(--prism-dark-blue-text);
+  --prism-mark: var(--prism-dark-blue);
+  --prism-fill-hover: var(--prism-dark-blue-hover);
   --focus-ring: var(--prism-dark-blue);
   --field-focus: var(--prism-dark-blue);
   --brand-grad-to: var(--prism-dark-purple);
@@ -1475,7 +1480,7 @@
   /* Selection: the blue wash under the blue */
   /* What is chosen is drawn in the blue's line and letter, not a wash */
   --selected-background: transparent;
-  --selected-color: var(--prism-dark-blue);
+  --selected-color: var(--prism-dark-blue-text);
   --selected-border: var(--prism-dark-blue);
 
   /* Status */
