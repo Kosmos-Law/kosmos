@@ -71,7 +71,8 @@ without a broken link.
 The site wears the landing page's design: the same typeface, the same mark
 and, at night, the same palette. The landing page is its own repository
 ([Kosmos-Law/web](https://github.com/Kosmos-Law/web)) and has no day side,
-so the light scheme borrows the application's `nord-light` theme. The
+so the light scheme borrows the palette of the application's former
+`nord-light` theme (retired 2026-12-04; the tokens are a copy). The
 reader's system setting picks the scheme first shown, and the toggle in the
 header switches it.
 

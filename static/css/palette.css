@@ -449,6 +449,34 @@
   --genmaicha-gold: oklch(0.618 0.128 70.7);         /* gb faded yellow */
   --genmaicha-red: oklch(0.437 0.179 28.3);          /* gb faded red */
 
+  /* Paper at night: the day's paper turned down, not Gruvbox. The grounds
+     and lines keep the day's warm hue (75–90°) at the day's whisper of
+     chroma, so they read as warm charcoal, not brown; the ink is
+     parchment, warm enough not to read as white on a screen; the green
+     is the day's (hue 155) lifted to read on dark;
+     the status colours are the day's brick, gold and amber, softened
+     rather than Gruvbox's screen-bright ones. Paper's dark side points
+     the --gb-* ramp at these (colors.css). */
+  --paper-night:       oklch(0.235 0.006 75);   /* the page   #201e1b */
+  --paper-night-soft:  oklch(0.252 0.0065 75);
+  --paper-night-1:     oklch(0.272 0.007 75);   /* the card   #292623 */
+  --paper-night-2:     oklch(0.36 0.014 78);    /* the line   #413c35 */
+  --paper-night-3:     oklch(0.43 0.016 78);
+  --paper-night-4:     oklch(0.52 0.018 76);
+  --paper-night-ink:        oklch(0.82 0.026 84);   /* parchment */
+  --paper-night-ink-strong: oklch(0.88 0.028 85);
+  --paper-night-light3:     oklch(0.78 0.024 82);
+  --paper-night-light4:     oklch(0.71 0.022 78);
+  --paper-night-gray:       oklch(0.62 0.018 72);
+  --paper-night-green:       oklch(0.7 0.085 155);  /* #72ae87 */
+  --paper-night-green-mid:   oklch(0.62 0.08 155);
+  --paper-night-green-faded: oklch(0.53 0.075 155);
+  --paper-night-red:    oklch(0.64 0.13 30);       /* brick  #cf6b5b */
+  --paper-night-orange: oklch(0.7 0.11 55);
+  --paper-night-lime:   oklch(0.72 0.1 125);
+  --paper-night-rose:   oklch(0.68 0.07 350);
+  --paper-night-gold:   oklch(0.78 0.11 80);       /* gold   #dcaf61 */
+
   /* Prism — after Jira today (the Atlassian Design System's 2025
      palette, converted from its sRGB values; the hex each came from is
      beside it). A near-neutral ladder under one interactive blue, and

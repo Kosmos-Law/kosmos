@@ -215,8 +215,8 @@ features = [
 [project.theme.font]
 text = "Schibsted Grotesk"
 
-# Night is kosmos.law's own palette; day borrows the application's
-# nord-light theme. The reader's system setting picks the first one shown,
+# Night is kosmos.law's own palette; day borrows the palette of the
+# application's former nord-light theme (retired 2026-12-04). The reader's system setting picks the first one shown,
 # and the header toggle switches. The colours are set in
 # docs/stylesheets/kosmos.css on top of the theme's two schemes.
 [[project.theme.palette]]

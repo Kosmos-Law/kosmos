@@ -103,7 +103,7 @@
      above it keeps the words centred. */
   &[data-nav="horizontal"] .sidebar-nav li.active a,
   .subnav:not(.subnav-vertical) .active {
-    border-block: 2px solid transparent;
+    border-block: 3px solid transparent;
     border-bottom-color: var(--link);
     box-shadow: none;
   }
@@ -112,7 +112,7 @@
   &:not([data-nav="horizontal"]) .sidebar-nav li.active a {
     background: var(--background-sidebar-active);
     border-radius: var(--radius-sm);
-    box-shadow: inset 2px 0 0 var(--link);
+    box-shadow: inset 3px 0 0 var(--link);
   }
 
   /* ----------------------------------------------------------------------
