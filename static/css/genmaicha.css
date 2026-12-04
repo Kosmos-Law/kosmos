@@ -10,14 +10,12 @@
    (theme-boot.js):
    Genmaicha's light (data-theme="genmaicha"), its dark (Gruvbox,
    data-theme="dark", so every dark rule in the component files reaches
-   it), Matcha (data-theme="matcha", the look in true grays, the lime
-   its accent and the violet its second colour) and Nord, light
-   (data-theme="nord-light") and dark (data-theme="cosmic"). The rules here name the look's own colours
+   it) and Cosmic (Nord's dark, data-theme="cosmic"). The rules here name the look's own colours
    (--genmaicha-page, -card, -line, -green, -mark and the rest), which each
    theme's block in colors.css sets, so one set of rules serves them all.
-   The green is what acts and the mark what is chosen; in both lights
-   they are one colour (Genmaicha's green, Matcha's lime), kept apart so
-   a theme can part them.
+   The green is what acts and the mark what is chosen; in the light they
+   are one colour (Genmaicha's green), kept apart so a theme can part
+   them.
    ========================================================================== */
 
 :is([data-theme="genmaicha"], [data-look="genmaicha"]) {
@@ -44,8 +42,7 @@
   .table > :not(caption) > * > th,
   .form-compact .form-group > label,
   .form-spacious > label {
-    /* A theme may set its heads apart from its muted text (Matcha) */
-    color: var(--genmaicha-head, var(--genmaicha-muted));
+    color: var(--genmaicha-muted);
     font-weight: 500;
   }
 
@@ -89,7 +86,7 @@
     color: var(--color-primary);
   }
 
-  /* A theme may keep its names in its link colour (Matcha, colors.css);
+  /* A theme may keep its names in its link colour (colors.css);
      the calendar's day numbers stay as the theme has them, and a
      priority keeps its own colour (apps/tasks.css) */
   td :is(a:not(.btn), .button-link):not(.fc *, .importance *) {
@@ -179,10 +176,10 @@
     --input-background: var(--genmaicha-page);
   }
 
-  /* A dialog is the other way about, as Matcha's are: the page's colour,
+  /* A dialog is the other way about: the page's colour,
      its fields the card's, slips of paper on the sheet, so the brightest
      thing in it is where one writes */
-  &:not([data-theme="matcha"]) :is(.modal-content, .confirm-modal-dialog) {
+  :is(.modal-content, .confirm-modal-dialog) {
     --input-background: var(--genmaicha-card);
     background: var(--genmaicha-page);
   }
@@ -324,43 +321,34 @@
 
   /* ----------------------------------------------------------------------
      Dialogs: rounder, ruled in the full line, with no rules across them;
-     the heading and the buttons are set off by space alone. Matcha keeps
-     the app's own dialogs (modals.css), in the original Matcha's colours:
-     the stone a step down, its fields the near-white.
+     the heading and the buttons are set off by space alone.
      ---------------------------------------------------------------------- */
-  &:not([data-theme="matcha"]) {
-    .modal-content,
-    .confirm-modal-dialog {
-      border-color: var(--genmaicha-line);
-      border-radius: 1rem;
-    }
-
-    .modal-header,
-    .confirm-modal-header {
-      border-bottom: 0;
-      padding: 1.25rem 1.25rem 0;
-    }
-
-    .modal-body,
-    .confirm-modal-content {
-      padding: 1.25rem;
-    }
-
-    .modal-footer,
-    .confirm-modal-actions {
-      border-top: 0;
-      padding: 0.25rem 1.25rem 1.25rem;
-    }
-
-    .modal-header button:hover,
-    .confirm-modal-close:hover {
-      background: var(--genmaicha-card);
-    }
+  .modal-content,
+  .confirm-modal-dialog {
+    border-color: var(--genmaicha-line);
+    border-radius: 1rem;
   }
 
-  &[data-theme="matcha"] :is(.modal-content, .confirm-modal-dialog) {
-    --input-background: var(--stone-50);
-    background: var(--stone-150);
+  .modal-header,
+  .confirm-modal-header {
+    border-bottom: 0;
+    padding: 1.25rem 1.25rem 0;
+  }
+
+  .modal-body,
+  .confirm-modal-content {
+    padding: 1.25rem;
+  }
+
+  .modal-footer,
+  .confirm-modal-actions {
+    border-top: 0;
+    padding: 0.25rem 1.25rem 1.25rem;
+  }
+
+  .modal-header button:hover,
+  .confirm-modal-close:hover {
+    background: var(--genmaicha-card);
   }
 
   /* ----------------------------------------------------------------------
@@ -409,12 +397,10 @@
   /* ----------------------------------------------------------------------
      Calendar: today a disc of the green
      ---------------------------------------------------------------------- */
-  /* (A theme may circle it in its own colour: Matcha's lavender,
-     colors.css) */
   .fc .fc-day-today .fc-daygrid-day-number {
-    background-color: var(--genmaicha-today, var(--genmaicha-green));
+    background-color: var(--genmaicha-green);
     box-shadow: none;
-    color: var(--genmaicha-today-ink, var(--genmaicha-on-green));
+    color: var(--genmaicha-on-green);
   }
 
   /* ----------------------------------------------------------------------
@@ -474,7 +460,7 @@
   }
 
   .subnav:not(.subnav-vertical) ul:not(:has(> li.active)),
-  &:is([data-theme="cosmic"], [data-theme="kosmic"], [data-theme="matcha"]) .subnav:not(.subnav-vertical) {
+  &:is([data-theme="cosmic"], [data-theme="kosmic"]) .subnav:not(.subnav-vertical) {
     border-bottom: 1px solid var(--genmaicha-tab-line, var(--genmaicha-line));
   }
 
@@ -540,7 +526,7 @@
     content: "";
   }
 
-  /* Under a sky (the night's or the dawn's, data-sky) the corners'
+  /* Under the night sky (data-sky) the corners'
      page-coloured mask is clear, and it was what hid the foot of the
      open tab's sides, which would run on straight beside each curve. So the open tab ends where its corners
      begin, raised off the row's foot by the corner's height (the words
@@ -658,51 +644,50 @@
   }
 
   /* ----------------------------------------------------------------------
-     In Cosmic's dark, sky or none, and in Matcha (the original Matcha's
-     lavender pills), the open page is a pill, not a tab: the wash of a switch
+     In Cosmic, sky or none, the open page is a pill, not a tab: the wash of a switch
      that is on, ruled and lettered in its colour (--genmaicha-on*,
      colors.css), in a row that keeps its own rule. The tab's corners,
      and the lift that made room for them, go.
      ---------------------------------------------------------------------- */
-  &:is([data-theme="cosmic"], [data-theme="kosmic"], [data-theme="matcha"]) .subnav:not(.subnav-vertical) {
+  &:is([data-theme="cosmic"], [data-theme="kosmic"]) .subnav:not(.subnav-vertical) {
     align-items: center;
     /* ruled above as below, a band between the header and the page */
     border-top: 1px solid var(--genmaicha-tab-line, var(--genmaicha-line));
     padding-bottom: 0.5rem;
   }
 
-  &:is([data-theme="cosmic"], [data-theme="kosmic"], [data-theme="matcha"]) .subnav:not(.subnav-vertical) ul {
+  &:is([data-theme="cosmic"], [data-theme="kosmic"]) .subnav:not(.subnav-vertical) ul {
     align-items: center;
     gap: 0.25rem;
   }
 
-  &:is([data-theme="cosmic"], [data-theme="kosmic"], [data-theme="matcha"]) .subnav:not(.subnav-vertical) li {
+  &:is([data-theme="cosmic"], [data-theme="kosmic"]) .subnav:not(.subnav-vertical) li {
     border: 1px solid transparent;
     border-radius: var(--radius-sm);
     margin-bottom: 0;
     padding: 0.375rem 0.875rem;
   }
 
-  &:is([data-theme="cosmic"], [data-theme="kosmic"], [data-theme="matcha"]) .subnav:not(.subnav-vertical) li.active {
+  &:is([data-theme="cosmic"], [data-theme="kosmic"]) .subnav:not(.subnav-vertical) li.active {
     background: var(--genmaicha-on);
     border: 1px solid var(--genmaicha-on-line);
     margin-bottom: 0;
     padding: 0.375rem 0.875rem;
   }
 
-  &:is([data-theme="cosmic"], [data-theme="kosmic"], [data-theme="matcha"]) :is(.subnav:not(.subnav-vertical), .sidebar-nav) li.active::before,
-  &:is([data-theme="cosmic"], [data-theme="kosmic"], [data-theme="matcha"]) :is(.subnav:not(.subnav-vertical), .sidebar-nav) li.active::after {
+  &:is([data-theme="cosmic"], [data-theme="kosmic"]) :is(.subnav:not(.subnav-vertical), .sidebar-nav) li.active::before,
+  &:is([data-theme="cosmic"], [data-theme="kosmic"]) :is(.subnav:not(.subnav-vertical), .sidebar-nav) li.active::after {
     content: none;
   }
 
-  &:is([data-theme="cosmic"], [data-theme="kosmic"], [data-theme="matcha"]) .subnav:not(.subnav-vertical) li :is(a, button) {
+  &:is([data-theme="cosmic"], [data-theme="kosmic"]) .subnav:not(.subnav-vertical) li :is(a, button) {
     top: 0;
   }
 
-  /* The pink is the emphasis (Cosmic's dark), so what is open, on or
-     chosen keeps the weight of what is around it; in Matcha the violet is */
-  &:is([data-theme="cosmic"], [data-theme="kosmic"], [data-theme="matcha"]) :is(.sidebar-nav li.active a, .subnav .active :is(a, button), .subnav-vertical .active),
-  &:is([data-theme="cosmic"], [data-theme="kosmic"], [data-theme="matcha"]) :is(
+  /* The pink is the emphasis (Cosmic), so what is open, on or chosen
+     keeps the weight of what is around it */
+  &:is([data-theme="cosmic"], [data-theme="kosmic"]) :is(.sidebar-nav li.active a, .subnav .active :is(a, button), .subnav-vertical .active),
+  &:is([data-theme="cosmic"], [data-theme="kosmic"]) :is(
       .toggle-active:not(.dropdown-menu *),
       .toolbar .mode-pills .mode-pill.active,
       .fc .fc-button-group > .fc-button.fc-button-active,
@@ -715,31 +700,31 @@
   }
 
   @media (width > 768px) {
-    &:is([data-theme="cosmic"], [data-theme="kosmic"], [data-theme="matcha"])[data-nav="horizontal"] .sidebar,
-    &:is([data-theme="cosmic"], [data-theme="kosmic"], [data-theme="matcha"])[data-nav="horizontal"] .sidebar:has(.sidebar-nav li.active) {
+    &:is([data-theme="cosmic"], [data-theme="kosmic"])[data-nav="horizontal"] .sidebar,
+    &:is([data-theme="cosmic"], [data-theme="kosmic"])[data-nav="horizontal"] .sidebar:has(.sidebar-nav li.active) {
       border-bottom-color: var(--genmaicha-tab-line, var(--genmaicha-line));
     }
 
-    &:is([data-theme="cosmic"], [data-theme="kosmic"], [data-theme="matcha"])[data-nav="horizontal"] :is(.sidebar-nav, .sidebar-nav-main, .sidebar-nav-utils) {
+    &:is([data-theme="cosmic"], [data-theme="kosmic"])[data-nav="horizontal"] :is(.sidebar-nav, .sidebar-nav-main, .sidebar-nav-utils) {
       align-items: center;
     }
 
     /* On the top bar the item is the pill and the link pads it */
-    &:is([data-theme="cosmic"], [data-theme="kosmic"], [data-theme="matcha"])[data-nav="horizontal"] .sidebar-nav li,
-    &:is([data-theme="cosmic"], [data-theme="kosmic"], [data-theme="matcha"])[data-nav="horizontal"] .sidebar-nav li.active {
+    &:is([data-theme="cosmic"], [data-theme="kosmic"])[data-nav="horizontal"] .sidebar-nav li,
+    &:is([data-theme="cosmic"], [data-theme="kosmic"])[data-nav="horizontal"] .sidebar-nav li.active {
       border: 1px solid transparent;
       border-radius: var(--radius-sm);
       margin-bottom: 0;
       padding: 0;
     }
 
-    &:is([data-theme="cosmic"], [data-theme="kosmic"], [data-theme="matcha"])[data-nav="horizontal"] .sidebar-nav li.active {
+    &:is([data-theme="cosmic"], [data-theme="kosmic"])[data-nav="horizontal"] .sidebar-nav li.active {
       background: var(--genmaicha-on);
       border-color: var(--genmaicha-on-line);
     }
 
-    &:is([data-theme="cosmic"], [data-theme="kosmic"], [data-theme="matcha"])[data-nav="horizontal"] .sidebar-nav li a,
-    &:is([data-theme="cosmic"], [data-theme="kosmic"], [data-theme="matcha"])[data-nav="horizontal"] .sidebar-nav li.active a {
+    &:is([data-theme="cosmic"], [data-theme="kosmic"])[data-nav="horizontal"] .sidebar-nav li a,
+    &:is([data-theme="cosmic"], [data-theme="kosmic"])[data-nav="horizontal"] .sidebar-nav li.active a {
       padding: 0.375rem 0.75rem;
       top: 0;
     }
@@ -750,8 +735,7 @@
    Contacts: the contact's panel stands on the card's ground, as a table
    does, and everything in it (the header, the tabs' band, the open tab)
    is clear on it; so are the lists' headers on their cards, as a table's
-   head is its rows'. Under the dawn the panel is glass, as the cards are
-   (cosmic-dawn.css). The add buttons are bare icons, lit under the
+   head is its rows'. The add buttons are bare icons, lit under the
    pointer, so a header is no taller than its title.
    ========================================================================== */
 :is([data-theme="genmaicha"], [data-look="genmaicha"]) {
@@ -760,10 +744,6 @@
     background: var(--genmaicha-card-wash, var(--genmaicha-card));
     /* Ruled as the lists' cards are */
     border-color: var(--genmaicha-line);
-  }
-
-  &[data-sky="dawn"] .contacts-page .contacts-detail > .detail {
-    background: var(--dawn-glass);
   }
 
   .contacts-page .contacts-detail .subnav,

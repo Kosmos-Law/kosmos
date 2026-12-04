@@ -663,9 +663,22 @@ Pane visibility (Forms | Notes | Assessment segmented control)
    ========================================================================== */
 
 /* The way to the source's contact, beside the cell's control */
+/* The source (and firm) and the arrow that opens the source, side by
+   side: a long name wraps under itself, left-aligned, and the arrow stays
+   beside its first line */
+.referral-cell {
+  align-items: baseline;
+  display: flex;
+  gap: 0.375rem;
+}
+
+.referral-cell .button-link {
+  text-align: left;
+}
+
 .referral-open {
   color: var(--icon-muted);
-  margin-left: 0.375rem;
+  flex: none;
 }
 
 .referral-open:hover {

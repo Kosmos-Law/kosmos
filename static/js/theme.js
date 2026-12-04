@@ -90,13 +90,13 @@
     apply();
   };
 
-  // Light, dark, or the device's: Genmaicha's and Cosmic's two sides
+  // Light, dark, or the device's: Paper's (genmaicha) and Prism's two sides
   window.setThemeScheme = function (value) {
     theme.write(theme.SCHEME_KEY, value === 'adapt' ? null : value);
     apply();
   };
 
-  // Cosmic's dark side under the night sky: off, still or moving, per
+  // Cosmic under the night sky: off, still or moving, per
   // device like the theme
   window.setSky = function (value) {
     theme.write(theme.SKY_KEY, value);

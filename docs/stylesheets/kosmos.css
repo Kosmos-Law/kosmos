@@ -2,9 +2,11 @@
 
    Night is the landing page's own palette (Kosmos-Law/web,
    src/styles/global.css): Nord, Polar Night ground and Snow Storm text. The
-   landing page has no day side, so day borrows the application's nord-light
-   theme (static/css/colors.css and palette.css): Snow Storm ground, Polar
-   Night text, the deep frost blue for links. Both are set in Schibsted
+   landing page has no day side, so day borrows the palette of the
+   application's former nord-light theme (Cosmic's light side, retired
+   2026-12-04; the tokens below are the copy, and palette.css keeps the
+   ramps): Snow Storm ground, Polar Night text, the deep frost blue for
+   links. Both are set in Schibsted
    Grotesk. If either source changes, change the tokens below to match;
    everything else follows from them.
 

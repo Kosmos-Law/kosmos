@@ -208,12 +208,12 @@ Everything here is under **Settings** in the sidebar.
   this page after you sign in and lets you go nowhere else until it is
   done. If you lose your phone, ask an administrator to reset it.
 - **Settings → Appearance**: under **Theme**, pick **Cosmic** (cool
-  Nord blues), **Matcha** (grays and lime, light only), **Paper** (warm
-  paper and green, the default) or **Prism** (white and blue, after
-  Jira). Under Cosmic, Paper and Prism, **Light or dark**
-  chooses a side: **Adapt** follows your computer. Under Cosmic,
-  **Night sky** puts the dark side under the night sky from the Kosmos
-  website, **Still** or **Animated**. Under
+  Nord blues, dark only), **Paper** (warm paper and green, the default)
+  or **Prism** (white and blue, after Jira). Under Paper and Prism,
+  **Light or dark** chooses a side: **Adapt** follows your computer.
+  Under Cosmic, **Sky** puts it under the night sky from the Kosmos
+  website, **Still** or **Animated**, and **Aurora** turns the moving
+  sky's aurora on or off. Under
   **Navigation**, pick **Vertical** (the sidebar) or **Horizontal** (a bar
   across the top). Both apply at once. There is no save button.
 - **Settings → Notifications**: click **Enable** beside **Daily Digest

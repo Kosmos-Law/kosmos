@@ -1,31 +1,32 @@
 /* ==========================================================================
-   THEMING CONVENTION (three light themes + three dark themes)
+   THEMING CONVENTION (two light themes + three dark themes)
    --------------------------------------------------------------------------
    Theming is token-first. `:root` below defines every semantic token in its
    LIGHT value; the dark block further down RE-DEFINES those same tokens with
    dark (gb-*) values. Component CSS consumes var(--token) and stays
    theme-agnostic — it flips automatically when the tokens change.
 
-   Seven data-theme values behind four settings (static/js/theme-boot.js).
-   Four light — genmaicha (Genmaicha's light: warm paper, one green),
-   matcha (the same look in true grays and lime), nord-light (Cosmic's
-   light side, Nord's Snow Storm), prism (after Jira) — and three dark —
-   dark (Gruvbox, which with data-look="genmaicha" is Genmaicha's dark,
-   and with data-look="prism" is Prism's, in Jira's dark colours),
-   cosmic (Cosmic's dark side, Nord's Polar Night) and kosmic (the same
-   under the night sky). Genmaicha, Cosmic and Prism each have a light
-   and a dark side; Matcha is light only. All but Prism wear one look,
-   genmaicha.css; Prism wears its own, prism.css, on both sides.
+   Five data-theme values behind three settings (static/js/theme-boot.js).
+   Two light — genmaicha (Paper's light: warm paper, one green) and prism
+   (after Jira) — and three dark — dark (drawn in the --gb-* ramp, Gruvbox
+   by default; with data-look="genmaicha" it is Paper's dark, the ramp
+   repointed at Paper's night palette, and with data-look="prism" Prism's,
+   in Jira's dark colours), cosmic (Cosmic, Nord's Polar Night) and
+   kosmic (the same under the night sky). Paper and Prism each have a
+   light and a dark side; Cosmic is dark only. All but Prism wear one
+   look, genmaicha.css; Prism wears its own, prism.css, on both sides.
    The other darks ARE the dark theme structurally — they share the dark
    token block and every dark structural rule, and only repoint the
    --gb-* ramp (see the blocks after the dark block). So any "dark" rule is
    scoped to ALL THREE:
    `:is([data-theme="dark"], [data-theme="cosmic"], [data-theme="kosmic"])`.
    The lights are light structurally: they inherit every :root default
-   (Matcha's old token set, still the default and the light island below)
-   and their blocks only repoint colour tokens; dark structural rules
-   never apply. (Retired: sky, kosmos, kosmos-dark, latte, mocha, basic,
-   paper, everforest, and Auto; theme-boot.js migrates stored settings.)
+   (the retired Matcha's token set, still the default and the light
+   island below) and their blocks only repoint colour tokens; dark
+   structural rules never apply. (Retired: Matcha and Cosmic's light side,
+   nord-light, with its dawn sky, 2026-12-04; before them sky, kosmos,
+   kosmos-dark, latte, mocha, basic, paper, everforest, and Auto;
+   theme-boot.js migrates stored settings.)
 
    RULE OF THUMB:
    1. If dark only needs a different *value*, add/repoint a token here. Do NOT
@@ -311,144 +312,6 @@
   --hl-wash-red: color-mix(in oklch, var(--hl-red) 50%, var(--background-td));
   --hl-wash-yellow: color-mix(in oklch, var(--hl-yellow) 50%, var(--background-td));
 
-}
-
-/* ==========================================================================
-   Nord Light — Nord's light side, cosmic's daytime counterpart.
-
-   Snow Storm surfaces (nord4-6 plus the interpolated --nord-snow-* steps in
-   palette.css), Polar Night text, frost deep-blue links and primary buttons,
-   and the signature frost cyan as the selection wash. The frost family is
-   deliberately cool everywhere; the warmth comes from aurora, placed only
-   where meaning lives — status inks, Add, the yellow icons, and the
-   highlight/label tints (aurora pulled to ink weight or diluted to snow
-   tints in palette.css, since canonical aurora is sized for dark grounds).
-   Structurally it IS the light theme — it inherits every :root token and
-   only repoints colours; dark structural rules never apply.
-   ========================================================================== */
-[data-theme="nord-light"] {
-  color-scheme: light;
-
-  /* Typography & Text — the Polar Night ramp over snow */
-  --color-primary: var(--nord2);
-  --color-darker: var(--nord0);
-  --color-muted: var(--nord3-bright);
-  --color-muted-more: var(--nord-gray);
-  --color-lighter: var(--nord4);
-
-  /* Links — a step below nord10 for ink-level contrast, lifting to the
-     canonical frost deep blue on hover */
-  --link: var(--nord10-deep);
-  --link-hover: var(--nord10);
-  /* Brand gradient — the frost link blue into the aurora purple at ink
-     weight (the accent-icon hue, as Matcha runs into its violet) */
-  --brand-grad-to: var(--nord15-ink);
-
-  /* Backgrounds — the Snow Storm ladder: nord6 body and table cells under a
-     shared nord5 chrome tier, nord4 nav */
-  --background-nav: var(--nord4);
-  --background-body: var(--nord6);
-  --background-subnav: var(--nord5);
-  --background-subnav-contrast: var(--nord4);
-  --background-section: var(--nord5);
-  --background-th: var(--nord5);
-  --background-control: var(--nord5);
-  --background-td: var(--nord6);
-  --background-medium-light: var(--nord-snow-mid);
-  --background-light: var(--nord-snow-bright);
-  --ai-frame: var(--nord4);
-  --ai-surface: var(--nord-snow-bright);
-  --ai-raised: var(--nord-snow-mid);
-
-  /* Sidebar */
-  --background-sidebar: var(--nord5);
-  --background-sidebar-hover: var(--nord4);
-  --background-sidebar-active: var(--nord-snow-dark);
-
-  /* Buttons — solid frost blue under near-white snow */
-  --button-primary-background: var(--nord10);
-  --button-primary-color: var(--nord-snow-bright);
-
-  /* Forms & Inputs */
-  --input-border: var(--nord-snow-dark);
-  --input-background: var(--nord-snow-bright);
-  --input-placeholder: var(--nord-gray);
-
-  /* Borders — cool polar grays in place of stone, the whole ramp one
-     step darker than the surface ladder (2026-07-21: the surface-step
-     values read faint as edges — tables, nav seams, and toolbar frames
-     all rise together) */
-  --border-light: var(--nord4);
-  --border-medium: var(--nord-snow-dark);
-  --border-medium-dark: var(--nord4-dim);
-  --border-dark: var(--nord3-bright);
-
-  /* Selection — the frost cyan wash under Polar Night text. The active
-     border gets a real frost hue, dimmed toward the snow ground: full
-     nord7 read sharp as an outline on the wash. Toolbar buttons take the
-     mid border step for the same reason (nord4-dim is the general
-     medium-dark border and stays put — cosmic's text ramp shares it). */
-  --selected-background: var(--nord-frost-tint);
-  --selected-color: var(--nord1);
-  --selected-border: var(--nord7-dim);
-  --button-border: var(--nord4-mid);
-
-  /* Accent icons (filter, active sort, new-note/checklist badges) — aurora
-     purple at ink weight. The 6yan ink blended into the gray-blue canvas;
-     mauve is the one hue nothing else on screen uses, so "on" actually
-     reads. */
-  --icon-violet: var(--nord15-ink);
-  --icon-violet-muted: var(--nord15);
-  --icon-yellow: var(--nord13-ink);
-
-  /* Status — aurora at ink weight (--false/--error/--error-border follow
-     --urgent from :root automatically) */
-  --urgent: var(--nord11-ink);
-  --warning: var(--nord12-ink);
-  --success: var(--nord14-ink);
-  --true: var(--nord14-ink);
-  --error-background: var(--nord11-tint);
-
-  /* Add — aurora green (:root points it at --link, which is blue here) */
-  --add: var(--nord14-ink);
-
-  /* Past-due / due-soon washes and the warning toast — aurora yellow
-     diluted to snow */
-  --past-due-bg: var(--nord13-wash);
-  --due-soon-bg: var(--nord13-wash);
-  --toast-warning-header-bg: var(--nord13-tint);
-  --toast-warning-body-bg: var(--nord13-wash);
-
-  /* Buttons — success/danger fills on the aurora tints; Cancel takes the
-     frost wash instead of inheriting Matcha's blue-50 */
-  --btn-success-bg: var(--nord14-tint);
-  --btn-danger-bg: var(--nord11-tint);
-  --btn-secondary-bg: var(--nord-frost-tint);
-
-  /* Row highlights — aurora (and frost blue) as snow tints; gray/slate
-     inherit the cool defaults, which already read Nordic */
-  --hl-blue: var(--nord9-tint);
-  --hl-green: var(--nord14-tint);
-  --hl-orange: var(--nord12-tint);
-  --hl-violet: var(--nord15-tint);
-  --hl-red: var(--nord11-tint);
-  --hl-yellow: var(--nord13-tint);
-
-  /* Calendar entries: the control grays, no lime; the dot is the link */
-  --calendar-chip: var(--background-control);
-  --calendar-allday: var(--background-control);
-  --calendar-task: var(--background-light);
-  --calendar-chip-border: var(--border-medium-dark);
-  --calendar-dot: var(--link);
-  --calendar-holiday: var(--hl-blue);
-  --calendar-today: var(--nord13-tint);
-
-  /* Labels & badges — the same aurora tints (label-gray follows control) */
-  --label-green: var(--nord14-tint);
-  --label-orange: var(--nord12-tint);
-  --label-purple: var(--nord15-tint);
-  --label-red: var(--nord11-tint);
-  --label-yellow: var(--nord13-tint);
 }
 
 /* ==========================================================================
@@ -795,31 +658,21 @@
 }
 
 /* ==========================================================================
-   Genmaicha, Matcha and Nord Light — three LIGHT themes, after the
-   Booklist app, and one look (genmaicha.css, data-look="genmaicha"). Two grounds and no
-   more: the page, and a card a little lighter than it, which is what a
-   table, a control, the bars and a field on the page are made of. One
-   line rules everything, at full strength round a thing and at a little
-   over half between its rows.
+   Genmaicha (shown as Paper) — a LIGHT theme, after the Booklist app,
+   and its look (genmaicha.css, data-look="genmaicha", which Paper's dark
+   and Cosmic wear too). Two grounds and no more: the page, and a card a
+   little lighter than it, which is what a table, a control, the bars and
+   a field on the page are made of. One line rules everything, at full
+   strength round a thing and at a little over half between its rows.
 
-   The block below is the look, said in the --genmaicha-* sources; each
-   theme's own block after it says what the sources are.
-   - Genmaicha: Booklist's warm paper and warm ink, and one muted green
-     that does all the accent's work (the mark is the green too). It
-     stands on Paper's ladder, so its block repoints the ramp steps.
-   - Matcha: the same look in true grays, with the lime doing the
-     accent's work (what acts and what is chosen alike) and the violet
-     left to its own steps: the filter and sort icons, the priority
-     flags, the AI marks, the far end of the brand. It stands on the
-     :root ladder and ramps as they are.
-   - Nord Light: the same look on Snow Storm under Polar Night ink, the
-     deep frost blue for what acts and the frost cyan for what is chosen,
-     as Nord's dark side has it. Its block repoints the stone steps the
-     look stands on onto the snow.
+   The block below is the look, said in the --genmaicha-* sources:
+   Booklist's warm paper and warm ink, and one muted green that does all
+   the accent's work (the mark is the green too). It stands on Paper's
+   ladder, so its block repoints the ramp steps.
    What tokens cannot reach (the small capitals, the inverted switches,
    the dialogs without rules) is in genmaicha.css.
    ========================================================================== */
-:is([data-theme="genmaicha"], [data-theme="matcha"], [data-theme="nord-light"]) {
+[data-theme="genmaicha"] {
   color-scheme: light;
 
   /* Corners: rounder than Matcha's, as Booklist's are. Tables, cards
@@ -989,10 +842,10 @@
   --genmaicha-mark: var(--genmaicha-green);
   --genmaicha-mark-ink: var(--genmaicha-green-ink);
 
-  /* A name in a table is a link, in the green; what is chosen keeps its
-     fill */
-  --genmaicha-name: var(--link);
-  --genmaicha-name-hover: var(--link-hover);
+  /* A name in a table is in the ink, as a word, and turns green under
+     the pointer (genmaicha.css): the green kept for what does something
+     here. On trial from 2026-12-04; Paper at night and Cosmic still draw
+     their names in the green. */
 
   /* A task on the board is raised as a table is, on the page-coloured
      lane (.kanban-card, apps/tasks.css) */
@@ -1002,130 +855,6 @@
 
   /* The brand: the green into the gold, tea and toasted rice */
   --brand-grad-to: var(--genmaicha-gold);
-}
-
-/* Matcha — the look in true grays, in the original Matcha's two colours:
-   the lime is what acts (links, the names in tables, the finishing
-   button), the violet what is chosen (the selected wash, a switch that is
-   on, the sorted column, ticked boxes) and the accent icons. The ladder,
-   the ramps and the brand are :root's; only the sources move. */
-[data-theme="matcha"] {
-  --genmaicha-card: var(--stone-50);
-  --genmaicha-ink: var(--stone-600);
-  --genmaicha-ink-strong: var(--stone-700);
-  --genmaicha-muted: var(--stone-500);
-  --genmaicha-muted-light: var(--stone-400);
-  --genmaicha-line: var(--stone-375);
-  --genmaicha-green: var(--lime-750);
-  --genmaicha-green-ink: var(--lime-800);
-  --genmaicha-green-mid: var(--lime-700);
-  --genmaicha-green-light: var(--lime-600);
-  --genmaicha-mark: var(--violet-600);
-  --genmaicha-mark-ink: var(--violet-700);
-  --genmaicha-gold: var(--amber-500);
-  --genmaicha-red: var(--red-700);
-
-  /* The top bar: with the open page a pill rather than a tab, the bar
-     need not be the card the tab was cut from; a shade under the page */
-  --background-sidebar: var(--stone-175);
-
-  /* Its gray is lighter against its ink than Genmaicha's is: a table's
-     heads and a form's labels are drawn nearer the ink, where Genmaicha's
-     sit */
-  --genmaicha-head: color-mix(in oklch, var(--genmaicha-ink) 55%, var(--genmaicha-muted));
-
-  /* A name in a table is a link, in the lime, as the original's were */
-  --genmaicha-name: var(--link);
-  --genmaicha-name-hover: var(--link-hover);
-
-  /* Under the pointer, a breath of the link lime (the original's row
-     hover), mixed in oklch: in srgb, as the look mixes, it greys out to
-     olive on the white */
-  --genmaicha-hover: color-mix(in oklch, var(--link) 7%, var(--stone-50));
-  /* What is chosen is the original's lavender, ruled in the violet let
-     into the line */
-  --genmaicha-selected: var(--violet-150);
-  --selected-border: color-mix(in oklch, var(--violet-500) 45%, var(--genmaicha-line));
-  /* A switch that is on is the chosen lavender inside its violet line,
-     in the ink, rather than the look's inverted ink */
-  --genmaicha-on: var(--violet-150);
-  --genmaicha-on-line: color-mix(in oklch, var(--violet-500) 45%, var(--genmaicha-line));
-  --genmaicha-on-ink: var(--stone-700);
-  /* Today on the calendar: the violet on the lavender, in its ring, as
-     the original circled it */
-  --genmaicha-today: var(--violet-150);
-  --genmaicha-today-ink: var(--icon-violet);
-  /* The sorted column's chip: the lavender in the violet's line */
-  --genmaicha-chip: var(--violet-150);
-  --genmaicha-chip-line: var(--genmaicha-on-line);
-  /* An all-day event in the grey, a pending one due by the day after
-     tomorrow, or past, in a pale butter (.fc-event-soon, calendar.css),
-     ruled in the stone a step darker */
-  --calendar-allday: var(--stone-150);
-  --calendar-allday-soon: oklch(0.965 0.03 98);
-  /* a holiday: the pale lime */
-  --calendar-holiday: var(--lime-100);
-  --calendar-chip-border: var(--stone-350);
-}
-
-/* Nord Light — the look on the snow: the card is the brightest snow, the
-   page the step below it, the line a dimmed snow; the deep frost blue
-   acts and the frost cyan is chosen. The stone steps the look reads
-   (the card, the page, the chosen ink) are repointed onto the snow, so
-   whatever else reaches them is snow too. */
-[data-theme="nord-light"] {
-  --stone-25: var(--nord-snow-bright);
-  --stone-50: var(--nord-snow-bright);
-  --stone-125: var(--nord5);
-  --stone-700: var(--nord1);
-
-  --genmaicha-card: var(--nord-snow-bright);
-  --genmaicha-ink: var(--nord2);
-  --genmaicha-ink-strong: var(--nord0);
-  --genmaicha-muted: var(--nord3-bright);
-  --genmaicha-muted-light: var(--nord-gray);
-  --genmaicha-line: var(--nord4-mid);
-  --genmaicha-green: var(--nord10);
-  --genmaicha-green-ink: var(--nord10-deep);
-  --genmaicha-green-mid: var(--nord9);
-  --genmaicha-green-light: var(--nord9);
-  --genmaicha-mark: var(--nord8-ink);
-  --genmaicha-mark-ink: var(--nord8-ink);
-  --genmaicha-gold: var(--nord13-ink);
-  --genmaicha-red: var(--nord11-ink);
-
-  /* The washes from the frost cyan itself, mixed in oklch so they stay
-     frost rather than grey */
-  --genmaicha-hover: color-mix(in oklch, var(--nord8) 16%, var(--nord-snow-bright));
-  --genmaicha-selected: color-mix(in oklch, var(--nord8) 30%, var(--nord-snow-bright));
-  --genmaicha-chip: var(--genmaicha-selected);
-
-  /* Nord Light's own block grounds the page on nord6, a step lighter than
-     the look's page; the bars and the open tab are the page, so the page
-     is too */
-  --background-body: var(--genmaicha-page);
-}
-
-/* Under the dawn (Cosmic's light side with the sky on, data-sky="dawn",
-   cosmic-dawn.css): as under the night sky, the page is its ground let
-   through, once (--dawn-wash, drawn over the sky's gradient), and what lies on the page (the bars, the
-   tab rows, the open tabs) is clear, so the sky reads as a pale frost
-   wash behind them. The vertical sidebar is a little more solid. Tables,
-   cards, fields and dialogs stay solid snow. */
-[data-theme="nord-light"][data-sky="dawn"] {
-  --dawn-wash: color-mix(in oklch, var(--genmaicha-page) 58%, transparent);
-  --background-subnav: transparent;
-  --background-sidebar: color-mix(in oklch, var(--genmaicha-page) 80%, transparent);
-  --genmaicha-tab: transparent;
-  /* The cards and tables: snow, a little let through (cosmic-dawn.css),
-     their cells clear so a table is one pane. Opaque enough that the ink
-     keeps its contrast; the sky only tints them. */
-  --dawn-glass: color-mix(in oklch, var(--nord-snow-bright) 80%, transparent);
-  --background-td: transparent;
-  --background-th: transparent;
-  /* The tab rows' rules with a little of the frost blue in them, so the
-     open tab's outline holds against the pale sky */
-  --genmaicha-tab-line: color-mix(in oklch, var(--nord10) 35%, var(--nord4-mid));
 }
 
 /* ==========================================================================
@@ -1379,12 +1108,13 @@
 }
 
 /* ==========================================================================
-   Genmaicha's dark side — Booklist's dark, which is Gruvbox. It is the
-   Gruvbox theme (data-theme="dark") marked data-look="genmaicha", so it
-   takes every dark rule there is and this block only says where it
-   differs: the two grounds are Gruvbox's dark and the step above it, one
-   line rules everything, the ink is Gruvbox's light sand, and the bright
-   aqua does all the accent's work, as the green does by day. The look's
+   Genmaicha's dark side — Paper at night. It is the dark theme
+   (data-theme="dark") marked data-look="genmaicha", so it takes every
+   dark rule there is and this block only says where it differs: the two
+   grounds are the ramp's dark and the step above it, one line rules
+   everything, and the ramp's bright accent does all the accent's work, as
+   the green does by day. Paper's own block below points the ramp at
+   Paper's night palette (--paper-night-*), not Gruvbox's. The look's
    own names (--genmaicha-*) are reset to their dark values first, so
    genmaicha.css draws the same rules in them.
 
@@ -1502,11 +1232,46 @@
   --calendar-holiday-rail: oklch(from var(--genmaicha-green) l c 250);
 }
 
-/* Genmaicha's dark alone (Cosmic's is drawn in its pink, below): what is
+/* Genmaicha's dark alone (Cosmic's is drawn in its pink, below): its
+   palette, and what is
    open, chosen or on is drawn in the line and the letter, not a wash,
    both in the cream of the ink, the dark side's counterpart of the light
    side's filled ink; the aqua stays with what acts */
 [data-theme="dark"][data-look="genmaicha"] {
+  /* Paper at night (palette.css, --paper-night-*): the ramp the dark
+     theme is drawn in, repointed from Gruvbox as Cosmic's is onto Nord,
+     so every dark rule draws Paper's own dark. Prism's dark side
+     repoints it its own way, and Cosmic's onto Nord. */
+  --gb-dark:      var(--paper-night);
+  --gb-dark-soft: var(--paper-night-soft);
+  --gb-dark1:     var(--paper-night-1);
+  --gb-dark2:     var(--paper-night-2);
+  --gb-dark3:     var(--paper-night-3);
+  --gb-dark4:     var(--paper-night-4);
+  --gb-light:  var(--paper-night-ink-strong);
+  --gb-light3: var(--paper-night-light3);
+  --gb-light4: var(--paper-night-light4);
+  --gb-gray:   var(--paper-night-gray);
+  --gb-bright-aqua: var(--paper-night-green);
+  --gb-aqua:        var(--paper-night-green-mid);
+  --gb-faded-aqua:  var(--paper-night-green-faded);
+  --gb-bright-red:    var(--paper-night-red);
+  --gb-bright-orange: var(--paper-night-orange);
+  --gb-bright-green:  var(--paper-night-lime);
+  --gb-bright-purple: var(--paper-night-rose);
+  --gb-bright-yellow: var(--paper-night-gold);
+  /* The ink, parchment rather than Gruvbox's yellow cream, and the
+     tick drawn in the page's charcoal on the green */
+  --genmaicha-ink: var(--paper-night-ink);
+  --genmaicha-ink-strong: var(--paper-night-ink-strong);
+  --genmaicha-tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23201e1b' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E");
+  /* What is due, in the night palette rather than the screen's: overdue
+     in the brick, its ring the brick let into the line, soon in the gold */
+  --due-overdue: var(--paper-night-red);
+  --past-due-rail: color-mix(in oklch, var(--paper-night-red) 60%, var(--paper-night-2));
+  --due-soon-line: color-mix(in oklch, var(--paper-night-gold) 70%, transparent);
+  --due-soon-ink: var(--paper-night-gold);
+
   --genmaicha-on-line: color-mix(in oklch, var(--genmaicha-ink-strong) 70%, var(--genmaicha-line));
   --genmaicha-chip-line: var(--genmaicha-on-line);
   --genmaicha-on-ink: var(--genmaicha-ink-strong);
@@ -1518,7 +1283,7 @@
   --selected-background: transparent;
   --kanban-past-due: var(--kanban-card, var(--background-body));
   /* A green badge (Paid) is outlined in the green the links are, not
-     Gruvbox's brighter one */
+     the ramp's lime */
   --label-green-line: var(--link);
 }
 
@@ -1650,9 +1415,14 @@
   --color-lighter: var(--prism-dark-text-bright);
 
   /* Links, focus and the brand: the light blue, into Jira's purple */
-  --link: var(--prism-dark-blue);
-  --link-hover: var(--prism-dark-blue-hover);
-  --accent-link: var(--prism-dark-blue);
+  /* Blue words in the paler blue, read as easily as the grey; the
+     marks (the underline, the sidebar's pill, prism.css) and the save
+     button's hover keep the blue */
+  --link: var(--prism-dark-blue-text);
+  --link-hover: var(--prism-dark-blue-text-hover);
+  --accent-link: var(--prism-dark-blue-text);
+  --prism-mark: var(--prism-dark-blue);
+  --prism-fill-hover: var(--prism-dark-blue-hover);
   --focus-ring: var(--prism-dark-blue);
   --field-focus: var(--prism-dark-blue);
   --brand-grad-to: var(--prism-dark-purple);
@@ -1710,7 +1480,7 @@
   /* Selection: the blue wash under the blue */
   /* What is chosen is drawn in the blue's line and letter, not a wash */
   --selected-background: transparent;
-  --selected-color: var(--prism-dark-blue);
+  --selected-color: var(--prism-dark-blue-text);
   --selected-border: var(--prism-dark-blue);
 
   /* Status */

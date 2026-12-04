@@ -4,22 +4,18 @@
 // so the rules live here once; theme.js builds the Appearance settings on
 // window.KosmosTheme.
 //
-// Four themes:
-// - genmaicha (the default): light, or dark (Gruvbox's tokens with
-//   Genmaicha's look, data-theme="dark" data-look="genmaicha")
-// - matcha: Genmaicha's look in Matcha's colours (data-theme="matcha"
-//   data-look="genmaicha"), light only
-// - cosmic: Genmaicha's look in Nord's colours, light (data-theme=
-//   "nord-light") or dark ("cosmic"); either side can stand under a sky,
-//   still or moving (the sky key): the dark side under the landing page's
-//   night sky ("kosmic", data-sky="night"), the light side under a cool
-//   dawn with a few stars left (still "nord-light", data-sky="dawn")
+// Three themes:
+// - genmaicha (the default, shown as Paper): light, or dark (Gruvbox's
+//   tokens with Genmaicha's look, data-theme="dark" data-look="genmaicha")
+// - cosmic: Genmaicha's look in Nord's dark colours (data-theme="cosmic"),
+//   dark only; it can stand under the landing page's night sky, still or
+//   moving (the sky key: data-theme="kosmic", data-sky="night")
 // - prism: after Jira today, light (data-theme="prism") or dark (the
 //   dark theme with Jira's dark colours and Prism's look,
 //   data-theme="dark" data-look="prism")
 //
-// Genmaicha, Cosmic and Prism follow the device's light or dark unless
-// this device is held to one (the scheme). The setting is also put on <html>
+// Genmaicha and Prism follow the device's light or dark unless this
+// device is held to one (the scheme). The setting is also put on <html>
 // as data-theme-setting, which the Appearance page reads.
 (function () {
   var THEME_KEY = 'theme';
@@ -30,32 +26,35 @@
   var AURORA_KEY = 'aurora';
   // Marks a device whose stored settings are in this file's terms
   var VERSION_KEY = 'theme-version';
-  var VERSION = '5';
-  var THEMES = ['genmaicha', 'matcha', 'cosmic', 'prism'];
-  var TWO_SIDED = ['genmaicha', 'cosmic', 'prism'];
+  var VERSION = '6';
+  var THEMES = ['genmaicha', 'cosmic', 'prism'];
+  var TWO_SIDED = ['genmaicha', 'prism'];
   var SKIES = ['off', 'still', 'on'];
 
   // Retired and renamed settings, to the theme (and side) nearest them
   var MOVED = {
     auto: ['genmaicha'],
-    light: ['matcha'],
-    basic: ['matcha'],
-    oxford: ['matcha'],
-    paper: ['matcha'],
-    letterhead: ['matcha'],
-    sky: ['matcha'],
-    kosmos: ['matcha'],
-    latte: ['matcha'],
-    'everforest-light': ['matcha'],
-    'matcha-mist': ['matcha'],
-    'matcha-lavender': ['matcha'],
+    light: ['genmaicha', 'light'],
+    basic: ['genmaicha', 'light'],
+    oxford: ['genmaicha', 'light'],
+    paper: ['genmaicha', 'light'],
+    letterhead: ['genmaicha', 'light'],
+    sky: ['genmaicha', 'light'],
+    kosmos: ['genmaicha', 'light'],
+    latte: ['genmaicha', 'light'],
+    'everforest-light': ['genmaicha', 'light'],
+    'matcha-mist': ['genmaicha', 'light'],
+    'matcha-lavender': ['genmaicha', 'light'],
+    // Matcha and Cosmic's light side were retired 2026-12-04: Matcha's
+    // devices go to Paper's light side, Cosmic is dark only
+    matcha: ['genmaicha', 'light'],
     dark: ['genmaicha', 'dark'],
     'kosmos-dark': ['genmaicha', 'dark'],
     mocha: ['genmaicha', 'dark'],
     everforest: ['genmaicha', 'dark'],
-    'nord-light': ['cosmic', 'light'],
+    'nord-light': ['cosmic'],
     nord: ['cosmic'],
-    kosmic: ['cosmic', 'dark'],
+    kosmic: ['cosmic'],
   };
 
   var media = window.matchMedia('(prefers-color-scheme: dark)');
@@ -92,17 +91,12 @@
     if (stored === 'kosmic') {
       write(SKY_KEY, read('sky-motion') === 'off' ? 'still' : 'on');
     }
-    // Nord light under its dawn (the rolled-back themes' Dawn sky) is
-    // Cosmic's light side under the sky
-    if (stored === 'nord-light' && read('dawn') === 'on') {
-      write(SKY_KEY, read('sky-motion') === 'off' ? 'still' : 'on');
-    }
     write('dawn', null);
     // Before the themes were four, a stored "cosmic" was Nord's dark
     // theme. The name is now the two-sided setting, so the old value is
     // read once, on a device that has not been through this (VERSION).
     var version = read(VERSION_KEY);
-    if (stored === 'cosmic' && version !== '4' && version !== VERSION) {
+    if (stored === 'cosmic' && version !== '4' && version !== '5' && version !== VERSION) {
       write(SCHEME_KEY, 'dark');
       write(SKY_KEY, 'off');
     }
@@ -150,13 +144,8 @@
     if (value === 'genmaicha') {
       return { theme: dark() ? 'dark' : 'genmaicha', look: 'genmaicha' };
     }
-    if (value === 'matcha') return { theme: 'matcha', look: 'genmaicha' };
     if (value === 'cosmic') {
-      var under = sky() !== 'off';
-      if (!dark()) {
-        return { theme: 'nord-light', look: 'genmaicha', sky: under ? 'dawn' : null };
-      }
-      return under
+      return sky() !== 'off'
         ? { theme: 'kosmic', look: 'genmaicha', sky: 'night' }
         : { theme: 'cosmic', look: 'genmaicha', sky: null };
     }

@@ -3,8 +3,8 @@
  * ---------------------
  * Generates theme-aware series colours for Chart.js. Most themes are
  * monochrome + one accent, so their charts are too: colours built in OKLCH at
- * low, constant chroma, anchored on the theme's accent hue (Matcha's violet /
- * Genmaicha's green / gruvbox aqua / Nord frost); a gentle hue arc plus a
+ * low, constant chroma, anchored on the theme's accent hue (Genmaicha's
+ * green / gruvbox aqua / Nord frost); a gentle hue arc plus a
  * lightness ramp keeps adjacent stacked segments distinguishable. Prism, after
  * Jira, uses many colours, so its charts are categorical instead: one hue per
  * series from its own ramps (a `categorical` list), repeated a step lighter
@@ -21,15 +21,11 @@ window.KosmosChartPalette = (function () {
     // otherL = lightness of the near-neutral "Other" bucket. In light it sits
     // well above the series ramp so it recedes toward the page; in dark/cosmic
     // it stays mid so it recedes toward the dark surface.
-    matcha: {
-      // Violet family anchored on the --violet ramp (hue ~293, the app's
-      // selection accent). Soft chroma so it reads as muted violet, not loud.
-      hue: 293, hueSpan: 42, chroma: 0.07, lMin: 0.6, lMax: 0.82, otherL: 0.88,
-      grid: "oklch(0.90 0 0)", tick: "oklch(0.45 0 0)",
-    },
     dark: {
-      hue: 142, hueSpan: 80, chroma: 0.06, lMin: 0.52, lMax: 0.76, otherL: 0.52,
-      grid: "oklch(0.41 0.011 52)", tick: "oklch(0.69 0.035 76)",
+      // Paper at night (the dark theme is Paper's dark side; Prism's is
+      // prism-dark): a green arc round the night green; axes on its line.
+      hue: 152, hueSpan: 60, chroma: 0.06, lMin: 0.52, lMax: 0.76, otherL: 0.52,
+      grid: "oklch(0.36 0.014 78)", tick: "oklch(0.72 0.016 80)",
     },
     cosmic: {
       hue: 210, hueSpan: 90, chroma: 0.055, lMin: 0.55, lMax: 0.8, otherL: 0.55,
@@ -74,11 +70,6 @@ window.KosmosChartPalette = (function () {
       ],
       grid: "oklch(0.367 0.007 264)", tick: "oklch(0.741 0.006 265)",
     },
-    "nord-light": {
-      // Cosmic's frost arc at light-theme lightness; cool polar axes.
-      hue: 210, hueSpan: 90, chroma: 0.055, lMin: 0.6, lMax: 0.82, otherL: 0.88,
-      grid: "oklch(0.90 0.008 250)", tick: "oklch(0.45 0.02 250)",
-    },
     genmaicha: {
       // A green arc round Genmaicha's one accent; axes on the warm line.
       hue: 150, hueSpan: 50, chroma: 0.07, lMin: 0.5, lMax: 0.82, otherL: 0.88,
@@ -87,7 +78,7 @@ window.KosmosChartPalette = (function () {
   };
 
   function params(theme) {
-    return THEME[theme] || THEME.matcha;
+    return THEME[theme] || THEME.genmaicha;
   }
 
   function make(n, theme, opts) {
@@ -127,36 +118,32 @@ window.KosmosChartPalette = (function () {
   // the table-header grey (stone-200), to offset the chart's lighter surround so
   // it reads the same. Dark/cosmic keep a mid-grey visible on the dark surface.
   const NEUTRAL = {
-    matcha: "oklch(88.5% 0 none)",
-    dark: "oklch(0.60 0.006 70)",
+    dark: "oklch(0.6 0.012 78)",
     cosmic: "oklch(0.62 0.006 250)",
     kosmic: "oklch(0.62 0.006 250)",
-    "nord-light": "oklch(88.5% 0.008 250)",
     prism: "oklch(0.901 0.004 271)",
     "prism-dark": "oklch(0.439 0.01 271)",
     genmaicha: "oklch(0.88 0.021 88)",
   };
 
   function neutral(theme) {
-    return NEUTRAL[theme] || NEUTRAL.matcha;
+    return NEUTRAL[theme] || NEUTRAL.genmaicha;
   }
 
   // One step darker than the table cell border (--border-medium-dark: stone-350
   // / gb-dark3 / nord3) so the outline separates cleanly against the light
   // 'Other' grey. Outlines donut slices and bar segments.
   const BORDER = {
-    matcha: "oklch(83.5% 0 none)",
-    dark: "oklch(0.482 0.018 61)",
+    dark: "oklch(0.43 0.016 78)",
     cosmic: "oklch(0.452 0.035 264)",
     kosmic: "oklch(0.452 0.035 264)",
-    "nord-light": "oklch(0.815 0.015 250)",
     prism: "oklch(0.786 0.007 269)",
     "prism-dark": "oklch(0.24 0.004 286)",
     genmaicha: "oklch(0.756 0.041 82.3)",
   };
 
   function border(theme) {
-    return BORDER[theme] || BORDER.matcha;
+    return BORDER[theme] || BORDER.genmaicha;
   }
 
   return { make, axes, neutral, border };

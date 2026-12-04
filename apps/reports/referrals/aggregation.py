@@ -179,6 +179,7 @@ def build_referrals_context(request):
         kind_rows.append(by_kind[""].row(kind=gone))
 
     return {
+        "app": "reports",
         "subapp": "referrals",
         "range": key,
         "range_label": label,

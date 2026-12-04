@@ -143,17 +143,19 @@
               <td class="intake-referral">
                 {# The cell's control opens Referred By; the source opens beside it #}
                 {% with referral=intake.referral %}
-                  <button type="button"
-                          class="button-link"
-                          title="Referred by"
-                          hx-get="{% url 'intakes:referral' pk=intake.id %}"
-                          hx-target="#htmx-modal-container">{{ referral.label|default:"—" }}</button>
-                  {% if referral %}
-                    <a class="referral-open"
-                       href="{% url 'contacts:detail-details' referral.source_id %}"
-                       title="Open {{ referral.source.name }}"
-                       aria-label="Open {{ referral.source.name }}"><i class="icon-arrow-up-right"></i></a>
-                  {% endif %}
+                  <div class="referral-cell">
+                    <button type="button"
+                            class="button-link"
+                            title="Referred by"
+                            hx-get="{% url 'intakes:referral' pk=intake.id %}"
+                            hx-target="#htmx-modal-container">{{ referral.label|default:"—" }}</button>
+                    {% if referral %}
+                      <a class="referral-open"
+                         href="{% url 'contacts:detail-details' referral.source_id %}"
+                         title="Open {{ referral.source.name }}"
+                         aria-label="Open {{ referral.source.name }}"><i class="icon-arrow-up-right"></i></a>
+                    {% endif %}
+                  </div>
                 {% endwith %}
               </td>
             </tr>
