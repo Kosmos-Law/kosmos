@@ -33,18 +33,22 @@ counts) is for users who see intakes.
                     @click="tab = 'sources'">Sources</button>
           </li>
         {% endif %}
+        {# Not a tab: Manage folders, at the row's far end, on the tabs' own line #}
+        <li class="subnav-tool"
+            role="presentation"
+            x-show="tab === 'folders'"
+            {% if sidebar_tab != 'folders' %}style="display: none"{% endif %}>
+          <button class="button-link manage-folders-button"
+                  type="button"
+                  title="Manage folders"
+                  aria-label="Manage folders"
+                  hx-get="{% url 'folders:manage' %}"
+                  hx-target="#htmx-modal-container">
+            <i class="icon-folder-cog"></i>
+          </button>
+        </li>
       </ul>
     </nav>
-    <button class="button-link manage-folders-button"
-            type="button"
-            title="Manage folders"
-            aria-label="Manage folders"
-            x-show="tab === 'folders'"
-            {% if sidebar_tab != 'folders' %}style="display: none"{% endif %}
-            hx-get="{% url 'folders:manage' %}"
-            hx-target="#htmx-modal-container">
-      <i class="icon-folder-cog"></i>
-    </button>
     <ul class="list-group"
         role="tabpanel"
         x-show="tab === 'folders'"

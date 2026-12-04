@@ -43,6 +43,19 @@
   border-color: var(--border-medium-dark);
 }
 
+/* The list's "+" at the size of the Manage folders glyph across the
+   gutter (four fifths of the toolbars' 1.25rem: 1rem), so the two are
+   drawn with one weight of line; and a pixel down, on the middle of its
+   heading's lowercase (centred on the line, it reads high beside
+   "Contacts"). It is scaled, not set smaller, so its box, the button
+   and the header keep their sizes in every look (Prism's button is a
+   box sized by the glyph's line); and the glyph moves, not the button */
+.contacts-page .contacts-list .detail-header .toolbar-right button i {
+  position: relative;
+  scale: 0.8;
+  top: 1px;
+}
+
 /* ==========================================================================
    Contacts Layout (Bootstrap grid replacement)
    ========================================================================== */
@@ -575,13 +588,32 @@
   padding-inline: 0.75rem;
 }
 
-/* The Folders tab's Manage folders button sits apart, at the card's top
-   right, over the row's rule, so showing it moves nothing */
-.contacts-page .sidebar-tabs .manage-folders-button {
-  position: absolute;
-  right: 0.75rem;
-  /* level with the tabs' names */
-  top: 1.25rem;
+/* The Folders tab's Manage folders button closes the tabs' row, at the
+   card's right: an entry of the row, so it stands on the line of the
+   tabs' names in every theme (each look sets them at its own height),
+   and showing it moves nothing */
+.contacts-page .sidebar-tabs .subnav ul {
+  flex: 1 0 auto;
+}
+
+.contacts-page .sidebar-tabs .subnav:not(.subnav-vertical) li.subnav-tool {
+  margin-left: auto;
+  margin-right: -0.25rem;
+  padding-inline: 0;
+}
+
+.contacts-page .sidebar-tabs .subnav .manage-folders-button {
+  color: var(--link);
+}
+
+.contacts-page .sidebar-tabs .subnav .manage-folders-button:hover {
+  color: var(--link-hover);
+}
+
+/* The glyph a pixel down, on the middle of the names' lowercase */
+.contacts-page .sidebar-tabs .manage-folders-button i {
+  position: relative;
+  top: 1px;
 }
 
 /* The open tab opens onto the list: the tabs' row draws the rule, so the
@@ -614,4 +646,35 @@
 
 .sidebar-count {
   flex: none;
+}
+
+/* A source's Referrals tab: the summary over the table, and the table */
+.referrals-summary {
+  color: var(--color-muted);
+  margin: 0 0 1rem;
+}
+
+.contact-referrals-list {
+  min-width: 40rem;
+}
+
+/* Tables lay out fixed: the date and status take what they need, the
+   intake and the matter share the rest; their names wrap rather than end
+   in an ellipsis, with a referral's note in a muted line under the intake */
+.contact-referrals-list .date {
+  white-space: nowrap;
+  width: 7.5rem;
+}
+
+.contact-referrals-list .status {
+  width: 9rem;
+}
+
+.contact-referrals-list td.name {
+  text-overflow: clip;
+  white-space: normal;
+}
+
+.contact-referrals-list .referral-note {
+  color: var(--color-muted);
 }
