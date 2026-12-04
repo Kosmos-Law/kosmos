@@ -93,7 +93,7 @@ def test_deleting_a_folder_and_its_contacts_keeps_the_ones_that_matter(
     assert contact.folder is None
     assert Transaction.objects.filter(contact=contact).count() == 1
     assert "Kept 1 contact" in _toast(response)
-    assert "trust activity or trust deposit requests" in _toast(response)
+    assert "trust activity, trust deposit requests or referrals" in _toast(response)
 
 
 def test_the_folder_delete_dialog_names_every_kept_kind(client, folder, contact):

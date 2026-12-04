@@ -670,7 +670,8 @@
   width: 9rem;
 }
 
-.contact-referrals-list td.name {
+.contact-referrals-list td.name,
+.contact-referrals-list td.status {
   text-overflow: clip;
   white-space: normal;
 }

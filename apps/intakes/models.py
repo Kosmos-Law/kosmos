@@ -96,6 +96,57 @@ class Note(AuditMixin, models.Model):
         db_table = "app_intake_note"
 
 
+class Referral(AuditMixin, models.Model):
+    """Who sent the firm a piece of work: a referral source (a contact with
+    Contact.source_type) referring an intake, and in time the matter the
+    intake became. One referrer an intake for now (the one-to-one); a
+    matter may come to have more than one. Fee terms, when the firm tracks
+    them, are fields on this record."""
+
+    id = models.BigAutoField(primary_key=True)
+    # PROTECT: a source with referrals is kept (Contact.deletion_blockers),
+    # as a client is, so the firm never loses who sent it work
+    source = models.ForeignKey(
+        "contacts.Contact", on_delete=models.PROTECT, related_name="referrals"
+    )
+    intake = models.OneToOneField(
+        Intake,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="referral",
+    )
+    matter = models.ForeignKey(
+        "matters.Matter",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="referrals",
+    )
+    date = models.DateField(null=True, blank=True)
+    # The firm the source was at when it referred (see Contact.source_firm)
+    firm = models.ForeignKey(
+        "contacts.Contact",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="firm_referrals",
+    )
+    notes = models.TextField(blank=True, default="")
+    history = HistoricalRecords()
+
+    @property
+    def label(self):
+        """The source, and the firm they were at: "Ann Attorney, Campbell
+        & Brannon"."""
+        if self.firm_id:
+            return f"{self.source.name}, {self.firm.name}"
+        return self.source.name
+
+    def __str__(self):
+        return f"{self.source} → {self.intake or self.matter}"
+
+
 class InboundEmail(models.Model):
     """A message received on the Mailgun intake route. Rows are kept even
     when AI extraction fails so no forwarded message is ever lost and a

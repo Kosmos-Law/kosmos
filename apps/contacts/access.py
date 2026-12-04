@@ -139,3 +139,20 @@ def posted_ids(request, *names):
             return None
         ids[name] = int(value)
     return ids
+
+
+def show_referrals_tab(user, contact):
+    """The contact's Referrals tab is a source's (or a contact that has
+    referred work, or whose people have, should its mark be cleared), for
+    users who see intakes."""
+    from apps.intakes.access import can_see_intakes
+
+    return bool(
+        contact
+        and can_see_intakes(user)
+        and (
+            contact.is_referral_source
+            or contact.referrals.exists()
+            or contact.firm_referrals.exists()
+        )
+    )

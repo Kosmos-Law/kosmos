@@ -1,0 +1,64 @@
+{% comment %}
+A source's Referrals tab: everything it has sent the firm, the latest first.
+Each referral is an intake (when it came in through one) and the matter it
+became (when it did). A firm's lists its people's referrals too, with who
+referred (the firm itself, when no one person did).
+{% endcomment %}
+<div class="contact-tab-content">
+  {% if referrals %}
+    <p class="referrals-summary">
+      {{ referrals|length }} referral{{ referrals|length|pluralize }}
+      · {{ referral_matters }} became matter{{ referral_matters|pluralize }}
+      {% if referral_last %}· last on {{ referral_last|date:"Y-m-d" }}{% endif %}
+    </p>
+    <div class="table-container">
+      <table class="table contact-referrals-list">
+        <thead>
+          <tr>
+            <th class="date">Date</th>
+            {% if referral_people %}<th>Referred by</th>{% endif %}
+            <th>Intake</th>
+            <th>Matter</th>
+            <th class="status">Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for referral in referrals %}
+            <tr>
+              <td class="date">{{ referral.date|date:"Y-m-d"|default:"—" }}</td>
+              {% if referral_people %}
+                <td class="name">
+                  {% if referral.source_id == selected_contact.id %}
+                    <span class="overview-empty">The firm</span>
+                  {% else %}
+                    <a href="{% url 'contacts:detail-referrals' referral.source_id %}">{{ referral.source.name }}</a>
+                  {% endif %}
+                </td>
+              {% endif %}
+              <td class="name">
+                {% if referral.intake %}
+                  <a href="{% url 'intakes:detail' referral.intake.id %}">{{ referral.intake.name }}</a>
+                {% else %}
+                  <span class="overview-empty">—</span>
+                {% endif %}
+                {% if referral.notes %}<div class="referral-note">{{ referral.notes }}</div>{% endif %}
+              </td>
+              <td class="name">
+                {% if referral.shown_matter %}
+                  <a href="{% url 'matters:overview-index' referral.shown_matter.id %}">{{ referral.shown_matter.name }}</a>
+                {% else %}
+                  <span class="overview-empty">—</span>
+                {% endif %}
+              </td>
+              <td class="status">{{ referral.status }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="contact-empty-state">
+      <p>This source has not referred anything yet. Record a referral from an intake's or a matter's Referred by.</p>
+    </div>
+  {% endif %}
+</div>

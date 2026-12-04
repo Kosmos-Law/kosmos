@@ -19,12 +19,18 @@
             hx-post="{{ action }}"
             hx-target="{{ modal_target|default:'#htmx-modal-container' }}"
             hx-swap="{{ modal_swap|default:'innerHTML' }}"
-            class="contacts-form-grid">
+            class="contacts-form-grid"
+            x-data="{ sourceType: '{{ form.source_type.value|default:''|escapejs }}' }">
         {% csrf_token %}
         {% if intake_id %}<input type="hidden" name="intake_id" value="{{ intake_id }}" />{% endif %}
         <div class="contacts-form-left form-compact col2">
           {% for field in form %}
-            {% if field.name == 'folder' or field.name == 'name' or field.name == 'company' or field.name == 'source_type' or field.name == 'email' or field.name == 'email2' or field.name == 'address' %}
+            {% if field.name == 'source_firm' %}
+              <div class="form-group field-source_firm" x-show="sourceType" x-cloak>
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                <div>{{ field }}{{ field.errors }}</div>
+              </div>
+            {% elif field.name == 'folder' or field.name == 'name' or field.name == 'company' or field.name == 'source_type' or field.name == 'email' or field.name == 'email2' or field.name == 'address' %}
               <div class="form-group field-{{ field.name }}">
                 <label for="{{ field.id_for_label }}">{{ field.label }}</label>
                 <div>{{ field }}{{ field.errors }}</div>

@@ -34,6 +34,15 @@ from apps.intakes.client_forms.views import (
     intake_forms_panel,
 )
 from apps.intakes.inbound import mailgun_inbound
+from apps.intakes.referrals import (
+    matter_referral,
+    matter_referral_clear,
+    matter_referral_save,
+    referral,
+    referral_clear,
+    referral_save,
+    referral_search,
+)
 from apps.intakes.send import send_email, send_email_modal
 from apps.intakes.views import (
     add,
@@ -97,6 +106,26 @@ urlpatterns = [
         intake_edit_importance,
         name="edit-importance",
     ),
+    path("intakes/<int:pk>/referral/", referral, name="referral"),
+    path("intakes/referrals/search/", referral_search, name="referral-search"),
+    # A matter's referral, under /intakes/ so the Intakes permission gates it
+    path(
+        "intakes/referrals/matter/<int:pk>/",
+        matter_referral,
+        name="matter-referral",
+    ),
+    path(
+        "intakes/referrals/matter/<int:pk>/save/",
+        matter_referral_save,
+        name="matter-referral-save",
+    ),
+    path(
+        "intakes/referrals/matter/<int:pk>/clear/",
+        matter_referral_clear,
+        name="matter-referral-clear",
+    ),
+    path("intakes/<int:pk>/referral/save/", referral_save, name="referral-save"),
+    path("intakes/<int:pk>/referral/clear/", referral_clear, name="referral-clear"),
     path(
         "intakes/edit-practice-area/<int:pk>/<int:practice_area_id>",
         intake_edit_practice_area,

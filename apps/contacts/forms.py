@@ -19,6 +19,7 @@ class ContactForm(forms.ModelForm):
             "name",
             "company",
             "source_type",
+            "source_firm",
             "email",
             "email2",
             "address",
@@ -49,7 +50,10 @@ class ContactForm(forms.ModelForm):
                 }
             ),
             "company": forms.TextInput(attrs={"class": "span2"}),
-            "source_type": forms.Select(attrs={"class": "span2"}),
+            "source_type": forms.Select(
+                attrs={"class": "span2", "x-model": "sourceType"}
+            ),
+            "source_firm": forms.Select(attrs={"class": "span2"}),
             "email": forms.TextInput(attrs={"class": "span2"}),
             "email2": forms.TextInput(attrs={"class": "span2"}),
             "website": forms.URLInput(attrs={"class": "span2"}),
@@ -78,8 +82,31 @@ class ContactForm(forms.ModelForm):
         # an edit leaves the contact's value as it was
         if user is None or not can_see_intakes(user):
             del self.fields["source_type"]
+            del self.fields["source_firm"]
         else:
             self.fields["source_type"].choices = [("", "No")] + list(SOURCE_TYPES)
+            # A firm is itself a source, and not one that has a firm of its own
+            firms = Contact.objects.referral_sources().filter(source_firm__isnull=True)
+            if self.instance.pk:
+                firms = firms.exclude(pk=self.instance.pk)
+            firm = self.fields["source_firm"]
+            firm.queryset = firms.order_by("name")
+            firm.empty_label = "None"
+            firm.help_text = ""
+
+    def clean(self):
+        cleaned = super().clean()
+        # Only a source has a firm; a firm's members cannot become a firm's
+        if "source_firm" in cleaned:
+            if not cleaned.get("source_type"):
+                cleaned["source_firm"] = None
+            elif cleaned["source_firm"] and self.instance.pk:
+                if self.instance.firm_members.exists():
+                    self.add_error(
+                        "source_firm",
+                        "This contact is a firm: its own sources work here.",
+                    )
+        return cleaned
 
     def clean_name(self):
         name = self.cleaned_data["name"]

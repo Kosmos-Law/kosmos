@@ -295,3 +295,47 @@
 :is([data-theme="dark"], [data-theme="cosmic"], [data-theme="kosmic"]) .toolbar .chart-toggle button.toggle-active {
   background: var(--background-sidebar-active);
 }
+
+/* ==========================================================================
+   Referrals report: the range control, the summary, and the two tables
+   ========================================================================== */
+
+.referrals-report-summary {
+  color: var(--color-muted);
+  margin: 0.75rem 0 1.25rem;
+}
+
+.referrals-report-table {
+  min-width: 52rem;
+}
+
+.referrals-report-table .referrals-report-name {
+  width: 22%;
+}
+
+.referrals-report-table .referrals-report-kind {
+  width: 11rem;
+}
+
+.referrals-report-note {
+  color: var(--color-muted);
+  margin-top: 1rem;
+}
+
+/* By Firm: the firm's row in full weight, its people indented and muted
+   under it */
+.referrals-report-firms .referrals-report-firm td {
+  font-weight: 600;
+}
+
+.referrals-report-firms .referrals-report-person td {
+  color: var(--color-muted);
+}
+
+.referrals-report-firms .referrals-report-person .referrals-report-name {
+  padding-left: 2rem;
+}
+
+.referrals-report-itself {
+  color: var(--color-muted);
+}

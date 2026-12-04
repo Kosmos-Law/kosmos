@@ -152,8 +152,8 @@ The **Contacts** page opens again. The contact is gone from the list, and
 no contact is open on the right.
 
 Kosmos refuses to delete a contact that is the client on a matter
-(whatever the matter's status), has trust activity, or has been sent a
-trust deposit request. It keeps the contact and gives the reason, for
+(whatever the matter's status), has trust activity, has been sent a
+trust deposit request, or has referred an intake. It keeps the contact and gives the reason, for
 example "Elena Rivera was not deleted: this contact is the client on 1
 matter and has trust activity."
 
@@ -180,6 +180,25 @@ kind, whatever folder it is in, and its page shows a handshake badge beside the 
 at it for the source's kind). It stays
 an ordinary contact otherwise: it can be on matters, in a folder, or a
 client.
+
+A source who works at a firm, such as an attorney at a law firm, can have a
+**Firm**. Mark the firm itself as a source too, then choose it in the
+person's **Firm** field (the field shows once the contact is a source). A
+firm can't have a firm of its own. Each referral remembers the firm the
+person was at when it was made, so if they move to another firm, change
+their **Firm**: their past referrals stay with the old one.
+
+A source's page has a **Referrals** tab (if you can see intakes): every
+referral it has made, newest first, with the date, the intake and the
+matter it became (each a link), and its status (the matter's, or the
+intake's while there is no matter). A referral's notes show under the
+intake. A line above the table counts the referrals, how many became
+matters, and the date of the last one. Matters you can't see are left
+out. A contact that is no longer a source keeps the tab while it has
+referrals.
+
+A firm's Referrals tab lists its own referrals and its people's, with a
+**Referred by** column (**The firm** when no one person referred).
 
 ## Organize contacts in folders
 
@@ -211,10 +230,10 @@ listing every folder with how many contacts it holds. Close it with
 
 **Delete Folder and Contacts** never deletes a contact that Kosmos would
 refuse to delete on its own: a client on a matter, or a contact with
-trust activity or a trust deposit request. Those contacts move to
-**Unsorted**, and Kosmos says how many, for example "Kept 2 contacts that
-are clients or have trust activity or trust deposit requests. Find them
-under Unsorted."
+trust activity, a trust deposit request or referrals. Those contacts move
+to **Unsorted**, and Kosmos says how many, for example "Kept 2 contacts
+that are clients or have trust activity, trust deposit requests or
+referrals. Find them under Unsorted."
 
 ## Put a contact on a matter
 

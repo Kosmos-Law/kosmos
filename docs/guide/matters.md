@@ -104,9 +104,12 @@ timeline, witnesses, emails, AI chat and research.
 ### Overview
 
 **Overview** is the summary of the matter. **Matter Detail** lists its
-status, client, additional billing contacts (when it has any), practice area, open
+status, client, who referred it (**Referred By**, if you can see intakes),
+additional billing contacts (when it has any), practice area, open
 date, jurisdiction and billing, and the date it was closed once it has
-been. Beside
+been. Click the **Referred By** value to record or change the referral
+source, as on an intake (see Intakes, "Record who referred an intake"):
+it is one referral, so the matter and its intake show the same source. Beside
 it are **Events** (upcoming events), **Tasks** (open tasks) and **Recent
 Actions** (the five latest time entries). Each has a **+** button to add
 one, and you can click a row to edit it. **Financials** shows **Balance
