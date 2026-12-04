@@ -378,14 +378,6 @@
 /* Header toolbar */
 .fc .fc-toolbar {
   gap: 1.25rem;
-/* The chosen span in the header's group (Year, 5 Weeks, Month ...) is
-   rounded at every corner, a pill of its own rather than a square cut
-   from the group. FullCalendar squares a grouped button's inner corners
-   from the direction class on its root, so this names it too. */
-.fc:is(.fc-direction-ltr, .fc-direction-rtl) .fc-button-group > .fc-button.fc-button-active {
-  border-radius: var(--radius-sm);
-}
-
 }
 
 .fc .fc-toolbar.fc-header-toolbar {

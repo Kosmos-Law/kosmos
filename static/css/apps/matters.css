@@ -372,22 +372,11 @@ Mode Pills (Detail/Case toggle)
   color: var(--selected-color);
 }
 
-/* The chosen pill is rounded at every corner, a pill of its own rather
-   than a square cut from the row (after the first/last corners above) */
+/* The chosen pill is raised over its neighbours and keeps its place's
+   corners (above): square inside, rounded only on the group's outer edge */
 .toolbar .mode-pills .mode-pill.active {
-  border-radius: var(--radius-sm);
   position: relative;
   z-index: 1;
-}
-
-/* Of two, the chosen one keeps its inner corners square: the pair reads
-   as one control in two halves */
-.toolbar .mode-pills .mode-pill.active:first-child:nth-last-child(2) {
-  border-radius: var(--radius-sm) 0 0 var(--radius-sm);
-}
-
-.toolbar .mode-pills .mode-pill.active:last-child:nth-child(2) {
-  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
 }
 
 /* Dark mode — mirror the sidebar's own surfaces: the unselected pill takes the

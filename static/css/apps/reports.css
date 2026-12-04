@@ -115,24 +115,14 @@
 }
 
 /* The chosen one, raised above its neighbours, is ruled all round in its
-   own line and rounded at every corner */
+   own line and keeps its place's corners (above): square inside, rounded
+   only on the group's outer edge */
 .toolbar .chart-toggle button.toggle-active {
   background: var(--selected-background);
   border: 1px solid var(--selected-border);
-  border-radius: var(--radius-sm);
   color: var(--selected-color);
   position: relative;
   z-index: 1;
-}
-
-/* Of two (By User, By Matter), the chosen one keeps its inner corners
-   square: the pair reads as one control in two halves */
-.toolbar .chart-toggle button.toggle-active:first-child:nth-last-child(2) {
-  border-radius: var(--radius-sm) 0 0 var(--radius-sm);
-}
-
-.toolbar .chart-toggle button.toggle-active:last-child:nth-child(2) {
-  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
 }
 
 /* WIP report: a donut beside its breakdown table, wrapping on narrow screens. */
