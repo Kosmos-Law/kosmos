@@ -1,5 +1,4 @@
 import json
-import logging
 from datetime import datetime
 from urllib.parse import urlsplit
 
@@ -50,22 +49,15 @@ from apps.tasks.models import (
     UserTaskNoteView,
 )
 from apps.tasks.services import (
-    clamp_importance,
-    match_matter_name,
     merge_filter_post,
-    parse_due_date,
     process_quick_task_description,
     quick_add_refusal,
     quick_date_filters,
     refresh_date_preset,
-    resolve_assignee_name,
-    resolve_matter_name,
 )
 from apps.tasks.tasks import get_board_data, get_list_data
 from utils.safe_markdown import render_markdown
 from utils.toasts import toast_success, toast_warning
-
-logger = logging.getLogger(__name__)
 
 TASKS_TRIGGER = "tasksListChanged"
 
@@ -386,64 +378,7 @@ def tasks_add_quick(request):
 
     filter_data = request.session.get("tasks_filter", {})
 
-    # AI path first: Gemini Flash interprets the whole line. Nulls mean
-    # "not stated", filled with the same defaults the legacy path uses.
-    entry = _quick_add_ai_entry(request)
-    if entry is not None:
-        task = Task(status=STATUS_PENDING)
-        task.description = str(entry.get("description"))
-        refusal = quick_add_refusal(task.description)
-        if refusal:
-            return refusal
-
-        task.date_due = parse_due_date(entry.get("due")) or timezone.localdate()
-
-        if entry.get("importance") is not None:
-            task.importance = clamp_importance(entry.get("importance"))
-        else:
-            filter_importance = filter_data.get("importance")
-            task.importance = (
-                int(filter_importance)
-                if filter_importance and int(filter_importance) != 0
-                else 4
-            )
-
-        assignee = None
-        if entry.get("user"):
-            assignee = resolve_assignee_name(entry.get("user"), None)
-        if assignee is None:
-            user_id = filter_data.get("user") or request.user.id
-            assignee = CustomUser.objects.filter(pk=int(user_id)).get()
-        task.user = assignee
-
-        matter = resolve_matter_name(entry.get("matter"), request.user)
-        if matter is None and entry.get("matter"):
-            # A near miss on the name ("Southernwood", a stray hyphen) is
-            # read as the legacy prefix matcher reads a typed one: taken
-            # when one matter clearly wins, never guessed between two
-            matter = match_matter_name(entry.get("matter"), request.user)
-        if matter is None and not entry.get("matter"):
-            matter = _filter_matter(request, filter_data)
-        task.matter = matter
-
-        task.save()
-        response = HttpResponse(status=204, headers={"HX-Trigger": "tasksListChanged"})
-        matter_name = task.matter.name if task.matter else "Admin"
-        details = [matter_name, f"due {task.date_due}"]
-        if task.user_id != request.user.id:
-            details.append(f"for {task.user.full_name}")
-        # Quick add only lives on the tasks tab, where the new row is the
-        # confirmation on desktop.
-        toast_success(response, f"Added to {', '.join(details)}.", mobile_only=True)
-        if entry.get("matter") and task.matter is None:
-            toast_warning(
-                response,
-                f'No open matter matches "{entry["matter"]}". '
-                f"The task was filed under Admin.",
-            )
-        return _finish_quick_add(request, task, response)
-
-    # Legacy path: prefix matcher (also the fallback when the AI is down)
+    # The prefix matcher: "Matter - description", or the last matter
     last_matter_id = request.session.get("last_quick_task_matter")
     match = process_quick_task_description(typed, last_matter_id, request.user)
     description = match.description
@@ -499,43 +434,6 @@ def tasks_add_quick(request):
             f'No open matter matches "{match.prefix}". It was added to {matter_name}.',
         )
     return _finish_quick_add(request, task, response)
-
-
-def _quick_add_ai_entry(request):
-    """Interpret the quick-add line with AI; None whenever the firm hasn't
-    opted in or the call fails, so the caller falls back to the fuzzy
-    prefix matcher (the default)."""
-    from apps.settings.models import Firm
-    from apps.tasks.ai import interpret_quick_add
-    from apps.tasks.tasks import quick_add_ai_enabled
-
-    if not quick_add_ai_enabled():
-        return None
-    firm = Firm.objects.first()
-
-    recent_matter = None
-    last_matter_id = request.session.get("last_quick_task_matter")
-    if last_matter_id:
-        recent_matter = (
-            filter_matters_for_user(
-                Matter.objects.filter(pk=last_matter_id), request.user
-            )
-            .values_list("name", flat=True)
-            .first()
-        )
-    try:
-        entry = interpret_quick_add(
-            request.POST.get("description", ""),
-            request.user,
-            recent_matter=recent_matter,
-            model=firm.quick_task_ai_model,
-        )
-    except Exception:
-        logger.exception("Quick-add AI interpretation failed; using legacy parser")
-        return None
-    if entry and len(str(entry.get("description", "")).strip()) >= 4:
-        return entry
-    return None
 
 
 def _finish_quick_add(request, task, response):

@@ -1,5 +1,13 @@
 # Quick add never guesses a matter, and AI entry is a firm opt-in (2026-08-04)
 
+**Superseded in part (2026-12-07):** the AI reading of the line is
+retired. It was a model call, and the firm's matter list sent to a
+provider, on every task added, for what is a choice from a list, and it
+misread lines the matcher reads ("Admin - …" became a task titled
+"Admin - …"). Quick add is the prefix matcher alone; `Firm.quick_task_ai`,
+`quick_task_ai_model` and Settings > Tasks are gone. The first rule
+below stands.
+
 The Tasks tab takes one typed line, "Matter - description", and files
 the task on the matter the prefix names. The first matcher used
 difflib's fuzzy tiers with a cutoff that typed prefixes rarely reached,
@@ -42,7 +50,6 @@ default. A plain-language quick add on the board toolbar was dropped on
 
 - Any hyphen is a prefix. "Follow-up call" reads as matter "Follow" and
   task "Up call", and lands under the filter's matter with a warning.
-  The AI path, when enabled, does not have this problem.
 - A prefix resolves only among the matters the user may see, so another
   matter's name reads as unmatched rather than leaking that it exists.
 - The matter Tasks tab's quick add files on its own matter with no prefix

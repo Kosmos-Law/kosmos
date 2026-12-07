@@ -19,9 +19,9 @@ What the screens look like is in the user guide:
 | Path | What it holds |
 |---|---|
 | `apps/tasks/models.py`, `constants.py` | `Task`, `TaskNote`, `UserTaskNoteView`; the status values, board order and limits |
-| `apps/tasks/services.py` | Quick-add parsing, AI-entry resolvers, the semantic date presets |
+| `apps/tasks/services.py` | Quick-add parsing, the API's task resolvers, the semantic date presets |
 | `apps/tasks/tasks.py`, `views.py`, `filter.py`, `forms.py` | The firm-wide Tasks tab: `resolve_task_filter()`, list and board context, quick add, notes, bulk actions |
-| `apps/tasks/ai.py`, `digest.py`, `access.py` | AI quick add (firm opt-in); the daily digest; who may reach which tasks |
+| `apps/tasks/digest.py`, `access.py` | The daily digest; who may reach which tasks |
 | `apps/matters/tasks/views.py` | The matter Tasks tab, with its own per-matter filter |
 | `apps/checklists/models.py`, `views.py` | Templates, folders, attached checklists, `can_complete_task()` |
 | `apps/calendar/models.py` | `Event`, `EventReminder`, `EventGuest` |
@@ -98,13 +98,9 @@ when the response says `ok: false`.
 
 ### Quick add
 
-`tasks_add_quick` takes one typed line. When `quick_add_ai_enabled()` is
-true (the firm has switched on `Firm.quick_task_ai` in Settings and an AI
-provider is configured), `_quick_add_ai_entry()` asks the fast tier
-(`apps/tasks/ai.py`, through `providers.complete()` with the firm's
-`quick_task_ai_model` as the preferred provider) for a description, matter, assignee, due date and
-importance; any failure falls through to the legacy parser. The legacy
-rule is `process_quick_task_description()` in `apps/tasks/services.py`:
+`tasks_add_quick` takes one typed line and reads it with
+`process_quick_task_description()` in `apps/tasks/services.py`, no AI
+(the AI reading was retired 2026-12-07):
 
 - A line containing a hyphen is split on the first one. The text before it
   is a matter prefix, the rest is the description. `admin` as the prefix

@@ -53,7 +53,6 @@ class PermissionMiddleware:
         r"^/case/(\d+/)?(tab/)?ai/"
         r"|^/case/drafts/"
         r"|^/intakes/\d+/(assess|chat/)"
-        r"|^/settings/tasks/"
     )
 
     # Where matter membership is enforced from the URL alone. /matters/
@@ -68,7 +67,6 @@ class PermissionMiddleware:
         "/settings/billing/",
         "/settings/contacts/",
         "/settings/matters/",
-        "/settings/tasks/",
         "/settings/features/",
         "/settings/accounting/",
         "/settings/quickbooks/",

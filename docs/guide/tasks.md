@@ -95,16 +95,9 @@ description needs 4 or more characters. This one has 3. Add to it and
 press Enter again." or "A task description is limited to 200 characters.
 This one has 212. Shorten it and press Enter again."
 
-!!! note
-
-    If your firm has set up AI and your administrator has switched on
-    **AI Quick Task Entry** under **Settings → Tasks**, the box reads **Describe a task in plain
-    language**. Write the matter, person, date and priority in your own
-    words. Anything you leave out is filled in as above.
-
 Good to know:
 
-- Without AI entry, the first dash in the line always ends the matter
+- The first dash in the line always ends the matter
   name. "Follow-up with client" is read as a matter called "Follow" and
   filed under **Admin** with a warning. Leave dashes out of the task.
 

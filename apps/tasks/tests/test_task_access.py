@@ -11,7 +11,6 @@ import pytest
 from django.urls import reverse
 
 from apps.accounts.models import CustomUser
-from apps.tasks.ai import _matter_lines
 from apps.tasks.models import Task, TaskNote
 
 pytestmark = pytest.mark.django_db
@@ -378,27 +377,6 @@ def test_quick_add_prefix_still_reaches_own_matter(restricted_client, matter):
         reverse("tasks:add-quick"), {"description": "Sample - call the clerk"}
     )
     assert Task.objects.get(description="Call the clerk").matter == matter
-
-
-def test_ai_quick_add_does_not_reach_another_matter(
-    restricted, restricted_client, matter, other_matter, monkeypatch
-):
-    monkeypatch.setattr(
-        "apps.tasks.views._quick_add_ai_entry",
-        lambda request: {
-            "description": "Call the clerk",
-            "matter": other_matter.name,
-            "user": None,
-            "due": None,
-            "importance": None,
-        },
-    )
-    restricted_client.post(reverse("tasks:add-quick"), {"description": "anything"})
-    assert Task.objects.get(description="Call the clerk").matter is None
-
-    lines = _matter_lines(restricted)
-    assert matter.name in lines
-    assert other_matter.name not in lines
 
 
 def test_quick_add_ignores_a_filter_matter_that_is_not_the_users(

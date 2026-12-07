@@ -60,14 +60,3 @@ def test_empty_line_stays_a_silent_no_op(client):
     assert response.status_code == 204
     assert "HX-Toast" not in response.headers
     assert not Task.objects.exists()
-
-
-def test_ai_description_over_the_limit_is_refused(client, monkeypatch):
-    monkeypatch.setattr(
-        "apps.tasks.views._quick_add_ai_entry",
-        lambda request: {"description": TOO_LONG, "matter": None},
-    )
-    response = client.post(reverse("tasks:add-quick"), {"description": "anything"})
-    assert response.status_code == 422
-    assert "200 characters" in _toast(response)["message"]
-    assert not Task.objects.exists()

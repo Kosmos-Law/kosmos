@@ -61,16 +61,6 @@ def toggle_chip_pin(user, target_id):
     return True
 
 
-def quick_add_ai_enabled():
-    """Whether the firm has opted into AI quick task entry and AI is set
-    up (the input's placeholder teaches the active syntax)."""
-    from apps.settings.ai import ai_enabled
-    from apps.settings.models import Firm
-
-    firm = Firm.objects.first()
-    return bool(firm and firm.quick_task_ai) and ai_enabled()
-
-
 def get_user_chips(request, users, user_id):
     """Users rendered as one-click filter chips on the tasks toolbar.
 
@@ -345,7 +335,6 @@ def get_list_data(request):
         # covers date_due via "Custom range" too) so they're excluded here.
         "user_chips": get_user_chips(request, users, user_id),
         "chip_pinned_ids": request.user.task_user_chips or [],
-        "quick_add_ai": quick_add_ai_enabled(),
         "custom_filter_active": bool(filter_data)
         and any(
             [

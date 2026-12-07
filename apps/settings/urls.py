@@ -16,7 +16,6 @@ import apps.settings.permissions.views as permission_urls
 import apps.settings.profile.views as profile_urls
 import apps.settings.security.views as security_urls
 import apps.settings.session.views as session_urls
-import apps.settings.tasks.views as tasks_urls
 import apps.settings.users.views as user_urls
 
 app_name = "settings"
@@ -113,7 +112,6 @@ urlpatterns = [
         accounting_urls.accounting_index,
         name="accounting-index",
     ),
-    path("settings/tasks/", tasks_urls.tasks_index, name="tasks-index"),
     path(
         "settings/firm/logo/<slug:slot>/upload/",
         firm_urls.firm_upload_logo,

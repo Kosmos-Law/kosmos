@@ -49,14 +49,13 @@ it.
 
 | Order | Rule (list in the source) | Path | Who passes |
 |---|---|---|---|
-| 0 | Pattern (`AI_PATTERN`) | The conversation routes the intake chat uses under `/case/ai/…`; the drafts companion under `/case/drafts/`; `/intakes/<id>/assess` and `/intakes/<id>/chat/…`; Settings > Tasks under `/settings/tasks/` | Everyone when an AI provider key is set; nobody (404) when none is |
+| 0 | Pattern (`AI_PATTERN`) | The conversation routes the intake chat uses under `/case/ai/…`; the drafts companion under `/case/drafts/`; `/intakes/<id>/assess` and `/intakes/<id>/chat/…` | Everyone when an AI provider key is set; nobody (404) when none is |
 | 0 | Pattern (`CASE_FILE_PATTERN`, less `CASE_FILE_EXEMPT`) | Everything under `/case/` except the MCP matter API under `/case/api/` | Everyone while the firm's case file is on (Settings > Features); nobody (404) when an administrator has switched it off |
 | 2 | Prefix (`ADMIN_ONLY_PATHS`) | `/settings/users/` | Admin role only |
 | 2 | Prefix (`ADMIN_ONLY_PATHS`) | `/settings/permissions/` | Admin role only |
 | 2 | Prefix (`ADMIN_ONLY_PATHS`) | `/settings/firm/` | Admin role only |
 | 2 | Prefix (`ADMIN_ONLY_PATHS`) | `/settings/contacts/` | Admin role only |
 | 2 | Prefix (`ADMIN_ONLY_PATHS`) | `/settings/matters/` | Admin role only |
-| 2 | Prefix (`ADMIN_ONLY_PATHS`) | `/settings/tasks/` | Admin role only |
 | 2 | Prefix (`ADMIN_ONLY_PATHS`) | `/settings/features/` | Admin role only |
 | 3 | Prefix (`PERMISSION_PATHS`) | `/invoicing/` | Admin, or `perm_financial` |
 | 3 | Prefix (`PERMISSION_PATHS`) | `/intakes/` | Admin, or `perm_intakes` |
@@ -74,12 +73,8 @@ The patterns as written in the source:
 and for rule 0:
 
 ```
-AI_PATTERN  ^/case/(\d+/)?(tab/)?ai/|^/case/drafts/|^/intakes/\d+/(assess|chat/)|^/settings/tasks/
+AI_PATTERN  ^/case/(\d+/)?(tab/)?ai/|^/case/drafts/|^/intakes/\d+/(assess|chat/)
 ```
-
-Settings > Tasks (`/settings/tasks/`) holds only AI quick task entry, so
-it is in `AI_PATTERN` too: hidden from the menu and 404 when no AI
-provider is set up.
 
 What sits under each path:
 
@@ -90,7 +85,6 @@ What sits under each path:
 | `/settings/firm/` | Firm details and logos. |
 | `/settings/contacts/` | Contact roles, groups and relationship types. |
 | `/settings/matters/` | Practice areas. |
-| `/settings/tasks/` | Task settings. |
 | `/settings/features/` | The firm's feature switches: the case file and Accounting. |
 | `/invoicing/` | Invoices, unbilled work, payments, credits, collection, payment requests, and the trust ledger (`/invoicing/trust/`). |
 | `/intakes/` | Intakes, their notes and chat, and the intake form builder (`/intakes/forms/`). |

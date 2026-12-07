@@ -206,7 +206,7 @@ def quick_add_refusal(description):
 
 
 # ── AI-entry validation ──────────────────────────────────────────────────────
-# Shared by the tasks quick-add AI and the API's task creation. Every resolver is forgiving: unresolvable input means
+# The API's task creation (apps/ai/api.py). Every resolver is forgiving: unresolvable input means
 # None (or the fallback), never an exception.
 
 
@@ -218,23 +218,6 @@ def resolve_matter_name(name, user=None):
     if not name:
         return None
     return _open_matters(user).filter(name__iexact=str(name).strip()).first()
-
-
-def match_matter_name(name, user=None):
-    """A matter name that is close but not exact, resolved as a typed
-    prefix is (_match_matter): the one matter that clearly fits, or None
-    when none does or two fit about equally."""
-    if not name:
-        return None
-    import re
-
-    # Punctuation is spacing here ("Madasamy-Southernwood")
-    wanted = re.sub(r"[^\w&']+", " ", str(name)).strip()
-    if not wanted:
-        return None
-    matters_list = [(m.name, m) for m in _open_matters(user)]
-    matter, status = _match_matter(wanted, matters_list)
-    return matter if status == "resolved" else None
 
 
 def resolve_assignee_name(name, requesting_user):
