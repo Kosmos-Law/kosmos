@@ -1,0 +1,51 @@
+/* The matter combobox's list (components/matter-combobox.html): the
+   standard menu, on the rows' own ground */
+.matter-select-menu {
+  background: var(--background-light);
+  min-width: 16rem;
+}
+
+/* The row that says nothing matches does nothing: no hover */
+.dropdown-menu li.matter-select-none {
+  color: var(--color-muted);
+  padding: 0.5rem 1rem 0.375rem;
+}
+
+.dropdown-menu li.matter-select-none:hover {
+  background: var(--background-light);
+  color: var(--color-muted);
+}
+
+/* The form's matter combobox (components/matter-combobox.html): a text
+   field like the others, its chevron inside the right edge, the list
+   below it; the row the keys are on takes the rows' hover */
+.matter-combobox {
+  position: relative;
+}
+
+.matter-combobox-input {
+  padding-right: 2.25rem;
+  width: 100%;
+}
+
+.matter-combobox > .icon-chevron-down {
+  color: var(--color-muted);
+  pointer-events: none;
+  position: absolute;
+  right: 0.75rem;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+/* (Doubled: the menus' own overflow: hidden is loaded after this file) */
+.dropdown-menu.matter-combobox-menu {
+  overflow-y: auto;
+}
+
+.matter-combobox-menu li {
+  list-style: none;
+}
+
+.dropdown-menu li > button.dropdown-item.combobox-highlight {
+  background: color-mix(in oklch, var(--link) 12%, var(--background-light));
+}

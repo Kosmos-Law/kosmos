@@ -1,5 +1,16 @@
 # Quick add never guesses a matter, and AI entry is a firm opt-in (2026-08-04)
 
+**Superseded (2026-12-07, later the same day):** the Tasks tab's quick
+add is gone altogether. Its last form was two fields, a matter chosen
+from a list and the task; by then the Add Task modal had the same matter
+field (the matter combobox, `apps.matters.widgets.MatterSelect`, with
+the cursor in it when the modal opens), so the quick add saved one click
+and was a second way to do what every other record in the project does
+through its modal. `i` opens the modal. A run of tasks for one matter
+is typed on that matter's Tasks tab, whose single box needs no matter.
+The prefix matcher (`process_quick_task_description`, `_match_matter`)
+went with it.
+
 **Superseded in part (2026-12-07):** the AI reading of the line is
 retired. It was a model call, and the firm's matter list sent to a
 provider, on every task added, for what is a choice from a list, and it

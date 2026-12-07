@@ -281,7 +281,7 @@ tr > td.importance.complete .button-link {
   padding-left: 1rem;
 }
 
-/* Right cluster: the watch-list toggle and Filter. */
+/* Right: the watch-list toggle. */
 .tasks-toolbar .tasks-view-tools {
   margin-left: auto;
 }
@@ -425,17 +425,6 @@ tr > td.importance.complete .button-link {
 .tasks-table {
   overflow: visible;
   width: 100%;
-}
-
-.tasks-table .date .empty-date-icon {
-  color: var(--icon-muted);
-  display: block;
-  opacity: 0;
-  transition: opacity 0.2s;
-}
-
-.tasks-table .date:hover .empty-date-icon {
-  opacity: 1;
 }
 
 .task-date {
@@ -814,11 +803,6 @@ tr > td.importance.complete .button-link {
   .task-decorators {
     display: none;
   }
-
-  /* Empty date icon always visible */
-  .tasks-table .date .empty-date-icon {
-    opacity: 1;
-  }
 }
 
 /* ==========================================================================
@@ -1097,16 +1081,6 @@ a.kanban-card-date:hover {
   color: var(--color-primary);
 }
 
-/* No date yet: the way to add one shows when the card is pointed at */
-.kanban-card-date-empty {
-  opacity: 0;
-}
-
-.kanban-card:hover .kanban-card-date-empty,
-.kanban-card-date-empty:focus-visible {
-  opacity: 1;
-}
-
 /* Whose task: their initials in a quiet circle */
 .kanban-card-user {
   align-items: center;
@@ -1218,4 +1192,54 @@ body.kanban-bulk-dragging .kanban-card.sortable-fallback {
 
 :is([data-theme="dark"], [data-theme="cosmic"], [data-theme="kosmic"]) .kanban-card.past-due {
   border-color: var(--past-due-rail);
+}
+
+/* A ghost button in a task's cell: "+ Date" where it has no due date
+   (tasks/date-display.html); shown when the row or card is pointed at,
+   always where nothing hovers (a phone) */
+.task-ghost {
+  align-items: center;
+  background: none;
+  border: none;
+  color: var(--icon-muted-more);
+  cursor: pointer;
+  display: inline-flex;
+  font: inherit;
+  gap: 0.25rem;
+  opacity: 0;
+  padding: 0;
+  text-decoration: none;
+  transition:
+    opacity 0.15s,
+    color 0.15s;
+}
+
+tr:hover .task-ghost,
+.kanban-card:hover .task-ghost,
+.task-ghost:focus-visible,
+.task-ghost[aria-expanded="true"] {
+  opacity: 1;
+}
+
+.task-ghost:hover,
+.task-ghost[aria-expanded="true"] {
+  color: var(--link);
+  text-decoration: none;
+}
+
+@media (hover: none) {
+  .task-ghost {
+    opacity: 1;
+  }
+}
+
+/* An Admin task's cell (no matter): the word, quiet */
+.task-matter-admin {
+  color: var(--color-muted);
+}
+
+/* On a board card, "+ Date" sits where a date does: the date's padding,
+   which the ghost's own would otherwise clear against its pull-left */
+.kanban-card-date.task-ghost {
+  padding: 0 0.375rem;
 }

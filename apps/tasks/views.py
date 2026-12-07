@@ -50,8 +50,6 @@ from apps.tasks.models import (
 )
 from apps.tasks.services import (
     merge_filter_post,
-    process_quick_task_description,
-    quick_add_refusal,
     quick_date_filters,
     refresh_date_preset,
 )
@@ -106,16 +104,6 @@ def _json_object(request):
     except (ValueError, TypeError):
         return None
     return payload if isinstance(payload, dict) else None
-
-
-def _filter_matter(request, filter_data):
-    """The matter the tasks filter is narrowed to, when the user may see it."""
-    matter_id = filter_data.get("matter")
-    if matter_id in (None, "") or not str(matter_id).isdecimal():
-        return None
-    return filter_matters_for_user(
-        Matter.objects.filter(pk=matter_id), request.user
-    ).first()
 
 
 def _render_tasks(request):
@@ -348,7 +336,6 @@ def tasks_add(request):
         )
 
     # The matter choices are the form's own: built for this user.
-    form.fields["matter"].empty_label = "Admin"
     users = CustomUser.objects.filter(is_active=True).order_by("username")
     form.fields["user"].queryset = users
 
@@ -365,84 +352,6 @@ def tasks_add(request):
     }
 
     return render(request, "tasks/form.html", context)
-
-
-@login_required
-@require_POST
-def tasks_add_quick(request):
-    typed = request.POST.get("description", "")
-
-    # prevent creation of tasks without a description
-    if not typed:
-        return HttpResponse(status=204, headers={"HX-Trigger": "tasksListChanged"})
-
-    filter_data = request.session.get("tasks_filter", {})
-
-    # The prefix matcher: "Matter - description", or the last matter
-    last_matter_id = request.session.get("last_quick_task_matter")
-    match = process_quick_task_description(typed, last_matter_id, request.user)
-    description = match.description
-
-    # Prevent creation of tasks with empty description after processing
-    if not description.strip():
-        return HttpResponse(status=204, headers={"HX-Trigger": "tasksListChanged"})
-
-    refusal = quick_add_refusal(description)
-    if refusal:
-        return refusal
-
-    # set task description and some property values
-    task = Task()
-    task.description = description
-    task.status = STATUS_PENDING
-    task.date_due = timezone.localdate()
-
-    # auto populate importance from filter
-    filter_importance = filter_data.get("importance")
-    if filter_importance and int(filter_importance) != 0:
-        task.importance = int(filter_importance)
-    else:
-        task.importance = 4
-
-    # auto populate the user
-    user_id = filter_data.get("user", None)
-    if not user_id:
-        user_id = request.user.id
-    task.user = CustomUser.objects.filter(pk=int(user_id)).get()
-
-    # Set matter: use smart matching if applicable, otherwise use filter matter
-    if match.use_smart_matching:
-        task.matter = match.matter
-    else:
-        task.matter = _filter_matter(request, filter_data)
-
-    task.save()
-
-    # Flag when the typed prefix could not be resolved instead of silently
-    # misfiling the task. A clean match stays quiet to keep rapid entry fast.
-    response = HttpResponse(status=204, headers={"HX-Trigger": "tasksListChanged"})
-    matter_name = task.matter.name if task.matter else "Admin"
-    if match.status == "ambiguous":
-        toast_warning(
-            response,
-            f'"{match.prefix}" matches more than one matter. It was added to '
-            f"{matter_name}; type more of the name next time.",
-        )
-    elif match.status == "unmatched":
-        toast_warning(
-            response,
-            f'No open matter matches "{match.prefix}". It was added to {matter_name}.',
-        )
-    return _finish_quick_add(request, task, response)
-
-
-def _finish_quick_add(request, task, response):
-    """Shared tail: highlight the new row and remember the matter."""
-    new_task_ids = request.session.get("new_task_ids", [])
-    new_task_ids.append(task.id)
-    request.session["new_task_ids"] = new_task_ids
-    request.session["last_quick_task_matter"] = task.matter.id if task.matter else None
-    return response
 
 
 @login_required
@@ -467,7 +376,6 @@ def tasks_edit(request, id):
 
     # The matter choices are the form's own: built for this user, and they
     # keep the task's matter in the list even when that matter is closed.
-    form.fields["matter"].empty_label = "Admin"
     users = CustomUser.objects.filter(is_active=True).order_by("username")
     form.fields["user"].queryset = users
 

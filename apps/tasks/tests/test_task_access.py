@@ -357,40 +357,6 @@ def test_bulk_update_offers_and_accepts_only_own_matters(
     assert admin_task.matter_id is None
 
 
-# -----------------------------------------------------
-# quick add
-# -----------------------------------------------------
-def test_quick_add_prefix_does_not_reach_another_matter(
-    restricted_client, other_matter
-):
-    response = restricted_client.post(
-        reverse("tasks:add-quick"), {"description": "Unassigned - call the clerk"}
-    )
-    assert response.status_code == 204
-    task = Task.objects.get(description="Call the clerk")
-    assert task.matter is None
-    assert other_matter.name not in response.headers.get("HX-Toast", "")
-
-
-def test_quick_add_prefix_still_reaches_own_matter(restricted_client, matter):
-    restricted_client.post(
-        reverse("tasks:add-quick"), {"description": "Sample - call the clerk"}
-    )
-    assert Task.objects.get(description="Call the clerk").matter == matter
-
-
-def test_quick_add_ignores_a_filter_matter_that_is_not_the_users(
-    restricted_client, other_matter
-):
-    session = restricted_client.session
-    session["tasks_filter"] = {**ALL_TASKS_FILTER, "matter": other_matter.id}
-    session.save()
-    restricted_client.post(
-        reverse("tasks:add-quick"), {"description": "Call the clerk"}
-    )
-    assert Task.objects.get(description="Call the clerk").matter is None
-
-
 def test_restricted_fixture_is_not_an_admin(restricted):
     # The tests above mean nothing if the fixture can see every matter.
     assert not restricted.is_admin

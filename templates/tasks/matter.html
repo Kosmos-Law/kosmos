@@ -1,6 +1,8 @@
+{% comment %} A task's matter: a link to the matter's Tasks tab, or Admin
+(no matter: office work), as plain text. The task's form changes it. {% endcomment %}
 {% if task.matter %}
   <a href="{% url 'matters:tasks-index' id=task.matter.id %}"
      class="matter-link">{{ task.matter.name }}</a>
 {% else %}
-  <a href="{% url 'tasks:index' %}">Admin</a>
+  <span class="task-matter-admin">Admin</span>
 {% endif %}

@@ -19,8 +19,8 @@ What the screens look like is in the user guide:
 | Path | What it holds |
 |---|---|
 | `apps/tasks/models.py`, `constants.py` | `Task`, `TaskNote`, `UserTaskNoteView`; the status values, board order and limits |
-| `apps/tasks/services.py` | Quick-add parsing, the API's task resolvers, the semantic date presets |
-| `apps/tasks/tasks.py`, `views.py`, `filter.py`, `forms.py` | The firm-wide Tasks tab: `resolve_task_filter()`, list and board context, quick add, notes, bulk actions |
+| `apps/tasks/services.py` | The quick add's length check, the API's task resolvers, the semantic date presets |
+| `apps/tasks/tasks.py`, `views.py`, `filter.py`, `forms.py` | The firm-wide Tasks tab: `resolve_task_filter()`, list and board context, the add and edit forms, notes, bulk actions |
 | `apps/tasks/digest.py`, `access.py` | The daily digest; who may reach which tasks |
 | `apps/matters/tasks/views.py` | The matter Tasks tab, with its own per-matter filter |
 | `apps/checklists/models.py`, `views.py` | Templates, folders, attached checklists, `can_complete_task()` |
@@ -96,25 +96,19 @@ JSON to `tasks_board_move`, which sets the status and rewrites
 `custom_order` for the destination column; the client reverts the board
 when the response says `ok: false`.
 
-### Quick add
+### Adding a task
 
-`tasks_add_quick` takes one typed line and reads it with
-`process_quick_task_description()` in `apps/tasks/services.py`, no AI
-(the AI reading was retired 2026-12-07):
-
-- A line containing a hyphen is split on the first one. The text before it
-  is a matter prefix, the rest is the description. `admin` as the prefix
-  means no matter. Otherwise `_match_matter()` scores the prefix against
-  the user's Pending and Open matters (`_score_name()`: exact, then
-  starts-with, then word prefix, then typo tolerance) and resolves only
-  when one matter clearly wins. A near tie is "ambiguous" and no match is
-  "unmatched"; both file the task under the filter's matter or Admin and
-  say so in a warning toast, rather than guessing. The docstring gives
-  the reason: a prefix never falls back to the previous matter, so a typo
-  cannot silently misfile a task.
-- A line with no hyphen reuses the previous quick task's matter
-  (`last_quick_task_matter` in the session, "sticky"), or the filter's
-  matter when there is none.
+The Tasks tab adds through the Add Task modal alone (`tasks_add`,
+`TaskForm`; `i` opens it, `data-key-add` on the toolbar's + button,
+`main.js`). Its Matter field is the matter combobox
+(`apps.matters.widgets.MatterSelect`, `components/matter-combobox.html`,
+the `combobox` Alpine component): Admin (no matter), then the user's
+Pending and Open matters; the modal opens with the cursor in it. The
+tab's own quick add, a typed "Matter - description" line read by a
+prefix matcher (and, for a while, by a model), was removed 2026-12-07:
+see `docs/decisions/2026-08-04-quick-add-never-guesses-a-matter.md`.
+The one quick add left is the matter Tasks tab's (below), a single box
+whose every word is the description.
 
 Length is checked in one place, `quick_add_refusal()`: fewer than
 `DESCRIPTION_MIN_LENGTH` (4) characters, or more than the column's 200,
@@ -159,7 +153,7 @@ the state. Weeks run Sunday to Saturday. The Activity tabs reuse
 `apps/matters/tasks/views.py` is a second copy of the tab for one matter.
 Its filter lives under its own session key per matter (`filter_key()`),
 so a filter set on one matter does not follow the user to the next, and
-its quick add always files on the current matter with no prefix parsing.
+its quick add always files on the current matter: the line is the description.
 The add form preselects the matter but keeps the user's other open matters
 in the select, so a task can be filed elsewhere from here.
 
@@ -255,16 +249,6 @@ or calendar permission flags. The matrix is in the
 
 ## Things that bite
 
-- **Any hyphen is a quick-add prefix.** `process_quick_task_description()`
-  splits on the first `-` in the line, so "Follow-up call" is read as the
-  matter "Follow" and the task "Up call", and files under the filter's
-  matter with a warning toast. The AI path, when enabled, does not have
-  this problem.
-- **The "visible events" rule lives in one place.** `events_for_user()`
-  in `apps/calendar/access.py` is what the Dash and the digest call for
-  events (and `tasks_for_user()` for tasks). Do not write the `Q(matter__isnull=True)
-  | Q(matter__in=...)` expression again; call the helper.
-- **One trigger name for a changed task list.** The tasks views and
   `apps/checklists/views.py` both trigger `tasksListChanged`; the tasks
   tab and the matter Tasks tab reload on it. A new view that changes a
   task sends that name, not a new one, or nothing reloads.

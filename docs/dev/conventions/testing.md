@@ -185,7 +185,7 @@ assert response.headers["HX-Trigger"] == "factsChanged"
 A validation error is a 200 that re-renders the form; assert on the
 template with `assertTemplateUsed` from `pytest_django.asserts` and on
 the error text in `response.content`. A message to the user is the
-`HX-Toast` header, JSON (`apps/tasks/tests/test_quick_add_length.py`):
+`HX-Toast` header, JSON (`apps/matters/tests/test_views_tasks_fixes.py`):
 
 ```python
 def _toast(response):

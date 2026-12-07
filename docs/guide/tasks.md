@@ -10,7 +10,7 @@ checklist. If you are new to Kosmos, read
 
 A task is one thing to do, assigned to one user. It has a description, an
 importance, a status and, usually, a due date. Most tasks belong to a
-matter. A task with no matter is shown as **Admin**: use it for office
+matter. A task with no matter is an **Admin** task: use it for office
 work that is not for a client. Tasks appear in four places:
 
 - **Tasks** in the sidebar: the firm's list, across all matters.
@@ -31,7 +31,7 @@ Overdue tasks are highlighted and completed tasks are struck through.
 |---|---|
 | The box | Selects the task. See [Change several at once](#change-several-at-once). |
 | The importance icon | Arrows up for high, arrows down for low. Click it to choose another importance. |
-| **Matter** | The matter name, or **Admin**. Click the name to open that matter's **Tasks** tab. |
+| **Matter** | The matter name (click it to open that matter's **Tasks** tab), or **Admin**. To change it, edit the task. |
 | **Description** | What is to be done. Click it to open **Edit Task**. The two icons after it open the task's checklist and its notes. |
 | **Status** | Click it to choose another status. |
 | **From** | Who gave the task to the person holding it. Blank when nobody did: the holder added it for themselves, or took it back. A name here means the date is that person's to move: see [Dates on assigned tasks](#dates-on-assigned-tasks). |
@@ -67,39 +67,18 @@ still apply. A column shows 20 cards until you click the button under it
 
 ## Add a task
 
-### Type it in the quick-add box
+### On a matter, type it in the quick-add box
 
-On the **Tasks** page, in the list, the box at the left of the toolbar
-reads **Matter - Description**.
+On a matter's **Tasks** tab the box at the left of the toolbar reads
+**+ Quick Task**. Type the task and press Enter: everything you type is
+the description, and the task goes on that matter, **Pending**, due
+today. The cursor stays in the box for the next one.
 
-1. Type the start of the matter name, a dash, and the task, for example
-   "Rivera - Call the adjuster". Type "Admin - Order toner" for a task
-   with no matter.
-2. Press Enter.
-
-The task appears at the top of the list, highlighted. It is **Pending**,
-due today, of **Normal** importance, and assigned to the user whose chip
-is selected (to you, if **All** is selected). Kosmos matches what you
-typed against the words in the names of **Pending** and **Open** matters.
-If it matches none, or more than one, the task is filed under **Admin**
-and a message says so. With no dash, the task goes on the same matter as
-your previous quick task.
-
-On a matter's **Tasks** tab the box reads **+ Quick Task**: everything
-you type is the description, and the task goes on that matter.
-
-In both boxes the task must be 4 to 200 characters long, not counting the
-matter name and the dash. Outside those limits nothing is added, your
-text stays in the box, and a message says why, for example "A task
-description needs 4 or more characters. This one has 3. Add to it and
-press Enter again." or "A task description is limited to 200 characters.
-This one has 212. Shorten it and press Enter again."
-
-Good to know:
-
-- The first dash in the line always ends the matter
-  name. "Follow-up with client" is read as a matter called "Follow" and
-  filed under **Admin** with a warning. Leave dashes out of the task.
+The task must be 4 to 200 characters long. Outside those limits nothing
+is added, your text stays in the box, and a message says why, for example
+"A task description needs 4 or more characters. This one has 3. Add to
+it and press Enter again." or "A task description is limited to 200
+characters. This one has 212. Shorten it and press Enter again."
 
 ### Use the full form
 
@@ -115,7 +94,7 @@ The form closes and the new task is at the top of the list.
 
 | Field | Required | Notes |
 |---|---|---|
-| **Matter** | No | Matters that are **Pending** or **Open**. On the **Tasks** page the blank choice is **Admin**. On a matter it starts on that matter, and a task left blank goes on that matter. A matter in another status is listed when you open the form from it. |
+| **Matter** | No | Matters that are **Pending** or **Open**. Click or tab into it and type: the list below narrows as you type, and Enter or Tab takes the highlighted matter and moves on to **Task** (the arrow keys move the highlight; Escape puts back what was there). The first choice is **Admin**, for office work (a task on no matter); then the matters. On a matter it starts on that matter, and a task left blank goes on that matter. A matter in another status is listed when you open the form from it. |
 | **Task** | Yes | The description: 4 to 200 characters. Kosmos capitalises the first letter. |
 | **To** | Yes | Who holds the task: any active user. Starts as the user whose chip is selected, otherwise you. |
 | **Importance** | Yes | **Highest**, **Higher**, **High**, **Normal** (the default), **Low**, **Lower** or **Lowest**. |
@@ -298,7 +277,6 @@ If your administrator has limited you to assigned matters (see
 [Who can see a matter](matters.md#who-can-see-a-matter)), you see the
 tasks on your matters and the **Admin** tasks, and no others: in the
 list, on the board and in your digest. The matter lists in **Add Task**,
-**Filter Tasks** and **Bulk Update Tasks** show only your matters, and
-the quick-add box matches only their names. The other matters stay closed
+**Filter Tasks** and **Bulk Update Tasks** show only your matters. The other matters stay closed
 to you: their **Tasks** tab and **Overview** show "You don't have
 permission to access this page."

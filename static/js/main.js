@@ -692,12 +692,15 @@ document.addEventListener('keydown', function(event) {
   // the browser's (Ctrl+C copies; it must not open the Case side).
   if (event.ctrlKey || event.metaKey || event.altKey) return;
 
-  // i — focus the visible text input on list views
+  // i — focus the visible text input on list views; on the Tasks page,
+  // which has none, open Add Task (its toolbar's + button, data-key-add)
   if (event.key === 'i') {
     const input = document.querySelector('.tasks-add-quick-input, .toolbar-search');
-    if (input) {
+    const add = document.querySelector('[data-key-add]');
+    if (input || add) {
       event.preventDefault();
-      input.focus();
+      if (input) input.focus();
+      else add.click();
       return;
     }
   }
@@ -717,11 +720,15 @@ document.addEventListener('keydown', function(event) {
 // be typed back-to-back. The list re-renders on lots of events (status changes,
 // the [ / ] user cycle, etc.) — we must not steal focus on those, or the page
 // would be stuck in "insert mode" and bare-key shortcuts wouldn't work. So we
-// flag the submission and consume it on the next swap. Tasks otherwise lands in
-// command mode; press i to focus the quick-add, Esc to leave it.
+// flag the submission and consume it on the next swap. The page otherwise lands in
+// command mode; press i to focus the quick-add, Esc to leave it. (The quick add
+// is a matter's Tasks tab's; the Tasks page adds through its modal.)
 let refocusQuickAdd = false;
 document.body.addEventListener('htmx:beforeRequest', function(e) {
-  if (e.target && e.target.classList && e.target.classList.contains('tasks-add-quick-input')) {
+  if (e.target && e.target.matches && e.target.matches('.tasks-add-quick-input')) {
+    // A refusal's toast (too short, too long) stays until closed, as
+    // errors do; the next try answers it, so it goes
+    if (typeof Toast !== 'undefined') Toast.clearAll();
     refocusQuickAdd = true;
   }
 });
