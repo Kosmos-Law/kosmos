@@ -219,7 +219,8 @@ document.addEventListener('alpine:init', () => {
       this.close();
     },
 
-    // The form's next field after this one
+    // The form's next field after this one, in the order Tab takes: the
+    // fields with a tabindex by their number, then the rest as they come
     next() {
       const form = this.$el.closest('form');
       if (!form) return;
@@ -229,7 +230,11 @@ document.addEventListener('alpine:init', () => {
         (el) => el.type !== 'hidden' && !el.disabled && el.tabIndex >= 0
           && el.offsetParent !== null
       );
-      fields[fields.indexOf(this.$refs.input) + 1]?.focus();
+      const numbered = fields
+        .filter((el) => el.tabIndex > 0)
+        .sort((a, b) => a.tabIndex - b.tabIndex);
+      const order = numbered.concat(fields.filter((el) => el.tabIndex === 0));
+      order[order.indexOf(this.$refs.input) + 1]?.focus();
     },
 
     key(event) {

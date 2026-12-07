@@ -2,8 +2,9 @@
 A matter typed into a text field with a list below it (the form's
 apps.matters.widgets.MatterSelect; the combobox Alpine component,
 static/js/alpine-components.js, holds the keys). The text field reads
-the chosen matter and takes the field's id, so the label points at it;
-a hidden field carries the value. The widget's class (a form's span)
+the chosen matter; a hidden field carries the value and keeps the
+field's id and its other attributes (an onchange), and the text field's
+id is that with "_text", where the label points. The widget's class (a form's span)
 goes on the whole. Rows are picked on mousedown, before
 the field loses focus. The list's look is the matter menu's
 (css/components/matter-select.css).
@@ -14,13 +15,16 @@ the field loses focus. The list's look is the matter menu's
   <input type="hidden"
          name="{{ widget.name }}"
          value="{{ widget.chosen.value|default_if_none:''|stringformat:'s' }}"
+         {% if widget.attrs.id %}id="{{ widget.attrs.id }}"{% endif %}
+         {{ widget.field_attrs }}
          x-ref="value">
   <input type="text"
-         id="{{ widget.attrs.id }}"
+         {% if widget.text_id %}id="{{ widget.text_id }}"{% endif %}
          class="matter-combobox-input"
          value="{{ widget.chosen.label }}"
          placeholder="Type a matter"
          autocomplete="off"
+         {% if widget.attrs.tabindex %}tabindex="{{ widget.attrs.tabindex }}"{% endif %}
          {% if widget.attrs.autofocus %}autofocus{% endif %}
          role="combobox"
          aria-autocomplete="list"
