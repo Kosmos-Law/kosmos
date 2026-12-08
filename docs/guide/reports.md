@@ -191,7 +191,8 @@ At the top is a line chart of the number of intakes each month. Below it
 are two ring charts: **Outcomes**, with the share converted beside the
 heading, and **Practice Areas**. Then come two tables. **Outcomes by
 Month** has the columns **Month**, **Open**, **Pending**, **Accepted**,
-**Referred Out**, **Client Declined**, **Unresponsive** and **Total**.
+**Referred Out**, **Client Declined**, **Unresponsive**, **Not the
+Client** and **Total**.
 **Practice Area by Month** has **Month**, a column for each practice area
 and **Total**. The columns are your firm's active practice areas under
 **Settings → Practice Areas**, plus any other practice area an intake in

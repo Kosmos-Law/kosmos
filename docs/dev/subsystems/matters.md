@@ -136,9 +136,11 @@ firm-wide address book row: name, company, address, three labelled phones,
 two emails, `folder` (`SET_NULL`), `intake` (`SET_NULL`, the intake it was
 converted from). `user` is `SET_NULL` to the user who last saved it. A contact's
 client status is never stored: `derive_client_status()` reads it from the
-statuses of its `client_matters` (Open or Complete gives Current, Pending
-gives Pending, only Closed gives Former, none gives Nonclient, or Pending
-when an intake is linked), and `ContactQuerySet` repeats the same rule as
+statuses of the matters it is a client on (`client_matters_of()`: named in
+`Matter.client`, or holding the system Client role in the system Client
+group; Open or Complete gives Current, Pending gives Pending, only Closed
+gives Former, none gives Nonclient, or Pending when an intake still in
+play is linked), and `ContactQuerySet` repeats the same rule as
 `Exists()` annotations so the sidebar lists and reports can filter in the
 database. Keep the two in step.
 

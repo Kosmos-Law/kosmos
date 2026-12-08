@@ -61,7 +61,7 @@ marks a row from before per-user mailboxes, awaiting `adopt_gmail_account`.
 
 **Intake**: `name`, `date`, `status` (free text, default Open; the form's
 choices are Open, Pending, Accepted, Referred Out, Client Declined,
-Unresponsive), `importance` (1 to 7), `source`, contact fields, the
+Unresponsive, Not the Client), `importance` (1 to 7), `source`, contact fields, the
 disputed property and its `value`, `practice_area` (`SET_NULL`), and the
 latest AI `assessment` with `assessed_at`. `Intake.save()` deletes the
 intake's `UserIntakeView` rows when it leaves Open, since the new-note
@@ -263,8 +263,8 @@ form inside the matter dialog with the matter draft stashed in the
 session. Both submit through `intake_for_new_contact()` in
 `apps/intakes/access.py`, the one place that links `Contact.intake` and
 refuses a second contact for an intake that has one. A contact with an
-intake and no matter reads as a Pending client (`derive_client_status()`
-in `apps/contacts/models.py`). Nothing changes the intake's status on
+intake still in play (not `ENDED_INTAKE_STATUSES`) and no matter reads as
+a Pending client (`derive_client_status()` in `apps/contacts/models.py`). Nothing changes the intake's status on
 conversion.
 
 ### Client forms

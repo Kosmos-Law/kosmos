@@ -35,6 +35,8 @@ class IntakeForm(forms.ModelForm):
             ("Referred Out", "Referred Out"),
             ("Client Declined", "Client Declined"),
             ("Unresponsive", "Unresponsive"),
+            # They brought the matter in; someone else became the client
+            ("Not the Client", "Not the Client"),
         )
 
         CHANNELS = (

@@ -29,6 +29,7 @@ INTAKE_STATUSES = [
     "Referred Out",
     "Client Declined",
     "Unresponsive",
+    "Not the Client",
 ]
 # The status that represents a converted intake (signed client / accepted work).
 CONVERTED_STATUS = "Accepted"

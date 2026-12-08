@@ -10,6 +10,7 @@ INTAKE_STATUS_CHOICES = (
     ("Referred Out", "Referred Out"),
     ("Client Declined", "Client Declined"),
     ("Unresponsive", "Unresponsive"),
+    ("Not the Client", "Not the Client"),
 )
 
 CHANNEL_CHOICES = (
