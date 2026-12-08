@@ -1,6 +1,7 @@
 from django import forms
 
 from apps.accounts.access import filter_matters_for_user
+from apps.matters.widgets import MatterSelect
 from config.helpers import YESNO_CHOICES
 from config.settings import CustomFormRendererCompact
 
@@ -33,7 +34,7 @@ class TimeEntryForm(forms.ModelForm):
         )
 
         widgets = {
-            "matter": forms.Select(
+            "matter": MatterSelect(
                 attrs={
                     "onchange": "updateRate(); updateTrustAvailable()",
                     "tabindex": "1",
@@ -66,6 +67,10 @@ class TimeEntryForm(forms.ModelForm):
         if user:
             queryset = filter_matters_for_user(queryset, user)
         self.fields["matter"].queryset = queryset
+        # With no matter yet the cursor starts in Matter; with one (the
+        # matter's own tab, an edit), where it did before
+        if not (self.is_bound or self.initial.get("matter") or self.instance.matter_id):
+            self.fields["matter"].widget.attrs["autofocus"] = True
 
     def clean_matter(self):
         matter = self.cleaned_data.get("matter")

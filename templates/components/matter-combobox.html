@@ -1,0 +1,59 @@
+{% comment %}
+A matter typed into a text field with a list below it (the form's
+apps.matters.widgets.MatterSelect; the combobox Alpine component,
+static/js/alpine-components.js, holds the keys). The text field reads
+the chosen matter; a hidden field carries the value and keeps the
+field's id and its other attributes (an onchange), and the text field's
+id is that with "_text", where the label points. The widget's class (a form's span)
+goes on the whole. Rows are picked on mousedown, before
+the field loses focus. The list's look is the matter menu's
+(css/components/matter-select.css).
+{% endcomment %}
+<div class="matter-combobox{% if widget.attrs.class %} {{ widget.attrs.class }}{% endif %}"
+     x-data="combobox()"
+     @focusout="leave($event)">
+  <input type="hidden"
+         name="{{ widget.name }}"
+         value="{{ widget.chosen.value|default_if_none:''|stringformat:'s' }}"
+         {% if widget.attrs.id %}id="{{ widget.attrs.id }}"{% endif %}
+         {{ widget.field_attrs }}
+         x-ref="value">
+  <input type="text"
+         {% if widget.text_id %}id="{{ widget.text_id }}"{% endif %}
+         class="matter-combobox-input"
+         value="{{ widget.chosen.label }}"
+         placeholder="{{ widget.attrs.placeholder|default:'Type a matter' }}"
+         autocomplete="off"
+         {% if widget.attrs.tabindex %}tabindex="{{ widget.attrs.tabindex }}"{% endif %}
+         {% if widget.attrs.autofocus %}autofocus{% endif %}
+         role="combobox"
+         aria-autocomplete="list"
+         :aria-expanded="open"
+         x-ref="input"
+         @focus="enter()"
+         @mousedown="pressed($event)"
+         @click="clicked()"
+         @input="input()"
+         @keydown="key($event)">
+  <i class="icon-chevron-down" aria-hidden="true"></i>
+  <ul class="dropdown-menu matter-select-menu matter-combobox-menu"
+      :class="{ show: open }"
+      role="listbox"
+      x-ref="menu"
+      x-show="open">
+    {% for option in widget.options %}
+      <li data-value="{{ option.value|default_if_none:''|stringformat:'s' }}"
+          data-label="{{ option.label }}"
+          data-name="{{ option.label|lower }}"
+          role="option"
+          x-show="matches($el)">
+        <button type="button"
+                tabindex="-1"
+                class="dropdown-item{% if option.selected %} active{% endif %}"
+                :class="{ 'combobox-highlight': isActive($el.parentElement) }"
+                @mousedown.prevent="pick($el.parentElement); next()">{{ option.label }}</button>
+      </li>
+    {% endfor %}
+    <li class="matter-select-none" x-show="open && !shown().length">No matter matches</li>
+  </ul>
+</div>

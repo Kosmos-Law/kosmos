@@ -3,6 +3,7 @@ from django.core.exceptions import ValidationError
 
 from apps.accounts.models import CustomUser
 from apps.matters.models import Matter
+from apps.matters.widgets import MatterSelect
 from apps.tasks.access import can_change_due_date, matters_for_task_form
 from apps.tasks.constants import (
     BULK_STATUS_CHOICES,
@@ -53,11 +54,6 @@ class TaskForm(forms.ModelForm):
                     "class": "span3",
                 }
             ),
-            "matter": forms.Select(
-                attrs={
-                    "class": "span2",
-                }
-            ),
             "user": forms.Select(attrs={"class": ""}),
             "status": forms.Select(choices=STATUSES),
             "date_due": forms.DateInput(attrs={"type": "date", "class": ""}),
@@ -72,6 +68,22 @@ class TaskForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         self.renderer = CustomFormRendererCompact()
         self.fields["importance"].initial = 4
+        # The matter: Admin (no matter: office work), then the matters,
+        # typed into the matter combobox at the form's full width, as the
+        # task's description is; the modal opens with the cursor in it
+        self.fields["matter"].empty_label = "Admin"
+        self.fields["matter"].widget = MatterSelect(
+            attrs={
+                "class": "span3",
+                "autofocus": True,
+                "placeholder": "Type a matter, or leave blank for Admin",
+            }
+        )
+        # A new task's field opens empty, not reading "Admin"; a task
+        # being edited reads what it is on
+        self.fields["matter"].widget.start_empty = not (
+            self.instance.pk or self.is_bound
+        )
         # Customize user field to display title case usernames
         self.fields["user"].label_from_instance = lambda obj: obj.username.title()
         if user:

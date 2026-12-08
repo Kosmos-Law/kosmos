@@ -38,13 +38,11 @@ Either key runs the background features:
 - AI quick task entry.
 
 These features ask for a model tier rather than a model. The "fast" tier
-(summaries, forwarded email, quick task entry) is Gemini 2.5 Flash or
+(summaries, forwarded email) is Gemini 2.5 Flash or
 Claude Sonnet 4.6; the "deep" tier (the intake chat) is Gemini Pro or
 Claude Sonnet 5. With both keys set they run on Gemini, the cheaper of
 the two for background work. An intake chat records the model it
-started on and stays on it. AI quick task entry uses the model chosen
-under **Settings → Tasks** when that provider has a key, and the other
-one when it does not.
+started on and stays on it.
 
 Only semantic search needs Gemini in particular, because the embeddings
 come from Gemini. Without a Gemini key, matter search and the connector's
@@ -118,9 +116,7 @@ With neither key set (in `config/.env` or in Settings), Kosmos hides:
 - **Assessment**, **Assess** and **Chat** on intakes;
 - the AI context controls: the **AI** column and the AI bulk action on
   **Documents**, and the **AI Context** field of the
-  document form (the stored settings are kept);
-- **Settings → Tasks**, which holds only AI quick task entry. The quick
-  task line reads "Matter - Description" whatever the stored setting says.
+  document form (the stored settings are kept).
 
 The addresses of the drafts companion and the intake assessment and
 chat answer 404 for everyone, administrators included, so a bookmark or

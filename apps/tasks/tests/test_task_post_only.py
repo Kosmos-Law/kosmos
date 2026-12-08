@@ -62,16 +62,6 @@ def test_note_delete_is_post_only(client, task, user):
     assert not TaskNote.objects.filter(pk=note.id).exists()
 
 
-def test_quick_add_is_post_only(client):
-    url = reverse("tasks:add-quick")
-    assert client.get(url).status_code == 405
-    assert client.get(url, {"description": "Planted by a link"}).status_code == 405
-    assert not Task.objects.exists()
-    # A post with no description field is an empty line, not a server error.
-    assert client.post(url).status_code == 204
-    assert not Task.objects.exists()
-
-
 def test_clear_completed_route_is_gone(client, task):
     """Nothing on any page called it, and a GET deleted every completed task
     in the current filter."""
@@ -96,3 +86,13 @@ def test_row_controls_post(client, task):
         url = reverse(name, args=args)
         assert f'hx-post="{url}"' in body, name
         assert f'hx-get="{url}"' not in body, name
+
+
+def test_the_tasks_page_has_no_quick_add(client):
+    """Tasks are added through the Add Task modal (i opens it); the one
+    quick box left is a matter's Tasks tab's."""
+    with pytest.raises(NoReverseMatch):
+        reverse("tasks:add-quick")
+    body = client.get(reverse("tasks:index")).content.decode()
+    assert "tasks-add-quick" not in body
+    assert "data-key-add" in body

@@ -59,7 +59,6 @@ def test_the_settings_pages_offer_no_selects(admin_client):
     for name in (
         "settings:features-index",
         "settings:accounting-index",
-        "settings:tasks-index",
     ):
         body = admin_client.get(reverse(name)).content.decode()
 

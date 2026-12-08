@@ -2,6 +2,7 @@ from django import forms
 from django.core.exceptions import ValidationError
 
 from apps.accounts.models import CustomUser
+from apps.matters.widgets import MatterSelect
 from config.settings import CustomFormRendererCompact
 
 from .models import Event
@@ -60,6 +61,9 @@ class EventForm(forms.ModelForm):
                     "class": "span3",
                 }
             ),
+            # Typed into the matter combobox; it spans the first two of
+            # the three columns, and Assigned to takes the third
+            "matter": MatterSelect(attrs={"class": "span2"}),
             "party": forms.Select(choices=PARTIES),
             # The assignees ticked in a dropdown of check rows; nobody
             # ticked reads as the firm's
@@ -89,10 +93,6 @@ class EventForm(forms.ModelForm):
     def __init__(self, *args, matters=None, **kwargs):
         super().__init__(*args, **kwargs)
         self.renderer = CustomFormRendererCompact()
-
-        # Matter spans the first two of the three columns; Assigned to
-        # takes the third
-        self.fields["matter"].widget.attrs["class"] = "span2"
 
         # The view passes the matters this user may put an event on. They
         # are set here, before validation, so a posted matter outside the

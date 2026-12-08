@@ -25,7 +25,6 @@ permissions.
 | **Permissions** | Administrators | What each user can open. |
 | **Contacts** | Administrators | The groups, roles and relationship types offered for contacts. |
 | **Practice Areas** | Administrators | The practice areas offered on matters and intakes. |
-| **Tasks** | Administrators, once AI is set up | How the quick task line reads what you type. |
 | **Integrations** | Everyone | Gmail, Google Contacts, AI providers and the firm's files. A user who is not an administrator sees only **Case Email** and **Google Contacts**, and **Kosmos Discover** if they connected it. Administrators also get **Files**, with a **Status** page showing whether the files watcher is running, which PDFs it could not OCR, and which folders are not yet linked to a matter (linking is done from a matter's **AI** tab). |
 | **Claude** | Everyone | Connecting Claude (claude.ai, Claude Desktop, the mobile apps, Claude Code) to Kosmos, and your API token. |
 | **Intake Forms** | Administrators and users with the Intakes permission | Forms sent to prospective clients. |
@@ -357,23 +356,6 @@ practice area: it is no longer offered, and matters and intakes that have
 it keep it. **Delete** removes it from every matter and intake that uses
 it, leaving them with none.
 
-## Tasks
-
-**Settings → Tasks** has one section, **Quick Task Entry**. It sets how
-the quick-add line at the top of the [Tasks](tasks.md) page reads what is
-typed into it, for everyone at the firm. The page appears in the menu
-only once an AI provider is set up (see [AI](#ai)). Without one, the
-quick-add line always reads "Matter - Description".
-
-| Field | What it does |
-|---|---|
-| **AI Quick Task Entry** | **No**: type the matter, a dash and the task ("Rivera - Draft the complaint"), and Kosmos matches the matter by name. **Yes**: describe the task in plain language, and AI works out the matter, the assignee, the date and the priority. |
-| **Quick Task AI Model** | **Gemini Flash** or **Claude Sonnet**. Used only when **AI Quick Task Entry** is **Yes**. |
-
-Click **Save Task Settings**. If the AI cannot be reached, the line falls
-back to matching "Matter - Description". If the provider of the model you
-pick has no key, Kosmos uses the other provider's model.
-
 ## Integrations
 
 **Settings → Integrations** connects Kosmos to your Gmail and Google
@@ -424,7 +406,7 @@ connection.
 
 AI in Kosmos is optional. Until a provider is set up, Kosmos shows no AI
 anywhere: no **AI** tab on matters, no **Assessment** or **Chat** on
-intakes, no **AI** column on documents, and no **Settings → Tasks**.
+intakes, and no **AI** column on documents.
 Setting one up turns all of them on for everyone at the firm.
 
 **AI** has a row for **Google Gemini** and one for **Anthropic Claude**.

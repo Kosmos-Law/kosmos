@@ -3,8 +3,8 @@ sees it as text, with the assignor's name on hover, and gets no picker.
 The assignor and admins get the picker link (task.date_locked is computed
 per viewer by the list builder). With board, the board card's date: the
 day and month after a calendar icon, coloured by how near it is (the
-card's urgency classes, apps/tasks.css), and an add-a-date icon that
-shows on hover when there is none. {% endcomment %}
+card's urgency classes, apps/tasks.css). With no date, a "+ Date" ghost
+button, shown when the row or card is pointed at. {% endcomment %}
 {% if task.date_locked %}
   <span class="{% if board %}kanban-card-date{% if task.date_due and task.date_due < today %} due-overdue{% elif task.date_due and task.date_due <= soon_horizon %} due-soon{% endif %}{% else %}task-date-held{% endif %}"
         title="Assigned by {{ task.assigned_by.username|title }}. Only they can move the date.">
@@ -30,12 +30,12 @@ shows on hover when there is none. {% endcomment %}
       {% endif %}
     </a>
   {% else %}
-    <a href="#"
-       class="empty-date-icon{% if board %} kanban-card-date kanban-card-date-empty{% endif %}"
-       title="Add a due date"
-       x-data
-       @click.prevent=" const input = document.createElement('input'); input.style.cssText = 'position:absolute;visibility:hidden;height:0;width:0;padding:0;'; $el.parentElement.appendChild(input); flatpickr(input, { dateFormat: 'Y-m-d', allowInput: true, onReady: (_, __, fp) => fp.open(), onChange: (_, dateStr) => { htmx.ajax('POST', '/tasks/{{ task.id }}/task-date', { target: '#tasks', values: { date_due: dateStr } }); }, onClose: () => { input.remove(); } }); ">
-      <i class="icon-calendar-plus"></i>
-    </a>
+    <button type="button"
+            class="task-ghost{% if board %} kanban-card-date{% endif %}"
+            title="Add a due date"
+            x-data
+            @click.prevent=" const input = document.createElement('input'); input.style.cssText = 'position:absolute;visibility:hidden;height:0;width:0;padding:0;'; $el.parentElement.appendChild(input); flatpickr(input, { dateFormat: 'Y-m-d', allowInput: true, onReady: (_, __, fp) => fp.open(), onChange: (_, dateStr) => { htmx.ajax('POST', '/tasks/{{ task.id }}/task-date', { target: '#tasks', values: { date_due: dateStr } }); }, onClose: () => { input.remove(); } }); ">
+      <i class="icon-plus"></i> Date
+    </button>
   {% endif %}
 {% endif %}

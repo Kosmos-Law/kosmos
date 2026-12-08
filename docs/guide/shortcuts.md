@@ -47,7 +47,7 @@ These work on every page that has the sidebar.
 | `Space` then `b` | Narrows the sidebar to icons, or widens it again. |
 | `Space` then `f` then `f` | Opens **Search** on the **All** tab. |
 | `Space` then `f` then `m`, `p`, `c` or `i` | Opens **Search** on **Matters**, **Proceedings**, **Contacts** or **Intakes**. |
-| `i` | Puts the cursor in the page's quick box, on the pages that have one. See [Lists](#lists). |
+| `i` | Puts the cursor in the page's quick box, on the pages that have one; on **Tasks**, opens **Add Task**. See [Lists](#lists). |
 
 ## The palettes
 
@@ -99,9 +99,10 @@ Good to know:
 | Where | Keys | What it does |
 |---|---|---|
 | **Tasks**, list or board | `[` and `]` | Show the previous or the next user's tasks. |
-| **Tasks**, list | `i` | Puts the cursor in the quick-add box. |
-| **Tasks**, quick-add box | `Enter` | Adds the task. The cursor stays in the box for the next one. |
-| **Tasks**, quick-add box | `Esc` | Leaves the box, so single keys work again. |
+| **Tasks**, list or board | `i` | Opens **Add Task**, with the cursor in **Matter**. |
+| A matter's **Tasks** tab | `i` | Puts the cursor in the quick-add box. |
+| A matter's **Tasks** tab, quick-add box | `Enter` | Adds the task. The cursor stays in the box for the next one. |
+| A matter's **Tasks** tab, quick-add box | `Esc` | Leaves the box, so single keys work again. |
 | **Tasks**, board | `Shift` + click | Selects a card, or clears it. |
 | **Activity**: **Time**, **Expenses**, **Flat Fees** | `[` and `]` | Show the previous or the next user's entries. |
 | **Matters** | `i` | Puts the cursor in **Filter list . . .**. |

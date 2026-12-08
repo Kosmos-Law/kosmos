@@ -1,6 +1,7 @@
 from django import forms
 
 from apps.accounts.access import filter_matters_for_user
+from apps.matters.widgets import MatterSelect
 from config.helpers import YESNO_CHOICES
 from config.settings import CustomFormRendererCompact
 
@@ -32,7 +33,7 @@ class ExpenseEntryForm(forms.ModelForm):
         )
 
         widgets = {
-            "matter": forms.Select(attrs={"onchange": "updateRate()"}),
+            "matter": MatterSelect(),
             "date": forms.DateInput(attrs={"type": "date"}),
             "description": forms.Textarea(
                 attrs={
@@ -55,3 +56,7 @@ class ExpenseEntryForm(forms.ModelForm):
             self.fields["matter"].queryset = filter_matters_for_user(
                 self.fields["matter"].queryset, user
             )
+        # With no matter yet the cursor starts in Matter; with one (the
+        # matter's own tab, an edit), where it did before
+        if not (self.is_bound or self.initial.get("matter") or self.instance.matter_id):
+            self.fields["matter"].widget.attrs["autofocus"] = True

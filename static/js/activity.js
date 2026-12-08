@@ -10,7 +10,8 @@ function updateRate(){
      * Makes an AJAX request to fetch the rate for the selected matter.
      */
     var matterElement = document.getElementById("id_matter");
-    var matterId = matterElement.options[matterElement.selectedIndex].value;
+    // (A select or the matter combobox's hidden field: both have a value)
+    var matterId = matterElement.value;
 
     if (matterId) {
         fetch(`/activity/time/set-rate/${matterId}`)
@@ -39,7 +40,8 @@ function updateTrustAvailable(){
         return;
     }
 
-    var matterId = matterElement.options[matterElement.selectedIndex].value;
+    // (A select or the matter combobox's hidden field: both have a value)
+    var matterId = matterElement.value;
     if (!matterId) {
         row.style.display = "none";
         return;

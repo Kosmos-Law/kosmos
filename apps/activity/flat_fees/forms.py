@@ -2,6 +2,7 @@ from django import forms
 
 from apps.accounts.access import filter_matters_for_user
 from apps.matters.models import Matter
+from apps.matters.widgets import MatterSelect
 from config.helpers import YESNO_CHOICES
 from config.settings import CustomFormRendererCompact
 
@@ -22,7 +23,7 @@ class FlatFeeEntryForm(forms.ModelForm):
         )
 
         widgets = {
-            "matter": forms.Select(
+            "matter": MatterSelect(
                 attrs={"onchange": "updateAmount()", "tabindex": "1"}
             ),
             "date": forms.DateInput(attrs={"type": "date", "tabindex": "4"}),
@@ -50,6 +51,10 @@ class FlatFeeEntryForm(forms.ModelForm):
         if user:
             queryset = filter_matters_for_user(queryset, user)
         self.fields["matter"].queryset = queryset
+        # With no matter yet the cursor starts in Matter; with one (the
+        # matter's own tab, an edit), where it did before
+        if not (self.is_bound or self.initial.get("matter") or self.instance.matter_id):
+            self.fields["matter"].widget.attrs["autofocus"] = True
 
     def clean_matter(self):
         matter = self.cleaned_data.get("matter")

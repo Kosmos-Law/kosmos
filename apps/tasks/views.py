@@ -1,5 +1,4 @@
 import json
-import logging
 from datetime import datetime
 from urllib.parse import urlsplit
 
@@ -50,22 +49,13 @@ from apps.tasks.models import (
     UserTaskNoteView,
 )
 from apps.tasks.services import (
-    clamp_importance,
-    match_matter_name,
     merge_filter_post,
-    parse_due_date,
-    process_quick_task_description,
-    quick_add_refusal,
     quick_date_filters,
     refresh_date_preset,
-    resolve_assignee_name,
-    resolve_matter_name,
 )
 from apps.tasks.tasks import get_board_data, get_list_data
 from utils.safe_markdown import render_markdown
 from utils.toasts import toast_success, toast_warning
-
-logger = logging.getLogger(__name__)
 
 TASKS_TRIGGER = "tasksListChanged"
 
@@ -114,16 +104,6 @@ def _json_object(request):
     except (ValueError, TypeError):
         return None
     return payload if isinstance(payload, dict) else None
-
-
-def _filter_matter(request, filter_data):
-    """The matter the tasks filter is narrowed to, when the user may see it."""
-    matter_id = filter_data.get("matter")
-    if matter_id in (None, "") or not str(matter_id).isdecimal():
-        return None
-    return filter_matters_for_user(
-        Matter.objects.filter(pk=matter_id), request.user
-    ).first()
 
 
 def _render_tasks(request):
@@ -302,8 +282,6 @@ def tasks_add(request):
             new_task_ids.append(task.id)
             request.session["new_task_ids"] = new_task_ids
 
-            if task.matter:
-                request.session["tasks_matter"] = task.matter.id
             response = HttpResponse(
                 status=204, headers={"HX-Trigger": "tasksListChanged"}
             )
@@ -326,13 +304,9 @@ def tasks_add(request):
         filter_data = request.session.get("tasks_filter", {})
         user_id = filter_data.get("user")
 
-        # automatically populate to the current matter
+        # The matter the list is filtered to, if any. Otherwise the field
+        # opens empty: the last task's matter is not carried over.
         tasks_matter = filter_data.get("matter")
-
-        # if no current matter is set, use the matter to which
-        # the most recently saved task was assigned
-        if not tasks_matter:
-            tasks_matter = request.session.get("tasks_matter")
 
         if user_id and user_id != "":
             try:
@@ -356,7 +330,6 @@ def tasks_add(request):
         )
 
     # The matter choices are the form's own: built for this user.
-    form.fields["matter"].empty_label = "Admin"
     users = CustomUser.objects.filter(is_active=True).order_by("username")
     form.fields["user"].queryset = users
 
@@ -373,178 +346,6 @@ def tasks_add(request):
     }
 
     return render(request, "tasks/form.html", context)
-
-
-@login_required
-@require_POST
-def tasks_add_quick(request):
-    typed = request.POST.get("description", "")
-
-    # prevent creation of tasks without a description
-    if not typed:
-        return HttpResponse(status=204, headers={"HX-Trigger": "tasksListChanged"})
-
-    filter_data = request.session.get("tasks_filter", {})
-
-    # AI path first: Gemini Flash interprets the whole line. Nulls mean
-    # "not stated", filled with the same defaults the legacy path uses.
-    entry = _quick_add_ai_entry(request)
-    if entry is not None:
-        task = Task(status=STATUS_PENDING)
-        task.description = str(entry.get("description"))
-        refusal = quick_add_refusal(task.description)
-        if refusal:
-            return refusal
-
-        task.date_due = parse_due_date(entry.get("due")) or timezone.localdate()
-
-        if entry.get("importance") is not None:
-            task.importance = clamp_importance(entry.get("importance"))
-        else:
-            filter_importance = filter_data.get("importance")
-            task.importance = (
-                int(filter_importance)
-                if filter_importance and int(filter_importance) != 0
-                else 4
-            )
-
-        assignee = None
-        if entry.get("user"):
-            assignee = resolve_assignee_name(entry.get("user"), None)
-        if assignee is None:
-            user_id = filter_data.get("user") or request.user.id
-            assignee = CustomUser.objects.filter(pk=int(user_id)).get()
-        task.user = assignee
-
-        matter = resolve_matter_name(entry.get("matter"), request.user)
-        if matter is None and entry.get("matter"):
-            # A near miss on the name ("Southernwood", a stray hyphen) is
-            # read as the legacy prefix matcher reads a typed one: taken
-            # when one matter clearly wins, never guessed between two
-            matter = match_matter_name(entry.get("matter"), request.user)
-        if matter is None and not entry.get("matter"):
-            matter = _filter_matter(request, filter_data)
-        task.matter = matter
-
-        task.save()
-        response = HttpResponse(status=204, headers={"HX-Trigger": "tasksListChanged"})
-        matter_name = task.matter.name if task.matter else "Admin"
-        details = [matter_name, f"due {task.date_due}"]
-        if task.user_id != request.user.id:
-            details.append(f"for {task.user.full_name}")
-        # Quick add only lives on the tasks tab, where the new row is the
-        # confirmation on desktop.
-        toast_success(response, f"Added to {', '.join(details)}.", mobile_only=True)
-        if entry.get("matter") and task.matter is None:
-            toast_warning(
-                response,
-                f'No open matter matches "{entry["matter"]}". '
-                f"The task was filed under Admin.",
-            )
-        return _finish_quick_add(request, task, response)
-
-    # Legacy path: prefix matcher (also the fallback when the AI is down)
-    last_matter_id = request.session.get("last_quick_task_matter")
-    match = process_quick_task_description(typed, last_matter_id, request.user)
-    description = match.description
-
-    # Prevent creation of tasks with empty description after processing
-    if not description.strip():
-        return HttpResponse(status=204, headers={"HX-Trigger": "tasksListChanged"})
-
-    refusal = quick_add_refusal(description)
-    if refusal:
-        return refusal
-
-    # set task description and some property values
-    task = Task()
-    task.description = description
-    task.status = STATUS_PENDING
-    task.date_due = timezone.localdate()
-
-    # auto populate importance from filter
-    filter_importance = filter_data.get("importance")
-    if filter_importance and int(filter_importance) != 0:
-        task.importance = int(filter_importance)
-    else:
-        task.importance = 4
-
-    # auto populate the user
-    user_id = filter_data.get("user", None)
-    if not user_id:
-        user_id = request.user.id
-    task.user = CustomUser.objects.filter(pk=int(user_id)).get()
-
-    # Set matter: use smart matching if applicable, otherwise use filter matter
-    if match.use_smart_matching:
-        task.matter = match.matter
-    else:
-        task.matter = _filter_matter(request, filter_data)
-
-    task.save()
-
-    # Flag when the typed prefix could not be resolved instead of silently
-    # misfiling the task. A clean match stays quiet to keep rapid entry fast.
-    response = HttpResponse(status=204, headers={"HX-Trigger": "tasksListChanged"})
-    matter_name = task.matter.name if task.matter else "Admin"
-    if match.status == "ambiguous":
-        toast_warning(
-            response,
-            f'"{match.prefix}" matches more than one matter. It was added to '
-            f"{matter_name}; type more of the name next time.",
-        )
-    elif match.status == "unmatched":
-        toast_warning(
-            response,
-            f'No open matter matches "{match.prefix}". It was added to {matter_name}.',
-        )
-    return _finish_quick_add(request, task, response)
-
-
-def _quick_add_ai_entry(request):
-    """Interpret the quick-add line with AI; None whenever the firm hasn't
-    opted in or the call fails, so the caller falls back to the fuzzy
-    prefix matcher (the default)."""
-    from apps.settings.models import Firm
-    from apps.tasks.ai import interpret_quick_add
-    from apps.tasks.tasks import quick_add_ai_enabled
-
-    if not quick_add_ai_enabled():
-        return None
-    firm = Firm.objects.first()
-
-    recent_matter = None
-    last_matter_id = request.session.get("last_quick_task_matter")
-    if last_matter_id:
-        recent_matter = (
-            filter_matters_for_user(
-                Matter.objects.filter(pk=last_matter_id), request.user
-            )
-            .values_list("name", flat=True)
-            .first()
-        )
-    try:
-        entry = interpret_quick_add(
-            request.POST.get("description", ""),
-            request.user,
-            recent_matter=recent_matter,
-            model=firm.quick_task_ai_model,
-        )
-    except Exception:
-        logger.exception("Quick-add AI interpretation failed; using legacy parser")
-        return None
-    if entry and len(str(entry.get("description", "")).strip()) >= 4:
-        return entry
-    return None
-
-
-def _finish_quick_add(request, task, response):
-    """Shared tail: highlight the new row and remember the matter."""
-    new_task_ids = request.session.get("new_task_ids", [])
-    new_task_ids.append(task.id)
-    request.session["new_task_ids"] = new_task_ids
-    request.session["last_quick_task_matter"] = task.matter.id if task.matter else None
-    return response
 
 
 @login_required
@@ -569,7 +370,6 @@ def tasks_edit(request, id):
 
     # The matter choices are the form's own: built for this user, and they
     # keep the task's matter in the list even when that matter is closed.
-    form.fields["matter"].empty_label = "Admin"
     users = CustomUser.objects.filter(is_active=True).order_by("username")
     form.fields["user"].queryset = users
 

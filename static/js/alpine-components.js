@@ -83,6 +83,193 @@ document.addEventListener('alpine:init', () => {
     },
   }));
 
+  /**
+   * Combobox: one choice from a list, by typing into a text field
+   * (templates/components/matter-combobox.html, the form's MatterSelect).
+   * Clicking or tabbing in selects the field's text and opens the list;
+   * typing narrows it (each row's data-name, lower case) and highlights
+   * the first match; the arrow keys move the highlight. Enter takes the
+   * highlighted row and moves to the form's next field; Tab takes it too,
+   * when something was typed, and moves on as Tab does. Escape, or
+   * leaving without a choice, puts back the chosen label. A choice goes
+   * into the hidden field and fires its change, as a select's would.
+   */
+  Alpine.data('combobox', () => ({
+    open: false,
+    q: '',
+    typed: false,
+    entering: false,
+    quiet: false,
+    active: -1,
+    label: '',
+
+    init() {
+      this.label = this.$refs.input.value;
+      // An autofocus field takes the cursor when its modal opens, with
+      // the list closed: typing, a click or an arrow key opens it
+      this.quiet = this.$refs.input.hasAttribute('autofocus');
+    },
+
+    rows() {
+      return Array.from(this.$refs.menu.querySelectorAll('li[data-value]'));
+    },
+
+    matches(row) {
+      const q = this.q.trim().toLowerCase();
+      return !q || (row.dataset.name !== '' && row.dataset.name.includes(q));
+    },
+
+    shown() {
+      return this.rows().filter((row) => this.matches(row));
+    },
+
+    openMenu() {
+      if (this.open) return;
+      document.querySelectorAll('.dropdown-menu.show').forEach((menu) => {
+        if (menu !== this.$refs.menu) menu.classList.remove('show');
+      });
+      this.open = true;
+      this.$nextTick(() => this.place());
+    },
+
+    // Fixed under the field, its width, so a modal's edge does not clip it
+    place() {
+      const menu = this.$refs.menu;
+      const rect = this.$refs.input.getBoundingClientRect();
+      menu.style.position = 'fixed';
+      menu.style.top = `${rect.bottom + 4}px`;
+      menu.style.left = `${rect.left}px`;
+      menu.style.minWidth = `${rect.width}px`;
+      menu.style.maxHeight = `${Math.max(160, window.innerHeight - rect.bottom - 16)}px`;
+    },
+
+    close() {
+      this.open = false;
+      this.q = '';
+      this.typed = false;
+      this.active = -1;
+    },
+
+    enter() {
+      if (this.quiet) {
+        this.quiet = false;
+        this.$refs.input.select();
+        return;
+      }
+      this.entering = true;
+      this.q = '';
+      this.typed = false;
+      this.active = this.shown().findIndex(
+        (row) => row.dataset.value === this.$refs.value.value
+      );
+      this.openMenu();
+      // At once, not on the next tick: a letter typed straight after
+      // would be selected and typed over
+      this.$refs.input.select();
+    },
+
+    // A click that brought the cursor in: its mouse-up has put the caret
+    // where it landed, so the text is selected again, for typing over
+    clicked() {
+      this.openMenu();
+      if (this.entering) this.$refs.input.select();
+      this.entering = false;
+    },
+
+    // A press on the field while it has the cursor and its list is closed
+    // (a modal opened on it): the list opens and the text stays selected,
+    // for typing over, where the press would have dropped the selection
+    pressed(event) {
+      if (this.open || document.activeElement !== this.$refs.input) return;
+      event.preventDefault();
+      this.$refs.input.select();
+      this.openMenu();
+    },
+
+    input() {
+      this.entering = false;
+      this.q = this.$refs.input.value;
+      this.typed = true;
+      this.active = 0;
+      this.openMenu();
+      this.$nextTick(() => this.scrollToActive());
+    },
+
+    scrollToActive() {
+      this.shown()[this.active]?.scrollIntoView({ block: 'nearest' });
+    },
+
+    isActive(row) {
+      return this.active >= 0 && this.shown().indexOf(row) === this.active;
+    },
+
+    pick(row) {
+      const field = this.$refs.value;
+      this.label = row.dataset.label;
+      this.$refs.input.value = this.label;
+      this.close();
+      if (field.value !== row.dataset.value) {
+        field.value = row.dataset.value;
+        field.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+    },
+
+    restore() {
+      this.$refs.input.value = this.label;
+      this.close();
+    },
+
+    // The form's next field after this one, in the order Tab takes: the
+    // fields with a tabindex by their number, then the rest as they come
+    next() {
+      const form = this.$el.closest('form');
+      if (!form) return;
+      const fields = Array.from(
+        form.querySelectorAll('input, select, textarea, button')
+      ).filter(
+        (el) => el.type !== 'hidden' && !el.disabled && el.tabIndex >= 0
+          && el.offsetParent !== null
+      );
+      const numbered = fields
+        .filter((el) => el.tabIndex > 0)
+        .sort((a, b) => a.tabIndex - b.tabIndex);
+      const order = numbered.concat(fields.filter((el) => el.tabIndex === 0));
+      order[order.indexOf(this.$refs.input) + 1]?.focus();
+    },
+
+    key(event) {
+      const shown = this.shown();
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        event.preventDefault();
+        this.openMenu();
+        const step = event.key === 'ArrowDown' ? 1 : -1;
+        this.active = Math.min(Math.max(this.active + step, 0), shown.length - 1);
+        this.$nextTick(() => this.scrollToActive());
+      } else if (event.key === 'Enter') {
+        // Never submits the form from here
+        event.preventDefault();
+        const row = shown[this.active] || shown[0];
+        if (this.open && row) this.pick(row);
+        else this.restore();
+        this.next();
+      } else if (event.key === 'Tab') {
+        const row = shown[this.active] || shown[0];
+        if (this.typed && row) this.pick(row);
+        else this.restore();
+      } else if (event.key === 'Escape' && this.open) {
+        // The choice back, selected, so typing starts afresh
+        event.stopPropagation();
+        this.restore();
+        this.$refs.input.select();
+      }
+    },
+
+    // Focus left the field and its list without a choice
+    leave(event) {
+      if (!this.$el.contains(event.relatedTarget)) this.restore();
+    },
+  }));
+
   Alpine.data('dropdown', () => ({
     open: false,
 

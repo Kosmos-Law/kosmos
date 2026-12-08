@@ -1,6 +1,5 @@
 """The old /tasks address, which only redirected to the index, is gone; the
-one link that used it (the Admin link on a matterless row) goes to the
-index itself."""
+one link that used it (the Admin link on a matterless row) is plain text."""
 
 import pytest
 from django.template.loader import render_to_string
@@ -19,7 +18,8 @@ def test_select_route_is_gone(client):
     assert response["Location"] == reverse("tasks:index")
 
 
-def test_admin_link_goes_to_the_index(user):
+def test_admin_is_plain_text(user):
     task = Task(user=user, description="Order toner", status="Pending")
     html = render_to_string("tasks/matter.html", {"task": task})
-    assert f'href="{reverse("tasks:index")}"' in html
+    assert "Admin" in html
+    assert "<a " not in html

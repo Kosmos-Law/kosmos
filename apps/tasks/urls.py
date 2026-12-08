@@ -3,7 +3,6 @@ from django.urls import path
 from apps.tasks.views import (
     tasks_add,
     tasks_add_note,
-    tasks_add_quick,
     tasks_board_bulk_move,
     tasks_board_move,
     tasks_board_show_more,
@@ -50,7 +49,6 @@ app_name = "tasks"
 urlpatterns = [
     path("tasks/", tasks_index, name="index"),
     path("tasks/add", tasks_add, name="add"),
-    path("tasks/add/quick", tasks_add_quick, name="add-quick"),
     path("tasks/<int:id>/edit", tasks_edit, name="edit"),
     path("tasks/<int:id>/delete", tasks_delete, name="delete"),
     path("tasks/<int:id>/task-status", tasks_status, name="task-status"),

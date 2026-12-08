@@ -92,7 +92,7 @@ Four layers keep a server without a key free of AI:
   Settings > Tasks menu entry.
 - **Routes.** `PermissionMiddleware.__call__` matches `AI_PATTERN`
   (`/case/…/ai/`, `/case/drafts/`, `/intakes/<id>/assess`,
-  `/intakes/<id>/chat/` and `/settings/tasks/`) and answers 404 for everyone, admins included,
+  `/intakes/<id>/chat/`) and answers 404 for everyone, admins included,
   when `ai_enabled()` is false, before the permission checks.
 - **The remembered tab.** `tab_available(user, tab)` in
   `apps/case/views.py` says whether a tab can be shown;
@@ -101,8 +101,7 @@ Four layers keep a server without a key free of AI:
 - **Background work.** Every summary task, its queueing helper, the
   semantic enqueue and the inbound intake pipeline check `ai_enabled()`
   (or `gemini_key()`) first and return. `FilesForm` drops `ai_context`,
-  leaving the stored value alone. `quick_add_ai_enabled()` requires both
-  `Firm.quick_task_ai` and `ai_enabled()`.
+  leaving the stored value alone.
 
 Tests: the root `conftest.py` gives every test fake Gemini and Anthropic
 keys (autouse `_integration_keys`), the same on a laptop
