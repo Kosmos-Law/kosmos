@@ -73,7 +73,16 @@ class TaskForm(forms.ModelForm):
         # task's description is; the modal opens with the cursor in it
         self.fields["matter"].empty_label = "Admin"
         self.fields["matter"].widget = MatterSelect(
-            attrs={"class": "span3", "autofocus": True}
+            attrs={
+                "class": "span3",
+                "autofocus": True,
+                "placeholder": "Type a matter, or leave blank for Admin",
+            }
+        )
+        # A new task's field opens empty, not reading "Admin"; a task
+        # being edited reads what it is on
+        self.fields["matter"].widget.start_empty = not (
+            self.instance.pk or self.is_bound
         )
         # Customize user field to display title case usernames
         self.fields["user"].label_from_instance = lambda obj: obj.username.title()

@@ -25,6 +25,10 @@ _DASHES = "---------"
 
 class MatterSelect(DropdownSelect):
     template_name = "components/matter-combobox.html"
+    # An optional field with nothing chosen reads its blank choice ("No
+    # matter", a task's "Admin"). With this set it opens empty instead,
+    # showing its placeholder; left empty, it is still the blank choice.
+    start_empty = False
 
     def id_for_label(self, id_):
         return f"{id_}_text" if id_ else id_
@@ -39,8 +43,11 @@ class MatterSelect(DropdownSelect):
                 options.remove(blank)
                 if widget["chosen"] is blank:
                     widget["chosen"] = {"value": "", "label": ""}
-            elif blank["label"] == _DASHES:
-                blank["label"] = "No matter"
+            else:
+                if blank["label"] == _DASHES:
+                    blank["label"] = "No matter"
+                if self.start_empty and widget["chosen"] is blank:
+                    widget["chosen"] = {"value": "", "label": ""}
         widget["text_id"] = self.id_for_label(widget["attrs"].get("id"))
         # Written out here (flatatt escapes them): a loop in the template
         # is at the mercy of its formatter's spaces

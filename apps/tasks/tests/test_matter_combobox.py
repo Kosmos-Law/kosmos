@@ -33,3 +33,34 @@ def test_the_forms_admin_is_no_matter(client, user, matter):
     )
     task.refresh_from_db()
     assert task.matter is None
+
+
+def _matter_text(body):
+    import re
+
+    return re.search(r'class="matter-combobox-input"\s+value="([^"]*)"', body).group(1)
+
+
+def test_add_task_opens_with_the_matter_empty(client, user, matter):
+    # Not the last task's matter, and not "Admin"
+    client.post(
+        reverse("tasks:add"),
+        {
+            "description": "Order toner",
+            "user": user.id,
+            "status": "Pending",
+            "importance": 4,
+            "matter": matter.id,
+        },
+    )
+    assert Task.objects.get(description="Order toner").matter == matter
+
+    body = client.get(reverse("tasks:add")).content.decode()
+    assert _matter_text(body) == ""
+    assert "leave blank for Admin" in body
+
+
+def test_edit_task_reads_admin(client, user):
+    task = Task.objects.create(user=user, description="Order toner")
+    body = client.get(reverse("tasks:edit", kwargs={"id": task.id})).content.decode()
+    assert _matter_text(body) == "Admin"

@@ -22,7 +22,7 @@ the field loses focus. The list's look is the matter menu's
          {% if widget.text_id %}id="{{ widget.text_id }}"{% endif %}
          class="matter-combobox-input"
          value="{{ widget.chosen.label }}"
-         placeholder="Type a matter"
+         placeholder="{{ widget.attrs.placeholder|default:'Type a matter' }}"
          autocomplete="off"
          {% if widget.attrs.tabindex %}tabindex="{{ widget.attrs.tabindex }}"{% endif %}
          {% if widget.attrs.autofocus %}autofocus{% endif %}

@@ -282,8 +282,6 @@ def tasks_add(request):
             new_task_ids.append(task.id)
             request.session["new_task_ids"] = new_task_ids
 
-            if task.matter:
-                request.session["tasks_matter"] = task.matter.id
             response = HttpResponse(
                 status=204, headers={"HX-Trigger": "tasksListChanged"}
             )
@@ -306,13 +304,9 @@ def tasks_add(request):
         filter_data = request.session.get("tasks_filter", {})
         user_id = filter_data.get("user")
 
-        # automatically populate to the current matter
+        # The matter the list is filtered to, if any. Otherwise the field
+        # opens empty: the last task's matter is not carried over.
         tasks_matter = filter_data.get("matter")
-
-        # if no current matter is set, use the matter to which
-        # the most recently saved task was assigned
-        if not tasks_matter:
-            tasks_matter = request.session.get("tasks_matter")
 
         if user_id and user_id != "":
             try:
