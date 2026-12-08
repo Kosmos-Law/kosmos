@@ -12,7 +12,7 @@ from apps.calendar.access import event_for_user
 from apps.calendar.reminder_forms import ReminderForm
 
 
-def reminders_context(event, user, form=None):
+def reminders_context(event, user, form=None, opened=False):
     """The section's context (templates/components/reminders.html): the
     user's notifications on the event, each with its delete address, and
     the form that adds one."""
@@ -26,6 +26,9 @@ def reminders_context(event, user, form=None):
         "reminders": reminders,
         "reminder_form": form or ReminderForm(event=event, user=user),
         "reminder_add_url": reverse("calendar:reminder-add", args=[event.id]),
+        # One of the dialog's sections is open at a time: this one once
+        # the user has changed something in it
+        "reminders_open": opened,
     }
 
 
@@ -44,7 +47,7 @@ def reminder_add(request, id):
     return render(
         request,
         "components/reminders.html",
-        reminders_context(event, request.user, form),
+        reminders_context(event, request.user, form, opened=True),
     )
 
 
@@ -56,5 +59,7 @@ def reminder_delete(request, id, reminder_id):
     event = event_for_user(id, request.user)
     event.reminders.filter(user=request.user, pk=reminder_id).delete()
     return render(
-        request, "components/reminders.html", reminders_context(event, request.user)
+        request,
+        "components/reminders.html",
+        reminders_context(event, request.user, opened=True),
     )

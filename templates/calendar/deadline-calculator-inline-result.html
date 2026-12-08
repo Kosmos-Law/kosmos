@@ -1,0 +1,36 @@
+{% comment %}
+The inline calculator's answer (calendar/deadline-calculator.html), in a
+box the shape of the fields beside it so the column is never bare: what to
+type while there is nothing to say, then the date to keep, which is the
+next court day when the count lands on a weekend or a holiday, with the
+button that puts it in the event's Date.
+{% endcomment %}
+<div class="deadline-inline-answer">
+  <div class="deadline-inline-box">
+    {% if error %}
+      <span class="deadline-inline-error">{{ error }}</span>
+    {% elif results %}
+      <strong>{{ keep_date|date:"D, M j, Y" }}</strong>
+    {% else %}
+      <span class="deadline-inline-note">Enter the days</span>
+    {% endif %}
+  </div>
+  {% if results %}
+    <button type="button"
+            class="btn btn-secondary"
+            title="Put this date in the event's Date"
+            onclick="const d=document.getElementById('id_date'); d.value='{{ keep_date|date:'Y-m-d' }}'; d.dispatchEvent(new Event('change',{bubbles:true})); d.closest('details').open=true; d.focus();">
+      Use
+    </button>
+  {% endif %}
+</div>
+{% if results.next_workday %}
+  <span class="deadline-inline-note">
+    {{ results.deadline|date:"M j" }} is
+    {% if results.holiday %}
+      {{ results.holiday }}
+    {% else %}
+      a {{ results.deadline_weekday }}
+    {% endif %}
+  </span>
+{% endif %}

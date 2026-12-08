@@ -16,7 +16,6 @@ from apps.calendar.views import (
     events_add,
     events_api,
     events_calendar,
-    events_deadline_form,
     events_deadline_modal,
     events_deadline_results,
     events_delete,
@@ -78,11 +77,6 @@ urlpatterns = [
         "events/deadline-results",
         events_deadline_results,
         name="deadline-results",
-    ),
-    path(
-        "events/deadline-form",
-        events_deadline_form,
-        name="deadline-form",
     ),
     path(
         "events/deadline-calculator",

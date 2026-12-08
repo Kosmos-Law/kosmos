@@ -99,7 +99,7 @@ when the response says `ok: false`.
 ### Adding a task
 
 The Tasks tab adds through the Add Task modal alone (`tasks_add`,
-`TaskForm`; `i` opens it, `data-key-add` on the toolbar's + button,
+`TaskForm`; `a` opens it, as on every tab, `data-key-add` on the toolbar's + button,
 `main.js`). Its Matter field is the matter combobox
 (`apps.matters.widgets.MatterSelect`, `components/matter-combobox.html`,
 the `combobox` Alpine component): Admin (no matter), then the user's
@@ -193,6 +193,19 @@ their answers. Setup and the sender check are in the operator guide:
 of days to a start date and, when the result lands on a weekend, also
 reports the following Monday. It is arithmetic only: no court rules, no
 holidays. `_deadline_inputs()` turns unreadable input into a message.
+Posted with `inline`, from the calculator inside the event dialog
+(`calendar/deadline-calculator.html`, answering as the user types), it
+renders one line with the date to keep and a Use button.
+
+### The event dialog's sections
+
+Add and Edit Event are `<details name="event-sections">` sections, one
+open at a time: Deadline Calculator, Event and More options
+(`calendar/form-fields.html`, split by `EventForm.MORE_FIELDS`), and on
+edit Notifications and Guests. A section rendered open also carries
+`data-open`; `main.js` reopens it after an HTMX swap, when the browser
+has folded it as a second open section of its name. Party and Type are
+off the form and stay on the model.
 
 ### The matter Events tab
 

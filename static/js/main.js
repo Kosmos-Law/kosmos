@@ -1006,3 +1006,26 @@ document.addEventListener('keydown', function(event) {
     root.querySelectorAll(SELECTOR).forEach(fit);
   });
 })();
+
+// Sections that share a name (<details name>) open one at a time. Browsers
+// do this themselves where they know the attribute; this is for the ones
+// that do not. toggle does not bubble, so it is caught on the way down.
+document.addEventListener('toggle', function(event) {
+  const opened = event.target;
+  if (!(opened instanceof HTMLDetailsElement) || !opened.open) return;
+  const name = opened.getAttribute('name');
+  if (!name) return;
+  document.querySelectorAll('details[open]').forEach(function(other) {
+    if (other !== opened && other.getAttribute('name') === name) other.open = false;
+  });
+}, true);
+
+// A section swapped in open (data-open) arrives while the one it replaces
+// is still in the page, so the browser folds it as a second open section
+// of its name. Once the swap has settled it is opened again.
+document.addEventListener('htmx:afterSettle', function() {
+  document.querySelectorAll('details[data-open]').forEach(function(section) {
+    section.removeAttribute('data-open');
+    section.open = true;
+  });
+});
