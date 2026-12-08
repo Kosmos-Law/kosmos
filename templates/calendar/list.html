@@ -5,7 +5,11 @@
         {% if selected_events %}
           {% include "calendar/bulk-toolbar.html" %}
         {% else %}
-          <button type="button" hx-get="/events/add" hx-target="#htmx-modal-container">
+          <button type="button"
+                  hx-get="/events/add"
+                  hx-target="#htmx-modal-container"
+                  title="Press 'a' to add event"
+                  data-key-add>
             <i class="icon-plus"></i>
           </button>
           {% include "calendar/view-toggle.html" %}

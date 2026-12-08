@@ -692,11 +692,24 @@ document.addEventListener('keydown', function(event) {
   // the browser's (Ctrl+C copies; it must not open the Case side).
   if (event.ctrlKey || event.metaKey || event.altKey) return;
 
-  // i — focus the visible text input on list views; on the Tasks page,
-  // which has none, open Add Task (its toolbar's + button, data-key-add)
+  // a — add: opens the page's Add dialog, by clicking its toolbar's add
+  // button (data-key-add; the first one showing, where a page has several)
+  const addButton = () => Array.from(document.querySelectorAll('[data-key-add]'))
+    .find(el => el.offsetParent !== null);
+  if (event.key === 'a') {
+    const add = addButton();
+    if (add) {
+      event.preventDefault();
+      add.click();
+      return;
+    }
+  }
+
+  // i — focus the page's quick box or list filter. On the Tasks page, which
+  // has neither, it still opens Add Task as a does (it did before a did)
   if (event.key === 'i') {
     const input = document.querySelector('.tasks-add-quick-input, .toolbar-search');
-    const add = document.querySelector('[data-key-add]');
+    const add = document.querySelector('.tasks-toolbar') ? addButton() : null;
     if (input || add) {
       event.preventDefault();
       if (input) input.focus();

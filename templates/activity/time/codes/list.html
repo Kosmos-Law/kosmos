@@ -22,7 +22,9 @@
                       class="btn-icon"
                       hx-get="{% url 'activity:codes-add' %}"
                       hx-target="#codes-modal-dialog"
-                      hx-swap="outerHTML">
+                      hx-swap="outerHTML"
+                      title="Press 'a' to add time code"
+                      data-key-add>
                 <i class="icon-plus"></i>
               </button>
             {% endif %}

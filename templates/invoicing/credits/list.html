@@ -8,7 +8,9 @@
                   class="btn-icon"
                   hx-target="#htmx-modal-container"
                   hx-trigger="click"
-                  hx-get="{% url 'invoicing:credits-add' %}">
+                  hx-get="{% url 'invoicing:credits-add' %}"
+                  title="Press 'a' to add credit"
+                  data-key-add>
             <i class="icon-plus"></i>
           </button>
           <button type="button"

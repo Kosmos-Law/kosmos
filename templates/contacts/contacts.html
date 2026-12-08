@@ -7,7 +7,9 @@
       <div class="toolbar-right">
         <button type="button"
                 hx-get="{% url 'contacts:add' %}"
-                hx-target="#htmx-modal-container">
+                hx-target="#htmx-modal-container"
+                title="Press 'a' to add contact"
+                data-key-add>
           <i class="icon-plus"></i>
         </button>
       </div>

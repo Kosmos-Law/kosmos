@@ -15,7 +15,8 @@ the bulk actions take the tools' place (calendar/bulk-toolbar.html).
         {% include "calendar/bulk-toolbar.html" %}
       {% else %}
         <button hx-get="/events/add/{{ matter.id }}/matters"
-                hx-target="#htmx-modal-container">
+                hx-target="#htmx-modal-container"
+                title="Add event">
           <i class="icon-plus"></i>
         </button>
         {% include "calendar/view-toggle.html" %}

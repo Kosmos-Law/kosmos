@@ -5,7 +5,9 @@
       <div class="filter-tools">
         <button type="button"
                 hx-get="{% url 'matters:add' %}"
-                hx-target="#htmx-modal-container">
+                hx-target="#htmx-modal-container"
+                title="Press 'a' to add matter"
+                data-key-add>
           <i class="icon-plus"></i>
         </button>
         <button hx-get="/matters/filter"

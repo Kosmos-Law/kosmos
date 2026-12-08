@@ -53,7 +53,9 @@
               class="btn-icon"
               hx-get="{% url 'checklists:add-checklist-template' %}"
               hx-target="#htmx-modal-container"
-              hx-trigger="click">
+              hx-trigger="click"
+              title="Press 'a' to add checklist"
+              data-key-add>
         <i class="icon-plus"></i>
       </button>
     </div>

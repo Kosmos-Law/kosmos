@@ -11,7 +11,7 @@ Kosmos has two kinds of shortcut.
 - **Space sequences.** Press `Space`, let go, then press the next key. You
   have half a second for each key. `Space` then `n` is two keys. `Space`
   then `f` then `m` is three. Any other key cancels the sequence.
-- **Single keys.** Press the key on its own: `c`, `d`, `i`, `[` or `]`.
+- **Single keys.** Press the key on its own: `a`, `c`, `d`, `i`, `[` or `]`.
 
 Both kinds do nothing in these cases:
 
@@ -47,7 +47,8 @@ These work on every page that has the sidebar.
 | `Space` then `b` | Narrows the sidebar to icons, or widens it again. |
 | `Space` then `f` then `f` | Opens **Search** on the **All** tab. |
 | `Space` then `f` then `m`, `p`, `c` or `i` | Opens **Search** on **Matters**, **Proceedings**, **Contacts** or **Intakes**. |
-| `i` | Puts the cursor in the page's quick box, on the pages that have one; on **Tasks**, opens **Add Task**. See [Lists](#lists). |
+| `a` | Adds: opens the page's **Add** dialog, on any tab whose toolbar has a **+** button. The button's tooltip says so. See [Lists](#lists). |
+| `i` | Puts the cursor in the page's quick box or list filter, on the pages that have one. See [Lists](#lists). |
 
 ## The palettes
 
@@ -99,7 +100,9 @@ Good to know:
 | Where | Keys | What it does |
 |---|---|---|
 | **Tasks**, list or board | `[` and `]` | Show the previous or the next user's tasks. |
-| **Tasks**, list or board | `i` | Opens **Add Task**, with the cursor in **Matter**. |
+| Any tab with a **+** button | `a` | Opens its **Add** dialog: **Add Task**, **Add Time**, a new matter, contact, event, expense and so on. Where **+** opens a short menu, `a` opens the menu. |
+| Inside a matter, on any **Detail** tab | `a` | Opens **Add Time Entry** for that matter, whichever tab you are on. The case file's tabs keep their own **+**. |
+| **Tasks**, list or board | `a` | Opens **Add Task**, with the cursor in **Matter**. `i` does the same here. |
 | A matter's **Tasks** tab | `i` | Puts the cursor in the quick-add box. |
 | A matter's **Tasks** tab, quick-add box | `Enter` | Adds the task. The cursor stays in the box for the next one. |
 | A matter's **Tasks** tab, quick-add box | `Esc` | Leaves the box, so single keys work again. |

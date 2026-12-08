@@ -70,7 +70,9 @@
       {% else %}
         <div class="filter-tools">
           <button hx-get="{% url 'activity:time-add' %}"
-                  hx-target="#htmx-modal-container">
+                  hx-target="#htmx-modal-container"
+                  title="Press 'a' to add time entry"
+                  data-key-add>
             <i class="icon-plus"></i>
           </button>
           <button hx-get="{% url 'activity:time-filter' %}"
