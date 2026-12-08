@@ -28,15 +28,15 @@ shows how many match.
 | **Name** | Click it to open the intake. A note icon beside the name of an open intake means someone else added a note since you last opened it. |
 | **Phone**, **Channel** | As recorded on the intake. |
 | **Practice Area** | Click it to choose another. An intake with none shows a dash. |
-| **Status** | **Open**, **Pending**, **Accepted**, **Referred Out**, **Client Declined** or **Unresponsive**. Click it to change it. |
+| **Status** | **Open**, **Pending**, **Accepted**, **Referred Out**, **Client Declined**, **Unresponsive** or **Not the Client**. Click it to change it. |
 
 To narrow or reorder the list:
 
 - Click **All**, **Open**, **Pending** or **Accepted**. The list keeps
   your choice until you change it or sign out.
 - Click **Filter** to open **Filter Intakes**. **Status** is the only
-  place to choose **Referred Out**, **Client Declined** or
-  **Unresponsive**. **Practice area** and **Channel** narrow the list, the
+  place to choose **Referred Out**, **Client Declined**,
+  **Unresponsive** or **Not the Client**. **Practice area** and **Channel** narrow the list, the
   two **Date** boxes set a range of open dates, and **Ordering** sorts by
   date, name or importance. Click **Apply**. **Restore Defaults** returns
   to open intakes, newest first.
@@ -363,7 +363,10 @@ and its status does not change. Set it to **Accepted** yourself.
 ## Close out or delete an intake
 
 When an intake goes nowhere, set its **Status** to **Referred Out**,
-**Client Declined** or **Unresponsive**. It leaves the **Open** list and
+**Client Declined** or **Unresponsive**. When the person brought the
+matter in for someone else, who became the client (a son calling for his
+father), set it to **Not the Client**. Any of the four ends the intake: a
+contact made from it stops being a **Pending Client**. It leaves the **Open** list and
 everything on it is kept. Forms you sent keep working: cancel them in
 **Forms** if the person should no longer answer.
 

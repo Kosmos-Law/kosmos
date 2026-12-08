@@ -18,6 +18,7 @@ INTAKE_STATUSES = [
     "Referred Out",
     "Client Declined",
     "Unresponsive",
+    "Not the Client",
 ]
 
 

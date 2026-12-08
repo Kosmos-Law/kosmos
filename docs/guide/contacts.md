@@ -21,12 +21,18 @@ status changes.
 | Badge | List under **Clients** | When |
 |---|---|---|
 | **Current Client** | **Current** | The contact is the client on at least one matter that is **Open** or **Complete**. |
-| **Potential Client** | **Pending** | The contact has no **Open** or **Complete** matter but is the client on a **Pending** one. Or it is the client on no matter and was created from an intake. |
+| **Pending Client** | **Pending** | The contact has no **Open** or **Complete** matter but is the client on a **Pending** one. Or it is the client on no matter and was created from an intake that is still **Open**, **Pending** or **Accepted**. |
 | **Former Client** | **Former** | The contact is the client on one or more matters, and all of them are **Closed**. |
-| **Nonclient** | None | The contact is the client on no matter and was not created from an intake. |
+| **Nonclient** | None | The contact is the client on no matter, and was not created from an intake or its intake ended as **Referred Out**, **Client Declined**, **Unresponsive** or **Not the Client**. |
 
-Only the matter's **Client** field counts. Placing a contact on a matter's
-**Contacts** tab, in any role, does not make it a client.
+A contact is the client on a matter when the matter's **Client** field
+names it, or when it holds the **Client** role in the **Client** group on
+the matter's **Contacts** tab (a co-client, for example). Any other role
+does not make it a client.
+
+A **Pending Client** with no matter stays pending until its intake ends.
+If the engagement fell through, change the intake's status and the
+contact becomes a **Nonclient**.
 
 ## The Contacts page
 
@@ -272,7 +278,7 @@ Good to know:
 
 On an intake, the menu button has **Add to contacts**. It opens **Add
 Contact** with the intake's name, address, phone and email filled in.
-Click **Submit** and the contact is created as a **Potential Client**,
+Click **Submit** and the contact is created as a **Pending Client**,
 listed under **Pending**. The intake's menu then offers **Open contact**.
 You can do the same while opening a matter, with **Convert an intake…**
 (see [Matters](matters.md#add-the-client-while-you-open-the-matter)).

@@ -41,5 +41,10 @@
          hx-post="{% url 'intakes:edit-status' pk=intake.id status='Unresponsive' %}"
          class="dropdown-item">Unresponsive</a>
     </li>
+    <li>
+      <a href="#"
+         hx-post="{% url 'intakes:edit-status' pk=intake.id status='Not the Client' %}"
+         class="dropdown-item">Not the Client</a>
+    </li>
   </ul>
 </div>

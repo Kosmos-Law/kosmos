@@ -261,6 +261,18 @@ def test_a_sources_referrals_tab(
     assert reverse("matters:overview-index", args=[matter.id]) in body
 
 
+def test_a_referral_with_no_matter_links_to_the_intakes_page(client, intake, source):
+    """The intake's page, not the part of it that loads inside the page
+    (intakes/<id>/detail/), which opened bare."""
+    _save(client, intake, source_id=source.id)
+
+    response = client.get(reverse("contacts:detail-referrals", args=[source.id]))
+
+    body = response.content.decode()
+    assert f'href="{reverse("intakes:detail-index", args=[intake.id])}"' in body
+    assert reverse("intakes:detail", args=[intake.id]) not in body
+
+
 def test_an_ordinary_contact_has_no_referrals_tab(client, user):
     plain = Contact.objects.create(user=user, name="Ann Ordinary")
 

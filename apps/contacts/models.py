@@ -7,11 +7,24 @@ from apps.folders.models import Folder
 from apps.intakes.models import Intake
 from utils.models import AuditMixin
 
+# An intake that ended without its contact engaging the firm: they are no
+# longer a prospect. Not the Client is the person who brought a matter in
+# for someone else, who became the client. (Open, Pending and Accepted are
+# still in play; an Accepted intake with no matter yet is a client about
+# to have one.)
+ENDED_INTAKE_STATUSES = (
+    "Referred Out",
+    "Client Declined",
+    "Unresponsive",
+    "Not the Client",
+)
+
 
 def derive_client_status(statuses, has_intake=False):
-    """Single source of truth for a contact's client status, derived from their
-    matters' statuses (+ a linked intake, which marks a no-matter prospect as
-    Pending). Never stored — see Contact.client_status."""
+    """Single source of truth for a contact's client status, derived from the
+    statuses of the matters they are a client on (client_matters_of) and,
+    with no such matter, a linked intake still in play (has_intake), which
+    marks a prospect as Pending. Never stored — see Contact.client_status."""
     statuses = set(statuses)
     if statuses & {"Open", "Complete"}:
         return "Current"
@@ -20,6 +33,27 @@ def derive_client_status(statuses, has_intake=False):
     if statuses:
         return "Former"  # has matters, all Closed
     return "Pending" if has_intake else "Nonclient"  # no matters
+
+
+def client_matters_of(contact):
+    """The matters a contact is a client on: the ones naming them in the
+    Client field, and the ones where they hold the Client role in the
+    Client group (a co-client, or the client of an old matter whose Client
+    field was never filled in). ``contact`` is a contact, an id or an
+    OuterRef."""
+    # Lazy import: apps.matters.models imports Contact, so importing Matter
+    # at module load would be circular.
+    from apps.matters.models import Matter
+
+    return Matter.objects.filter(
+        models.Q(client=contact)
+        | models.Q(
+            relationship__contact=contact,
+            relationship__group__is_system=True,
+            relationship__group__matter__isnull=True,
+            relationship__role__is_system=True,
+        )
+    )
 
 
 # A referral source's kind, for reporting who sends the firm its work. A
@@ -38,15 +72,14 @@ class ContactQuerySet(models.QuerySet):
     dropdowns/reports can select by derived status without a stored field."""
 
     def _with_status_flags(self):
-        # Lazy import: apps.matters.models imports Contact, so importing Matter at
-        # module load would be circular.
-        from apps.matters.models import Matter
-
-        matters = Matter.objects.filter(client=models.OuterRef("pk"))
+        matters = client_matters_of(models.OuterRef("pk"))
         return self.annotate(
             _has_active=models.Exists(matters.filter(status__in=["Open", "Complete"])),
             _has_pending=models.Exists(matters.filter(status="Pending")),
             _has_matter=models.Exists(matters),
+            # An intake still in play (see ENDED_INTAKE_STATUSES)
+            _has_intake=models.Q(intake__isnull=False)
+            & ~models.Q(intake__status__in=ENDED_INTAKE_STATUSES),
         )
 
     def current_clients(self):
@@ -55,7 +88,7 @@ class ContactQuerySet(models.QuerySet):
     def pending_clients(self):
         return self._with_status_flags().filter(
             models.Q(_has_pending=True, _has_active=False)
-            | models.Q(_has_matter=False, intake__isnull=False)
+            | models.Q(_has_matter=False, _has_intake=True)
         )
 
     def former_clients(self):
@@ -64,13 +97,13 @@ class ContactQuerySet(models.QuerySet):
         )
 
     def nonclients(self):
-        return self._with_status_flags().filter(_has_matter=False, intake__isnull=True)
+        return self._with_status_flags().filter(_has_matter=False, _has_intake=False)
 
     def active_or_pending_clients(self):
         return self._with_status_flags().filter(
             models.Q(_has_active=True)
             | models.Q(_has_pending=True)
-            | models.Q(_has_matter=False, intake__isnull=False)
+            | models.Q(_has_matter=False, _has_intake=True)
         )
 
     def referral_sources(self):
@@ -162,10 +195,14 @@ class Contact(AuditMixin, models.Model):
 
     @property
     def client_status(self):
-        """Derived from the contact's matters (+ intake); never stored."""
+        """Derived from the matters the contact is a client on (+ an intake
+        still in play); never stored."""
         return derive_client_status(
-            self.client_matters.values_list("status", flat=True),
-            has_intake=self.intake_id is not None,
+            client_matters_of(self).values_list("status", flat=True),
+            has_intake=(
+                self.intake_id is not None
+                and self.intake.status not in ENDED_INTAKE_STATUSES
+            ),
         )
 
     class Meta:

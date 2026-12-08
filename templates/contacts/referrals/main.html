@@ -37,7 +37,7 @@ referred (the firm itself, when no one person did).
               {% endif %}
               <td class="name">
                 {% if referral.intake %}
-                  <a href="{% url 'intakes:detail' referral.intake.id %}">{{ referral.intake.name }}</a>
+                  <a href="{% url 'intakes:detail-index' referral.intake.id %}">{{ referral.intake.name }}</a>
                 {% else %}
                   <span class="overview-empty">—</span>
                 {% endif %}
