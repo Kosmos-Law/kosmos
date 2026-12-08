@@ -1,9 +1,12 @@
 {% comment %}
-The inline calculator's answer (calendar/deadline-calculator.html), in a
+The calculator's answer, inside the event dialog
+(calendar/deadline-calculator.html) and in the toolbar's panel
+(calendar/deadline-panel.html, which sets add_url), in a
 box the shape of the fields beside it so the column is never bare: what to
 type while there is nothing to say, then the date to keep, which is the
 next court day when the count lands on a weekend or a holiday, with the
-button that puts it in the event's Date.
+button that puts it in the event's Date or, from the panel, opens Add
+Event on it.
 {% endcomment %}
 <div class="deadline-inline-answer">
   <div class="deadline-inline-box">
@@ -15,7 +18,13 @@ button that puts it in the event's Date.
       <span class="deadline-inline-note">Enter the days</span>
     {% endif %}
   </div>
-  {% if results %}
+  {% if results and add_url %}
+    <button type="button"
+            class="btn btn-secondary"
+            title="Add an event on this date"
+            hx-get="{{ add_url }}"
+            hx-target="#htmx-modal-container">Add event</button>
+  {% elif results %}
     <button type="button"
             class="btn btn-secondary"
             title="Put this date in the event's Date"

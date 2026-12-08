@@ -237,78 +237,18 @@
   color: var(--urgent);
 }
 
-.deadline-calculator-form {
-  margin-top: 1rem;
-  margin-bottom: 1.5rem;
+/* The toolbar's calculator (calendar/deadline-panel.html): the same row
+   in a panel that drops from its button, the calendar still in view. The
+   button reads as the toolbar's other text actions */
+.deadline-panel {
+  background: var(--background-light);
+  padding: 1rem;
+  width: 22rem;
+  max-width: calc(100vw - 1rem);
 }
 
-.deadline-calculator-actions {
-  display: flex;
-  grid-column: 1 / -1;
-  justify-content: flex-end;
-}
-
-/* The stand-alone calculator dialog has its own Cancel and Calculate in the
-   footer. The calculator inside Add/Edit Event has no footer of its own, so
-   it keeps these. */
-.deadline-calculator-modal .deadline-calculator-actions {
-  display: none;
-}
-
-/* The results area sits outside the calculator's form, so the form error
-   style does not reach a message shown there. */
-.calc-results .errorlist {
-  color: var(--urgent);
-  list-style: none;
-  margin: 0 0 1.5rem;
-  padding: 0;
-}
-
-.deadline-calculator-results {
-  border: solid 1px var(--border-medium);
-  border-collapse: separate;
-  border-radius: var(--radius-md);
-  border-spacing: 0;
-  margin-bottom: 1.5rem;
-  table-layout: fixed;
-  width: 100%;
-}
-
-.deadline-calculator-results td {
-  text-align: right;
-  width: 50%;
-}
-
-.deadline-calculator-results th {
-  background: transparent;
-}
-
-/* Corner rounding */
-.deadline-calculator-results tr:first-child th:first-child {
-  border-top-left-radius: calc(var(--radius-md) - 1px);
-}
-
-.deadline-calculator-results tr:first-child td:last-child {
-  border-top-right-radius: calc(var(--radius-md) - 1px);
-}
-
-.deadline-calculator-results tr:last-child th:first-child {
-  border-bottom-left-radius: calc(var(--radius-md) - 1px);
-}
-
-.deadline-calculator-results tr:last-child td:last-child {
-  border-bottom-right-radius: calc(var(--radius-md) - 1px);
-}
-
-/* Remove outer borders on last row/column */
-.deadline-calculator-results tr:last-child td,
-.deadline-calculator-results tr:last-child th {
-  border-bottom: none;
-}
-
-.deadline-calculator-results td:last-child,
-.deadline-calculator-results th:last-child {
-  border-right: none;
+.toolbar-right .deadline-panel button {
+  margin-left: 0;
 }
 
 /* ==========================================================================

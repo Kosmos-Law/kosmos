@@ -237,24 +237,28 @@ events at once; the box in its heading ticks every event shown. See [Matters](ma
 
 ## Work out a deadline
 
-Click **Deadline Calculator** at the right of the toolbar. Enter the
-**Start** date and the number of **Days**, then click **Calculate**.
-Kosmos shows the **Deadline**, its **Weekday** and, when the deadline
-falls on a Saturday, a Sunday or a US federal holiday, the **Holiday** it
-falls on and the **Next Court Day** (the first weekday after it that is
-not a holiday). If **Days** is blank or not a whole number, Kosmos says
-"Days must be a whole number." The calculator is also the first section
-of **Add Event** and **Edit Event**: click **Deadline Calculator** to
-open it. There the deadline appears as you type the days, already moved
-to the next court day when it falls on a weekend or a holiday, and
-**Use** puts it in the event's **Date**.
+Click **Deadline Calculator** at the right of the toolbar. A small panel
+opens under the button, and the calendar stays in view. The **Start**
+date is today; change it if you need to, and type the number of **Days**.
+The **Deadline** appears as you type. When the count lands on a
+Saturday, a Sunday or a US federal holiday, the deadline shown is the
+next court day (the first weekday after it that is not a holiday), with a
+note of what the count landed on. **Add event** opens **Add Event** on
+that date. Click anywhere else, or press `Esc`, to close the panel. If
+**Days** is not a whole number, Kosmos says "Days must be a whole
+number."
+
+The calculator is also the first section of **Add Event** and **Edit
+Event**: click **Deadline Calculator** to open it. There the button is
+**Use**, which puts the deadline in the event's **Date**.
 
 Good to know:
 
 - The calculator counts calendar days and knows weekends and US federal
   holidays. It does not know state court holidays or any court's
   counting rules.
-- It does not add an event. Add the deadline yourself.
+- It does not add an event by itself. **Add event** opens the form on
+  the date; you fill in the rest.
 
 ## Get reminded of events
 

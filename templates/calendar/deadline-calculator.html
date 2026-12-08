@@ -13,11 +13,10 @@ the event's.
   </summary>
   <form class="form-compact col3 deadline-inline"
         hx-post="{% url 'calendar:deadline-results' %}"
-        hx-target="#deadline-calculator-results"
+        hx-target="find .deadline-inline-result"
         hx-swap="innerHTML"
         hx-trigger="input delay:300ms, submit">
     {% csrf_token %}
-    <input type="hidden" name="inline" value="1" />
     <div class="form-group">
       <label for="deadline-start">Start</label>
       <input type="date"

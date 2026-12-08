@@ -1,0 +1,52 @@
+{% comment %}
+The toolbar's Deadline Calculator: a panel that drops from its button and
+leaves the calendar in view. The same one row as inside Add and Edit Event
+(calendar/deadline-calculator.html), answering as the days are typed; its
+button opens Add Event on the date. Include with matter_id on a matter's
+Events tab, so the event starts on that matter.
+{% endcomment %}
+{% now "Y-m-d" as today %}
+<div class="dropdown deadline-panel-wrap" x-data="dropdown()">
+  <button type="button"
+          class="deadline-panel-button"
+          x-ref="button"
+          @click="toggle(); $nextTick(() => open && $refs.days.focus())"
+          :aria-expanded="open">
+    <i class="icon-calendar with-text"></i>Deadline Calculator
+  </button>
+  <div class="dropdown-menu dropdown-menu-end deadline-panel"
+       x-ref="menu"
+       x-show="open">
+    <form class="form-compact col2"
+          hx-post="{% url 'calendar:deadline-results' %}"
+          hx-target="find .deadline-inline-result"
+          hx-swap="innerHTML"
+          hx-trigger="input delay:300ms, submit">
+      {% csrf_token %}
+      <input type="hidden" name="panel" value="1" />
+      {% if matter_id %}<input type="hidden" name="matter" value="{{ matter_id }}" />{% endif %}
+      <div class="form-group">
+        <label for="deadline-panel-start">Start</label>
+        <input type="date"
+               id="deadline-panel-start"
+               name="initial_date"
+               value="{{ today }}" />
+      </div>
+      <div class="form-group">
+        <label for="deadline-panel-days">Days</label>
+        <input type="text"
+               id="deadline-panel-days"
+               name="days"
+               inputmode="numeric"
+               autocomplete="off"
+               x-ref="days" />
+      </div>
+      <div class="form-group span2">
+        <label>Deadline</label>
+        <div class="calc-results deadline-inline-result" aria-live="polite">
+          {% include "calendar/deadline-calculator-inline-result.html" %}
+        </div>
+      </div>
+    </form>
+  </div>
+</div>

@@ -422,16 +422,15 @@ def _deadline_inputs(request):
 
 
 @login_required
-def events_deadline_results(request, matter_id=None):
-    # The calculator inside Add and Edit Event answers as the user types,
-    # in one line; it says nothing until there is a count of days
-    inline = bool(request.POST.get("inline"))
-    template = (
-        "calendar/deadline-calculator-inline-result.html"
-        if inline
-        else "calendar/deadline-calculator-results.html"
-    )
-    if inline and not request.POST.get("days", "").strip():
+@require_POST
+def events_deadline_results(request):
+    """The Deadline Calculator's answer, in one line, as the user types:
+    inside Add and Edit Event, and in the toolbar's panel (``panel``),
+    whose answer comes with a button that opens Add Event on the date."""
+    template = "calendar/deadline-calculator-inline-result.html"
+
+    # Nothing to say until there is a count of days
+    if not request.POST.get("days", "").strip():
         return render(request, template, {})
 
     initial_date, days, error = _deadline_inputs(request)
@@ -451,35 +450,34 @@ def events_deadline_results(request, matter_id=None):
     # A deadline that falls on a weekend or a federal holiday runs to the
     # next court day, as the rules of procedure have it
     deadline_day = deadline.date()
-    deadline_weekday = deadline.strftime("%A")
-    holiday = holidays.name_of(deadline_day)
     next_workday = None
     if not holidays.is_court_day(deadline_day):
         next_workday = holidays.next_court_day(deadline_day)
-
-    results = {
-        "initial_date": initial_date,
-        "days": days,
-        "deadline": deadline,
-        "deadline_weekday": deadline_weekday,
-        "holiday": holiday,
-        "next_workday": next_workday,
-    }
+    keep_date = next_workday or deadline_day
 
     context = {
-        "results": results,
+        "results": {
+            "deadline": deadline,
+            "deadline_weekday": deadline.strftime("%A"),
+            "holiday": holidays.name_of(deadline_day),
+            "next_workday": next_workday,
+        },
         # The date to keep: the next court day when there is one
-        "keep_date": next_workday or deadline_day,
+        "keep_date": keep_date,
     }
-
+    if request.POST.get("panel"):
+        context["add_url"] = _add_event_url(request.POST.get("matter"), keep_date)
     return render(request, template, context)
 
 
-@login_required
-def events_deadline_modal(request):
-    today = timezone.localdate().strftime("%Y-%m-%d")
-    context = {"today": today}
-    return render(request, "calendar/deadline-calculator-modal.html", context)
+def _add_event_url(matter, day):
+    """Add Event's address opening on a day, on a matter's Events tab for
+    that matter."""
+    if str(matter or "").isdigit():
+        url = reverse("calendar:add-matter-origin", args=[int(matter), "matters"])
+    else:
+        url = reverse("calendar:add")
+    return f"{url}?date={day.isoformat()}"
 
 
 @login_required

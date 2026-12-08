@@ -193,9 +193,13 @@ their answers. Setup and the sender check are in the operator guide:
 of days to a start date and, when the result lands on a weekend, also
 reports the following Monday. It is arithmetic only: no court rules, no
 holidays. `_deadline_inputs()` turns unreadable input into a message.
-Posted with `inline`, from the calculator inside the event dialog
-(`calendar/deadline-calculator.html`, answering as the user types), it
-renders one line with the date to keep and a Use button.
+It answers as the user types, in one line
+(`calendar/deadline-calculator-inline-result.html`): the date to keep and
+a button. Inside the event dialog (`calendar/deadline-calculator.html`)
+the button is Use, which fills the event's Date; in the toolbar's panel
+(`calendar/deadline-panel.html`, a `dropdown()`, posting `panel` and on a
+matter's Events tab `matter`) it is Add event, which opens Add Event on
+the date.
 
 ### The event dialog's sections
 
