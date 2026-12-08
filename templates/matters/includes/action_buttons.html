@@ -3,8 +3,9 @@
         hx-target="#htmx-modal-container"
         data-bs-toggle="modal"
         data-bs-target="#htmx-modal-container"
-        title="Add time"
-        aria-label="Add time">
+        title="{% if mode == 'case' %}Add time{% else %}Press 'a' to add time entry{% endif %}"
+        aria-label="Add time"
+        {% if mode != 'case' %}data-key-add{% endif %}>
   + <i class="icon-clock"></i>
 </button>
 <button class="expense-action"

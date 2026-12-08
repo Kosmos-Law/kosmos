@@ -23,7 +23,8 @@
         <button type="button"
                 hx-get="{% url 'matters:contacts-assign' id=matter.id %}"
                 hx-target="#htmx-modal-container"
-                hx-trigger="click">
+                hx-trigger="click"
+                title="Add contact">
           <i class="icon-plus"></i>
         </button>
         <button type="button"

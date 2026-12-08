@@ -182,7 +182,9 @@
                   class="btn-icon"
                   hx-get="{% url 'case:documents-add' matter.id %}"
                   hx-target="#htmx-modal-container"
-                  hx-trigger="click">
+                  hx-trigger="click"
+                  title="Press 'a' to add document"
+                  data-key-add>
             <i class="icon-plus"></i>
           </button>
           <button type="button"

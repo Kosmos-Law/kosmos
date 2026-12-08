@@ -7,9 +7,11 @@
    ========================================================================== */
 
 .reminders {
-  border-top: solid 1px var(--border-medium);
-  margin-top: 1.5rem;
-  padding-top: 1rem;
+  margin-top: 1rem;
+}
+
+.reminders[open] > summary {
+  margin-bottom: 0.5rem;
 }
 
 .reminders-title {

@@ -1,0 +1,45 @@
+{% comment %}
+The event form's fields (EventForm) in two of the dialog's sections: Event,
+what nearly every event needs, and More options. The dialog's sections
+share a name, so opening one folds the others and the dialog stays one
+screen tall; More options says what it holds while folded. Event is the
+one open unless the errors to fix are all under More options.
+{% endcomment %}
+{{ form.non_field_errors }}
+<details class="form-more event-section span3"
+         name="event-sections"
+         {% if not form.more_open %}open data-open{% endif %}>
+  <summary>
+    <i class="icon-chevron-right"></i>Event
+  </summary>
+  <div class="form-compact col3">
+    {% for field in form.main_fields %}
+      <div class="form-group">
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        <div>
+          {{ field }}
+          {{ field.errors }}
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</details>
+<details class="form-more event-section span3"
+         name="event-sections"
+         {% if form.more_open %}open data-open{% endif %}>
+  <summary>
+    <i class="icon-chevron-right"></i>More options
+    {% if form.more_summary %}<span class="form-more-hint">{{ form.more_summary }}</span>{% endif %}
+  </summary>
+  <div class="form-compact col3">
+    {% for field in form.more_fields %}
+      <div class="form-group">
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        <div>
+          {{ field }}
+          {{ field.errors }}
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</details>

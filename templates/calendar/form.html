@@ -25,7 +25,6 @@
     </div>
     <div class="modal-body">
       {% include "calendar/deadline-calculator.html" %}
-      {% if results %}<div id="calculator-results"></div>{% endif %}
       {% if edit and event.organizer_email %}
         <p class="event-organizer">
           Organizer:

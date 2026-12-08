@@ -5,9 +5,10 @@
       {% if not accounting_mirror %}
         <button type="button"
                 class="btn-icon"
-                title="Add account"
                 hx-get="{% url 'accounting:account-add' %}"
-                hx-target="#htmx-modal-container">
+                hx-target="#htmx-modal-container"
+                title="Press 'a' to add account"
+                data-key-add>
           <i class="icon-plus"></i>
         </button>
       {% endif %}

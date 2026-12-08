@@ -129,21 +129,26 @@ the **+** button on a matter's **Events** tab or beside **Events** on its
 **Overview** (both fill in the matter), or press Space, then `n`, and
 choose **Event**.
 
+The form is in sections, and one is open at a time: click a section's
+name to open it, and the one that was open folds away. **Event** is open
+first and holds what nearly every event needs. **More options** holds
+the rest; while folded, its line names the fields that are filled in.
+**Edit Event** adds **Notifications** and **Guests**, each with a count.
+**Submit** saves every section, open or folded.
+
 | Field | Required | Notes |
 |---|---|---|
 | **Date** | Yes | The day of the event, or its first day. |
 | **Start time** | No | Leave both times blank for an all-day event. |
 | **End time** | No | Must be after the start time on a one-day event. If you give a start time only, Kosmos sets the end one hour later, and no later than 11:59 PM. |
-| **Through** | No | The last day of an event that runs over several days, such as a trial. Leave it blank for an event on one day. With times, the event starts at the start time on its date and ends at the end time on its last day. |
+| **Through** | No | Under **More options**. The last day of an event that runs over several days, such as a trial. Leave it blank for an event on one day. With times, the event starts at the start time on its date and ends at the end time on its last day. |
 | **Assigned to** | No | A menu of the active users: tick any number, or nobody for an event that is the firm's, which the button reads as **Firm**. Their initials follow the title on the calendar, and the assignee menu finds the event under each of them. |
 | **Matter** | No | Lists the matters that are **Pending** or **Open**. A matter in another status is listed when you open the form from it. |
 | **Description** | Yes | What the event is. |
-| **Status** | Yes | **Pending** (the default), **Complete** or **Missed**. |
-| **Party** | Yes | Who the event involves: **Client** (the default), **Opposing**, **All** or **Other**. There is no list of attendees. |
-| **Type** | No | **Zoom**, **Virtual**, **Phone** or **In-person**. |
-| **Location** | No | Where it is: a courthouse address and courtroom, an office. 255 characters at most. |
-| **Meeting link** | No | The link that joins a Zoom, Teams, Meet or Webex meeting. Once the event is saved, **Edit Event** has a **Join** button that opens it. |
-| **Details** | No | Anything else, as long as you need: the passcode, the meeting ID, the dial-in numbers, an agenda. |
+| **Status** | Yes | **Pending** (the default), **Complete** or **Missed**. On **Add Event** it is under **More options**; on **Edit Event** it is beside the description. |
+| **Location** | No | Under **More options**. Where it is: a courthouse address and courtroom, an office. 255 characters at most. |
+| **Meeting link** | No | Under **More options**. The link that joins a Zoom, Teams, Meet or Webex meeting. Once the event is saved, **Edit Event** has a **Join** button that opens it. |
+| **Details** | No | Under **More options**. Anything else, as long as you need: the passcode, the meeting ID, the dial-in numbers, an agenda. |
 
 An event posted from a forwarded invitation fills these in from the
 invitation: the meeting link, the invitation's text as **Details**,
@@ -232,22 +237,28 @@ events at once; the box in its heading ticks every event shown. See [Matters](ma
 
 ## Work out a deadline
 
-Click **Deadline Calculator** at the right of the toolbar. Enter the
-**Start** date and the number of **Days**, then click **Calculate**.
-Kosmos shows the **Deadline**, its **Weekday** and, when the deadline
-falls on a Saturday, a Sunday or a US federal holiday, the **Holiday** it
-falls on and the **Next Court Day** (the first weekday after it that is
-not a holiday). If **Days** is blank or not a whole number, Kosmos says
-"Days must be a whole number." The same link is at the top of **Add Event** and
-**Edit Event**: there the calculator opens inside the form, with its own
-**Calculate** button and a **Hide** button to put it away.
+Click **Deadline Calculator** at the right of the toolbar. A small panel
+opens under the button, and the calendar stays in view. The **Start**
+date is today; change it if you need to, and type the number of **Days**.
+The **Deadline** appears as you type. When the count lands on a
+Saturday, a Sunday or a US federal holiday, the deadline shown is the
+next court day (the first weekday after it that is not a holiday), with a
+note of what the count landed on. **Add event** opens **Add Event** on
+that date. Click anywhere else, or press `Esc`, to close the panel. If
+**Days** is not a whole number, Kosmos says "Days must be a whole
+number."
+
+The calculator is also the first section of **Add Event** and **Edit
+Event**: click **Deadline Calculator** to open it. There the button is
+**Use**, which puts the deadline in the event's **Date**.
 
 Good to know:
 
 - The calculator counts calendar days and knows weekends and US federal
   holidays. It does not know state court holidays or any court's
   counting rules.
-- It does not add an event. Add the deadline yourself.
+- It does not add an event by itself. **Add event** opens the form on
+  the date; you fill in the rest.
 
 ## Get reminded of events
 
@@ -256,7 +267,7 @@ daily digest email show every pending event you can see, not only those
 assigned to you. A notification on an event is yours alone: it goes to
 you, at a time you choose, by email or as a push to your phone.
 
-To add one, open the event and look under **Notifications**, below the
+To add one, open the event and click **Notifications**, below the
 form. Choose how far ahead it goes (**30 minutes before**, **2 days
 before**) and how it reaches you, then click **Add**. An event with a
 start time counts back from that moment. An all-day event counts back in

@@ -62,6 +62,25 @@
   margin-top: 1rem;
 }
 
+/* The event dialog's sections (Deadline Calculator, Event, More options,
+   Notifications, Guests), one open at a time: a rule between each and the
+   one above it. The form's own margin and grid gap space the two inside it */
+.event-section {
+  border-top: solid 1px var(--border-medium);
+  margin-top: 1rem;
+  padding-top: 1rem;
+}
+
+.events-form .event-section {
+  margin-top: 0;
+}
+
+.modal-body > .event-section:first-child {
+  border-top: 0;
+  margin-top: 0;
+  padding-top: 0;
+}
+
 /* The assignees in the Filter Events dialog: a row of boxes to tick */
 .filter #id_assigned_to {
   display: flex;
@@ -180,87 +199,56 @@
   gap: 0 0.5rem;
 }
 
-.deadline-calculator-link a {
-  background: var(--background-control);
-  border: solid 1px var(--border-medium);
-  border-radius: var(--radius-sm);
-  color: var(--button-toolbar);
-  outline: none;
-  padding: 0.375rem 0.625rem;
+/* The calculator at the top of Add and Edit Event: one row, the answer
+   in the third column at the fields' height */
+.deadline-inline {
+  margin: 1rem 0 0.5rem;
 }
 
-.deadline-calculator-form {
-  margin-top: 1rem;
-  margin-bottom: 1.5rem;
-}
-
-.deadline-calculator-actions {
+.deadline-inline-answer {
+  align-items: stretch;
   display: flex;
-  grid-column: 1 / -1;
-  justify-content: space-between;
+  gap: 0.5rem;
 }
 
-/* The stand-alone calculator dialog has its own Cancel and Calculate in the
-   footer. The calculator inside Add/Edit Event has no footer of its own, so
-   it keeps these. */
-.deadline-calculator-modal .deadline-calculator-actions {
-  display: none;
+/* Where the answer goes: a field's outline with no field's ground, so it
+   reads as something shown, not something to type in */
+.deadline-inline-box {
+  align-items: center;
+  border: dashed 1px var(--border-medium);
+  border-radius: var(--radius-sm);
+  display: flex;
+  flex: 1;
+  min-height: 2.625rem;
+  min-width: 0;
+  padding: 0 0.75rem;
 }
 
-/* The results area sits outside the calculator's form, so the form error
-   style does not reach a message shown there. */
-.calc-results .errorlist {
+.deadline-inline-note {
+  color: var(--color-muted);
+  display: block;
+}
+
+.deadline-inline-answer + .deadline-inline-note {
+  margin-top: 0.375rem;
+}
+
+.deadline-inline-error {
   color: var(--urgent);
-  list-style: none;
-  margin: 0 0 1.5rem;
-  padding: 0;
 }
 
-.deadline-calculator-results {
-  border: solid 1px var(--border-medium);
-  border-collapse: separate;
-  border-radius: var(--radius-md);
-  border-spacing: 0;
-  margin-bottom: 1.5rem;
-  table-layout: fixed;
-  width: 100%;
+/* The toolbar's calculator (calendar/deadline-panel.html): the same row
+   in a panel that drops from its button, the calendar still in view. The
+   button reads as the toolbar's other text actions */
+.deadline-panel {
+  background: var(--background-light);
+  padding: 1rem;
+  width: 22rem;
+  max-width: calc(100vw - 1rem);
 }
 
-.deadline-calculator-results td {
-  text-align: right;
-  width: 50%;
-}
-
-.deadline-calculator-results th {
-  background: transparent;
-}
-
-/* Corner rounding */
-.deadline-calculator-results tr:first-child th:first-child {
-  border-top-left-radius: calc(var(--radius-md) - 1px);
-}
-
-.deadline-calculator-results tr:first-child td:last-child {
-  border-top-right-radius: calc(var(--radius-md) - 1px);
-}
-
-.deadline-calculator-results tr:last-child th:first-child {
-  border-bottom-left-radius: calc(var(--radius-md) - 1px);
-}
-
-.deadline-calculator-results tr:last-child td:last-child {
-  border-bottom-right-radius: calc(var(--radius-md) - 1px);
-}
-
-/* Remove outer borders on last row/column */
-.deadline-calculator-results tr:last-child td,
-.deadline-calculator-results tr:last-child th {
-  border-bottom: none;
-}
-
-.deadline-calculator-results td:last-child,
-.deadline-calculator-results th:last-child {
-  border-right: none;
+.toolbar-right .deadline-panel button {
+  margin-left: 0;
 }
 
 /* ==========================================================================

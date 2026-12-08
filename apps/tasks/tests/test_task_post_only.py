@@ -89,10 +89,11 @@ def test_row_controls_post(client, task):
 
 
 def test_the_tasks_page_has_no_quick_add(client):
-    """Tasks are added through the Add Task modal (i opens it); the one
+    """Tasks are added through the Add Task modal (a opens it); the one
     quick box left is a matter's Tasks tab's."""
     with pytest.raises(NoReverseMatch):
         reverse("tasks:add-quick")
     body = client.get(reverse("tasks:index")).content.decode()
     assert "tasks-add-quick" not in body
     assert "data-key-add" in body
+    assert "Press &#x27;a&#x27; to add task" in body or "Press 'a' to add task" in body

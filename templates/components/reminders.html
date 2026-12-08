@@ -3,10 +3,18 @@ The Notifications section of the Edit Event dialog: the user's own
 notifications on the event and the row that adds one. It stands outside
 the main form (a form cannot hold another), and every change re-renders
 it in place. Context from apps.calendar.reminder_views.reminders_context:
-reminders (each with a delete_url), reminder_form, reminder_add_url.
+reminders (each with a delete_url), reminder_form, reminder_add_url,
+reminders_open (open once something in it was just changed; folded, its
+line gives the count).
 {% endcomment %}
-<div id="reminders" class="reminders">
-  <h2 class="reminders-title">Notifications</h2>
+<details id="reminders"
+         class="form-more event-section reminders"
+         name="event-sections"
+         {% if reminders_open %}open data-open{% endif %}>
+  <summary>
+    <i class="icon-chevron-right"></i>Notifications
+    {% if reminders %}<span class="form-more-hint">{{ reminders|length }}</span>{% endif %}
+  </summary>
   <ul class="reminder-list">
     {% for reminder in reminders %}
       <li>
@@ -46,4 +54,4 @@ reminders (each with a delete_url), reminder_form, reminder_add_url.
   {{ reminder_form.unit.errors }}
   {{ reminder_form.time.errors }}
   {{ reminder_form.channel.errors }}
-</div>
+</details>

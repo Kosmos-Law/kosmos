@@ -309,7 +309,10 @@ sequence is one line there:
 'ff': () => htmx.ajax('GET', '/search/?scope=all', { target: '#htmx-modal-container' }),
 ```
 
-Bare keys follow: `i` focuses the page's text input, and on a matter or
+Bare keys follow: `a` clicks the page's add button (the first visible
+`data-key-add`; mark a new tab's toolbar + button with it and the title
+"Press 'a' to add ..."; on a matter's Detail side the one marked button
+is the header's add time, so the subtabs' own + buttons are unmarked), `i` focuses the page's text input, and on a matter or
 case page `c` and `d` switch shell. `[` and `]` have their own listener
 further down: they post to the `data-cycle-prev-url` /
 `data-cycle-next-url` endpoints when the page declares them, otherwise

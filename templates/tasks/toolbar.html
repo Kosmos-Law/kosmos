@@ -50,10 +50,10 @@
       <div class="filter-tools tasks-primary-tools">
         <button type="button"
                 class="btn-icon"
-                title="Press 'i' to add task"
-                data-key-add
                 hx-get="{% url 'tasks:add' %}"
-                hx-target="#htmx-modal-container">
+                hx-target="#htmx-modal-container"
+                title="Press 'a' to add task"
+                data-key-add>
           <i class="icon-plus"></i>
         </button>
         <button type="button"

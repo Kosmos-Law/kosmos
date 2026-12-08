@@ -12,7 +12,7 @@ from apps.calendar.access import event_for_user
 from apps.calendar.guest_forms import GuestForm
 
 
-def guests_context(event, form=None):
+def guests_context(event, form=None, opened=False):
     """The section's context (templates/components/guests.html): the
     guests, each with its delete address, and the form that invites one,
     or None while the server has no calendar address to invite from."""
@@ -26,6 +26,7 @@ def guests_context(event, form=None):
         if invitations.can_invite()
         else None,
         "guest_add_url": reverse("calendar:guest-add", args=[event.id]),
+        "guests_open": opened,
     }
 
 
@@ -52,7 +53,9 @@ def guest_add(request, id):
                 "The invitation could not be emailed, so they were not added. "
                 "Try again in a little while.",
             )
-    return render(request, "components/guests.html", guests_context(event, form))
+    return render(
+        request, "components/guests.html", guests_context(event, form, opened=True)
+    )
 
 
 @login_required
@@ -65,4 +68,4 @@ def guest_delete(request, id, guest_id):
     if guest is not None:
         invitations.send_cancellation(event, [guest], request.user)
         guest.delete()
-    return render(request, "components/guests.html", guests_context(event))
+    return render(request, "components/guests.html", guests_context(event, opened=True))

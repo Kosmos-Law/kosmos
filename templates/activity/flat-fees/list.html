@@ -60,7 +60,10 @@
         </div>
       {% else %}
         <div class="filter-tools">
-          <button hx-get="/activity/flat-fees/add" hx-target="#htmx-modal-container">
+          <button hx-get="/activity/flat-fees/add"
+                  hx-target="#htmx-modal-container"
+                  title="Press 'a' to add flat fee"
+                  data-key-add>
             <i class="icon-plus"></i>
           </button>
           <button hx-get="{% url 'activity:flat-fees-filter' %}"

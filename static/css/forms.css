@@ -380,6 +380,56 @@ textarea[data-autogrow] {
   gap: 0.5rem;
 }
 
+/* A form's seldom-used fields, folded under a "More options" line
+   (calendar/form-fields.html): the line reads as a quiet control, its
+   chevron turning down when open, and the fields keep the form's grid */
+.form-more > summary {
+  align-items: center;
+  color: var(--color-muted);
+  cursor: pointer;
+  display: inline-flex;
+  gap: 0.375rem;
+  list-style: none;
+  user-select: none;
+}
+
+.form-more > summary::-webkit-details-marker {
+  display: none;
+}
+
+.form-more > summary::marker {
+  content: "";
+}
+
+.form-more > summary:hover {
+  color: var(--color-primary);
+}
+
+.form-more[open] > summary > i {
+  transform: rotate(90deg);
+}
+
+/* The open section's line reads as its heading */
+.form-more[open] > summary {
+  color: var(--color-primary);
+  font-weight: 500;
+}
+
+/* What a folded section holds, said after its name */
+.form-more-hint {
+  color: var(--color-muted);
+  font-weight: normal;
+  margin-left: 0.375rem;
+}
+
+.form-more[open] > summary > .form-more-hint {
+  display: none;
+}
+
+.form-more > .form-compact {
+  margin-top: 1rem;
+}
+
 /* Mobile: single column for all form-compact layouts */
 .col2,
 .col3,

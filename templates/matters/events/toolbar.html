@@ -15,7 +15,8 @@ the bulk actions take the tools' place (calendar/bulk-toolbar.html).
         {% include "calendar/bulk-toolbar.html" %}
       {% else %}
         <button hx-get="/events/add/{{ matter.id }}/matters"
-                hx-target="#htmx-modal-container">
+                hx-target="#htmx-modal-container"
+                title="Add event">
           <i class="icon-plus"></i>
         </button>
         {% include "calendar/view-toggle.html" %}
@@ -26,11 +27,5 @@ the bulk actions take the tools' place (calendar/bulk-toolbar.html).
       {% endif %}
     </div>
   </div>
-  <div class="toolbar-right">
-    <a href="#"
-       hx-get="{% url 'calendar:deadline-modal' %}"
-       hx-target="#htmx-modal-container">
-      <i class="icon-calendar with-text"></i>Deadline Calculator
-    </a>
-  </div>
+  <div class="toolbar-right">{% include "calendar/deadline-panel.html" with matter_id=matter.id %}</div>
 </div>

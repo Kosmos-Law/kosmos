@@ -153,7 +153,8 @@ def test_a_deadline_on_a_holiday_runs_to_the_next_court_day(client):
     results = response.context["results"]
     assert results["holiday"] == "Thanksgiving Day"
     assert results["next_workday"] == date(2026, 11, 27)
-    assert b"Next Court Day" in response.content
+    assert b"Fri, Nov 27, 2026" in response.content
+    assert b"Thanksgiving Day" in response.content
 
 
 def test_a_deadline_on_a_saturday_runs_to_monday(client):

@@ -16,17 +16,18 @@ DESCRIPTION_MAX_LENGTH = Event._meta.get_field("description").max_length
 class EventForm(forms.ModelForm):
     class Meta:
         model = Event
+        # In the order shown: what nearly every event needs, then the
+        # fields under More options (MORE_FIELDS). Party and Type are off
+        # the form: old events keep theirs
         fields = (
+            "matter",
+            "assignees",
+            "description",
+            "status",
             "date",
             "start_time",
             "end_time",
             "end_date",
-            "status",
-            "party",
-            "matter",
-            "assignees",
-            "description",
-            "event_type",
             "location",
             "meeting_url",
             "details",
@@ -34,17 +35,10 @@ class EventForm(forms.ModelForm):
         labels = {
             "assignees": "Assigned to",
             "end_date": "Through",
-            "event_type": "Type",
             "location": "Location",
             "meeting_url": "Meeting link",
             "details": "Details",
         }
-        PARTIES = (
-            ("Client", "Client"),
-            ("Opposing", "Opposing"),
-            ("All", "All"),
-            ("Other", "Other"),
-        )
         STATUSES = (
             ("Pending", "Pending"),
             ("Complete", "Complete"),
@@ -64,7 +58,6 @@ class EventForm(forms.ModelForm):
             # Typed into the matter combobox; it spans the first two of
             # the three columns, and Assigned to takes the third
             "matter": MatterSelect(attrs={"class": "span2"}),
-            "party": forms.Select(choices=PARTIES),
             # The assignees ticked in a dropdown of check rows; nobody
             # ticked reads as the firm's
             "assignees": CheckSelect(empty_label="Firm"),
@@ -90,9 +83,26 @@ class EventForm(forms.ModelForm):
             ),
         }
 
+    # The form in two parts (calendar/form-fields.html): the fields
+    # seldom filled sit under More options, closed
+    template_name = "calendar/form-fields.html"
+    MORE_FIELDS = ("end_date", "location", "meeting_url", "details")
+
     def __init__(self, *args, matters=None, **kwargs):
         super().__init__(*args, **kwargs)
         self.renderer = CustomFormRendererCompact()
+
+        # A new event is Pending, so its Status waits under More options
+        # and the description takes the row; an event being edited keeps
+        # Status beside the description, where it is most often changed
+        self.status_first = bool(self.instance.pk)
+        # A new event's Matter opens empty to type into, not reading
+        # "No matter"; left empty, the event is on no matter
+        self.fields["matter"].widget.start_empty = not (
+            self.instance.pk or self.is_bound
+        )
+        if self.status_first:
+            self.fields["description"].widget.attrs["class"] = "span2"
 
         # The view passes the matters this user may put an event on. They
         # are set here, before validation, so a posted matter outside the
@@ -109,6 +119,38 @@ class EventForm(forms.ModelForm):
             is_active=True
         ).order_by("first_name", "last_name")
         self.fields["assignees"].label_from_instance = lambda u: u.full_name
+
+    @property
+    def more_names(self):
+        if self.status_first:
+            return self.MORE_FIELDS
+        return ("status", *self.MORE_FIELDS)
+
+    @property
+    def main_fields(self):
+        return [self[name] for name in self.fields if name not in self.more_names]
+
+    @property
+    def more_fields(self):
+        return [self[name] for name in self.fields if name in self.more_names]
+
+    @property
+    def more_open(self):
+        """Whether More options is the section open, in place of Event:
+        only when there are errors to fix and all of them are in it. One
+        section is open at a time."""
+        if not self.errors:
+            return False
+        return all(name in self.more_names for name in self.errors)
+
+    @property
+    def more_summary(self):
+        """What More options holds, said on its line while it is folded:
+        the labels of its fields that have a value. A new event's Status
+        is not worth saying."""
+        return ", ".join(
+            str(self[name].label) for name in self.MORE_FIELDS if self[name].value()
+        )
 
     def clean_description(self):
         # A blank description arrives as None (the column is nullable).

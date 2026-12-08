@@ -1,12 +1,42 @@
-<div class="deadline-calculator">
-  <div class="deadline-calculator-link">
-    <a href="#"
-       hx-get="{% url 'calendar:deadline-form' %}"
-       hx-target="#deadline-calculator-inline"
-       hx-trigger="click">
-      <i class="icon-calendar with-text"></i>Deadline Calculator
-    </a>
-  </div>
-  <div id="deadline-calculator-inline">{# form to be loaded here #}</div>
-  <div id="deadline-calculator-results" class="calc-results">{# results to be loaded here #}</div>
-</div>
+{% comment %}
+The Deadline Calculator at the top of Add and Edit Event: folded under its
+own line, like More options. One row: a start date and a count of days,
+and the deadline beside them as soon as both are in, with a button that
+puts it in the event's Date. It is a form of its own, so it stands outside
+the event's.
+{% endcomment %}
+{% now "Y-m-d" as today %}
+<details class="form-more event-section deadline-calculator"
+         name="event-sections">
+  <summary>
+    <i class="icon-chevron-right"></i>Deadline Calculator
+  </summary>
+  <form class="form-compact col3 deadline-inline"
+        hx-post="{% url 'calendar:deadline-results' %}"
+        hx-target="find .deadline-inline-result"
+        hx-swap="innerHTML"
+        hx-trigger="input delay:300ms, submit">
+    {% csrf_token %}
+    <div class="form-group">
+      <label for="deadline-start">Start</label>
+      <input type="date"
+             id="deadline-start"
+             name="initial_date"
+             value="{{ today }}" />
+    </div>
+    <div class="form-group">
+      <label for="deadline-days">Days</label>
+      <input type="text"
+             id="deadline-days"
+             name="days"
+             inputmode="numeric"
+             autocomplete="off" />
+    </div>
+    <div class="form-group">
+      <label>Deadline</label>
+      <div id="deadline-calculator-results"
+           class="calc-results deadline-inline-result"
+           aria-live="polite">{% include "calendar/deadline-calculator-inline-result.html" %}</div>
+    </div>
+  </form>
+</details>

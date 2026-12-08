@@ -5,7 +5,11 @@
         {% if selected_events %}
           {% include "calendar/bulk-toolbar.html" %}
         {% else %}
-          <button type="button" hx-get="/events/add" hx-target="#htmx-modal-container">
+          <button type="button"
+                  hx-get="/events/add"
+                  hx-target="#htmx-modal-container"
+                  title="Press 'a' to add event"
+                  data-key-add>
             <i class="icon-plus"></i>
           </button>
           {% include "calendar/view-toggle.html" %}
@@ -21,13 +25,7 @@
         {% endif %}
       </div>
     </div>
-    <div class="toolbar-right">
-      <a href="#"
-         hx-get="{% url 'calendar:deadline-modal' %}"
-         hx-target="#htmx-modal-container">
-        <i class="icon-calendar with-text"></i>Deadline Calculator
-      </a>
-    </div>
+    <div class="toolbar-right">{% include "calendar/deadline-panel.html" %}</div>
   </div>
   <div class="table-container">
     <table class="table full-width-table events-table card-table"
