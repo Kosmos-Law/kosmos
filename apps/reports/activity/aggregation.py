@@ -3,7 +3,8 @@
 `build_activity_context` is the single source of truth for both `activity_index`
 and `activity_list`. It resolves a rolling WINDOW_MONTHS window ending at a
 selected month, aggregates `TimeEntry` rows per user per month for the inverted
-table (users as rows, months as columns, total on the far right), and assembles
+table (users as rows, months as columns, total on the far right), does the same
+per matter for the table the By Matter toggle shows, and assembles
 `chart_payload` — a JSON-safe dict consumed by the stacked bar chart via
 `json_script`. The window's end month is held in the session and stepped by the
 `activity_period` view.
@@ -137,6 +138,56 @@ def _build_matter_series(months):
     return result
 
 
+def _build_matter_rows(months):
+    """The By Matter table: every billable matter with time in the window as a
+    row of per-month cells shaped like the user rows, busiest (most hours over
+    the window) first. Unlike the chart, nothing folds into "Other"."""
+    index = {(m["year"], m["month"]): i for i, m in enumerate(months)}
+    window_start = months[0]["date"]
+    window_end = months[-1]["date"] + relativedelta(months=1)
+
+    grouped = (
+        TimeEntry.objects.filter(
+            matter__billable=True,
+            date__gte=window_start,
+            date__lt=window_end,
+        )
+        .values("matter_id", "matter__name", "date__year", "date__month")
+        .annotate(
+            hours_sum=Sum("hours"),
+            fees_sum=Sum(F("hours") * F("rate")),
+            count=Count("id"),
+        )
+        # Clear any default ordering so it can't split the groups.
+        .order_by()
+    )
+
+    rows = {}
+    for g in grouped:
+        row = rows.get(g["matter_id"])
+        if row is None:
+            row = rows[g["matter_id"]] = {
+                "matter_id": g["matter_id"],
+                "label": g["matter__name"] or "(no name)",
+                "cells": [
+                    {"hours": 0, "fees": Decimal(0), "entries_count": 0} for _ in months
+                ],
+                "total_hours": 0,
+                "total_fees": Decimal(0),
+            }
+        hours = g["hours_sum"] or 0
+        fees = g["fees_sum"] or Decimal(0)
+        row["cells"][index[(g["date__year"], g["date__month"])]] = {
+            "hours": hours,
+            "fees": fees,
+            "entries_count": g["count"],
+        }
+        row["total_hours"] += hours
+        row["total_fees"] += fees
+
+    return sorted(rows.values(), key=lambda r: (-r["total_hours"], r["label"].lower()))
+
+
 def build_activity_context(request):
     """Full template context for the activity report, including `chart_payload`."""
     end, current_first = resolve_end(request.session.get("activity_end"))
@@ -232,6 +283,7 @@ def build_activity_context(request):
         "subapp": "activity",
         "months": months,
         "user_rows": user_rows,
+        "matter_rows": _build_matter_rows(months),
         "month_totals": month_totals,
         "grand_total_hours": grand_total_hours,
         "grand_total_fees": grand_total_fees,

@@ -1,111 +1,145 @@
 {% load humanize %}
-<div class="toolbar" x-data="activityChartToggle()">
-  <div class="toolbar-left">
-    <div class="period-nav">
-      <button type="button"
-              class="period-nav-arrow"
-              hx-post="{% url 'reports:activity-period' %}"
-              hx-vals='{"direction": "prev"}'
-              aria-label="Previous month">
-        <i class="icon-chevron-left"></i>
-      </button>
-      <span class="period-nav-label">{{ period_label }}</span>
-      <button type="button"
-              class="period-nav-arrow"
-              hx-post="{% url 'reports:activity-period' %}"
-              hx-vals='{"direction": "next"}'
-              {% if not can_go_next %}disabled{% endif %}
-              aria-label="Next month">
-        <i class="icon-chevron-right"></i>
-      </button>
-    </div>
-    <div class="chart-toggle" role="group" aria-label="Stack by">
-      <button type="button"
-              :class="{ 'toggle-active': dimension === 'user' }"
-              @click="setDimension('user')">By User</button>
-      <button type="button"
-              :class="{ 'toggle-active': dimension === 'matter' }"
-              @click="setDimension('matter')">By Matter</button>
-    </div>
-    <div class="chart-toggle" role="group" aria-label="Metric">
-      <button type="button"
-              :class="{ 'toggle-active': metric === 'fees' }"
-              @click="setMetric('fees')">Fees</button>
-      <button type="button"
-              :class="{ 'toggle-active': metric === 'hours' }"
-              @click="setMetric('hours')">Hours</button>
+{# One Alpine scope for the toolbar and the table: By User / By Matter swaps the table's rows as well as the chart's stacks #}
+<div x-data="activityChartToggle()">
+  <div class="toolbar">
+    <div class="toolbar-left">
+      <div class="period-nav">
+        <button type="button"
+                class="period-nav-arrow"
+                hx-post="{% url 'reports:activity-period' %}"
+                hx-vals='{"direction": "prev"}'
+                aria-label="Previous month">
+          <i class="icon-chevron-left"></i>
+        </button>
+        <span class="period-nav-label">{{ period_label }}</span>
+        <button type="button"
+                class="period-nav-arrow"
+                hx-post="{% url 'reports:activity-period' %}"
+                hx-vals='{"direction": "next"}'
+                {% if not can_go_next %}disabled{% endif %}
+                aria-label="Next month">
+          <i class="icon-chevron-right"></i>
+        </button>
+      </div>
+      <div class="chart-toggle" role="group" aria-label="Stack by">
+        <button type="button"
+                :class="{ 'toggle-active': dimension === 'user' }"
+                @click="setDimension('user')">By User</button>
+        <button type="button"
+                :class="{ 'toggle-active': dimension === 'matter' }"
+                @click="setDimension('matter')">By Matter</button>
+      </div>
+      <div class="chart-toggle" role="group" aria-label="Metric">
+        <button type="button"
+                :class="{ 'toggle-active': metric === 'fees' }"
+                @click="setMetric('fees')">Fees</button>
+        <button type="button"
+                :class="{ 'toggle-active': metric === 'hours' }"
+                @click="setMetric('hours')">Hours</button>
+      </div>
     </div>
   </div>
-</div>
-<div class="activity-chart-canvas-wrap">
-  <canvas id="activity-chart" data-chart-data="activity-chart-data"></canvas>
-</div>
-{{ chart_payload|json_script:"activity-chart-data" }}
-<script>
+  <div class="activity-chart-canvas-wrap">
+    <canvas id="activity-chart" data-chart-data="activity-chart-data"></canvas>
+  </div>
+  {{ chart_payload|json_script:"activity-chart-data" }}
+  <script>
   window.KosmosActivityChart &&
     window.KosmosActivityChart.render('activity-chart', 'activity-chart-data');
-</script>
-<br />
-<div class="table-container">
-  <table class="table activity-table">
-    <thead>
-      <tr>
-        <th>User</th>
-        {% for m in months %}<th class="numeric">{{ m.name }}</th>{% endfor %}
-        <th class="numeric">Total</th>
-      </tr>
-    </thead>
-    <tbody>
-      {% for row in user_rows %}
+  </script>
+  <br />
+  <div class="table-container">
+    <table class="table activity-table">
+      <thead>
         <tr>
-          <td>
-            <strong>{{ row.label }}</strong>
-          </td>
-          {% for cell in row.cells %}
-            <td class="numeric">
-              {% if cell.hours > 0 %}
-                {{ cell.hours|floatformat:1 }}h
-                <br>
-                <small class="text-muted">({{ cell.entries_count }} entries)</small>
-                <br>
-                <small class="text-muted">${{ cell.fees|floatformat:2|intcomma }}</small>
-              {% else %}
-                -
-              {% endif %}
+          <th x-text="dimension === 'matter' ? 'Matter' : 'User'">User</th>
+          {% for m in months %}<th class="numeric">{{ m.name }}</th>{% endfor %}
+          <th class="numeric">Total</th>
+        </tr>
+      </thead>
+      <tbody x-show="dimension === 'user'">
+        {% for row in user_rows %}
+          <tr>
+            <td>
+              <strong>{{ row.label }}</strong>
             </td>
-          {% endfor %}
-          <td class="numeric">
-            <strong>{{ row.total_hours|floatformat:1 }}h</strong>
-            <br>
-            <small class="text-muted">${{ row.total_fees|floatformat:2|intcomma }}</small>
-          </td>
-        </tr>
-      {% empty %}
-        <tr>
-          <td colspan="{{ months|length|add:2 }}" class="empty-entries">No activity in this period.</td>
-        </tr>
-      {% endfor %}
-    </tbody>
-    {% if user_rows %}
-      <tfoot>
-        <tr class="table-total">
-          <td>
-            <strong>Total</strong>
-          </td>
-          {% for mt in month_totals %}
+            {% for cell in row.cells %}
+              <td class="numeric">
+                {% if cell.hours > 0 %}
+                  {{ cell.hours|floatformat:1 }}h
+                  <br>
+                  <small class="text-muted">({{ cell.entries_count }} entries)</small>
+                  <br>
+                  <small class="text-muted">${{ cell.fees|floatformat:2|intcomma }}</small>
+                {% else %}
+                  -
+                {% endif %}
+              </td>
+            {% endfor %}
             <td class="numeric">
-              <strong>{{ mt.hours|floatformat:1 }}h</strong>
+              <strong>{{ row.total_hours|floatformat:1 }}h</strong>
               <br>
-              <small class="text-muted">${{ mt.fees|floatformat:2|intcomma }}</small>
+              <small class="text-muted">${{ row.total_fees|floatformat:2|intcomma }}</small>
             </td>
-          {% endfor %}
-          <td class="numeric">
-            <strong>{{ grand_total_hours|floatformat:1 }}h</strong>
-            <br>
-            <small class="text-muted">${{ grand_total_fees|floatformat:2|intcomma }}</small>
-          </td>
-        </tr>
-      </tfoot>
-    {% endif %}
-  </table>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="{{ months|length|add:2 }}" class="empty-entries">No activity in this period.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+      <tbody x-show="dimension === 'matter'" x-cloak>
+        {% for row in matter_rows %}
+          <tr>
+            <td>
+              <a href="{% url 'matters:detail' id=row.matter_id %}"><strong>{{ row.label }}</strong></a>
+            </td>
+            {% for cell in row.cells %}
+              <td class="numeric">
+                {% if cell.hours > 0 %}
+                  {{ cell.hours|floatformat:1 }}h
+                  <br>
+                  <small class="text-muted">({{ cell.entries_count }} entries)</small>
+                  <br>
+                  <small class="text-muted">${{ cell.fees|floatformat:2|intcomma }}</small>
+                {% else %}
+                  -
+                {% endif %}
+              </td>
+            {% endfor %}
+            <td class="numeric">
+              <strong>{{ row.total_hours|floatformat:1 }}h</strong>
+              <br>
+              <small class="text-muted">${{ row.total_fees|floatformat:2|intcomma }}</small>
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="{{ months|length|add:2 }}" class="empty-entries">No activity in this period.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+      {% if user_rows %}
+        <tfoot>
+          <tr class="table-total">
+            <td>
+              <strong>Total</strong>
+            </td>
+            {% for mt in month_totals %}
+              <td class="numeric">
+                <strong>{{ mt.hours|floatformat:1 }}h</strong>
+                <br>
+                <small class="text-muted">${{ mt.fees|floatformat:2|intcomma }}</small>
+              </td>
+            {% endfor %}
+            <td class="numeric">
+              <strong>{{ grand_total_hours|floatformat:1 }}h</strong>
+              <br>
+              <small class="text-muted">${{ grand_total_fees|floatformat:2|intcomma }}</small>
+            </td>
+          </tr>
+        </tfoot>
+      {% endif %}
+    </table>
+  </div>
 </div>
