@@ -29,6 +29,8 @@ from datetime import (
     timedelta,
     timezone as dt_timezone,
 )
+from email import message_from_bytes
+from email.policy import default as email_policy
 from email.utils import formataddr, parseaddr
 
 from django.conf import settings
@@ -143,19 +145,64 @@ class Invitation:
     organizer_email: str = ""
 
 
+def _is_calendar(content_type, name):
+    return content_type == "text/calendar" or (name or "").lower().endswith(".ics")
+
+
+def _calendar_in_message(raw):
+    """The iCalendar text inside an attached email, at any depth, or None.
+    A message forwarded as an attachment keeps the invitation's calendar
+    part, which a mail client's inline forward drops when the invitation
+    carried it only as an alternative to its text (Outlook and Teams)."""
+    try:
+        message = message_from_bytes(raw, policy=email_policy)
+    except Exception:
+        return None
+    for part in message.walk():
+        if part.is_multipart():
+            continue
+        if _is_calendar(part.get_content_type(), part.get_filename()):
+            try:
+                return part.get_content()
+            except Exception:
+                payload = part.get_payload(decode=True) or b""
+                return payload.decode("utf-8", "replace")
+    return None
+
+
 def calendar_text(post, files):
-    """The iCalendar text in a posted message: the .ics attachment, or a
-    calendar block in the body. None when there is neither."""
+    """The iCalendar text in a posted message: the .ics attachment, the
+    one inside an attached email (a message forwarded as an attachment),
+    or a calendar block in the body. None when there is none."""
+    attached = []
     for upload in files.values():
         name = (upload.name or "").lower()
-        if upload.content_type == "text/calendar" or name.endswith(".ics"):
-            return upload.read().decode("utf-8", "replace")
+        raw = upload.read()
+        if _is_calendar(upload.content_type, name):
+            return raw.decode("utf-8", "replace")
+        if (
+            upload.content_type == "message/rfc822"
+            or name.endswith(".eml")
+            or b"text/calendar" in raw
+            or b".ics" in raw
+        ):
+            attached.append(raw)
+    for raw in attached:
+        text = _calendar_in_message(raw)
+        if text:
+            return text
     for value in post.values():
         start = value.find("BEGIN:VCALENDAR")
         if start != -1:
             end = value.find("END:VCALENDAR", start)
             if end != -1:
                 return value[start : end + len("END:VCALENDAR")]
+    # an attached message that came without a file name arrives as a field
+    for value in post.values():
+        if "text/calendar" in value or ".ics" in value:
+            text = _calendar_in_message(value.encode())
+            if text:
+                return text
     return None
 
 

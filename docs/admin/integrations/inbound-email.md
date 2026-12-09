@@ -117,7 +117,10 @@ While the variable is empty, both uses below are off.
 
 - **Forwarding in.** A firm user forwards a calendar invitation (the
   email with its `.ics` attachment) to the address from their Kosmos login
-  email. It is posted as a firm event, with no assignees and no matter;
+  email. An invitation forwarded as an attachment is read too, which is
+  the way to forward one that carries its calendar only as an alternative
+  to its text (Outlook and Teams): an inline forward drops that part. It
+  is posted as a firm event, with no assignees and no matter;
   anyone can then set its assignees in Edit Event. The invitation's join
   link (from its `CONFERENCE`, `X-GOOGLE-CONFERENCE` or Teams property, or
   else the first Zoom, Teams, Meet or Webex link in its location or text)

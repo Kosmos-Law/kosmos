@@ -297,6 +297,10 @@ meeting in your own calendar is not on the firm's until you post it.
 To post a meeting invitation, forward the invitation email to the firm's
 calendar address. Ask your administrator for it. Forward it from the
 address you sign in to Kosmos with, and keep the invitation's attachment.
+If Kosmos answers that the message had no invitation attached, forward it
+again as an attachment (in most mail programs, **Forward as Attachment**):
+an invitation from Outlook or Teams often has no attachment of its own,
+and an ordinary forward leaves its calendar part behind.
 
 - It is posted as a firm event, with no matter and no one assigned. Open
   it in **Edit Event** to set the matter and who is attending.
