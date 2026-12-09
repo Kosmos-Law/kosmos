@@ -21,7 +21,7 @@ not accept it.
 | Module | Holds |
 |---|---|
 | `apps/mcp/server.py` | The MCP endpoint: bearer check, the JSON-RPC dispatch (`initialize`, `ping`, `tools/list`, `tools/call`), the 401 that starts sign-in |
-| `apps/mcp/tools.py` | The twenty tools: descriptions, JSON schemas, and the text each makes of a service function's result |
+| `apps/mcp/tools.py` | The nineteen tools: descriptions, JSON schemas, and the text each makes of a service function's result |
 | `apps/mcp/oauth.py` | The authorization server: metadata documents, registration, the consent screen, the token and revocation endpoints, redirect-URI and PKCE checks |
 | `apps/mcp/models.py` | `McpClient`, `McpAuthorizationCode`, `McpConnection`, `McpToken` |
 | `apps/mcp/urls.py` | The well-known documents at the root, `/mcp`, `/mcp/oauth/*` |
@@ -30,7 +30,7 @@ not accept it.
 | `apps/matters/api.py` | The matters API (matters and proceedings as fields) and `matters_api_auth`, which takes a bearer token issued for that API |
 | `apps/ai/api.py` | The service functions over a matter (`list_matters`, `read_section`, `read_document`, `read_email_thread`, `search_materials`, `read_conversation`, `read_invoice`, `create_fact`, `create_witness`, `create_task`, `create_time_entry`, `create_event`, `complete_task`, `create_contact`) and the JSON views over them |
 | `apps/search/api.py` | `search_practice()` and its JSON view |
-| `apps/intakes/api.py` | The service functions over an intake (`list_intakes`, `read_intake`, `update_intake`, `create_note`, `write_assessment`); no JSON views |
+| `apps/intakes/api.py` | The service functions over an intake (`list_intakes`, `read_intake`, `update_intake`, `create_note`); no JSON views |
 | `apps/settings/claude/views.py` | Settings → Claude: the connector address, the connections and Disconnect, the API token |
 | `apps/ai/context.py` | The section formatters the matter API reuses |
 
@@ -159,8 +159,7 @@ that do not fit the schema are a JSON-RPC `-32602`.
 `read_document`, `read_email_thread`, `read_conversation`,
 `read_invoice`, `add_fact`, `add_witness`, `add_task`, `add_time_entry`,
 `add_event`, `complete_task`, `add_contact`, `list_intakes`,
-`read_intake`, `update_intake`, `add_intake_note`,
-`write_intake_assessment`. Long reads
+`read_intake`, `update_intake`, `add_intake_note`. Long reads
 truncate at `READ_TRUNCATE_CHARS` (40k) with an explicit marker. All
 intelligence lives in the service functions; `tools.py` only describes
 and formats. `initialize` also returns `instructions` telling the model
@@ -188,15 +187,18 @@ the bearer and the `X-Kosmos-Token` paths. See the
 
 ## Write access
 
-Ten writes. Seven are on the matter side, none destructive: six create
+Nine writes. Seven are on the matter side, none destructive: six create
 a row and the seventh marks a task complete, which the tasks page can
-undo. Three are on intakes, where Claude may also overwrite: an
-intake's fields and its Assessment (both annotated
+undo. Two are on intakes, where Claude may also overwrite: an
+intake's fields (`update_intake`, the one tool annotated
 `destructiveHint: true`), and a note, which is only ever added. Nothing
 on the money side (invoices, payments, trust) and nothing that sends
 mail is reachable. The records are [Claude's writes stay
 create-shaped](../../decisions/2026-10-30-claude-writes-stay-create-shaped.md)
-and [Claude edits intakes](../../decisions/2026-12-09-claude-edits-intakes.md).
+and [Claude edits intakes](../../decisions/2026-12-09-claude-edits-intakes.md);
+the third intake write that record describes, `write_intake_assessment`,
+went with the Assessment the same day
+([record](../../decisions/2026-12-09-intake-assessment-and-chat-retired.md)).
 
 - **Timeline facts and witnesses**: `create_fact` and `create_witness`
   reuse `_create_fact_from_entry()` and `_create_witness_from_entry()`
@@ -249,9 +251,6 @@ and [Claude edits intakes](../../decisions/2026-12-09-claude-edits-intakes.md).
 - **Intake notes**: `create_note` files one `Note` under the acting
   user, typed from the note form's list (default Comment), dated now
   unless given a date and time. There is no edit and no delete.
-- **The Assessment**: `write_assessment` replaces `Intake.assessment`
-  and stamps `assessed_at`, as `run_assessment()` does, but leaves
-  importance alone.
 - **Who did it**: there is no signed-in request behind an MCP call, so
   `CurrentUserMiddleware` has no user to give. The intake functions set
   `updated_by` (and `created_by` on a note) and `_history_user`
@@ -297,6 +296,6 @@ How this replaced the per-user stdio script is recorded in
 ## Related
 
 - [Claude](../../admin/integrations/claude-desktop.md) for setup;
-  [The archive and the intake chat](ai/context.md)
+  [The archive and the shared AI helpers](ai/context.md)
   for the matter tools and the search handler this reuses; [Drafts](drafts.md)
   for the companion that shares the API token.

@@ -25,24 +25,25 @@ All variables named here are described in the
 Asking Claude about a matter is not done in Kosmos: people work in
 Claude's own apps, connected to Kosmos over its MCP server (see
 [Claude](claude-desktop.md)). That needs no key here, since it runs on
-each user's own Claude account. The keys on this page run the
-background features and the intake chat.
+each user's own Claude account. That is also where the firm gets AI
+help on an intake: the intake Assessment and the intake chat, which ran
+on these keys, were retired on 2026-12-09. The keys on this page run
+the background features.
 
 Either key runs the background features:
 
 - the short summaries written for each document after text extraction
   and for each saved case;
-- the intake assistant: the intake chat, the assessment, and reading
-  forwarded email into intakes
+- reading forwarded email into intakes
   (see [Intakes from forwarded email](inbound-email.md));
 - AI quick task entry.
 
 These features ask for a model tier rather than a model. The "fast" tier
 (summaries, forwarded email) is Gemini 2.5 Flash or
-Claude Sonnet 4.6; the "deep" tier (the intake chat) is Gemini Pro or
-Claude Sonnet 5. With both keys set they run on Gemini, the cheaper of
-the two for background work. An intake chat records the model it
-started on and stays on it.
+Claude Sonnet 4.6. The "deep" tier (Gemini Pro or Claude Sonnet 5) is
+still defined, but nothing uses it now that the intake chat is retired.
+With both keys set the features run on Gemini, the cheaper of the two
+for background work.
 
 Only semantic search needs Gemini in particular, because the embeddings
 come from Gemini. Without a Gemini key, matter search and the connector's
@@ -98,8 +99,9 @@ Kosmos does not edit server files.
 
 ### The status table
 
-Make sure the status table exists. Chat progress is tracked in a database
-cache table that is created by a command, not by a migration. It is part
+Make sure the status table exists. It is a database cache table (it
+held chat progress, and still holds the Emails tab's refresh flag) that
+is created by a command, not by a migration. It is part
 of the standard install steps
 ([Migrations and post-migration
 commands](../install-manual.md#migrations-and-post-migration-commands)):
@@ -113,20 +115,18 @@ python manage.py createcachetable
 With neither key set (in `config/.env` or in Settings), Kosmos hides:
 
 - the drafts companion (see [Drafting with LibreOffice](libreoffice.md));
-- **Assessment**, **Assess** and **Chat** on intakes;
 - the AI context controls: the **AI** column and the AI bulk action on
   **Documents**, and the **AI Context** field of the
   document form (the stored settings are kept).
 
-The addresses of the drafts companion and the intake assessment and
-chat answer 404 for everyone, administrators included, so a bookmark or
+The addresses of the drafts companion answer 404 for everyone, administrators included, so a bookmark or
 an old link does not reach them.
 
 Nothing is queued in the background: no document, chat or case
 summaries, and no semantic indexing. Forwarded intake email still works.
 The intake is created from the message as it arrived, named after the
-subject, with no fields filled in, no AI summary in the note and no
-assessment, and it is not recorded as a failure. A follow-up cannot be
+subject, with no fields filled in and no AI summary in the note, and it is not
+recorded as a failure. A follow-up cannot be
 matched to an earlier intake, because matching uses the extracted email
 address and phone number, so each forwarded message opens a new intake.
 
@@ -236,8 +236,12 @@ that is set:
 3. the text "United States common law".
 
 Set the firm's jurisdiction once (for example "Ohio"), and override it on
-individual matters governed by another state's law. The intake assistant
-has no matter yet, so it uses the firm's setting.
+individual matters governed by another state's law.
+
+Nothing in Kosmos sends this prompt to a provider at present. Its last
+user was the intake chat, retired on 2026-12-09; the background features that remain (summaries, reading
+forwarded email) have their own short instructions and do not read the
+file or the jurisdiction.
 
 Read the prompt before your attorneys rely on the AI. It reflects one
 firm's drafting preferences, it assumes practice in the United States,
@@ -264,8 +268,8 @@ own Claude account, not a key on this server; the firm's files on the
 user's computer are read by Claude directly. See [Claude](claude-desktop.md).
 
 **To the background provider (Google when a Gemini key is set, otherwise
-Anthropic), by the background features:** intake details and the full
-text of forwarded emails for the intake assistant; document text for
+Anthropic), by the background features:** the text of forwarded intake
+emails; document text for
 summaries, and the opinion text of each saved case for its summary;
 and the text of quick task entries.
 
@@ -288,8 +292,11 @@ that excludes a whole matter.
 2. Connect Claude under **Settings → Claude** and ask it about a matter
    (see [Claude](claude-desktop.md)). An answer confirms the connector;
    no AI key is involved.
-3. Open an intake and start its chat, which runs on Gemini when that
-   key is set. A reply with no "Error:" prefix confirms the Gemini key.
+3. If forwarded intake email is set up
+   ([Intakes from forwarded email](inbound-email.md)), forward a message
+   to the intake address. An intake with its details filled in and an AI
+   summary at the head of its first note confirms the background key
+   (Gemini when that key is set).
 4. Upload a PDF, wait for text extraction, and search the matter for a
    phrase that paraphrases its content without using its words. A hit
    confirms semantic search.
@@ -312,20 +319,6 @@ provider. The reason is in `logs/django.log` under "AI key check failed".
 **The model list has only one provider's models.** Only that provider
 has a key. Add the other under **Settings → Integrations**.
 
-**Every chat answers "Error: Unable to get response."** Read the rest of
-the message: it is the provider's own error. An authentication error
-means the key for that model's provider is missing or wrong. Remember to
-restart after editing `config/.env`.
-
-**Sending a chat message gives a server error.** Confirm
-`python manage.py createcachetable` has been run. Chat progress is stored
-in the `ai_status_cache` table, and chat cannot run without it.
-
-**A reply says the request was interrupted because the server
-restarted.** Chat replies are produced inside the web application. A
-restart or deploy while a reply is being written ends it, and the user
-has to send the message again. Avoid restarting during working hours.
-
 **The log fills with "Semantic indexing failed".** `SEMANTIC_AUTO_INDEX`
 is on and the Gemini key is set but wrong, or the provider is refusing
 it. Fix the key, or set the variable to `False`, and restart.
@@ -336,4 +329,4 @@ search is keyword-only by design.
 
 **Forwarded intake emails arrive with no details filled in.** No AI key
 is set, so the intake is built from the raw message. Set a key; intakes
-already created are not re-read, but **Assess** works on them.
+already created are not re-read, so fill in their details by hand.

@@ -11,7 +11,7 @@ from the raw message and the stored `InboundEmail` row records the error
 
 Without an AI key ([AI providers](ai.md#without-an-ai-key)) the address
 still works: the intake is created from the raw message, named after the
-subject, with no extracted fields, no AI summary and no assessment, and
+subject, with no extracted fields and no AI summary, and
 the row is `processed`, not `failed`. Follow-ups are not matched, since
 matching uses the extracted email and phone.
 

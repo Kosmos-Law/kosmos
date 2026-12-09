@@ -25,16 +25,29 @@ body.intake-detail .content {
     gap: 1.5rem;
   }
 
-  /* 2rem off the detail panel, onto the notes/forms panel beside it — the
-     property table needs less width than the prose does. */
+  /* A little under two fifths to the details, the rest (less the 1.5rem
+     gap) to the notes and forms: the details tables want room for their
+     copy and map buttons, the prose wants more. */
   .intake-detail-layout > .intake-sidebar {
-    flex: 0 0 calc(37.5% - 2.5rem);
-    max-width: calc(37.5% - 2.5rem);
+    flex: 0 0 calc(38.75% - 1.625rem);
+    max-width: calc(38.75% - 1.625rem);
   }
 
   .intake-detail-layout > .intake-main {
-    flex: 0 0 calc(62.5% + 1rem);
-    max-width: calc(62.5% + 1rem);
+    flex: 0 0 calc(61.25% + 0.125rem);
+    max-width: calc(61.25% + 0.125rem);
+  }
+
+}
+
+/* The details stay beside the notes as they scroll, on a window tall enough
+   to show the whole card: on a shorter one a stuck card's foot could never
+   be reached. */
+@media (width >= 768px) and (height >= 52rem) {
+  .intake-detail-layout > .intake-sidebar {
+    align-self: flex-start;
+    position: sticky;
+    top: 1.25rem;
   }
 }
 
@@ -90,19 +103,74 @@ Detail View - Left Panel
   /* The global th shading (--background-th) reads as a stripe down the
      label column here; the sidebar card is calmer without it. */
   background: transparent;
-  width: 7rem;
+}
+
+/* Both tables share one label width, so their value columns start on
+   one line: it fits the longest label ("Referred by"). */
+.intake-section.details table th {
+  width: 7.75rem;
+}
+
+/* On a wide window the label column takes more of the table, so the two
+   columns balance; on a laptop or a phone it stays as narrow as its
+   longest label, and an email address keeps to one line. */
+@media (width >= 1440px) {
+  .intake-section.details table th {
+    width: 9.5rem;
+  }
 }
 
 .intake-details td {
   white-space: normal;
 }
 
+/* Each table says what it holds: who they are, then where the intake
+   stands. A quiet line over the frame, not a heading. */
+.intake-details caption {
+  caption-side: top;
+  color: var(--color-muted);
+  font-weight: 500;
+  padding: 0 0 0.5rem 0.25rem;
+  text-align: left;
+}
+
+/* The status badge is the cell's control; its row keeps the others' height */
+.intake-details .intake-status .app-badge {
+  font-family: inherit;
+}
+
+/* The dash for an unknown channel: fainter than the labels beside it */
+.intake-details td.intake-unknown {
+  color: var(--color-muted-more);
+}
+
+.intake-details td.intake-status {
+  padding-bottom: 0.375rem;
+  padding-top: 0.375rem;
+  vertical-align: middle;
+}
+
+/* The name gives way to the card's width (it was cut at 23 characters) */
+.intake-sidebar .toolbar-left {
+  flex: 1;
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+
+.intake-sidebar .toolbar-left h1 {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .intake-details .strong {
   width: 10.5rem;
 }
 
+/* Wide enough that Name, which takes the rest, keeps 14rem */
 .intake-list {
-  min-width: 70.5rem;
+  min-width: 74.5rem;
 }
 
 /* Fix dropdown overflow issues */
@@ -115,26 +183,90 @@ Detail View - Left Panel
   width: 7.5rem;
 }
 
-.intake-list td.intake-name {
-  display: flex;
-  justify-content: space-between;
-  min-width: 18rem;
-}
-
-.intake-phone {
-  width: 11.25rem;
-}
-
-.intake-list .intake-channel {
-  width: 11.25rem;
-}
-
+/* Every column but Name has its width; Name takes the rest, and the
+   new-note icon follows the name directly. (Channel is not a column: it
+   is on the intake's page and in the Filter dialog.) */
 .intake-list .intake-status {
-  width: 11.25rem;
+  width: 10rem;
+}
+
+.intake-list .intake-phone {
+  width: 12rem;
+}
+
+/* Room for most addresses whole; on a wide window, for nearly all */
+.intake-list .intake-email {
+  width: 18rem;
+}
+
+/* A wide window gives Phone, Email and Practice Area more air; on a
+   laptop they give it to the name */
+@media (width >= 1440px) {
+  .intake-list .intake-phone {
+    width: 15rem;
+  }
+
+  .intake-list .intake-email {
+    width: 22rem;
+  }
+
+  .intake-list .intake-practice-area {
+    width: 11.25rem;
+  }
 }
 
 .intake-list .intake-practice-area {
-  width: 11.25rem;
+  width: 10rem;
+}
+
+/* A number or an address with its copy button at the cell's far edge,
+   the button the contacts tables use (matters/contacts.css); a long
+   address is cut and the button keeps its place */
+.intake-copy-cell {
+  align-items: center;
+  display: flex;
+  gap: 0.5rem;
+  justify-content: space-between;
+}
+
+.intake-copy-cell > a {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.intake-copy-cell .copy-btn {
+  flex-shrink: 0;
+}
+
+
+/* The status badge is the cell's control, in the table's own face */
+.intake-list .intake-status .app-badge {
+  font-family: inherit;
+}
+
+/* A badge and a copy button are taller than a line of text: their cells
+   give up padding, and the rows keep the height they had. Not on the
+   phone's cards, whose cells have no padding to give. */
+@media (width > 768px) {
+  .intake-list td:is(.intake-status, .intake-phone, .intake-email) {
+    padding-bottom: 0.25rem;
+    padding-top: 0.25rem;
+    vertical-align: middle;
+  }
+}
+
+/* A number dials and an address writes, quietly: the row's text until
+   it is pointed at */
+/* (the selector's weight is to outrank the Paper look's rule that gives
+   every link in a cell the name colour) */
+.intake-list td:is(.intake-phone, .intake-email) a:not(.btn):not(:hover) {
+  color: inherit;
+}
+
+.intake-list :is(.intake-phone, .intake-email) a:hover {
+  color: var(--link);
+  text-decoration: underline;
 }
 
 .intake-list .intake-importance {
@@ -231,6 +363,25 @@ Detail View - Left Panel
   display: flex;
   gap: 0.75rem;
   min-width: 0;
+}
+
+/* The row's far end: when it was last rewritten, and the way to edit it */
+.intake-row-title-right {
+  align-items: center;
+  display: flex;
+  flex-shrink: 0;
+  gap: 0.75rem;
+}
+
+/* A quiet pencil, there on every note (touch has no hover to reveal it) */
+.intake-note-edit {
+  background: none;
+  color: var(--icon-muted);
+  cursor: pointer;
+}
+
+.intake-note-edit:hover {
+  color: var(--link);
 }
 
 /* Sits opposite the filing date, and only when the two disagree. Muted: it
@@ -393,6 +544,12 @@ Address Buttons
   justify-content: space-between;
 }
 
+/* A long email breaks inside its cell and leaves the button its room */
+.intake-address-container > :first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 .intake-address-container p {
   margin-bottom: 0;
 }
@@ -461,13 +618,29 @@ Value Inline Edit
   .intake-list td.intake-practice-area { order: 3; }
   .intake-list td.intake-date { order: 4; }
   .intake-list td.intake-phone { order: 5; }
-  .intake-list td.intake-channel { order: 6; }
+  .intake-list td.intake-email { order: 6; }
 
   /* The inline status / practice-area dropdowns are read-only on the card — the
      stretched name link opens the detail, where those are edited. */
   .intake-list td.intake-status,
   .intake-list td.intake-practice-area {
     pointer-events: none;
+  }
+
+  /* So the status badge loses the chevron that says it opens */
+  .intake-list td.intake-status .app-badge i {
+    display: none;
+  }
+
+  /* The number still dials and the address still writes: they sit above
+     the card's stretched link. The copy buttons stay on the desktop. */
+  .intake-list td:is(.intake-phone, .intake-email) a {
+    position: relative;
+    z-index: 1;
+  }
+
+  .intake-list .intake-copy-cell .copy-btn {
+    display: none;
   }
 
   /* Left accent rail by importance (mirrors the desktop flag colours). */
@@ -480,25 +653,16 @@ Value Inline Edit
 }
 
 /* ==========================================================================
-Importance flag in the detail header (beside the intake name)
+Priority row on the detail (the list's importance dropdown, with its word)
 ========================================================================== */
 
-/* Bare icon: the generic .toolbar button chrome doesn't belong on a flag.
-   The 3px drop is an optical alignment nudge against the name's baseline,
-   not a spacing value. */
+/* Icon and level side by side; the word reads as the cell's text and the
+   icon keeps its level colour (below) */
 .intake-sidebar .intake-importance .button-link {
-  background: none;
-  border: none;
-  color: var(--color-muted-more);
-  padding: 0;
-  position: relative;
-  top: 3px;
-}
-
-/* The flag trails the name, pulled in close (0.5rem effective) against the
-   toolbar-left 1.25rem gap. */
-.intake-sidebar .toolbar-left .intake-importance {
-  margin-left: -0.75rem;
+  align-items: center;
+  color: var(--color-primary);
+  display: inline-flex;
+  gap: 0.375rem;
 }
 
 /* Level colours, same ramp the list uses (which scopes them to
@@ -525,12 +689,11 @@ Importance flag in the detail header (beside the intake name)
 }
 
 /* ==========================================================================
-Assessment pane (Notes | Assessment segmented control on the detail)
+Panes (Forms | Notes segmented control on the detail)
 ========================================================================== */
 
-/* The pane's action buttons sit 1rem off the pills (toolbar-left's
-   1.25rem gap pulled back a step) and 1rem apart; flex centering keeps
-   the anchor-based Chat button level with the real buttons. */
+/* The pane's action button sits 1rem off the pills (toolbar-left's
+   1.25rem gap pulled back a step). */
 .intake-notes .intake-panel-actions {
   align-items: center;
   display: flex;
@@ -538,71 +701,19 @@ Assessment pane (Notes | Assessment segmented control on the detail)
   margin-left: -0.25rem;
 }
 
-.intake-notes .assessment-byline,
-.intake-notes .assessment-empty {
-  color: var(--color-muted);
-}
-
-.intake-notes .assessment-byline {
-  margin: 0.75rem 0 1rem;
-}
-
-.intake-notes .assessment-body {
-  line-height: 1.5;
-}
-
-.intake-notes .assessment-body h2 {
-  font-size: 1.125rem;
-  font-weight: 500;
-  margin: 1.25rem 0 0.5rem;
-}
-
-.intake-notes .assessment-body h2:first-child {
-  margin-top: 0;
-}
-
-.intake-notes .assessment-body ol {
-  margin: 0.5rem 0;
-  padding-left: 1.5rem;
-}
-
-/* lists.css resets li to list-style none app-wide; markdown output here
-   should read as real lists again */
-.intake-notes .assessment-body ol li {
-  list-style-type: decimal;
-  margin-bottom: 0.25rem;
-}
-
-.intake-notes .assessment-body ul {
-  margin: 0.5rem 0;
-  padding-left: 1.5rem;
-}
-
-.intake-notes .assessment-body ul li {
-  list-style-type: disc;
-  margin-bottom: 0.25rem;
-}
-
-/* ==========================================================================
-Pane visibility (Forms | Notes | Assessment segmented control)
-========================================================================== */
-
 /* Driven by the container's Alpine-bound pane-* class, not per-element
    x-show: htmx's settle phase restores attribute snapshots on id-matched
    elements after a swap, wiping inline styles Alpine writes. Default
    (pre-Alpine, or storage says notes) shows the Notes pane. */
-#intakeForms,
-#intakeAssessment {
+#intakeForms {
   display: none;
 }
 
-.intake-main.pane-forms #intakeForms,
-.intake-main.pane-assessment #intakeAssessment {
+.intake-main.pane-forms #intakeForms {
   display: block;
 }
 
-.intake-main.pane-forms .intake-notes-pane,
-.intake-main.pane-assessment .intake-notes-pane {
+.intake-main.pane-forms .intake-notes-pane {
   display: none;
 }
 
@@ -612,8 +723,7 @@ Pane visibility (Forms | Notes | Assessment segmented control)
 }
 
 .intake-main.pane-notes .intake-panel-actions .pane-action-notes,
-.intake-main.pane-forms .intake-panel-actions .pane-action-forms,
-.intake-main.pane-assessment .intake-panel-actions .pane-action-assessment {
+.intake-main.pane-forms .intake-panel-actions .pane-action-forms {
   display: inline-flex;
 }
 

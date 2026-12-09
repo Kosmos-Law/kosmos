@@ -1,7 +1,6 @@
 """One call for the AI work that is not a matter session.
 
-Summaries, intake extraction and assessment, the intake chat and
-quick-add all ask for a tier ("fast" for cheap bulk work, "deep" for a
+Summaries, intake extraction and quick-add all ask for a tier ("fast" for cheap bulk work, "deep" for a
 conversation) and run on whichever provider is configured, Gemini first.
 Matter sessions run Claude Code through the Agent SDK (apps/ai/runtime.py).
 """

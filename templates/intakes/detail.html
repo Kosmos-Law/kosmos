@@ -9,9 +9,8 @@
                href="{% url 'intakes:index' %}"
                title="Back to Intakes"
                aria-label="Back to Intakes"><i class="icon-chevron-left"></i></a>
-            <h1>{{ intake.name|slice:":23" }}</h1>
-            {# The same importance dropdown the list rows use, trailing the name #}
-            <div class="filter-tools intake-importance">{% include "intakes/intake-importance.html" %}</div>
+            {# The name alone: a long one is cut by the card's width, not a count #}
+            <h1 title="{{ intake.name }}">{{ intake.name }}</h1>
           </div>
           <div class="toolbar-right">
             {# Same three-dot menu the folder rows use (folders/folder.html). #}
@@ -55,14 +54,40 @@
         </div>
         <div class="intake-section details">
           {% load phone_numbers %}
-          <table class="intake-details">
+          {# Who they are and how to reach them #}
+          <table class="intake-details intake-details-contact">
+            <caption>Contact</caption>
             <tr>
               <th>Email</th>
-              <td>{{ intake.email|default:'' }}</td>
+              <td>
+                {% if intake.email %}
+                  <div class="intake-address-container">
+                    <a href="mailto:{{ intake.email }}">{{ intake.email }}</a>
+                    <button type="button"
+                            class="btn btn-sm action-btn copy-btn"
+                            data-copy="{{ intake.email }}"
+                            title="Copy email address">
+                      <i class="icon-copy"></i>
+                    </button>
+                  </div>
+                {% endif %}
+              </td>
             </tr>
             <tr>
               <th>Phone</th>
-              <td>{{ intake.phone|phone_number|default:'' }}</td>
+              <td>
+                {% if intake.phone %}
+                  <div class="intake-address-container">
+                    <a href="tel:{{ intake.phone|phone_tel }}">{{ intake.phone|phone_number }}</a>
+                    <button type="button"
+                            class="btn btn-sm action-btn copy-btn"
+                            data-copy="{{ intake.phone|phone_number }}"
+                            title="Copy phone number">
+                      <i class="icon-copy"></i>
+                    </button>
+                  </div>
+                {% endif %}
+              </td>
             </tr>
             {% if intake.address %}
               <tr>
@@ -70,18 +95,44 @@
                 <td>
                   <div class="intake-address-container">
                     <div>{{ intake.address|linebreaks }}</div>
-                    <div class="intake-address-buttons">
-                      <a href="https://www.google.com/maps/search/?api=1&query={{ intake.address|urlencode }}"
-                         target="_blank"
-                         class="btn btn-sm action-btn"
-                         title="Open in Google Maps">
-                        <i class="icon-map-pin"></i>
-                      </a>
-                    </div>
+                    {# Only for something a map can find: the field sometimes holds an email #}
+                    {% if intake.address|is_street_address %}
+                      <div class="intake-address-buttons">
+                        <a href="https://www.google.com/maps/search/?api=1&query={{ intake.address|urlencode }}"
+                           target="_blank"
+                           class="btn btn-sm action-btn"
+                           title="Open in Google Maps">
+                          <i class="icon-map-pin"></i>
+                        </a>
+                      </div>
+                    {% endif %}
                   </div>
                 </td>
               </tr>
             {% endif %}
+          </table>
+          {# What they brought and where the firm has it #}
+          <table class="intake-details intake-details-intake">
+            <caption>Intake</caption>
+            <tr>
+              <th>Status</th>
+              <td class="intake-status dropdown-cell">{% include "intakes/intake-status.html" with as_badge="lg" %}</td>
+            </tr>
+            <tr>
+              <th>Priority</th>
+              {# The list's importance dropdown, here with its level spelled out #}
+              <td class="intake-importance importance dropdown-cell">
+                {% include "intakes/intake-importance.html" with labelled=True %}
+              </td>
+            </tr>
+            <tr>
+              <th>Date</th>
+              <td>{{ intake.date|date:'Y-m-d' }}</td>
+            </tr>
+            <tr>
+              <th>Area</th>
+              <td class="intake-practice-area dropdown-cell">{% include "intakes/intake-practice-area.html" %}</td>
+            </tr>
             {% if intake.disputed_property %}
               <tr>
                 <th>
@@ -92,14 +143,16 @@
                 <td>
                   <div class="intake-address-container">
                     <div>{{ intake.disputed_property|linebreaks }}</div>
-                    <div class="intake-address-buttons">
-                      <a href="https://www.google.com/maps/search/?api=1&query={{ intake.disputed_property|urlencode }}"
-                         target="_blank"
-                         class="btn btn-sm action-btn"
-                         title="Open in Google Maps">
-                        <i class="icon-map-pin"></i>
-                      </a>
-                    </div>
+                    {% if intake.disputed_property|is_street_address %}
+                      <div class="intake-address-buttons">
+                        <a href="https://www.google.com/maps/search/?api=1&query={{ intake.disputed_property|urlencode }}"
+                           target="_blank"
+                           class="btn btn-sm action-btn"
+                           title="Open in Google Maps">
+                          <i class="icon-map-pin"></i>
+                        </a>
+                      </div>
+                    {% endif %}
                   </div>
                 </td>
               </tr>
@@ -109,34 +162,27 @@
               <td class="intake-value">
                 <div class="intake-value-container">
                   <div id="intake-value-display">{% include "intakes/value-display.html" %}</div>
-                  {% if intake.disputed_property or intake.address %}
-                    <a href="https://www.zillow.com/homes/{{ intake.disputed_property|default:intake.address|zillow_address }}_rb/"
-                       target="_blank"
-                       class="btn btn-sm action-btn"
-                       title="Search on Zillow">
-                      <i class="icon-house"></i>
-                    </a>
-                  {% endif %}
+                  {% with property=intake.disputed_property|default:intake.address %}
+                    {% if property|is_street_address %}
+                      <a href="https://www.zillow.com/homes/{{ property|zillow_address }}_rb/"
+                         target="_blank"
+                         class="btn btn-sm action-btn"
+                         title="Search on Zillow">
+                        <i class="icon-house"></i>
+                      </a>
+                    {% endif %}
+                  {% endwith %}
                 </div>
               </td>
             </tr>
-          </table>
-          <table class="intake-details">
-            <tr>
-              <th>Status</th>
-              <td class="intake-status dropdown-cell">{% include "intakes/intake-status.html" %}</td>
-            </tr>
-            <tr>
-              <th>Date</th>
-              <td>{{ intake.date|date:'Y-m-d' }}</td>
-            </tr>
-            <tr>
-              <th>Area</th>
-              <td class="intake-practice-area dropdown-cell">{% include "intakes/intake-practice-area.html" %}</td>
-            </tr>
             <tr>
               <th>Channel</th>
-              <td>{{ intake.channel|default:'' }}</td>
+              {# An unknown channel is the absence of one: a quiet dash, as on the list #}
+              {% if intake.channel and intake.channel != "Unknown" %}
+                <td>{{ intake.channel }}</td>
+              {% else %}
+                <td class="intake-unknown">—</td>
+              {% endif %}
             </tr>
             <tr>
               <th>Referred by</th>
@@ -148,7 +194,7 @@
                             class="button-link"
                             title="Referred by"
                             hx-get="{% url 'intakes:referral' pk=intake.id %}"
-                            hx-target="#htmx-modal-container">{{ referral.label|default:"—" }}</button>
+                            hx-target="#htmx-modal-container">{{ referral.label|default:"Add" }}</button>
                     {% if referral %}
                       <a class="referral-open"
                          href="{% url 'contacts:detail-details' referral.source_id %}"
@@ -164,7 +210,7 @@
       </div>
     </div>
     {% comment %}
-      Forms, Notes, and Assessment share one panel, switched by the
+      Forms and Notes share one panel, switched by the
       segmented control in its header — so the header names the pane rather
       than repeating it as a title, and the header action follows whichever
       pane is showing. The choice is kept in localStorage, not component
@@ -178,14 +224,12 @@
       just wrote (the forms pane appeared inside the notes list after every
       note save). The container has no id, so settle never touches it.
     {% endcomment %}
-    <div class="intake-main" x-data="{ pane: ['forms'
-      {% if ai_enabled %}
-        , 'assessment'
-      {% endif %}
-      ].includes(localStorage.getItem('intake_pane')) ? localStorage.getItem('intake_pane') : 'notes' }" :class="'pane-' + pane">
+    <div class="intake-main"
+         x-data="{ pane: localStorage.getItem('intake_pane') === 'forms' ? 'forms' : 'notes' }"
+         :class="'pane-' + pane">
       {% comment %}
         The card carries both class anchors: .intake-panel scopes the
-        form-builder rules, .intake-notes the assessment-pane rules.
+        form-builder rules, .intake-notes the pane-action rules.
       {% endcomment %}
       <div class="card intake-panel intake-notes">
         <div class="toolbar">
@@ -200,83 +244,45 @@
                       class="mode-pill"
                       :class="pane === 'notes' ? 'active' : ''"
                       @click="pane = 'notes'; localStorage.setItem('intake_pane', 'notes')">Notes</button>
-              {% if ai_enabled %}
-                <button type="button"
-                        class="mode-pill"
-                        :class="pane === 'assessment' ? 'active' : ''"
-                        @click="pane = 'assessment'; localStorage.setItem('intake_pane', 'assessment')">
-                  Assessment
-                </button>
-              {% endif %}
             </div>
             {# The pane's action rides beside the pills, 1rem off them #}
             <div class="intake-panel-actions">
-              <a href="#"
-                 type="button"
-                 class="btn-icon pane-action pane-action-forms"
-                 title="Add a form"
-                 hx-get="{% url 'intakes:form-add' id=intake.id %}"
-                 hx-target="#htmx-modal-container"
-                 hx-trigger="click">
+              <button type="button"
+                      class="btn-icon pane-action pane-action-forms"
+                      title="Add a form"
+                      hx-get="{% url 'intakes:form-add' id=intake.id %}"
+                      hx-target="#htmx-modal-container"
+                      hx-trigger="click">
                 <i class="icon-plus"></i>
-              </a>
-              <a href="#"
-                 type="button"
-                 class="btn-icon pane-action pane-action-notes"
-                 title="Add a note"
-                 hx-get="/intakes/{{ intake.id }}/add-note"
-                 hx-target="#htmx-modal-container"
-                 hx-trigger="click">
+              </button>
+              <button type="button"
+                      class="btn-icon pane-action pane-action-notes"
+                      title="Add a note"
+                      hx-get="/intakes/{{ intake.id }}/add-note"
+                      hx-target="#htmx-modal-container"
+                      hx-trigger="click">
                 <i class="icon-plus"></i>
-              </a>
-              {% if ai_enabled %}
-                <button type="button"
-                        id="assess-run"
-                        class="btn btn-success btn-busy pane-action pane-action-assessment"
-                        hx-post="{% url 'intakes:assess' intake.id %}"
-                        hx-target="#intakeAssessment"
-                        hx-indicator="#assess-run"
-                        hx-disabled-elt="#assess-run">
-                <span class="btn-busy-idle"><i class="icon-refresh-cw"></i>
-                {% if intake.assessed_at %}
-                  Update
-                {% else %}
-                  Assess
-                {% endif %}
-              </span>
-              <span class="btn-busy-loading"><span class="btn-spinner"></span> Assessing…</span>
-            </button>
-            <a href="{% url 'intakes:chat' intake.id %}"
-               target="_blank"
-               class="btn btn-success pane-action pane-action-assessment"><i class="icon-message-circle"></i> Chat</a>
-          {% endif %}
+              </button>
+            </div>
+          </div>
+          <div class="toolbar-right"></div>
         </div>
-      </div>
-      <div class="toolbar-right"></div>
-    </div>
-    <div id="intakeForms"
-         class="intake-forms"
-         hx-trigger="intakeFormsChanged from:body"
-         hx-get="{% url 'intakes:forms-panel' id=intake.id %}"
-         hx-target="this">{% include "intakes/forms/panel.html" %}</div>
-    <div class="intake-notes-pane">
-      {% if notes %}
-        {% for note in notes %}
-          <div class="intake-row">
-            <div class="intake-row-title">
-              <div class="intake-row-title-left">
-                <a href="#"
-                   type="button"
-                   class="btn-icon"
-                   hx-get="/intakes/{{ note.id }}/edit-note"
-                   hx-target="#htmx-modal-container"
-                   hx-trigger="click">
-                  <span class="intake-note-date-time">{{ note.date|date:'Y-m-d' }} {{ note.time|time:'g:i A' }}</span>
-                </a>
-                <span class="intake-note-username">{{ note.user.username|title }}</span>
-                <span class="intake-note-type">{{ note.type }}</span>
-              </div>
-              {% comment %}
+        <div id="intakeForms"
+             class="intake-forms"
+             hx-trigger="intakeFormsChanged from:body"
+             hx-get="{% url 'intakes:forms-panel' id=intake.id %}"
+             hx-target="this">{% include "intakes/forms/panel.html" %}</div>
+        <div class="intake-notes-pane">
+          {% if notes %}
+            {% for note in notes %}
+              <div class="intake-row">
+                <div class="intake-row-title">
+                  <div class="intake-row-title-left">
+                    <span class="intake-note-date-time">{{ note.date|date:'Y-m-d' }} {{ note.time|time:'g:i A' }}</span>
+                    <span class="intake-note-username">{{ note.user.username|title }}</span>
+                    <span class="intake-note-type">{{ note.type }}</span>
+                  </div>
+                  {% comment %}
                     The stamp on the left is when the note was filed. This is
                     the other half of the story — a client form note is
                     rewritten every time the client answers more, so what it
@@ -284,20 +290,27 @@
                     both, matching the filing stamp opposite: a form is often
                     finished the same afternoon it was started, and a date
                     alone would say nothing there.
-              {% endcomment %}
-              {% if note.edited_at %}
-                <span class="intake-note-updated">Updated {{ note.edited_at|date:'Y-m-d' }} {{ note.edited_at|time:'g:i A' }}</span>
-              {% endif %}
-            </div>
-            <div class="intake-note-details">{{ note.details|safe }}</div>
-          </div>
-        {% endfor %}
-      {% endif %}
+                  {% endcomment %}
+                  <div class="intake-row-title-right">
+                    {% if note.edited_at %}
+                      <span class="intake-note-updated">Updated {{ note.edited_at|date:'Y-m-d' }} {{ note.edited_at|time:'g:i A' }}</span>
+                    {% endif %}
+                    <button type="button"
+                            class="btn-icon intake-note-edit"
+                            title="Edit note"
+                            aria-label="Edit note"
+                            hx-get="/intakes/{{ note.id }}/edit-note"
+                            hx-target="#htmx-modal-container">
+                      <i class="icon-pencil"></i>
+                    </button>
+                  </div>
+                </div>
+                <div class="intake-note-details">{{ note.details|safe }}</div>
+              </div>
+            {% endfor %}
+          {% endif %}
+        </div>
+      </div>
     </div>
-    {% if ai_enabled %}
-      <div id="intakeAssessment">{% include "intakes/assessment.html" %}</div>
-    {% endif %}
   </div>
-</div>
-</div>
 {% endblock content %}

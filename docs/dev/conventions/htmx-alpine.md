@@ -264,7 +264,7 @@ id, and do the showing and hiding in CSS. The intake detail page
      :class="'pane-' + pane">
 ```
 
-with `.intake-main.pane-forms`, `.pane-notes` and `.pane-assessment`
+with `.intake-main.pane-forms` and `.pane-notes`
 rules in `static/css/apps/intakes.css`. Do not put `x-show` on an
 element that is also an `hx-target`.
 
@@ -289,9 +289,9 @@ of them:
   silently downgrades to `innerHTML`.
 
 Every page that hosts the poller must load the idiomorph script.
-`base.html` does; the standalone AI windows (`conversation-standalone.html`,
-`intakes/chat-window.html`) each load it themselves, with a comment
-saying why.
+`base.html` does. No page hosts the poller now: its last host, the
+intake chat's standalone window, was retired on 2026-12-09, and
+`status.html` is left in the code unused.
 
 ## Keyboard shortcuts
 

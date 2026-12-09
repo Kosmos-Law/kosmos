@@ -29,6 +29,10 @@
         <button href="#"
                 class="quick-status {% if filter_label == "Accepted" %}toggle-active{% endif %}"
                 hx-post="{% url 'intakes:quick-filter-status' 'Accepted' %}">Accepted</button>
+        {# The four statuses an intake ends on, together #}
+        <button href="#"
+                class="quick-status {% if filter_label == "Closed" %}toggle-active{% endif %}"
+                hx-post="{% url 'intakes:quick-filter-closed' %}">Closed</button>
       </div>
     </div>
     <div class="toolbar-right">
@@ -61,10 +65,10 @@
               <i class="icon-chevrons-up-down"></i>
             </button>
           </th>
-          <th class="intake-phone">Phone</th>
-          <th class="intake-channel">Channel</th>
-          <th class="intake-practice-area">Practice Area</th>
           <th class="intake-status">Status</th>
+          <th class="intake-phone">Phone</th>
+          <th class="intake-email">Email</th>
+          <th class="intake-practice-area">Practice Area</th>
         </tr>
       </thead>
       <tbody>
@@ -75,13 +79,41 @@
             <td class="intake-name card-desc">
               <a href={% url 'intakes:detail-index' id=intake.id %}>{{ intake.name }}</a>
               {% if intake.has_new_notes %}
-                <a href="{% url 'intakes:detail-index' id=intake.id %}"><i class="icon-sticky-note note-badge-icon note-badge-new"></i></a>
+                <a href="{% url 'intakes:detail-index' id=intake.id %}"
+                   title="New notes"><i class="icon-sticky-note note-badge-icon note-badge-new"></i></a>
               {% endif %}
             </td>
-            <td class="intake-phone">{{ intake.phone|phone_number|default:'' }}</td>
-            <td class="intake-channel">{{ intake.channel|default:'' }}</td>
+            <td class="intake-status dropdown-cell">{% include "intakes/intake-status.html" with as_badge="1" %}</td>
+            {# Phone and email: the link dials or writes, the button beside it copies #}
+            <td class="intake-phone{% if not intake.phone %} card-hide{% endif %}">
+              {% if intake.phone %}
+                <div class="intake-copy-cell">
+                  <a href="tel:{{ intake.phone|phone_tel }}">{{ intake.phone|phone_number }}</a>
+                  <button type="button"
+                          class="btn btn-sm action-btn copy-btn"
+                          data-copy="{{ intake.phone|phone_number }}"
+                          title="Copy phone number"
+                          aria-label="Copy phone number">
+                    <i class="icon-copy"></i>
+                  </button>
+                </div>
+              {% endif %}
+            </td>
+            <td class="intake-email{% if not intake.email %} card-hide{% endif %}">
+              {% if intake.email %}
+                <div class="intake-copy-cell">
+                  <a href="mailto:{{ intake.email }}" title="{{ intake.email }}">{{ intake.email }}</a>
+                  <button type="button"
+                          class="btn btn-sm action-btn copy-btn"
+                          data-copy="{{ intake.email }}"
+                          title="Copy email address"
+                          aria-label="Copy email address">
+                    <i class="icon-copy"></i>
+                  </button>
+                </div>
+              {% endif %}
+            </td>
             <td class="intake-practice-area dropdown-cell">{% include "intakes/intake-practice-area.html" %}</td>
-            <td class="intake-status dropdown-cell">{% include "intakes/intake-status.html" %}</td>
           </tr>
         {% empty %}
           <tr>

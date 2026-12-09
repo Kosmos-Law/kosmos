@@ -49,7 +49,7 @@ it.
 
 | Order | Rule (list in the source) | Path | Who passes |
 |---|---|---|---|
-| 0 | Pattern (`AI_PATTERN`) | The conversation routes the intake chat uses under `/case/ai/…`; the drafts companion under `/case/drafts/`; `/intakes/<id>/assess` and `/intakes/<id>/chat/…` | Everyone when an AI provider key is set; nobody (404) when none is |
+| 0 | Pattern (`AI_PATTERN`) | The conversation routes under `/case/ai/…` (left over from the retired intake chat, currently unused); the drafts companion under `/case/drafts/` | Everyone when an AI provider key is set; nobody (404) when none is |
 | 0 | Pattern (`CASE_FILE_PATTERN`, less `CASE_FILE_EXEMPT`) | Everything under `/case/` except the MCP matter API under `/case/api/` | Everyone while the firm's case file is on (Settings > Features); nobody (404) when an administrator has switched it off |
 | 2 | Prefix (`ADMIN_ONLY_PATHS`) | `/settings/users/` | Admin role only |
 | 2 | Prefix (`ADMIN_ONLY_PATHS`) | `/settings/permissions/` | Admin role only |
@@ -73,7 +73,7 @@ The patterns as written in the source:
 and for rule 0:
 
 ```
-AI_PATTERN  ^/case/(\d+/)?(tab/)?ai/|^/case/drafts/|^/intakes/\d+/(assess|chat/)
+AI_PATTERN  ^/case/(\d+/)?(tab/)?ai/|^/case/drafts/
 ```
 
 What sits under each path:
@@ -87,7 +87,7 @@ What sits under each path:
 | `/settings/matters/` | Practice areas. |
 | `/settings/features/` | The firm's feature switches: the case file and Accounting. |
 | `/invoicing/` | Invoices, unbilled work, payments, credits, collection, payment requests, and the trust ledger (`/invoicing/trust/`). |
-| `/intakes/` | Intakes, their notes and chat, and the intake form builder (`/intakes/forms/`). |
+| `/intakes/` | Intakes, their notes, and the intake form builder (`/intakes/forms/`). |
 | `/settings/intake-emails/` | Intake email templates. |
 | `/reports/` | All reports. |
 | `/matters/<id>/rates…` | A matter's Rates page and its list, add, edit and delete routes. |
@@ -145,7 +145,7 @@ names a record, and the record leads to a matter (`MATTER_LOOKUPS` and
 | Admin, or `perm_all_matters` | Passes. Nothing is looked up. |
 | The URL names several records | The user must be a member of every matter found. |
 | An id matches no record | Not refused here. The view answers 404. |
-| The record has no matter (an intake chat) | Not refused here. |
+| The record has no matter (a conversation left from the retired intake chat) | Not refused here. |
 | The URL carries none of these keywords (`/case/`, `/case/no-matter/`) | Not refused here. |
 | A request with no session (including the token APIs under `/case/api/` and `/case/drafts/companion/api/`) | Not checked here. The view or its token check decides. |
 
@@ -194,7 +194,7 @@ Not checked against `perm_financial`:
 |---|---|---|
 | Middleware: `/intakes/…`, `/settings/intake-emails/…` | `apps/accounts/middleware.py` | 403 |
 | Intakes in token search (`/search/api/`) | `apps/search/api.py` | Intakes omitted |
-| Claude's intake tools (`list_intakes`, `read_intake`, `update_intake`, `add_intake_note`, `write_intake_assessment`) | `apps/intakes/api.py` | 403, relayed to Claude as a tool error |
+| Claude's intake tools (`list_intakes`, `read_intake`, `update_intake`, `add_intake_note`) | `apps/intakes/api.py` | 403, relayed to Claude as a tool error |
 | Intakes in in-app search results, and the search window's Intakes tab | `apps/search/views.py` | Intakes omitted, tab not shown |
 
 ### Reports (`perm_reports`)

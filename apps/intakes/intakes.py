@@ -1,4 +1,4 @@
-from apps.intakes.filter_intakes import IntakeFilter
+from apps.intakes.filter_intakes import CLOSED_STATUSES, IntakeFilter
 from apps.intakes.models import Note, UserIntakeView
 from apps.management.pagination import CustomPaginator
 from apps.matters.models import PracticeArea
@@ -19,6 +19,10 @@ def get_table_data(request):
 
     filter = IntakeFilter(filter_data)
     intakes = filter.qs
+    # The Closed chip: several statuses at once, which the one-status
+    # filter cannot say (quick_filter_closed clears it and sets the label)
+    if filter_data.get("filter_label") == "Closed":
+        intakes = intakes.filter(status__in=CLOSED_STATUSES)
 
     request.session["intake_filter"] = filter.data
     request.session.modified = True

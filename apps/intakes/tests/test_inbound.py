@@ -41,17 +41,6 @@ def _inline_tasks(monkeypatch):
     )
 
 
-@pytest.fixture(autouse=True)
-def assessment_calls(monkeypatch):
-    """First-pass assessment is assess.run_assessment's job (tested in
-    test_assess.py); here just record which intakes it runs for."""
-    calls = []
-    monkeypatch.setattr(
-        "apps.intakes.inbound.run_assessment", lambda intake: calls.append(intake.id)
-    )
-    return calls
-
-
 @pytest.fixture
 def mock_ai(monkeypatch):
     """Replace the Gemini call; pass a dict (JSON-encoded for you) or a raw
@@ -335,16 +324,14 @@ def test_malformed_ai_response_still_creates_intake(user, mock_ai):
     assert inbound.intake_id == intake.id
 
 
-def test_new_intake_gets_full_first_pass_assessment(user, mock_ai, assessment_calls):
+def test_new_intake_keeps_normal_importance(user, mock_ai):
+    """Nothing rates a new intake any more: the assessment that did is
+    retired, so it starts Normal and stays there until someone moves it."""
     mock_ai(EXTRACTION)
     post_inbound()
-    assert assessment_calls == [Intake.objects.get().id]
-
-
-def test_malformed_extraction_still_gets_assessment(user, mock_ai, assessment_calls):
-    mock_ai("I could not parse this, sorry!")
-    post_inbound()
-    assert assessment_calls == [Intake.objects.get().id]
+    intake = Intake.objects.get()
+    assert intake.importance == 4
+    assert intake.assessment == ""
 
 
 def test_followup_by_email_logs_note_on_existing_intake(user, intake, mock_ai):
@@ -393,16 +380,12 @@ def test_followup_matches_most_recent_intake(user, intake, mock_ai):
     assert Note.objects.get().intake_id == newer.id
 
 
-def test_followup_does_not_touch_fields_or_assessment(
-    user, intake, mock_ai, assessment_calls
-):
+def test_followup_does_not_touch_fields(user, intake, mock_ai):
     mock_ai({**EXTRACTION, "email": "contact@example.com"})
     post_inbound()
     intake.refresh_from_db()
     assert intake.importance == 4
-    assert intake.assessment == ""
     assert intake.name == "Mohandas Gandhi"
-    assert assessment_calls == []  # reassessing a followed-up intake is manual
 
 
 def test_name_is_title_cased(user, mock_ai):
@@ -425,11 +408,9 @@ def test_invalid_channel_and_phone_handled(user, mock_ai):
     assert intake.phone == "not a number"
 
 
-def test_without_ai_the_intake_comes_from_the_raw_message(
-    user, ai_off, assessment_calls, monkeypatch
-):
-    """No AI provider: no extraction call, no failure, no first assessment;
-    the note carries the message itself."""
+def test_without_ai_the_intake_comes_from_the_raw_message(user, ai_off, monkeypatch):
+    """No AI provider: no extraction call, no failure; the note carries
+    the message itself."""
 
     def no_call(*args, **kwargs):
         raise AssertionError("no AI call without a provider")
@@ -443,7 +424,6 @@ def test_without_ai_the_intake_comes_from_the_raw_message(
     note = Note.objects.get()
     assert "AI summary" not in note.details
     assert "fence over my property line" in note.details
-    assert assessment_calls == []
 
 
 def test_new_intake_emails_opted_in_users_but_not_the_forwarder(user, mock_ai):

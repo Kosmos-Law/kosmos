@@ -1,5 +1,10 @@
 # Claude edits intakes (2026-12-09)
 
+> Later the same day the Assessment was retired and `write_intake_assessment`
+> removed with it: see [The intake Assessment and the intake chat are
+> retired](2026-12-09-intake-assessment-and-chat-retired.md). What follows
+> is the record as written.
+
 Until now Claude could find an intake in the practice-wide search and do
 nothing more with it: the result carried an `[intake:ID]` handle that no
 tool took. Intake work is where a lawyer most wants a second reader

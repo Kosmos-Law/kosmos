@@ -1,11 +1,23 @@
-<div class="dropdown"
+<div class="dropdown{% if as_badge %} badge-menu{% endif %}"
      id="intake-dropdown-{{ intake.id }}"
      x-data="dropdown()">
-  <button class="button-link"
-          type="button"
-          x-ref="button"
-          @click="toggle()"
-          :aria-expanded="open">{{ intake.status }}</button>
+  {% if as_badge %}
+    {# A badge that opens the menu, coloured by where the intake stands: the list's, and a larger one (lg) on the detail #}
+    <button type="button"
+            class="app-badge{% if as_badge == "lg" %} app-badge-lg{% endif %} {% if intake.status == "Open" %}badge-blue{% elif intake.status == "Pending" %}badge-yellow{% elif intake.status == "Accepted" %}badge-green{% elif intake.status == "Referred Out" %}badge-purple{% else %}badge-gray{% endif %}"
+            title="Change status"
+            x-ref="button"
+            @click="toggle()"
+            :aria-expanded="open">
+      {{ intake.status }} <i class="icon-chevron-down"></i>
+    </button>
+  {% else %}
+    <button class="button-link"
+            type="button"
+            x-ref="button"
+            @click="toggle()"
+            :aria-expanded="open">{{ intake.status }}</button>
+  {% endif %}
   <ul hx-target="#intake-dropdown-{{ intake.id }}"
       hx-swap="outerHTML"
       class="dropdown-menu"
@@ -13,37 +25,37 @@
       x-show="open">
     <li>
       <a href="#"
-         hx-post="{% url 'intakes:edit-status' pk=intake.id status='Open' %}"
+         hx-post="{% url 'intakes:edit-status' pk=intake.id status='Open' %}{% if as_badge %}?badge={{ as_badge }}{% endif %}"
          class="dropdown-item">Open</a>
     </li>
     <li>
       <a href="#"
-         hx-post="{% url 'intakes:edit-status' pk=intake.id status='Pending' %}"
+         hx-post="{% url 'intakes:edit-status' pk=intake.id status='Pending' %}{% if as_badge %}?badge={{ as_badge }}{% endif %}"
          class="dropdown-item">Pending</a>
     </li>
     <li>
       <a href="#"
-         hx-post="{% url 'intakes:edit-status' pk=intake.id status='Accepted' %}"
+         hx-post="{% url 'intakes:edit-status' pk=intake.id status='Accepted' %}{% if as_badge %}?badge={{ as_badge }}{% endif %}"
          class="dropdown-item">Accepted</a>
     </li>
     <li>
       <a href="#"
-         hx-post="{% url 'intakes:edit-status' pk=intake.id status='Referred Out' %}"
+         hx-post="{% url 'intakes:edit-status' pk=intake.id status='Referred Out' %}{% if as_badge %}?badge={{ as_badge }}{% endif %}"
          class="dropdown-item">Referred Out</a>
     </li>
     <li>
       <a href="#"
-         hx-post="{% url 'intakes:edit-status' pk=intake.id status='Client Declined' %}"
+         hx-post="{% url 'intakes:edit-status' pk=intake.id status='Client Declined' %}{% if as_badge %}?badge={{ as_badge }}{% endif %}"
          class="dropdown-item">Client Declined</a>
     </li>
     <li>
       <a href="#"
-         hx-post="{% url 'intakes:edit-status' pk=intake.id status='Unresponsive' %}"
+         hx-post="{% url 'intakes:edit-status' pk=intake.id status='Unresponsive' %}{% if as_badge %}?badge={{ as_badge }}{% endif %}"
          class="dropdown-item">Unresponsive</a>
     </li>
     <li>
       <a href="#"
-         hx-post="{% url 'intakes:edit-status' pk=intake.id status='Not the Client' %}"
+         hx-post="{% url 'intakes:edit-status' pk=intake.id status='Not the Client' %}{% if as_badge %}?badge={{ as_badge }}{% endif %}"
          class="dropdown-item">Not the Client</a>
     </li>
   </ul>

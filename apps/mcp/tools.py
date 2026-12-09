@@ -9,8 +9,8 @@ ledger and trust position), invoices, the matter's hybrid keyword and
 semantic material search, and the practice-wide search; writes are
 narrow: create-only timeline facts, witnesses, tasks, time entries,
 events and contacts, and marking a task complete (a reversible update).
-Intakes are the one record Claude edits: their fields, their notes
-(added, never changed) and their Assessment (replaced whole). Money
+Intakes are the one record Claude edits: their fields and their notes
+(added, never changed). Money
 reads require the user's financial permission in Kosmos, intakes the
 Intakes permission.
 """
@@ -326,15 +326,6 @@ def add_intake_note(user, args):
     return _call(intakes_api.create_note, user, _int(args, "intake_id"), entry)[
         "message"
     ]
-
-
-def write_intake_assessment(user, args):
-    return _call(
-        intakes_api.write_assessment,
-        user,
-        _int(args, "intake_id"),
-        _str(args, "assessment"),
-    )["message"]
 
 
 # ---------------------------------------------------------------------------
@@ -738,7 +729,7 @@ TOOLS = [
         "Read one intake in full, by its [intake:ID] id: its fields "
         "(status, importance, contact details, disputed property and "
         "value, channel, practice area), who referred it, the contact made "
-        "from it, the current Assessment, and every note oldest first with "
+        "from it, and every note oldest first with "
         "[note:ID] handles, type and author. Requires the user's Intakes "
         "permission in Kosmos.",
         _schema({"intake_id": _INTAKE_ID}, ["intake_id"]),
@@ -758,8 +749,7 @@ TOOLS = [
         "phone is a 10-digit US number. value is the disputed property's "
         "value in whole dollars. An empty string (null for value) clears "
         "practice_area, phone, email, value, address or disputed_property. "
-        "Never guess contact details. This does not touch notes or the "
-        "Assessment.",
+        "Never guess contact details. This does not touch notes.",
         _schema(
             {
                 "intake_id": _INTAKE_ID,
@@ -808,29 +798,6 @@ TOOLS = [
         add_intake_note,
         read_only=False,
     ),
-    Tool(
-        "write_intake_assessment",
-        "Write the intake's Assessment: the frank read on whether the "
-        "matter is worth pursuing that the intake's Assessment tab shows. "
-        "Applies immediately and REPLACES the current assessment whole "
-        "(there is one per intake); only call on the user's explicit "
-        "direction, and read_intake first. To revise part of it, send the "
-        "full revised text.\n\n"
-        "assessment is markdown. Kosmos's own assessments use these "
-        "sections, in order, each omitted when empty: ## Summary, "
-        "## Analysis, ## Statute of limitations, ## Follow-up questions "
-        "(numbered), ## Recommended documents (bulleted); keep to them "
-        "unless the user wants another shape. This does not change the "
-        "importance rating: use update_intake for that. Running Assess in "
-        "Kosmos later replaces what is written here.",
-        _schema(
-            {"intake_id": _INTAKE_ID, "assessment": {"type": "string"}},
-            ["intake_id", "assessment"],
-        ),
-        write_intake_assessment,
-        read_only=False,
-        destructive=True,
-    ),
 ]
 
 TOOLS_BY_NAME = {tool.name: tool for tool in TOOLS}
@@ -843,7 +810,7 @@ INSTRUCTIONS = (
     "the overview section, and to search_matter. Intakes (prospective "
     "clients) are separate from matters: list_intakes or search_kosmos "
     "finds one, read_intake reads it. The add_* tools create records "
-    "immediately, complete_task changes one, and update_intake and "
-    "write_intake_assessment overwrite what is on an intake: call them "
-    "only when the user asks for the change."
+    "immediately, complete_task changes one, and update_intake "
+    "overwrites what is on an intake: call them only when the user asks "
+    "for the change."
 )
