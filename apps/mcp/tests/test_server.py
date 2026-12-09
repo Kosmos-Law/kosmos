@@ -11,6 +11,7 @@ from apps.activity.time.models import TimeEntry
 from apps.calendar.models import Event
 from apps.case.models import Fact
 from apps.contacts.models import Contact
+from apps.intakes.models import Intake, Note
 from apps.matters.models import Group, Relationship, Role
 from apps.mcp.models import McpToken
 from apps.mcp.tools import TOOLS
@@ -172,6 +173,19 @@ class TestProtocol:
         assert read_matter["annotations"]["readOnlyHint"] is True
         add_task = next(t for t in listed if t["name"] == "add_task")
         assert add_task["annotations"]["readOnlyHint"] is False
+        assert add_task["annotations"]["destructiveHint"] is False
+
+    def test_only_the_overwriting_tools_are_marked_destructive(self, access_token):
+        listed = result(rpc(access_token, "tools/list"))["tools"]
+        assert {t["name"] for t in listed if t["annotations"]["destructiveHint"]} == {
+            "update_intake",
+            "write_intake_assessment",
+        }
+        assert all(
+            not t["annotations"]["readOnlyHint"]
+            for t in listed
+            if t["annotations"]["destructiveHint"]
+        )
 
 
 class TestTools:
@@ -342,6 +356,97 @@ class TestTools:
         again = call(access_token, "add_contact", name="dana whitfield")
         assert "Already in contacts" in text(again)
         assert Contact.objects.filter(name__iexact="dana whitfield").count() == 1
+
+    def test_list_and_read_intake(self, access_token):
+        intake = Intake.objects.create(name="Ada Lovelace", email="ada@example.com")
+        listed = text(call(access_token, "list_intakes"))
+        assert f"[intake:{intake.id}] Ada Lovelace" in listed
+        read = text(call(access_token, "read_intake", intake_id=intake.id))
+        assert "Email: ada@example.com" in read and "(no notes)" in read
+
+    def test_intakes_need_the_intakes_permission(self, access_token, user):
+        intake = Intake.objects.create(name="Ada Lovelace")
+        user.perm_intakes = False
+        user.save()
+        for tool, arguments in (
+            ("list_intakes", {}),
+            ("read_intake", {"intake_id": intake.id}),
+            ("update_intake", {"intake_id": intake.id, "status": "Pending"}),
+            ("add_intake_note", {"intake_id": intake.id, "details": "x"}),
+            ("write_intake_assessment", {"intake_id": intake.id, "assessment": "x"}),
+        ):
+            outcome = call(access_token, tool, **arguments)
+            assert outcome["isError"] is True, tool
+            assert "(403)" in outcome["content"][0]["text"]
+        intake.refresh_from_db()
+        assert intake.status == "Open" and not Note.objects.exists()
+
+    def test_update_intake(self, access_token, user):
+        intake = Intake.objects.create(name="Ada Lovelace", email="ada@example.com")
+        outcome = call(
+            access_token,
+            "update_intake",
+            intake_id=intake.id,
+            status="Pending",
+            importance=6,
+            email="",
+            value=None,
+        )
+        assert "- status: Open -> Pending" in text(outcome)
+        intake.refresh_from_db()
+        assert (intake.status, intake.importance, intake.email) == ("Pending", 6, None)
+        assert intake.name == "Ada Lovelace"
+        assert intake.updated_by == user
+
+    def test_update_intake_refusal_changes_nothing(self, access_token):
+        intake = Intake.objects.create(name="Ada Lovelace")
+        outcome = call(
+            access_token,
+            "update_intake",
+            intake_id=intake.id,
+            importance=6,
+            status="Closed",
+        )
+        assert outcome["isError"] is True
+        assert "Statuses:" in outcome["content"][0]["text"]
+        intake.refresh_from_db()
+        assert intake.importance == 4
+
+    def test_update_intake_with_no_fields_is_invalid_params(self, access_token):
+        intake = Intake.objects.create(name="Ada Lovelace")
+        body = rpc(
+            access_token,
+            "tools/call",
+            {"name": "update_intake", "arguments": {"intake_id": intake.id}},
+        ).json()
+        assert body["error"]["code"] == -32602
+
+    def test_add_intake_note_as_the_user(self, access_token, user):
+        intake = Intake.objects.create(name="Ada Lovelace")
+        outcome = call(
+            access_token,
+            "add_intake_note",
+            intake_id=intake.id,
+            details="Called back; wants a consult.",
+            type="Call Out",
+        )
+        note = Note.objects.get(intake=intake)
+        assert f"[note:{note.id}]" in text(outcome)
+        assert (note.user, note.type) == (user, "Call Out")
+        assert note.details == "Called back; wants a consult."
+
+    def test_write_intake_assessment(self, access_token):
+        intake = Intake.objects.create(name="Ada Lovelace", assessment="Old read.")
+        outcome = call(
+            access_token,
+            "write_intake_assessment",
+            intake_id=intake.id,
+            assessment="## Summary\n\nNew read.",
+        )
+        assert "Replaced" in text(outcome)
+        intake.refresh_from_db()
+        assert intake.assessment == "## Summary\n\nNew read."
+        assert intake.assessed_at is not None
 
     def test_unknown_tool_is_invalid_params(self, access_token):
         body = rpc(access_token, "tools/call", {"name": "drop_tables"}).json()

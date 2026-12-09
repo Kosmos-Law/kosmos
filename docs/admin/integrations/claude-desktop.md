@@ -6,8 +6,11 @@ way. For any open matter the user can access, Claude reads the full
 record (contacts, rates, activity, events, tasks, proceedings,
 settlement, documents, highlights, timeline, witnesses, synced emails,
 earlier AI conversations, invoices) and searches across the practice.
-Writes are narrow and deliberate: create-only timeline facts, witnesses
-and tasks. Access is per user: Claude signs in as the user, through
+It also reads the firm's intakes, for a user with the Intakes
+permission. Writes are narrow and deliberate: on a matter Claude only
+adds records (timeline facts, witnesses, tasks, time entries, events,
+contacts) and ticks a task; on an intake it can also edit the fields,
+post a note and write the Assessment. Access is per user: Claude signs in as the user, through
 Kosmos's own sign-in, and sees exactly what that user can see.
 Deactivating the user, or disconnecting under Settings → Claude, ends the
 access at once.
@@ -71,10 +74,12 @@ instructions, e.g.:
 
 ## What Claude can write
 
-Seven writes, none destructive. Each creates one record (or, for
-complete_task, changes one status) only when the user asks for it, and
-Claude asks before calling a write tool unless the user has chosen
-"always allow" for it in Claude's connector settings.
+Ten writes, each made only when the user asks for it. Claude asks
+before calling a write tool unless the user has chosen "always allow"
+for it in Claude's connector settings. Seven are on the matter side and
+overwrite nothing: each creates one record or, for complete_task,
+changes one status. Three are on intakes, and two of those replace what
+is there.
 
 - **Timeline facts and witnesses**: added to a matter, with the same
   validation the in-app chat applied.
@@ -92,6 +97,22 @@ Claude asks before calling a write tool unless the user has chosen
   the user asks for it on their own calendar.
 - **Contacts**: added to the address book, and optionally put on a matter
   with a role and a group. A contact with the same name is not duplicated.
+- **Intakes** (users with the Intakes permission only):
+    - **Edit an intake**: name, status, importance, open date, channel,
+      practice area, phone, email, value and the two addresses. Only the
+      fields the user names change, the rules are the intake form's, and
+      one invalid value refuses the whole edit. Claude reports each
+      change as old to new.
+    - **Post a note**, under the connected user's name, with a type
+      (Comment, Call In, Call Out and the rest) and a date and time.
+      Notes are added only; Claude cannot edit or delete one.
+    - **Write the Assessment**, which replaces the one on the
+      Assessment tab, exactly as clicking Assess does. It does not move
+      the importance rating; ask Claude to change that separately.
+
+  Claude cannot create or delete an intake, change who referred it, or
+  send it an email or a form. Every edit is recorded in the intake's
+  history under the connected user, with the values before it.
 
 Nothing on the money side (invoices, payments, trust) and nothing that
 sends mail can be changed from Claude.
@@ -119,3 +140,6 @@ sends mail can be changed from Claude.
 - **Tools fail with "Your Kosmos account does not have financial
   access"**: as in the application, the ledger, trust and rates need the
   Financial permission.
+- **Intake tools fail with "Your Kosmos account does not have the
+  Intakes permission"**: as in the application, intakes need the Intakes
+  permission.

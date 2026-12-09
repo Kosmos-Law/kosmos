@@ -194,6 +194,7 @@ Not checked against `perm_financial`:
 |---|---|---|
 | Middleware: `/intakes/…`, `/settings/intake-emails/…` | `apps/accounts/middleware.py` | 403 |
 | Intakes in token search (`/search/api/`) | `apps/search/api.py` | Intakes omitted |
+| Claude's intake tools (`list_intakes`, `read_intake`, `update_intake`, `add_intake_note`, `write_intake_assessment`) | `apps/intakes/api.py` | 403, relayed to Claude as a tool error |
 | Intakes in in-app search results, and the search window's Intakes tab | `apps/search/views.py` | Intakes omitted, tab not shown |
 
 ### Reports (`perm_reports`)

@@ -1,5 +1,6 @@
 """The tools the remote MCP server offers Claude: one per service function
-in apps/ai/api.py and apps/search/api.py, which own all access control,
+in apps/ai/api.py, apps/search/api.py and apps/intakes/api.py, which own
+all access control,
 ranking and formatting. This module only describes the tools (name,
 description, JSON schema) and turns their results into text.
 
@@ -7,9 +8,11 @@ Reads cover every section of a matter (including its AI conversations,
 ledger and trust position), invoices, the matter's hybrid keyword and
 semantic material search, and the practice-wide search; writes are
 narrow: create-only timeline facts, witnesses, tasks, time entries,
-events and contacts, and marking a task complete (the one update, and a
-reversible one). Money reads require the user's financial permission in
-Kosmos.
+events and contacts, and marking a task complete (a reversible update).
+Intakes are the one record Claude edits: their fields, their notes
+(added, never changed) and their Assessment (replaced whole). Money
+reads require the user's financial permission in Kosmos, intakes the
+Intakes permission.
 """
 
 from dataclasses import dataclass
@@ -17,6 +20,7 @@ from typing import Callable
 
 from apps.accounts.api_auth import ApiError
 from apps.ai import api
+from apps.intakes import api as intakes_api
 from apps.search.api import search_practice
 
 READ_TRUNCATE_CHARS = 40_000
@@ -292,6 +296,47 @@ def add_contact(user, args):
     return payload["message"]
 
 
+def list_intakes(user, args):
+    status = _str(args, "status", False) or "Open"
+    return _call(intakes_api.list_intakes, user, status)["text"]
+
+
+def read_intake(user, args):
+    result = _call(intakes_api.read_intake, user, _int(args, "intake_id"))
+    return _truncate(result["text"])
+
+
+def update_intake(user, args):
+    intake_id = _int(args, "intake_id")
+    # Passed through as given: a blank string or null clears a field, so
+    # "absent" and "empty" must stay distinct. The service validates.
+    entry = {k: v for k, v in args.items() if k != "intake_id"}
+    if not entry:
+        raise InvalidArguments("Name at least one field to change.")
+    return _call(intakes_api.update_intake, user, intake_id, entry)["message"]
+
+
+def add_intake_note(user, args):
+    entry = {
+        "details": _str(args, "details"),
+        "type": _str(args, "type", False),
+        "date": _str(args, "date", False),
+        "time": _str(args, "time", False),
+    }
+    return _call(intakes_api.create_note, user, _int(args, "intake_id"), entry)[
+        "message"
+    ]
+
+
+def write_intake_assessment(user, args):
+    return _call(
+        intakes_api.write_assessment,
+        user,
+        _int(args, "intake_id"),
+        _str(args, "assessment"),
+    )["message"]
+
+
 # ---------------------------------------------------------------------------
 # Descriptions and schemas: what Claude reads to decide what to call
 # ---------------------------------------------------------------------------
@@ -317,6 +362,11 @@ _IMPORTANCE = {
     "description": "1-7 (4 = normal).",
 }
 _ID_LIST = {"type": "array", "items": {"type": "integer"}}
+_INTAKE_ID = {
+    "type": "integer",
+    "description": "The intake's id, from list_intakes or search_kosmos.",
+}
+_CLEARABLE = {"type": ["string", "null"]}
 
 
 @dataclass(frozen=True)
@@ -326,6 +376,9 @@ class Tool:
     input_schema: dict
     run: Callable
     read_only: bool = True
+    # Overwrites something a person may have written (an edit, a
+    # replacement), as against adding a record beside what is there.
+    destructive: bool = False
 
     def listing(self):
         return {
@@ -334,7 +387,7 @@ class Tool:
             "inputSchema": self.input_schema,
             "annotations": {
                 "readOnlyHint": self.read_only,
-                "destructiveHint": False,
+                "destructiveHint": self.destructive,
                 "openWorldHint": False,
             },
         }
@@ -430,8 +483,8 @@ TOOLS = [
         "scope is one of: all, matters, proceedings, contacts, intakes. "
         "Results carry [matter:ID], [proceeding:ID], [contact:ID], and "
         "[intake:ID] handles; matter ids feed the read_matter tools (open "
-        "matters only). Use find_matter instead when you only need a "
-        "matter's id by name.",
+        "matters only) and intake ids feed read_intake. Use find_matter "
+        "instead when you only need a matter's id by name.",
         _schema(
             {
                 "query": {"type": "string"},
@@ -669,6 +722,115 @@ TOOLS = [
         add_contact,
         read_only=False,
     ),
+    Tool(
+        "list_intakes",
+        "List the firm's intakes (prospective clients not yet accepted) of "
+        "one status, newest first, each with its [intake:ID] handle, open "
+        "date, status, importance and practice area. status defaults to "
+        "Open; pass all for every status. Capped at 50; use search_kosmos "
+        "with scope intakes to find one by name, email or phone. Requires "
+        "the user's Intakes permission in Kosmos.",
+        _schema({"status": {"type": "string", "enum": ["all", *intakes_api.STATUSES]}}),
+        list_intakes,
+    ),
+    Tool(
+        "read_intake",
+        "Read one intake in full, by its [intake:ID] id: its fields "
+        "(status, importance, contact details, disputed property and "
+        "value, channel, practice area), who referred it, the contact made "
+        "from it, the current Assessment, and every note oldest first with "
+        "[note:ID] handles, type and author. Requires the user's Intakes "
+        "permission in Kosmos.",
+        _schema({"intake_id": _INTAKE_ID}, ["intake_id"]),
+        read_intake,
+    ),
+    Tool(
+        "update_intake",
+        "Edit an intake's fields. Applies immediately and overwrites what "
+        "is there; only call on the user's explicit direction, and "
+        "read_intake first. Pass only the fields to change: every field "
+        "left out stays as it is. One invalid value refuses the whole "
+        "edit and changes nothing. The result lists each change, old to "
+        "new.\n\n"
+        "name is 2-50 characters. importance is 1-7 (4 = normal). date is "
+        "the open date (YYYY-MM-DD). practice_area is one of the firm's "
+        "practice areas by name (a wrong name is refused with the list). "
+        "phone is a 10-digit US number. value is the disputed property's "
+        "value in whole dollars. An empty string (null for value) clears "
+        "practice_area, phone, email, value, address or disputed_property. "
+        "Never guess contact details. This does not touch notes or the "
+        "Assessment.",
+        _schema(
+            {
+                "intake_id": _INTAKE_ID,
+                "name": {"type": "string"},
+                "status": {"type": "string", "enum": intakes_api.STATUSES},
+                "importance": _IMPORTANCE,
+                "date": {"type": "string", "description": "YYYY-MM-DD"},
+                "channel": {"type": "string", "enum": intakes_api.CHANNELS},
+                "practice_area": _CLEARABLE,
+                "phone": _CLEARABLE,
+                "email": _CLEARABLE,
+                "value": {"type": ["integer", "null"]},
+                "address": _CLEARABLE,
+                "disputed_property": {
+                    "type": ["string", "null"],
+                    "description": "The disputed property's address, when "
+                    "it is not the caller's own.",
+                },
+            },
+            ["intake_id"],
+        ),
+        update_intake,
+        read_only=False,
+        destructive=True,
+    ),
+    Tool(
+        "add_intake_note",
+        "Post one note on an intake, under the user's name. Creates "
+        "immediately; only call on the user's explicit direction. Notes "
+        "are added, never edited: to correct one, post another.\n\n"
+        "details is the note's text (markdown). type is Comment (the "
+        "default: an observation, a summary, a next step) or, for a "
+        "contact that happened, Call In, Call Out, Email In, Email Out, "
+        "VM In or VM Out. date (YYYY-MM-DD) and time (HH:MM, 24h) say "
+        "when it happened and default to now.",
+        _schema(
+            {
+                "intake_id": _INTAKE_ID,
+                "details": {"type": "string"},
+                "type": {"type": "string", "enum": intakes_api.NOTE_TYPES},
+                "date": {"type": "string", "description": "YYYY-MM-DD"},
+                "time": {"type": "string", "description": "HH:MM"},
+            },
+            ["intake_id", "details"],
+        ),
+        add_intake_note,
+        read_only=False,
+    ),
+    Tool(
+        "write_intake_assessment",
+        "Write the intake's Assessment: the frank read on whether the "
+        "matter is worth pursuing that the intake's Assessment tab shows. "
+        "Applies immediately and REPLACES the current assessment whole "
+        "(there is one per intake); only call on the user's explicit "
+        "direction, and read_intake first. To revise part of it, send the "
+        "full revised text.\n\n"
+        "assessment is markdown. Kosmos's own assessments use these "
+        "sections, in order, each omitted when empty: ## Summary, "
+        "## Analysis, ## Statute of limitations, ## Follow-up questions "
+        "(numbered), ## Recommended documents (bulleted); keep to them "
+        "unless the user wants another shape. This does not change the "
+        "importance rating: use update_intake for that. Running Assess in "
+        "Kosmos later replaces what is written here.",
+        _schema(
+            {"intake_id": _INTAKE_ID, "assessment": {"type": "string"}},
+            ["intake_id", "assessment"],
+        ),
+        write_intake_assessment,
+        read_only=False,
+        destructive=True,
+    ),
 ]
 
 TOOLS_BY_NAME = {tool.name: tool for tool in TOOLS}
@@ -678,7 +840,10 @@ INSTRUCTIONS = (
     "as the signed-in user and see what that user may see. Resolve a matter "
     "by name once with find_matter (or search_kosmos for anything else in "
     "the practice), then pass its matter_id to read_matter, starting with "
-    "the overview section, and to search_matter. The add_* tools create "
-    "records immediately, and complete_task changes one: call them only "
-    "when the user asks for the record."
+    "the overview section, and to search_matter. Intakes (prospective "
+    "clients) are separate from matters: list_intakes or search_kosmos "
+    "finds one, read_intake reads it. The add_* tools create records "
+    "immediately, complete_task changes one, and update_intake and "
+    "write_intake_assessment overwrite what is on an intake: call them "
+    "only when the user asks for the change."
 )
