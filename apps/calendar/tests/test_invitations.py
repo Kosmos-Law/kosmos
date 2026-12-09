@@ -10,6 +10,7 @@ from datetime import date, time
 
 import pytest
 from django.core.files.uploadedfile import SimpleUploadedFile
+from django.core.mail import EmailMultiAlternatives
 from django.urls import reverse
 
 from apps.accounts.models import CustomUser
@@ -153,6 +154,35 @@ def test_a_message_without_an_invitation_says_so(client, user, mailoutbox):
 
     assert not Event.objects.exists()
     assert mailoutbox[-1].subject == "Calendar: invitation not posted"
+
+
+def test_an_invitation_forwarded_as_an_attachment_is_read(client, user, mailoutbox):
+    # Outlook and Teams carry the calendar only as an alternative to the
+    # text, which an inline forward drops; forwarded as an attachment, the
+    # whole message arrives as one file with the calendar inside it
+    original = EmailMultiAlternatives("Introductory Call", "Join us.", "oc@example.org")
+    original.attach_alternative(TIMED, "text/calendar; method=REQUEST")
+    attached = SimpleUploadedFile(
+        "Introductory Call.eml",
+        original.message().as_bytes(),
+        content_type="message/rfc822",
+    )
+
+    _post(client, _signed(**{"attachment-1": attached}))
+
+    assert Event.objects.filter(ical_uid="abc123@google.com").exists()
+    assert mailoutbox[-1].subject == "Calendar: invitation posted"
+
+
+def test_an_attached_message_with_an_encoded_calendar_and_no_name_is_read(client, user):
+    original = EmailMultiAlternatives("Introductory Call", "Join us.", "oc@example.org")
+    original.attach("meeting.ics", TIMED.encode(), "application/ics")
+    raw = original.message().as_string()
+    assert "BEGIN:VCALENDAR" not in raw  # base64, so not found as plain text
+
+    _post(client, _signed(**{"attachment-1": raw}))
+
+    assert Event.objects.filter(ical_uid="abc123@google.com").exists()
 
 
 def test_with_no_calendar_address_the_mail_is_not_the_calendars(client, user, settings):
