@@ -180,3 +180,79 @@ def test_default_filter_highlights_open_chip(client):
     content = response.content.decode()
     open_chip = content.split('hx-post="/intakes/quick-filter-status/Open"')[0]
     assert "toggle-active" in open_chip.rsplit("quick-status", 1)[1]
+
+
+def test_detail_shows_status_badge_priority_and_contact_links(client, intake):
+    """The detail's status is a badge that opens the menu, its priority is
+    spelled out in the table, and the email and phone are links."""
+    intake.email = "client@example.com"
+    intake.phone = "4045551234"
+    intake.importance = 5
+    intake.save()
+    response = client.get(reverse("intakes:detail", args=[intake.id]))
+    html = response.content.decode()
+    assert response.status_code == 200
+    assert "app-badge" in html
+    assert "badge=lg" in html
+    assert "<th>Priority</th>" in html
+    assert "High" in html
+    assert 'href="mailto:client@example.com"' in html
+    assert 'href="tel:' in html
+
+
+def test_status_change_from_detail_comes_back_as_badge(client, intake):
+    """The list's status cell stays a plain control; the detail asks for
+    its badge back."""
+    url = reverse("intakes:edit-status", kwargs={"pk": intake.id, "status": "Pending"})
+    plain = client.post(url).content.decode()
+    assert "app-badge" not in plain
+    badge = client.post(url + "?badge=1").content.decode()
+    assert "badge-yellow" in badge
+    intake.refresh_from_db()
+    assert intake.status == "Pending"
+
+
+def test_map_buttons_only_for_street_addresses():
+    from apps.management.templatetags.phone_numbers import is_street_address
+
+    assert is_street_address("454 Hillcrest Avenue NE")
+    assert not is_street_address("someone@example.com")
+    assert not is_street_address("Candler Park")
+    assert not is_street_address(None)
+
+
+def test_list_shows_status_badge_and_dialable_phone(client, intake):
+    intake.phone = "4045551234"
+    intake.channel = "Unknown"
+    intake.save()
+    html = client.get(reverse("intakes:list")).content.decode()
+    assert "app-badge badge-blue" in html
+    assert "?badge=1" in html
+    assert 'href="tel:' in html
+    assert "intake-channel" not in html
+    # Status sits beside the name, ahead of the phone
+    body = html.split("<tbody>")[1]
+    assert body.index("intake-status") < body.index("intake-phone")
+
+
+def test_status_badge_keeps_its_size_through_a_change(client, intake):
+    url = reverse("intakes:edit-status", kwargs={"pk": intake.id, "status": "Pending"})
+    small = client.post(url + "?badge=1").content.decode()
+    assert "app-badge" in small and "app-badge-lg" not in small
+    assert "app-badge-lg" in client.post(url + "?badge=lg").content.decode()
+    assert "app-badge" not in client.post(url + "?badge=<script>").content.decode()
+
+
+def test_closed_chip_lists_every_closed_status(client):
+    for status in ("Open", "Pending", "Accepted", "Referred Out", "Unresponsive"):
+        Intake.objects.create(name=f"{status} Person", status=status)
+    assert client.post(reverse("intakes:quick-filter-closed")).status_code == 204
+    html = client.get(reverse("intakes:list")).content.decode()
+    assert "Referred Out Person" in html and "Unresponsive Person" in html
+    assert "Open Person" not in html and "Accepted Person" not in html
+    closed_chip = html.split('hx-post="/intakes/quick-filter-closed"')[0]
+    assert "toggle-active" in closed_chip.rsplit("quick-status", 1)[1]
+    # Another chip takes over cleanly
+    client.post(reverse("intakes:quick-filter-status", args=["Open"]))
+    html = client.get(reverse("intakes:list")).content.decode()
+    assert "Open Person" in html and "Referred Out Person" not in html

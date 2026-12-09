@@ -88,6 +88,7 @@ to write one is in [Writing documentation](../dev/writing-docs.md#decision-recor
 - [Claude connects over a remote MCP server with OAuth (2026-10-30)](2026-10-30-claude-connects-over-remote-mcp.md)
 - [Claude's writes stay create-shaped (2026-10-30)](2026-10-30-claude-writes-stay-create-shaped.md), with one exception:
 - [Claude edits intakes (2026-12-09)](2026-12-09-claude-edits-intakes.md)
+- [The intake Assessment and the intake chat are retired (2026-12-09)](2026-12-09-intake-assessment-and-chat-retired.md)
 - [Research Chat (retired 2026-08-16)](research-chat-retired.md)
 
 ## Notes, drafts and documents

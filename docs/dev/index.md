@@ -53,7 +53,7 @@ access, and the things that bite.
 | [Time and billing](subsystems/time-and-billing.md) | Time, expenses and flat fees, invoices, credits, applications, reports |
 | [Trust and payments](subsystems/trust-and-payments.md) | The trust ledger, payments and their trust withdrawals, online payments, payment requests |
 | [Case building](subsystems/case-building.md) | Documents, OCR, highlights, facts, witnesses, labels, search |
-| [The archive and the intake chat](subsystems/ai/context.md) | The conversations of the retired chat, the intake chat's turn, the shared AI helpers and the matter tools behind the MCP server |
+| [The archive and the shared AI helpers](subsystems/ai/context.md) | The conversations of the retired chats, the status machinery left over from the intake chat, the shared AI helpers and the matter tools behind the MCP server |
 | [Drafts](subsystems/drafts.md) | Draft links and the LibreOffice companion |
 | [Email and intakes](subsystems/email-and-intakes.md) | Gmail sync, inbound email, intakes, client forms |
 | [MCP server and JSON APIs](subsystems/mcp.md) | The remote MCP server Claude connects to, its OAuth server, and the token APIs |

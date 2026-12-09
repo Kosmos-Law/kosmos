@@ -40,11 +40,10 @@ class TestPermission:
             (api.read_intake, (user, intake.id)),
             (api.update_intake, (user, intake.id, {"status": "Pending"})),
             (api.create_note, (user, intake.id, {"details": "x"})),
-            (api.write_assessment, (user, intake.id, "x")),
         ):
             assert refusal(call, *args).status == 403
         intake.refresh_from_db()
-        assert intake.status == "Open" and not intake.assessment
+        assert intake.status == "Open"
         assert not Note.objects.exists()
 
     def test_an_admin_needs_no_permission(self, user, intake):
@@ -80,9 +79,7 @@ class TestReads:
         assert result["count"] == api.LIST_CAP + 3
         assert f"newest {api.LIST_CAP} of {api.LIST_CAP + 3}" in result["text"]
 
-    def test_read_carries_fields_assessment_and_notes_in_order(self, user, intake):
-        intake.assessment = "## Summary\n\nA boundary dispute."
-        intake.save()
+    def test_read_carries_fields_and_notes_in_order(self, user, intake):
         second = Note.objects.create(
             intake=intake,
             user=user,
@@ -97,14 +94,14 @@ class TestReads:
         text = api.read_intake(user, intake.id)["text"]
         assert f"# Ada Lovelace [intake:{intake.id}]" in text
         assert "Email: ada@example.com" in text
-        assert "A boundary dispute." in text
+        assert "Assessment" not in text
         assert f"[note:{second.id}] 2026-12-03 09:30 Call Out (Ollie):" in text
         assert f"[note:{first.id}] 2026-12-02 Client Form (Client):" in text
         assert text.index("Form.") < text.index("Left a message.")
 
     def test_read_with_nothing_on_it(self, user, intake):
         text = api.read_intake(user, intake.id)["text"]
-        assert "(none yet)" in text and "(no notes)" in text
+        assert "(no notes)" in text
 
 
 class TestUpdate:
@@ -243,33 +240,3 @@ class TestNote:
     def test_refusals(self, user, intake, entry):
         assert refusal(api.create_note, user, intake.id, entry).status == 400
         assert not Note.objects.exists()
-
-
-class TestAssessment:
-    def test_writes_and_stamps(self, user, intake):
-        result = api.write_assessment(user, intake.id, "## Summary\n\nStrong.\n")
-        intake.refresh_from_db()
-        assert intake.assessment == "## Summary\n\nStrong."
-        assert intake.assessed_at is not None
-        assert result["replaced"] is False and "Wrote" in result["message"]
-
-    def test_replaces_and_keeps_the_old_text_in_history(self, user, intake):
-        intake.assessment = "The earlier read."
-        intake.importance = 6
-        intake.save()
-        result = api.write_assessment(user, intake.id, "The new read.")
-        intake.refresh_from_db()
-        assert intake.assessment == "The new read."
-        assert intake.importance == 6
-        assert result["replaced"] is True
-        latest, earlier = intake.history.all()[:2]
-        assert latest.history_user == user
-        assert earlier.assessment == "The earlier read."
-
-    @pytest.mark.parametrize(
-        "text", ["", "   ", None, "x" * (api.ASSESSMENT_LIMIT + 1)]
-    )
-    def test_refusals(self, user, intake, text):
-        assert refusal(api.write_assessment, user, intake.id, text).status == 400
-        intake.refresh_from_db()
-        assert intake.assessment == ""

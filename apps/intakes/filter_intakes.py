@@ -13,6 +13,10 @@ INTAKE_STATUS_CHOICES = (
     ("Not the Client", "Not the Client"),
 )
 
+# The statuses an intake ends on, for the list's Closed chip: everything
+# but Open, Pending and Accepted.
+CLOSED_STATUSES = ("Referred Out", "Client Declined", "Unresponsive", "Not the Client")
+
 CHANNEL_CHOICES = (
     ("Unknown", "Unknown"),
     ("Internet", "Internet"),

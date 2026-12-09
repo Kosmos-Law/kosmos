@@ -260,7 +260,7 @@ a saved case), collects every matter the route touches, and refuses unless
 the user is a member of all of them. `OBJECT_TYPE_KEYS` covers the pickers
 that pass `(object_type, object_id)` instead. Users who see every matter
 are never looked up. An id that matches nothing, or a row with no matter
-(an intake chat), contributes nothing and is left to the
+(a conversation left from the retired intake chat), contributes nothing and is left to the
 view. This replaced, in October 2026, a design where those routes checked
 only for a session: see the commit "fix(access): enforce matter membership
 and permission flags at the URL".

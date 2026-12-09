@@ -179,7 +179,6 @@ class TestProtocol:
         listed = result(rpc(access_token, "tools/list"))["tools"]
         assert {t["name"] for t in listed if t["annotations"]["destructiveHint"]} == {
             "update_intake",
-            "write_intake_assessment",
         }
         assert all(
             not t["annotations"]["readOnlyHint"]
@@ -373,7 +372,6 @@ class TestTools:
             ("read_intake", {"intake_id": intake.id}),
             ("update_intake", {"intake_id": intake.id, "status": "Pending"}),
             ("add_intake_note", {"intake_id": intake.id, "details": "x"}),
-            ("write_intake_assessment", {"intake_id": intake.id, "assessment": "x"}),
         ):
             outcome = call(access_token, tool, **arguments)
             assert outcome["isError"] is True, tool
@@ -435,18 +433,9 @@ class TestTools:
         assert (note.user, note.type) == (user, "Call Out")
         assert note.details == "Called back; wants a consult."
 
-    def test_write_intake_assessment(self, access_token):
-        intake = Intake.objects.create(name="Ada Lovelace", assessment="Old read.")
-        outcome = call(
-            access_token,
-            "write_intake_assessment",
-            intake_id=intake.id,
-            assessment="## Summary\n\nNew read.",
-        )
-        assert "Replaced" in text(outcome)
-        intake.refresh_from_db()
-        assert intake.assessment == "## Summary\n\nNew read."
-        assert intake.assessed_at is not None
+    def test_the_retired_assessment_tool_is_gone(self, access_token):
+        listed = result(rpc(access_token, "tools/list"))["tools"]
+        assert "write_intake_assessment" not in {t["name"] for t in listed}
 
     def test_unknown_tool_is_invalid_params(self, access_token):
         body = rpc(access_token, "tools/call", {"name": "drop_tables"}).json()

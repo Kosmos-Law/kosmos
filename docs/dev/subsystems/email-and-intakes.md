@@ -23,7 +23,7 @@ The screens are in the user guide: [Email](../../guide/email.md) and
 | `apps/intakes/models.py` | `Intake`, `Note`, `InboundEmail`, `IntakeEmailTemplate`, `UserIntakeView` |
 | `apps/intakes/inbound.py` | The Mailgun webhook and `process_inbound_email()` |
 | `apps/intakes/views.py`, `intakes.py`, `filter_intakes.py`, `forms.py` | The Intakes page and detail |
-| `apps/intakes/assess.py`, `chat.py`, `send.py` | The Assessment pane, the intake chat, template emails to an intake |
+| `apps/intakes/send.py` | Template emails to an intake |
 | `apps/intakes/access.py` | `can_see_intakes()`, `require_intakes()`, `intake_for_new_contact()` |
 | `apps/intakes/client_forms/` | Form templates, the builder, submissions, the public fill page |
 | `apps/intakes/api_views.py` | The legacy website endpoints (see below) |
@@ -62,8 +62,11 @@ marks a row from before per-user mailboxes, awaiting `adopt_gmail_account`.
 **Intake**: `name`, `date`, `status` (free text, default Open; the form's
 choices are Open, Pending, Accepted, Referred Out, Client Declined,
 Unresponsive, Not the Client), `importance` (1 to 7), `source`, contact fields, the
-disputed property and its `value`, `practice_area` (`SET_NULL`), and the
-latest AI `assessment` with `assessed_at`. `Intake.save()` deletes the
+disputed property and its `value`, and `practice_area` (`SET_NULL`). The
+`assessment` and `assessed_at` columns are dormant: they keep what the
+retired Assessment pane wrote, and nothing reads or writes them
+([record](../../decisions/2026-12-09-intake-assessment-and-chat-retired.md)).
+`Intake.save()` deletes the
 intake's `UserIntakeView` rows when it leaves Open, since the new-note
 badge only applies to open intakes. **Note** (`app_intake_note`) is the
 intake's timeline, typed by `type` ("Email In", "VM In", "Email Out",
@@ -219,11 +222,11 @@ login) so the new-note badge fires for every human.
 `_match_existing_intake()` turns a follow-up into a note on the existing
 intake rather than a duplicate: by extracted email first, then by the
 last ten digits of the phone. A matched intake in Unresponsive goes back
-to Open. A new intake gets `run_assessment()` straight away so the
-Assessment pane is never a stub. Extraction failure still creates the
+to Open. A new intake keeps the default importance (4, Normal): nothing
+rates it. Extraction failure still creates the
 intake from the raw message and records the error on the `InboundEmail`
-row. Without an AI provider (`ai_enabled()` false) the extraction and
-the assessment are skipped, not failed: the intake is named from the
+row. Without an AI provider (`ai_enabled()` false) the extraction is
+skipped, not failed: the intake is named from the
 subject, the note holds the stripped message with no summary, the row is
 `processed`, and with no extracted email or phone a follow-up cannot
 match. Setup and the smoke test are in
@@ -235,23 +238,14 @@ match. Setup and the smoke test are in
 `intake_filter` (Open, newest first) and binds `IntakeFilter`;
 `UserIntakeView` records when a user last opened an intake, and the list
 flags open intakes with notes by someone else since then. `detail_index`
-shows the notes (through `render_markdown()`), the linked contact, the
-forms card (`submissions_for_intake()`) and the Assessment pane. `assess`
-re-runs `run_assessment()`, one `providers.complete()` call over the fields and the full
-notes chronology that stores Markdown sections (summary, analysis,
-limitations, follow-up questions, documents) and, when the AI takes a
-position, sets `importance`. The intake chat (`apps/intakes/chat.py`) is
-the case chat's machinery with intake context, one live conversation per
-intake (`Conversation.intake`), on the deep tier of whichever provider
-it was created with (`chat_llm(DEEP)` is stored as its `llm`); at the user's direction it applies an
-`update-intake` fenced block to the fields, and "End & summarize" files a
-Comment note. See [The AI context system](ai/context.md) for the status
-protocol and fenced-block writes. `send_email` (`apps/intakes/send.py`)
+shows the notes (through `render_markdown()`), the linked contact and the
+forms card (`submissions_for_intake()`). `send_email` (`apps/intakes/send.py`)
 sends a template email as plain text, Reply-To the firm's intake inbox,
-and records it as an "Email Out" note. The Assessment pane, `assess`
-and the chat routes exist only with AI configured: the template hides
-them and `PermissionMiddleware` answers 404 (see
-[AI is optional](ai/context.md#ai-is-optional)).
+and records it as an "Email Out" note. The page has no AI of its own: the
+Assessment pane and the intake chat were retired on 2026-12-09
+([record](../../decisions/2026-12-09-intake-assessment-and-chat-retired.md)),
+and AI help on an intake comes from Claude through the
+[MCP server](mcp.md)'s intake tools.
 
 ### Converting an intake
 
@@ -379,7 +373,7 @@ The matrix is in the [permissions reference](../../reference/permissions.md).
   from an alias that is not their account address is dropped silently
   with a 200; nothing is stored, so there is nothing to reprocess.
 - **`Intake.status` and `Note.type` are free text.** The choices live in
-  `IntakeForm.Meta` and in the views; `inbound.py` and `chat.py` validate
+  `IntakeForm.Meta` and in the views; `inbound.py` and `api.py` validate
   against those tuples, and the report column list in
   `apps/reports/intakes/aggregation.py` appends any status it finds that
   is not in its own list.

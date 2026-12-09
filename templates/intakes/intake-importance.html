@@ -6,21 +6,30 @@
           :aria-expanded="open">
     {% if intake.importance == 7 %}
       <i class="icon-chevrons-up importance-7"></i>
+      {% if labelled %}Highest{% endif %}
     {% elif intake.importance == 6 %}
       <i class="icon-chevron-up importance-6"></i>
+      {% if labelled %}Higher{% endif %}
     {% elif intake.importance == 5 %}
       <i class="icon-chevron-up importance-5"></i>
+      {% if labelled %}High{% endif %}
     {% elif intake.importance == 4 %}
       <i class="icon-equal"></i>
+      {% if labelled %}Normal{% endif %}
     {% elif intake.importance == 3 %}
       <i class="icon-chevron-down importance-3"></i>
+      {% if labelled %}Low{% endif %}
     {% elif intake.importance == 2 %}
       <i class="icon-chevron-down importance-2"></i>
+      {% if labelled %}Lower{% endif %}
     {% else %}
       <i class="icon-chevrons-down importance-1"></i>
+      {% if labelled %}Lowest{% endif %}
     {% endif %}
   </button>
-  <ul class="dropdown-menu dropdown-menu-end" x-ref="menu" x-show="open">
+  <ul class="dropdown-menu{% if not labelled %} dropdown-menu-end{% endif %}"
+      x-ref="menu"
+      x-show="open">
     <li>
       <a class="dropdown-item"
          href="#"

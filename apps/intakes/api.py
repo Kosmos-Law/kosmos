@@ -1,6 +1,5 @@
 """Intakes as service functions, for the remote MCP server's intake tools
-(apps/mcp/tools.py): list and read, edit an intake's fields, post a note,
-and write the Assessment.
+(apps/mcp/tools.py): list and read, edit an intake's fields, and post a note.
 
 Each function takes the acting user and refuses with an ApiError, as the
 matter functions in apps/ai/api.py do. Intakes are firm-wide behind one
@@ -28,7 +27,6 @@ INTAKE_403 = "Your Kosmos account does not have the Intakes permission."
 INTAKE_404 = "No such intake."
 
 LIST_CAP = 50
-ASSESSMENT_LIMIT = 50_000
 NOTE_LIMIT = 50_000
 
 STATUSES = [value for value, _label in IntakeForm.Meta.STATUSES]
@@ -134,7 +132,7 @@ def list_intakes(user, status="Open"):
 
 def read_intake(user, intake_id):
     """One intake in full: its fields, who referred it, the contact made
-    from it, the Assessment, and every note, oldest first."""
+    from it, and every note, oldest first."""
     intake = _intake_or_404(user, intake_id)
     lines = [
         f"# {intake.name} [intake:{intake.id}]",
@@ -155,17 +153,6 @@ def read_intake(user, intake_id):
     contact = contact_for_intake(intake)
     if contact is not None:
         lines.append(f"In contacts as: [contact:{contact.id}] {contact.name}")
-
-    lines.append("")
-    if intake.assessment:
-        when = (
-            timezone.localtime(intake.assessed_at).strftime("%Y-%m-%d %H:%M")
-            if intake.assessed_at
-            else "undated"
-        )
-        lines += [f"## Assessment (last updated {when})", "", intake.assessment]
-    else:
-        lines.append("## Assessment\n\n(none yet)")
 
     notes = list(
         Note.objects.filter(intake=intake)
@@ -367,28 +354,4 @@ def create_note(user, intake_id, entry):
     return {
         "id": note.id,
         "message": f"- Added {note_type} note [note:{note.id}] to intake {intake.name}",
-    }
-
-
-def write_assessment(user, intake_id, text):
-    """Replace the intake's Assessment with ``text`` (markdown) and stamp
-    it now. The earlier text stays in the intake's history rows; the
-    Assessment tab shows only the current one."""
-    intake = _intake_or_404(user, intake_id)
-    text = text.strip() if isinstance(text, str) else ""
-    if not text:
-        raise ApiError(400, "assessment is required.")
-    if len(text) > ASSESSMENT_LIMIT:
-        raise ApiError(
-            400, f"assessment must be {ASSESSMENT_LIMIT:,} characters or fewer."
-        )
-    replaced = bool(intake.assessment)
-    intake.assessment = text
-    intake.assessed_at = timezone.now()
-    _save_as(user, intake)
-    verb = "Replaced" if replaced else "Wrote"
-    return {
-        "id": intake.id,
-        "replaced": replaced,
-        "message": f"- {verb} the assessment on intake {intake.name}",
     }

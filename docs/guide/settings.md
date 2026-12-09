@@ -52,7 +52,7 @@ details updated" confirms the save.
 | **Phone** | On PDFs and in intake form emails. Enter a ten-digit US number. |
 | **Email** | On PDFs and intake forms. Replies to intake form emails go here. It also stands in when **Billing Email** or **Intake Email** is blank. |
 | **Intake Email** | Copied on every email you send to a prospective client from an intake, and filled in as **Reply-To** when you write one. |
-| **Jurisdiction** | The firm's default jurisdiction. A matter with no jurisdiction of its own shows "Firm Default" with this value on its **Overview**, and AI chat on that matter works from it. |
+| **Jurisdiction** | The firm's default jurisdiction. A matter with no jurisdiction of its own shows "Firm Default" with this value on its **Overview**. |
 
 To add a logo, click the file chooser beside its name and pick a PNG or
 JPG file of 2 MB or less. It uploads at once: there is nothing to save. To
@@ -405,14 +405,14 @@ connection.
 ### AI
 
 AI in Kosmos is optional. Until a provider is set up, Kosmos shows no AI
-anywhere: no **AI** tab on matters, no **Assessment** or **Chat** on
-intakes, and no **AI** column on documents.
+anywhere: no **AI** tab on matters, no AI reading of intake email you
+forward, and no **AI** column on documents.
 Setting one up turns all of them on for everyone at the firm.
 
 **AI** has a row for **Google Gemini** and one for **Anthropic Claude**.
 One is enough. Either provider runs every AI feature. With both, chats
 offer the models of both, and the work Kosmos does in the background
-(summaries, intake assessments, reading forwarded email) uses Gemini.
+(summaries, reading forwarded email) uses Gemini.
 Search by meaning inside a matter needs Gemini. Without it, search
 matches your words only.
 

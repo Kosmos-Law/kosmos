@@ -26,17 +26,19 @@ shows how many match.
 | The flag column | Importance, from **Highest** to **Lowest**. A new intake is **Normal**. Click the icon to change it. |
 | **Date** | The intake's open date. |
 | **Name** | Click it to open the intake. A note icon beside the name of an open intake means someone else added a note since you last opened it. |
-| **Phone**, **Channel** | As recorded on the intake. |
+| **Status** | A coloured badge: **Open**, **Pending**, **Accepted**, **Referred Out**, **Client Declined**, **Unresponsive** or **Not the Client**. Click it to change it. |
 | **Practice Area** | Click it to choose another. An intake with none shows a dash. |
-| **Status** | **Open**, **Pending**, **Accepted**, **Referred Out**, **Client Declined**, **Unresponsive** or **Not the Client**. Click it to change it. |
+| **Phone** | As recorded on the intake. Click it to call the number. |
+| **Email** | As recorded on the intake. Click it to write to the address. The button beside the phone or the email copies it. |
 
 To narrow or reorder the list:
 
-- Click **All**, **Open**, **Pending** or **Accepted**. The list keeps
-  your choice until you change it or sign out.
-- Click **Filter** to open **Filter Intakes**. **Status** is the only
-  place to choose **Referred Out**, **Client Declined**,
-  **Unresponsive** or **Not the Client**. **Practice area** and **Channel** narrow the list, the
+- Click **All**, **Open**, **Pending**, **Accepted** or **Closed**.
+  **Closed** shows **Referred Out**, **Client Declined**, **Unresponsive**
+  and **Not the Client** together. The list keeps your choice until you
+  change it or sign out.
+- Click **Filter** to open **Filter Intakes**. **Status** narrows the list
+  to one status. **Practice area** and **Channel** narrow the list, the
   two **Date** boxes set a range of open dates, and **Ordering** sorts by
   date, name or importance. Click **Apply**. **Restore Defaults** returns
   to open intakes, newest first.
@@ -76,24 +78,27 @@ would be the client, record the client here and the caller in a note.
 
 ## The intake page
 
-Click an intake's name. On the left are its details: **Email**, **Phone**,
-**Address**, **Disputed Property**, **Value**, **Status**, **Date**,
-**Area** (the practice area), **Channel** and **Referred by**. Click the
-status or the area to change it; the area menu ends with **None**, which
-clears it. See [Record who referred an intake](#record-who-referred-an-intake)
-for **Referred by**. Click
+Click an intake's name. On the left are its details, in two tables that
+stay beside the notes as you scroll. **Contact** holds **Email**, **Phone**
+and **Address**: click the email to write to it or the phone to call it,
+or the copy button beside either. **Intake** holds **Status**,
+**Priority**, **Date**, **Area** (the practice area), **Disputed
+Property**, **Value**, **Channel** and **Referred by**. Click the status
+badge, the priority or the area to change it; the area menu ends with
+**None**, which clears it. See
+[Record who referred an intake](#record-who-referred-an-intake) for
+**Referred by**, which reads **Add** until there is one. Click
 the value (or the pencil, if there is none), type a
 whole number and press Enter. Anything else is refused with "Value must be
-a whole number, with no commas or cents." The flag beside the name sets
-the importance. The pin button beside an address opens it in Google Maps,
-and the house button beside the value searches Zillow for the property.
+a whole number, with no commas or cents." The pin button beside an address
+opens it in Google Maps, and the house button beside the value searches
+Zillow for the property; neither shows for an address without a street
+number.
 
 The three-dot menu has **Edit** (the same form as **Add Intake**), **Send
 email**, and **Add to contacts** or, once that is done, **Open contact**.
-On the right, **Forms**, **Notes** and **Assessment** switch between three
-panes. The page opens on **Notes** until you choose another.
-**Assessment** appears only when your firm has set up AI (see
-[AI](settings.md#ai)). Without it there are two panes.
+On the right, **Forms** and **Notes** switch between two panes. The page
+opens on **Notes** until you choose the other.
 
 ### Notes
 
@@ -103,7 +108,7 @@ panes. The page opens on **Notes** until you choose another.
 3. Type the **Details** and click **Submit**.
 
 The note joins the list, newest first, with its date, author and type.
-Click a note's date to edit or delete it.
+Click the pencil at the end of a note's heading to edit or delete it.
 
 Good to know:
 
@@ -113,42 +118,20 @@ Good to know:
   so anything you change in it is lost. Put your own remarks in a separate
   note.
 
-### Assessment
-
-**Assessment** holds an AI review of the intake. The pane, with its
-**Assess** and **Chat** buttons, appears only when your firm has set up
-AI. Click **Assess** (it
-reads **Update** once there is an assessment). Kosmos reads the intake's
-details and every note, and writes a **Summary**, an **Analysis**, a
-**Statute of limitations** section when it sees a concern, **Follow-up
-questions** and **Recommended documents**. It may also change the
-importance. Each run replaces the one before.
-
-**Chat** opens **Intake Chat** in a new browser tab. The AI there has the
-intake's details, notes and assessment. Type a question and press Enter.
-If you tell it to change the intake (its name, phone, email, addresses,
-value, practice area, source, status or importance), it does so and lists
-what it changed. An intake has one chat, shared by everyone who can see
-intakes, and it stays until someone ends it. The save button ends the chat
-and adds a summary of its conclusions to **Notes** as a **Comment** from
-Kosmos. The trash button discards the chat and adds nothing.
-
 ### Work on an intake from Claude
 
 Claude, connected to Kosmos (see
 [Claude](../admin/integrations/claude-desktop.md)), can read your
 intakes and, when you tell it to in so many words, change one: "Mark
-the Lovelace intake Pending and set its value to 250,000", "Log that I
-called her back and left a message", or "Write up the assessment". It
-needs the same Intakes permission you do.
+the Lovelace intake Pending and set its value to 250,000" or "Log that I
+called her back and left a message". It needs the same Intakes
+permission you do. This is where AI help on an intake lives now: the
+intake page has no assessment or chat of its own.
 
 - **Editing** changes only what you name, and Claude lists each change
   with the old value beside the new one.
 - **Notes** go in under your name, with the type and time you give.
   Claude can add a note but cannot change or delete one.
-- **The assessment** Claude writes replaces the one on **Assessment**,
-  as **Update** does. It does not change the importance; ask for that
-  as well if you want it.
 
 There is no step to confirm in Kosmos: the change is made as soon as
 Claude reports it. Claude cannot add or delete an intake, or send
@@ -178,7 +161,7 @@ email.
 an intake. A source is a contact marked with a **Referral source** kind
 (see Contacts, "Mark a referral source").
 
-1. On the intake page, click the value beside **Referred by** (a dash when
+1. On the intake page, click the value beside **Referred by** (**Add** when
    there is none). **Referred By** opens.
 2. Under **Source**, type part of the source's name and click the match.
    For someone not yet a source, click **Add a new source** and enter the
@@ -217,8 +200,7 @@ With AI:
   In**. It starts with an **AI summary**, then the forwarded message as it
   was written, or the voicemail transcript. Anything you typed above the
   forwarded message is left out of the note.
-- Kosmos then runs an assessment, so **Assessment** is filled in and the
-  importance may already be adjusted.
+- The importance stays **Normal** until someone changes it.
 
 Without AI, the intake is named after the email's subject ("Unknown
 inquiry" if it has none) and nothing else is filled in. Its first note,
@@ -232,7 +214,7 @@ number, or takes the email's subject as its name. When the email address
 or phone number in a forwarded message matches an existing intake, Kosmos
 adds the message as a note to the newest matching intake and opens no new
 one. The intake's
-details and assessment are left alone. If its status was **Unresponsive**,
+details are left alone. If its status was **Unresponsive**,
 it becomes **Open** again.
 
 Either way, attachments are not kept, and no contact or matter is
@@ -250,7 +232,7 @@ Good to know:
 If your firm's website is connected to Kosmos, an inquiry sent from it
 arrives as a new **Open** intake with the person's name, phone and email,
 and an **Email In** note, with no author, that holds their message. It has
-no source, no practice area, and no assessment until you run one. An
+no source and no practice area. An
 inquiry whose email or phone matches an existing intake is added to that
 intake as a note. A questionnaire completed on the website is filed on its
 intake as a **Client Form** note.
@@ -378,7 +360,7 @@ Kosmos adds no second contact and says, for example, "This intake is
 already in contacts as Elena Rivera. No second contact was added."
 
 Only the name, address, phone and email carry over. Notes, forms, the
-assessment, the practice area and the property details stay on the intake,
+practice area and the property details stay on the intake,
 and its status does not change. Set it to **Accepted** yourself.
 
 ## Close out or delete an intake
@@ -394,7 +376,7 @@ everything on it is kept. Forms you sent keep working: cancel them in
 To delete an intake, open its three-dot menu and click **Edit**, then
 **Delete**. A **Delete Intake** dialog asks "Delete this intake and its
 notes? This cannot be undone." Click **Delete**, and the intakes list
-opens. The intake's notes, its forms and their answers, and its chat are
+opens. The intake's notes and its forms and their answers are
 deleted with it. A contact made from it is kept.
 
 ## The Intakes report

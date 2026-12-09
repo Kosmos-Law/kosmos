@@ -60,7 +60,7 @@ class FirmForm(forms.ModelForm):
             "intake_email": "Intake Email",
         }
         help_texts = {
-            "jurisdiction": "Used for a matter that has no jurisdiction of its own: on its Overview, and in AI chat and intake assessments.",
+            "jurisdiction": "Used for a matter that has no jurisdiction of its own: on its Overview.",
         }
 
     def __init__(self, *args, **kwargs):

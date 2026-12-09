@@ -62,3 +62,13 @@ def zillow_address(address):
         # Replace spaces with dashes
         return formatted.replace(" ", "-")
     return ""
+
+
+@register.filter("is_street_address")
+def is_street_address(address):
+    """Whether a free-text address field holds something a map can look
+    up: it has a number in it and is not an email address (intakes arrive
+    with an email typed into the address often enough)."""
+    if not address:
+        return False
+    return "@" not in address and any(c.isdigit() for c in address)

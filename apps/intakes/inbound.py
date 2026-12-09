@@ -33,7 +33,6 @@ from apps.calendar.invitations import (
     is_calendar_recipient,
     receive as calendar_inbound,
 )
-from apps.intakes.assess import run_assessment
 from apps.intakes.forms import IntakeForm
 from apps.intakes.models import InboundEmail, Intake, Note
 from apps.intakes.notify import notify_new_intake
@@ -295,7 +294,7 @@ def process_inbound_email(inbound_email_id):
     # content is usually the quoted part that stripping removes
     text = (inbound.body_plain or inbound.stripped_text or "").strip()
     # Without AI the intake is built from the raw message alone: no
-    # extracted fields, no summary, no first assessment, and no failure.
+    # extracted fields, no summary, and no failure.
     use_ai = ai_enabled()
     data, error = (
         _extract_intake_fields(inbound.subject, text[:EXTRACTION_TEXT_LIMIT])
@@ -346,8 +345,8 @@ def process_inbound_email(inbound_email_id):
     kosmos = _kosmos_user()
 
     # A follow-up from a known caller is logged on their existing intake
-    # instead of opening a duplicate. The intake's own fields, importance,
-    # and assessment are left alone - reassessing is a click away.
+    # instead of opening a duplicate. The intake's own fields and
+    # importance are left alone.
     matched = _match_existing_intake((data.get("email") or "").strip(), phone)
     if matched:
         with transaction.atomic():
@@ -401,15 +400,6 @@ def process_inbound_email(inbound_email_id):
         inbound.error = error or ""
         inbound.save()
 
-    # First-pass assessment: the same full read the tab's Update button
-    # runs (sections, importance, follow-up questions), so the pane never
-    # holds a stub. It sees the note just created; failure is logged and
-    # leaves the pane empty for a manual run. Even an extraction failure
-    # gets one - the note carries the raw message either way.
-    if use_ai:
-        run_assessment(intake)
-
-    # After the assessment, so the pane is filled by the time the link is
-    # opened. The forwarder created the intake and is not told about it.
+    # The forwarder created the intake and is not told about it.
     forwarder = CustomUser.objects.filter(email__iexact=inbound.sender).first()
     notify_new_intake(intake, creator=forwarder)

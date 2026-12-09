@@ -7,7 +7,6 @@ from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from apps.intakes.access import contact_for_intake
-from apps.intakes.assess import assessment_html
 from apps.intakes.client_forms.models import submissions_for_intake
 from apps.intakes.filter_intakes import ORDER_FIELDS, IntakeFilter
 from apps.intakes.forms import IntakeForm, NoteForm
@@ -92,6 +91,18 @@ def quick_filter_status(request, status):
 
 
 @login_required
+def quick_filter_closed(request):
+    """Every status an intake ends on, at once. The status filter holds one
+    status, so it is cleared and the label carries the choice: the list
+    narrows to the closed statuses when it reads this label."""
+    filter_data = request.session.get("intake_filter", {})
+    filter_data["status"] = ""
+    filter_data["filter_label"] = "Closed"
+    request.session["intake_filter"] = filter_data
+    return HttpResponse(status=204, headers={"HX-Trigger": "intakesChanged"})
+
+
+@login_required
 def quick_filter_all(request):
     filter_data = request.session.get("intake_filter", {})
     filter_data["status"] = ""
@@ -157,7 +168,6 @@ def detail_index(request, id):
         "contact": contact,
         "practice_areas": practice_areas,
         "submissions": submissions_for_intake(intake),
-        "assessment_html": assessment_html(intake),
     }
 
     return render(request, "intakes/detail-index.html", context)
@@ -186,7 +196,6 @@ def detail(request, id):
         "contact": contact,
         "practice_areas": practice_areas,
         "submissions": submissions_for_intake(intake),
-        "assessment_html": assessment_html(intake),
     }
     return render(request, "intakes/detail.html", context)
 
@@ -351,7 +360,10 @@ def intake_edit_status(request, pk, status):
     intake.status = status
     intake.save()
 
-    context = {"intake": intake}
+    # The status is a badge, larger on the detail ("lg"): whoever posts
+    # asks for theirs back. Without the flag it is the plain control.
+    badge = request.GET.get("badge", "")
+    context = {"intake": intake, "as_badge": badge if badge in ("1", "lg") else ""}
 
     return render(request, "intakes/intake-status.html", context)
 

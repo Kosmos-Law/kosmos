@@ -24,7 +24,7 @@ subsystem pages group them.
 | [Trust and payments](subsystems/trust-and-payments.md) | `apps/trust`, `apps/invoicing/pay`, `apps/invoicing/processors` | The trust ledger; the public payment page, the processor adapters (LawPay, Stripe, Confido, a fake for tests) and webhook reconciliation. |
 | [Accounting](subsystems/accounting.md) | `apps/accounting` | The general ledger: the chart of accounts with its tax lines, journal entries, the statements and the tax summary. A module, off by default, gated by the Accounting permission. |
 | [Case building](subsystems/case-building.md) | `apps/case`, `apps/drive`, `apps/notes` | The case builder: documents and OCR, highlights, facts, witnesses, labels, the case search tab and the semantic index. `apps/notes` holds only the models and migrations of the retired notes, kept for their data ([Notes are retired](../decisions/2026-10-27-notes-retired.md)); `apps/drive` likewise holds only migrations, of the removed Google Drive mirror and the removed Files integration ([The AI chat is retired](../decisions/2026-10-30-ai-chat-retired.md)). |
-| [AI](subsystems/ai/context.md) | `apps/ai`, `apps/llm` | The [archive and the intake chat](subsystems/ai/context.md) (the retired chat's conversations, the intake chat's turn, the shared helpers and the read-only matter tools); the matter service functions behind the [MCP server](subsystems/mcp.md) (`apps/mcp`); the model-provider layer (the Anthropic and Gemini clients, embeddings, pricing, the status store). |
+| [AI](subsystems/ai/context.md) | `apps/ai`, `apps/llm` | The [archive and the shared AI helpers](subsystems/ai/context.md) (the retired chats' conversations and leftover status machinery, the shared helpers and the read-only matter tools); the matter service functions behind the [MCP server](subsystems/mcp.md) (`apps/mcp`); the model-provider layer (the Anthropic and Gemini clients, embeddings, pricing, the status store). |
 | [Drafts](subsystems/drafts.md) | `apps/drafts` | Draft links and the LibreOffice companion (`companion_src/`). |
 | [Email and intakes](subsystems/email-and-intakes.md) | `apps/mail`, `apps/intakes`, `apps/search` | Gmail sync onto matters and the Emails tab; intakes, the inbound Mailgun webhook, the client forms; the global search modal. |
 | Settings | `apps/settings` | One package per Settings page (`firm/`, `users/`, `permissions/`, `appearance/`, `integrations/`, `claude/`, and so on) and the `Firm` record. |
@@ -193,15 +193,14 @@ document summaries, semantic re-indexing, payment webhook
 reconciliation, the daily digest, the chat purge. The worker is configured by `Q_CLUSTER` in
 settings and explained on the [operations page](subsystems/operations.md).
 
-**In-process daemon threads** run the interactive AI chats. `send_message`
-in `apps/ai/views.py` saves the user's message, seeds a status entry
-and starts `threading.Thread(target=process_ai_request, daemon=True)`
-(`apps/ai/tasks.py`) inside the gunicorn worker that took the
-request; the intake chat (`apps/intakes/chat.py`) does the same. The browser polls `ai:status`
-every second. The code does not record why chats run on threads rather
-than the queue; the consequence it does record is that a restart of the
-web process ends every reply in flight, and the status cache below exists
-to report that honestly.
+**In-process daemon threads** ran the interactive AI chats: a view saved
+the user's message, seeded a status entry and started a daemon thread
+inside the gunicorn worker that took the request, and the browser polled
+`ai:status` every second. No chat runs now (the matter chat was retired
+on 2026-10-30 and the intake chat, the last, on 2026-12-09), so a
+restart of the web process no longer ends a reply in flight. The status
+route is left in the code unused, and the status cache below now holds
+only the Emails tab's refresh flag (`apps/mail/views.py`).
 
 The two meet in **the status cache**. `apps/llm/status.py` defines
 `status_cache`, the `ai_status` cache from settings: a `DatabaseCache`

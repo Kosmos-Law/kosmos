@@ -154,5 +154,5 @@ conversations. The permission matrix is in the
 
 - Guide: [Drafts](../../guide/drafts.md)
 - Admin: [Drafting with LibreOffice](../../admin/integrations/libreoffice.md)
-- Subsystems: [The archive and the intake chat](ai/context.md)
+- Subsystems: [The archive and the shared AI helpers](ai/context.md)
 - Conventions: [Testing](../conventions/testing.md)
