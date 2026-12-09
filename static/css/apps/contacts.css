@@ -679,3 +679,157 @@
 .contact-referrals-list .referral-note {
   color: var(--color-muted);
 }
+
+/* ==========================================================================
+   Bulk selection (contacts/list-pane.html, contacts/list.html)
+   ========================================================================== */
+
+/* A name's tick box (the project's .btn-check) sits at the row's far end,
+   out of the name's way. It keeps its place while unseen, so nothing
+   moves: faint on the row under the pointer, plain on every row once any
+   is ticked, and always there where there is no pointer to hover with */
+.contact-rows .list-group-item {
+  align-items: center;
+  display: flex;
+  gap: 0.375rem;
+}
+
+.contact-rows .list-group-item > a {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.contact-rows .contact-check {
+  flex: none;
+  opacity: 0;
+}
+
+.contact-rows .list-group-item:hover > .contact-check {
+  opacity: 0.6;
+}
+
+.contact-rows .contact-check:hover,
+.contact-rows .contact-check:focus-visible,
+.contact-rows.contacts-selecting .contact-check {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .contact-rows .contact-check {
+    opacity: 1;
+  }
+}
+
+/* The box that ticks the whole list, in the list's header above the
+   column of boxes: a tick box, not one of the header's buttons. Its glyph
+   sits at the button's right edge, in line with the boxes below, whatever
+   width a look gives the header's buttons */
+.contacts-page .contacts-list .card > .detail-header.toolbar .btn-check.contact-check-all,
+.contacts-page .contacts-list .card > .detail-header.toolbar .btn-check.contact-check-all:hover {
+  background: none;
+  border-color: transparent;
+  border-width: 0;
+  justify-content: flex-end;
+  padding: 0;
+}
+
+.contacts-page .contacts-list .card > .detail-header.toolbar .btn-check.contact-check-all i {
+  scale: 1;
+  top: 0;
+}
+
+/* The Contacts card's title band is as tall as the tab band of the card
+   beside it (Folders, Clients, Sources), in every look, so the two cards'
+   first rows start on one line */
+.contacts-page .contacts-list .card > .detail-header {
+  box-sizing: border-box;
+  min-height: 3.5rem;
+}
+
+/* The two list cards are labelled alike: the left card's tabs and the
+   Contacts card's title are one size, a step above the lists' items and
+   a step under the contact's name, the page's one large title. The title
+   keeps the name's weight and ink. (A look whose tabs hang low in their
+   band sets the title on their line in its own stylesheet.) */
+.contacts-page .sidebar-tabs .subnav li :is(a, button),
+.contacts-page .contacts-list .card > .detail-header.toolbar h1 {
+  font-size: 1.125rem;
+  line-height: 1.25;
+}
+
+.contacts-page .contacts-list .card > .detail-header.toolbar h1 {
+  font-weight: 500;
+}
+
+/* Where the left card is too narrow for its three tabs at that size, both
+   labels are the size of the lists' items */
+@media (width < 1240px) {
+  .contacts-page .sidebar-tabs .subnav li :is(a, button),
+  .contacts-page .contacts-list .card > .detail-header.toolbar h1 {
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+}
+
+/* The contact's name is on the line of the two labels beside it: its
+   band keeps its height and the name, its badge and its buttons sit a
+   little higher in it. (A look whose labels hang lower sets its own.) */
+.contacts-page .contacts-detail > .detail > .detail-header {
+  padding-bottom: 0.9375rem;
+  padding-top: 0.5625rem;
+}
+
+/* The header keeps its height with or without the box at its right */
+.contacts-page .contacts-list .detail-header .toolbar-left,
+.contacts-page .contacts-list .detail-header .toolbar-right {
+  height: 1.875rem;
+}
+
+/* The bulk toolbar above the Contacts card: the toolbars' own buttons,
+   close set to fit the column on one line. Where the column is narrow the
+   menus' words go and their icons stand alone */
+.contacts-list {
+  container-type: inline-size;
+}
+
+.contacts-toolbar {
+  padding-bottom: 0.75rem;
+}
+
+.contacts-toolbar .filter-tools {
+  flex-wrap: nowrap;
+  gap: 0.375rem;
+}
+
+.contacts-toolbar .filter-tools button:not(.dropdown-menu *) {
+  padding-left: 0.625rem;
+  padding-right: 0.625rem;
+  white-space: nowrap;
+}
+
+.contacts-toolbar .dropdown-menu {
+  min-width: 11rem;
+}
+
+@container (width < 21rem) {
+  .contacts-toolbar .bulk-label {
+    display: none;
+  }
+
+  .contacts-toolbar .btn-icon > span > i.with-text {
+    margin-right: 0;
+  }
+}
+
+@container (width < 15rem) {
+  .contacts-toolbar .btn-icon > small {
+    display: none;
+  }
+
+  .contacts-toolbar .filter-tools button:not(.dropdown-menu *) {
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+  }
+}

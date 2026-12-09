@@ -1,8 +1,25 @@
-<ul class="list-group">
+{% comment %}
+The middle list. Each name has a box to tick for a bulk action (the
+toolbar in contacts/list-pane.html), at the row's far end: the project's
+own tick box (selection/checkbox.html), faint when the pointer is on the
+row and plain on every row once any is ticked. Shift+click ticks from the
+last one ticked to this one (contacts-select.js).
+{% endcomment %}
+<ul class="list-group contact-rows{% if selected_ids %} contacts-selecting{% endif %}">
   {% for contact in contacts %}
     <li class="list-group-item{% if selected_contact and selected_contact.id == contact.id %} item-selected-highlight{% endif %}">
       <i class="icon-user"></i>
       <a href="{% url 'contacts:select' contact_id=contact.id %}">{{ contact.name }}</a>
+      <button type="button"
+              class="btn-check contact-check{% if contact.id in selected_ids %} contact-checked{% endif %}"
+              data-contact-id="{{ contact.id }}"
+              aria-label="Select {{ contact.name }}"
+              aria-pressed="{% if contact.id in selected_ids %}true{% else %}false{% endif %}"
+              hx-post="{% url 'contacts:bulk-toggle' contact.id %}"
+              hx-target="#contacts-list"
+              hx-swap="outerHTML">
+        <i class="icon-square{% if contact.id in selected_ids %}-check{% endif %}"></i>
+      </button>
     </li>
   {% empty %}
     <li class="list-group-item empty-message">No contacts found.</li>

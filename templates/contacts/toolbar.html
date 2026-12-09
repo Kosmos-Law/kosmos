@@ -1,0 +1,83 @@
+{% comment %}
+The bulk toolbar, above the Contacts card while names are ticked in it
+(contacts/list-pane.html): the number ticked (which clears them), Folder,
+Intake (when a ticked contact came from one, and the user sees intakes)
+and Delete. It pushes the card down, between the folders and the contact.
+{% endcomment %}
+<div id="contacts-toolbar" class="toolbar contacts-toolbar">
+  <div class="toolbar-left">
+    <div class="filter-tools">
+      <button type="button"
+              class="btn-icon toggle-active"
+              title="Clear the selection"
+              hx-post="{% url 'contacts:bulk-clear' %}"
+              hx-target="#contacts-list"
+              hx-swap="outerHTML">
+        {{ selected_ids|length }} <i class="icon-x bulk-clear-icon"></i>
+      </button>
+      <div class="dropdown" x-data="dropdown()">
+        <button type="button"
+                class="btn-icon"
+                title="Move to a folder"
+                x-ref="button"
+                @click="toggle()"
+                :aria-expanded="open">
+          <span><i class="icon-folder with-text"></i><span class="bulk-label">Folder</span></span>
+          <small><i class="icon-chevron-down"></i></small>
+        </button>
+        <ul class="dropdown-menu" x-ref="menu" x-show="open" @click="close()">
+          <li>
+            <a class="dropdown-item"
+               href="#"
+               hx-post="{% url 'contacts:bulk-move' %}"
+               hx-vals='{"folder": ""}'
+               hx-swap="none">Unsorted</a>
+          </li>
+          {% for folder in bulk_folders %}
+            <li>
+              <a class="dropdown-item"
+                 href="#"
+                 hx-post="{% url 'contacts:bulk-move' %}"
+                 hx-vals='{"folder": "{{ folder.id }}"}'
+                 hx-swap="none">{{ folder.name }}</a>
+            </li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% if bulk_with_intake %}
+        <div class="dropdown" x-data="dropdown()">
+          <button type="button"
+                  class="btn-icon"
+                  title="Set intake status ({{ bulk_with_intake }} of the {{ selected_ids|length }} came from an intake)"
+                  x-ref="button"
+                  @click="toggle()"
+                  :aria-expanded="open">
+            <span><i class="icon-inbox with-text"></i><span class="bulk-label">Intake</span></span>
+            <small><i class="icon-chevron-down"></i></small>
+          </button>
+          <ul class="dropdown-menu" x-ref="menu" x-show="open" @click="close()">
+            {% for status in intake_statuses %}
+              <li>
+                <a class="dropdown-item"
+                   href="#"
+                   hx-post="{% url 'contacts:bulk-intake-status' %}"
+                   hx-vals='{"status": "{{ status }}"}'
+                   hx-confirm="Set {{ bulk_with_intake }} intake{{ bulk_with_intake|pluralize }} to {{ status }}?"
+                   hx-swap="none">{{ status }}</a>
+              </li>
+            {% endfor %}
+          </ul>
+        </div>
+      {% endif %}
+      <button type="button"
+              class="btn-icon"
+              title="Delete the selected contacts"
+              aria-label="Delete the selected contacts"
+              hx-post="{% url 'contacts:bulk-delete' %}"
+              hx-confirm="Delete {{ selected_ids|length }} selected contact{{ selected_ids|length|pluralize }}? This cannot be undone. A contact with matters, trust activity or referrals is kept."
+              hx-swap="none">
+        <i class="icon-trash-2"></i>
+      </button>
+    </div>
+  </div>
+</div>

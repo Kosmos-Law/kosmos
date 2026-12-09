@@ -35,25 +35,49 @@ def derive_client_status(statuses, has_intake=False):
     return "Pending" if has_intake else "Nonclient"  # no matters
 
 
+def _client_role_rows(contact):
+    """The rows that put a contact on a matter in the Client role of the
+    Client group (the system pair). ``contact`` is a contact, an id or an
+    OuterRef."""
+    # Lazy import: apps.matters.models imports Contact, so importing it at
+    # module load would be circular.
+    from apps.matters.models import Relationship
+
+    # Matched through the two tables, not by ids looked up here: querysets
+    # are built from this at import time (form fields), before the
+    # database may be read
+    return Relationship.objects.filter(
+        contact=contact,
+        group__is_system=True,
+        group__matter__isnull=True,
+        role__is_system=True,
+    )
+
+
 def client_matters_of(contact):
     """The matters a contact is a client on: the ones naming them in the
     Client field, and the ones where they hold the Client role in the
     Client group (a co-client, or the client of an old matter whose Client
-    field was never filled in). ``contact`` is a contact, an id or an
-    OuterRef."""
-    # Lazy import: apps.matters.models imports Contact, so importing Matter
-    # at module load would be circular.
+    field was never filled in)."""
     from apps.matters.models import Matter
 
     return Matter.objects.filter(
         models.Q(client=contact)
-        | models.Q(
-            relationship__contact=contact,
-            relationship__group__is_system=True,
-            relationship__group__matter__isnull=True,
-            relationship__role__is_system=True,
-        )
+        | models.Q(pk__in=_client_role_rows(contact).values("matter_id"))
     )
+
+
+def _is_client_on(contact, **matter_status):
+    """An expression: the contact is a client (client_matters_of) on a
+    matter of the given status, or on any matter. Two indexed lookups; one
+    query joining both ways round was slow enough to feel on the Contacts
+    page, which counts each list."""
+    from apps.matters.models import Matter
+
+    by_role = {f"matter__{key}": value for key, value in matter_status.items()}
+    return models.Exists(
+        Matter.objects.filter(client=contact, **matter_status)
+    ) | models.Exists(_client_role_rows(contact).filter(**by_role))
 
 
 # A referral source's kind, for reporting who sends the firm its work. A
@@ -72,11 +96,11 @@ class ContactQuerySet(models.QuerySet):
     dropdowns/reports can select by derived status without a stored field."""
 
     def _with_status_flags(self):
-        matters = client_matters_of(models.OuterRef("pk"))
+        contact = models.OuterRef("pk")
         return self.annotate(
-            _has_active=models.Exists(matters.filter(status__in=["Open", "Complete"])),
-            _has_pending=models.Exists(matters.filter(status="Pending")),
-            _has_matter=models.Exists(matters),
+            _has_active=_is_client_on(contact, status__in=["Open", "Complete"]),
+            _has_pending=_is_client_on(contact, status="Pending"),
+            _has_matter=_is_client_on(contact),
             # An intake still in play (see ENDED_INTAKE_STATUSES)
             _has_intake=models.Q(intake__isnull=False)
             & ~models.Q(intake__status__in=ENDED_INTAKE_STATUSES),

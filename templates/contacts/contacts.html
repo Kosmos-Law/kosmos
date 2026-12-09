@@ -1,28 +1,4 @@
-<div class="contacts contacts-list">
-  <div class="card">
-    <div class="detail-header toolbar">
-      <div class="toolbar-left">
-        <h1>Contacts</h1>
-      </div>
-      <div class="toolbar-right">
-        <button type="button"
-                hx-get="{% url 'contacts:add' %}"
-                hx-target="#htmx-modal-container"
-                title="Press 'a' to add contact"
-                data-key-add>
-          <i class="icon-plus"></i>
-        </button>
-      </div>
-    </div>
-    {% if contacts %}
-      {% include "contacts/list.html" %}
-    {% else %}
-      <ul class="list-group">
-        <li class="list-group-item">No contacts selected.</li>
-      </ul>
-    {% endif %}
-  </div>
-</div>
+{% include "contacts/list-pane.html" %}
 <div class="contact contacts-detail">
   {% if selected_contact %}
     {% include "contacts/contact.html" %}
