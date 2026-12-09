@@ -799,6 +799,22 @@
     font-size: 1.125rem;
   }
 
+  /* The Contacts list's title is on the line of the tabs beside it, which
+     hang from the foot of their band; its buttons come down with it.
+     Cosmic's tabs sit mid-band, so there the title stays mid-band. Its
+     size, ink and weight are the contact's name's, in every look */
+  &:not([data-theme="cosmic"], [data-theme="kosmic"]) .contacts-page .contacts-list .card > .detail-header {
+    padding-bottom: 0.5rem;
+    padding-top: 1rem;
+  }
+
+  /* And the contact's name is on that line too, a little lower in its
+     band than the other looks have it */
+  &:not([data-theme="cosmic"], [data-theme="kosmic"]) .contacts-page .contacts-detail > .detail > .detail-header {
+    padding-bottom: 0.6875rem;
+    padding-top: 0.8125rem;
+  }
+
   /* The header without a button keeps the height of those with one */
   .contacts-page .card > .folders > .detail-header .toolbar-left::after {
     height: 1.875rem;
