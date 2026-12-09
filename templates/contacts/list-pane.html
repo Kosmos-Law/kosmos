@@ -1,0 +1,49 @@
+{% comment %}
+The Contacts page's middle list. While names are ticked the bulk toolbar
+(contacts/toolbar.html) stands above the card, and the card's header
+holds the box that ticks the whole list, above the column of boxes, in
+place of the add button. apps.contacts.bulk re-renders this pane in place
+on every tick.
+{% endcomment %}
+<div id="contacts-list"
+     class="contacts contacts-list"
+     data-range-url="{% url 'contacts:bulk-range' %}">
+  {% if selected_ids %}
+    {% include "contacts/toolbar.html" %}
+  {% endif %}
+  <div class="card">
+    <div class="detail-header toolbar">
+      <div class="toolbar-left">
+        <h1>Contacts</h1>
+      </div>
+      <div class="toolbar-right">
+        {% if selected_ids %}
+          <button type="button"
+                  class="btn-check contact-check-all"
+                  title="{% if all_selected %}Select none{% else %}Select all in this list{% endif %}"
+                  aria-label="Select all in this list"
+                  hx-post="{% url 'contacts:bulk-all' %}"
+                  hx-target="#contacts-list"
+                  hx-swap="outerHTML">
+            <i class="icon-square{% if all_selected %}-check{% endif %}"></i>
+          </button>
+        {% else %}
+          <button type="button"
+                  hx-get="{% url 'contacts:add' %}"
+                  hx-target="#htmx-modal-container"
+                  title="Press 'a' to add contact"
+                  data-key-add>
+            <i class="icon-plus"></i>
+          </button>
+        {% endif %}
+      </div>
+    </div>
+    {% if contacts %}
+      {% include "contacts/list.html" %}
+    {% else %}
+      <ul class="list-group">
+        <li class="list-group-item">No contacts selected.</li>
+      </ul>
+    {% endif %}
+  </div>
+</div>

@@ -250,6 +250,22 @@ def edit(request, id):
     return render(request, "contacts/form.html", context)
 
 
+def delete_contact(request, contact):
+    """Delete a contact that has no deletion blockers: its matter
+    relationships, its copies in Google Contacts, then the row. Returns
+    the number of Google copies that could not be removed."""
+    for relationship in Relationship.objects.filter(contact=contact):
+        relationship.delete()
+
+    # Remove it from every user's Google Contacts it was copied to
+    left = google.remove_all(contact)
+
+    if request.session.get("selected_contact_id") == contact.id:
+        del request.session["selected_contact_id"]
+    contact.delete()
+    return left
+
+
 @login_required
 @require_http_methods(["POST", "DELETE"])
 def delete(request, id):
@@ -264,13 +280,7 @@ def delete(request, id):
         )
         return response
 
-    # delete contact/matter relationships
-    relationships = Relationship.objects.filter(contact=contact)
-    for relationship in relationships:
-        relationship.delete()
-
-    # Remove it from every user's Google Contacts it was copied to
-    left = google.remove_all(contact)
+    left = delete_contact(request, contact)
     if left:
         copies = "1 copy" if left == 1 else f"{left} copies"
         request.session[PENDING_TOAST_KEY] = {
@@ -280,13 +290,6 @@ def delete(request, id):
                 "Contacts could not be removed. Delete them there."
             ),
         }
-
-    # delete from database
-    contact.delete()
-
-    # remove as selected contact from session
-    if request.session.get("selected_contact_id", False):
-        del request.session["selected_contact_id"]
 
     # Back to the list. (A refresh would reload the deleted contact's own
     # address, and report that it could not be found.)

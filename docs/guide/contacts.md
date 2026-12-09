@@ -55,6 +55,30 @@ your choice until you change it or sign out. The list has no search box,
 sort options or pages. An empty list reads "No contacts selected." On a
 phone, the round folder button at the bottom right opens the tabs.
 
+### Work on several contacts at once
+
+Point at a name in the middle list and a faint box appears at the right
+end of its row. Tick it. Every name then shows its box, and the list's
+header gains one that ticks the whole list. Hold `Shift` and click a box
+to tick every name from the last one you ticked to that one.
+
+While names are ticked, a toolbar appears above the list with the bulk
+tools:
+
+- **The number ticked**: click it to clear the ticks.
+- **Folder**: choose a folder, or **Unsorted**, and the contacts move at
+  once.
+- **Intake**: shown if you can see intakes and at least one of the
+  contacts came from an intake. Choose a status and confirm. Contacts
+  with no intake are left alone. Ending the intakes of false starts this
+  way takes them off **Pending**.
+- **Delete** (the bin): asks first. A contact with matters, trust
+  activity or referrals is kept, and Kosmos names the ones it kept.
+
+After an action the page reloads with nothing ticked and says what it
+did. Ticks apply to the list you are looking at; choose another list and
+they are set aside.
+
 To find a contact wherever it is filed, use **Search** in the sidebar. See
 [Search](getting-started.md#search).
 

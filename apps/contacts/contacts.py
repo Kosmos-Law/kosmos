@@ -55,7 +55,7 @@ def get_list_data(request):
     else:
         contacts = Contact.objects.filter(folder_id__isnull=True)
 
-    contacts = contacts.order_by("name")
+    contacts = list(contacts.select_related("intake").order_by("name"))
 
     selected_contact = None
     relationships = None
@@ -167,4 +167,7 @@ def get_list_data(request):
         "show_referrals": show_referrals_tab(request.user, selected_contact),
     }
 
+    from apps.contacts.bulk import bulk_context
+
+    context |= bulk_context(request, contacts)
     return context | sidebar_context(request, client_status, selected_folder)
