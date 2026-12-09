@@ -133,6 +133,27 @@ intakes, and it stays until someone ends it. The save button ends the chat
 and adds a summary of its conclusions to **Notes** as a **Comment** from
 Kosmos. The trash button discards the chat and adds nothing.
 
+### Work on an intake from Claude
+
+Claude, connected to Kosmos (see
+[Claude](../admin/integrations/claude-desktop.md)), can read your
+intakes and, when you tell it to in so many words, change one: "Mark
+the Lovelace intake Pending and set its value to 250,000", "Log that I
+called her back and left a message", or "Write up the assessment". It
+needs the same Intakes permission you do.
+
+- **Editing** changes only what you name, and Claude lists each change
+  with the old value beside the new one.
+- **Notes** go in under your name, with the type and time you give.
+  Claude can add a note but cannot change or delete one.
+- **The assessment** Claude writes replaces the one on **Assessment**,
+  as **Update** does. It does not change the importance; ask for that
+  as well if you want it.
+
+There is no step to confirm in Kosmos: the change is made as soon as
+Claude reports it. Claude cannot add or delete an intake, or send
+anything to the person.
+
 ### Send an email
 
 Open the three-dot menu and click **Send email**. **Send Email** opens
