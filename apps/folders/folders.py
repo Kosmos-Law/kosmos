@@ -1,7 +1,12 @@
 from django.db.models import Count
 from django.shortcuts import get_object_or_404
 
-from apps.contacts.access import CLIENT_LISTS, SOURCES_LIST, source_kind
+from apps.contacts.access import (
+    CLIENT_LISTS,
+    SOURCES_LIST,
+    UNCLASSIFIED,
+    source_kind,
+)
 from apps.contacts.models import SOURCE_TYPES, Contact
 from apps.folders.models import Folder
 from apps.intakes.access import can_see_intakes
@@ -45,6 +50,10 @@ def sidebar_context(request, client_status, selected_folder):
             (f"{SOURCES_LIST}-{value}", label, counts.get(value, 0))
             for value, label in SOURCE_TYPES
         ]
+        if counts.get(""):
+            context["source_kinds"].append(
+                (f"{SOURCES_LIST}-{UNCLASSIFIED}", "Unclassified", counts[""])
+            )
     return context
 
 

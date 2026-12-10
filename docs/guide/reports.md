@@ -247,8 +247,8 @@ How the figures are arrived at:
   discounts, and its payments. They are the matter's own figures.
 - A matter referred by two sources counts in both rows, but once in the
   totals.
-- A source that is no longer marked a source is listed under **No longer
-  a source**.
+- A source with no kind (a contact named on a referral whose **Referral
+  source** field was never set) is listed under **Unclassified**.
 
 ## Clients
 

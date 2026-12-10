@@ -1,7 +1,8 @@
 """Who referred a piece of work: the Referred By dialog, opened from the
-intake's table and from the matter's overview. It picks a referral source
-(a contact marked Contact.source_type), or adds a new one by name and kind,
-with the referral's date and notes. One referrer an intake
+intake's table and from the matter's overview. It picks any contact (the
+search lists those who are sources already first; being on a referral is
+what makes a contact a source), or adds a new one by name and kind, with
+the referral's date and notes. One referrer an intake
 (Referral.intake is one-to-one). The referral also records the firm the
 source was at (picking a source fills in its Contact.source_firm, which can
 be changed; a source with no firm yet takes the one chosen).
@@ -256,7 +257,7 @@ def _save(request, target):
             )
         else:
             source = (
-                Contact.objects.referral_sources().filter(pk=source_id).first()
+                Contact.objects.filter(pk=source_id).first()
                 if source_id.isdigit()
                 else None
             )
@@ -314,16 +315,19 @@ def matter_referral_clear(request, pk):
 @login_required
 @require_GET
 def referral_search(request):
-    """The sources whose names match what is typed, the first few by name
-    (all sources, by name, before anything is typed)."""
+    """The contacts whose names match what is typed, those who are sources
+    already first, the first few by name (the sources alone, by name,
+    before anything is typed)."""
     q = request.GET.get("q", "").strip()
     sources = (
-        Contact.objects.referral_sources()
+        Contact.objects.with_source_flag()
         .select_related("source_firm")
-        .order_by("name")
+        .order_by("-is_source", "name")
     )
     if q:
         sources = sources.filter(name__icontains=q)
+    else:
+        sources = sources.filter(is_source=True)
     sources = list(sources[: RESULTS + 1])
     return render(
         request,

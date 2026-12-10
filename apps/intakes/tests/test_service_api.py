@@ -313,15 +313,31 @@ class TestReferral:
         assert bo.source_type == "agent" and result["created_source"] is True
         assert Referral.objects.get(intake=intake).source == bo
 
-    def test_a_contact_that_is_not_a_source_is_refused(self, user, intake):
+    def test_any_contact_can_refer_and_takes_a_kind_when_given(self, user, intake):
         plain = Contact.objects.create(name="Pat Plain")
-        by_id = refusal(api.set_referral, user, intake.id, {"source_id": plain.id})
-        by_name = refusal(
-            api.set_referral, user, intake.id, {"source_name": "Pat Plain"}
+        api.set_referral(user, intake.id, {"source_name": "pat plain"})
+        plain.refresh_from_db()
+        assert Referral.objects.get(intake=intake).source == plain
+        assert plain.source_type == "" and plain.is_referral_source
+
+        result = api.set_referral(
+            user, intake.id, {"source_id": plain.id, "source_type": "agent"}
         )
-        assert by_id.status == 400 and "not marked" in by_id.message
-        assert f"[contact:{plain.id}]" in by_name.message
-        assert not Referral.objects.exists()
+        plain.refresh_from_db()
+        assert plain.source_type == "agent"
+        assert plain.history.first().history_user == user
+        assert "kind: none -> Real estate agent" in result["message"]
+
+    def test_a_new_source_is_refused_when_a_contact_has_the_name(self, user, intake):
+        plain = Contact.objects.create(name="Pat Plain")
+        error = refusal(
+            api.set_referral,
+            user,
+            intake.id,
+            {"new_source_name": "Pat Plain", "new_source_type": "agent"},
+        )
+        assert f"[contact:{plain.id}]" in error.message
+        assert Contact.objects.count() == 1
 
     def test_an_ambiguous_name_lists_the_candidates(self, user, intake, ann):
         twin = Contact.objects.create(name="Ann Attorney", source_type="other")
@@ -341,6 +357,12 @@ class TestReferral:
             {"new_source_name": "Bo Agent"},
             {"new_source_name": "Bo Agent", "new_source_type": "lawyer"},
             {"source_name": "Ann Attorney", "new_source_type": "agent"},
+            {"source_name": "Ann Attorney", "source_type": "lawyer"},
+            {
+                "new_source_name": "Bo Agent",
+                "new_source_type": "agent",
+                "source_type": "agent",
+            },
             {"source_name": "Ann Attorney", "date": "12/05/2026"},
             {"source_name": "Ann Attorney", "firm_id": 999_999},
             {"source_name": "Ann Attorney", "notes": "x" * 5_001},

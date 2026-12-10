@@ -336,6 +336,7 @@ def set_intake_referral(user, args):
             "source_name",
             "new_source_name",
             "new_source_type",
+            "source_type",
             "firm_id",
             "date",
             "notes",
@@ -819,22 +820,26 @@ TOOLS = [
     ),
     Tool(
         "set_intake_referral",
-        "Record who referred an intake (its Referred by field): a referral "
-        "source, which is a contact marked as one. Applies immediately "
+        "Record who referred an intake (its Referred by field): any "
+        "contact. Being named on a referral is what makes a contact a "
+        "referral source. Applies immediately "
         "and REPLACES the referrer already on the intake (there is one "
         "per intake); only call on the user's explicit direction, and "
         "read_intake first.\n\n"
-        "Name the source exactly one way. source_id: a referral source's "
-        "[contact:ID]. source_name: its exact name; no match is refused "
-        "with the close ones listed, more than one with their ids. "
-        "new_source_name with new_source_type (attorney, agent = real "
-        "estate agent, client = former client, professional, other): adds "
-        "a NEW contact as a referral source, so use it only when the user "
-        "says the source is new, never to get past a refused name. A "
-        "contact not marked as a referral source is refused: someone "
-        "marks it in Kosmos first.\n\n"
-        "firm_id is the firm the source was at, a referral source with no "
-        "firm of its own; left out, the source's own firm is used; null "
+        "Name the source exactly one way. source_id: a [contact:ID]. "
+        "source_name: a contact's exact name; no match is refused "
+        "with the close ones listed, more than one with their ids (those "
+        "who are sources already are marked and listed first). "
+        "new_source_name with new_source_type: adds a NEW contact, "
+        "refused when a contact already has that name, so use it only "
+        "when the user says the source is new, never to get past a "
+        "refused name.\n\n"
+        "source_type (attorney, agent = real estate agent, client = "
+        "former client, professional, other) is optional: it sets the "
+        "kind on the contact named by source_id or source_name, for the "
+        "referrals report. Pass it only when the user has said the kind.\n\n"
+        "firm_id is the firm the source was at, a contact that is a "
+        "referral source with no firm of its own; left out, the source's own firm is used; null "
         "records none. date (YYYY-MM-DD) defaults to the date already on "
         "the referral, then the intake's open date. notes are the "
         "referral's own notes; left out, they stay as they are.",
@@ -845,6 +850,7 @@ TOOLS = [
                 "source_name": {"type": "string"},
                 "new_source_name": {"type": "string"},
                 "new_source_type": {"type": "string", "enum": intakes_api.SOURCE_KINDS},
+                "source_type": {"type": "string", "enum": intakes_api.SOURCE_KINDS},
                 "firm_id": {"type": ["integer", "null"]},
                 "date": {"type": "string", "description": "YYYY-MM-DD"},
                 "notes": {"type": "string"},

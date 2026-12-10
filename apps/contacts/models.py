@@ -80,8 +80,20 @@ def _is_client_on(contact, **matter_status):
     ) | models.Exists(_client_role_rows(contact).filter(**by_role))
 
 
-# A referral source's kind, for reporting who sends the firm its work. A
-# contact with no kind is not a source: the one field says both.
+def _refers(contact):
+    """An expression: the contact is on a referral, as its source or as the
+    firm the source was at."""
+    from apps.intakes.models import Referral
+
+    return models.Exists(Referral.objects.filter(source=contact)) | models.Exists(
+        Referral.objects.filter(firm=contact)
+    )
+
+
+# A referral source's kind, for reporting who sends the firm its work. The
+# kind is a label, not a gate: any contact may be named on a referral, and
+# a contact is a source when it is on one, or has a kind (someone marked
+# before their first referral). See ContactQuerySet.referral_sources.
 SOURCE_TYPES = (
     ("attorney", "Attorney"),
     ("agent", "Real estate agent"),
@@ -131,7 +143,21 @@ class ContactQuerySet(models.QuerySet):
         )
 
     def referral_sources(self):
-        return self.exclude(source_type="")
+        """Derived, as the client lists are: on a referral, or given a kind."""
+        return self.filter(~models.Q(source_type="") | _refers(models.OuterRef("pk")))
+
+    def with_source_flag(self):
+        """Annotate is_source (see referral_sources), to rank or label by."""
+        return self.annotate(
+            is_source=models.Case(
+                models.When(
+                    ~models.Q(source_type="") | _refers(models.OuterRef("pk")),
+                    then=True,
+                ),
+                default=False,
+                output_field=models.BooleanField(),
+            )
+        )
 
     def by_client_status(self, value):
         """Dispatch a status string (from the sidebar session) to its filter."""
@@ -165,7 +191,8 @@ class Contact(AuditMixin, models.Model):
     map = models.CharField(max_length=255, blank=True, null=True)
     notes = models.CharField(max_length=255, blank=True, null=True)
     intake = models.ForeignKey(Intake, on_delete=models.SET_NULL, null=True)
-    # Blank unless the contact refers the firm work (see SOURCE_TYPES)
+    # The kind of referral source the contact is, when someone has said
+    # (see SOURCE_TYPES). Blank does not mean "not a source"
     source_type = models.CharField(
         "Referral source",
         max_length=20,
@@ -215,7 +242,15 @@ class Contact(AuditMixin, models.Model):
 
     @property
     def is_referral_source(self):
-        return bool(self.source_type)
+        return (
+            bool(self.source_type)
+            or self.referrals.exists()
+            or self.firm_referrals.exists()
+        )
+
+    @property
+    def source_kind_label(self):
+        return self.get_source_type_display() or "Unclassified"
 
     @property
     def client_status(self):

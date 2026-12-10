@@ -106,11 +106,11 @@ and the referrer, replace what is there.
     - **Post a note**, under the connected user's name, with a type
       (Comment, Call In, Call Out and the rest) and a date and time.
       Notes are added only; Claude cannot edit or delete one.
-    - **Record who referred it**: an existing referral source, by name
-      or id, or a new one the user asks Claude to add. This replaces
-      the referrer already on the intake. A contact that is not marked
-      as a referral source is refused, and Claude cannot remove a
-      referral.
+    - **Record who referred it**: any contact, by name or id, or a
+      new one the user asks Claude to add (refused when a contact
+      already has that name). This replaces the referrer already on the
+      intake. Claude can set the contact's kind of source at the same
+      time, and cannot remove a referral.
 
   Claude cannot create or delete an intake, or
   send it an email or a form. Every edit is recorded in the intake's

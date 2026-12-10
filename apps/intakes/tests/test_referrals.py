@@ -1,4 +1,4 @@
-"""Referred By: an intake's referral source, picked from the sources or
+"""Referred By: an intake's referral source, picked from the contacts or
 added new, with a date and notes; one referrer an intake."""
 
 import datetime
@@ -37,9 +37,16 @@ def test_the_dialog_opens_on_the_intakes_date(client, intake):
     assert response.context["date"] == datetime.date(2020, 1, 1)
 
 
-def test_search_finds_sources_only(client, user, intake, source):
-    Contact.objects.create(user=user, name="Ann Ordinary")
+def test_search_finds_any_contact_sources_first(client, user, intake, source):
+    plain = Contact.objects.create(user=user, name="Ann Aardvark")
     response = client.get(reverse("intakes:referral-search"), {"q": "ann"})
+    assert list(response.context["sources"]) == [source, plain]
+    assert [c.is_source for c in response.context["sources"]] == [True, False]
+
+
+def test_before_typing_the_search_lists_the_sources_alone(client, user, intake, source):
+    Contact.objects.create(user=user, name="Ann Aardvark")
+    response = client.get(reverse("intakes:referral-search"))
     assert list(response.context["sources"]) == [source]
 
 
@@ -82,12 +89,20 @@ def test_a_new_source_needs_a_kind(client, intake):
     assert not Referral.objects.exists()
 
 
-def test_an_ordinary_contact_cannot_be_picked(client, user, intake):
+def test_picking_an_ordinary_contact_makes_it_a_source(client, user, intake):
     plain = Contact.objects.create(user=user, name="Ann Ordinary")
+    assert not plain.is_referral_source
     response = _save(client, intake, source_id=plain.id)
 
-    assert response.context["error"]
-    assert not Referral.objects.exists()
+    assert response.status_code == 204
+    assert Referral.objects.get(intake=intake).source == plain
+    assert plain.is_referral_source and plain.source_type == ""
+    assert list(Contact.objects.referral_sources()) == [plain]
+
+    # ...and it stops being one when its only referral goes
+    client.post(reverse("intakes:referral-clear", args=[intake.id]))
+    assert not plain.is_referral_source
+    assert not Contact.objects.referral_sources().exists()
 
 
 def test_removing_the_referral(client, intake, source):

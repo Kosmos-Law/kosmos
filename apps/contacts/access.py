@@ -17,12 +17,14 @@ from apps.matters.models import Matter, Relationship, Role
 # "Nonclient", which has no list of its own.
 CLIENT_LISTS = ("Pending", "Current", "Former")
 
-# The sidebar's Sources lists: every contact marked as a referral source
-# (Contact.source_type) as "Sources", and one kind as "Sources-<kind>"
-# (Sources-attorney), for users who see intakes. They ride the same
+# The sidebar's Sources lists: every referral source (a contact on a
+# referral, or given a kind: ContactQuerySet.referral_sources) as
+# "Sources", and one kind as "Sources-<kind>" (Sources-attorney;
+# Sources-unclassified for those with no kind), for users who see intakes. They ride the same
 # session slot as the Clients lists ("contacts_client_status"), so picking
 # a folder or Unsorted leaves them exactly as it leaves those.
 SOURCES_LIST = "Sources"
+UNCLASSIFIED = "unclassified"
 
 
 def source_kind(value):
@@ -35,14 +37,14 @@ def source_kind(value):
     prefix = f"{SOURCES_LIST}-"
     if value and value.startswith(prefix):
         kind = value.removeprefix(prefix)
-        if kind in dict(SOURCE_TYPES):
+        if kind == UNCLASSIFIED or kind in dict(SOURCE_TYPES):
             return kind
     return None
 
 
 def source_list_for(contact):
     """The Sources list of the contact's kind."""
-    return f"{SOURCES_LIST}-{contact.source_type}"
+    return f"{SOURCES_LIST}-{contact.source_type or UNCLASSIFIED}"
 
 
 def sidebar_offers(user, value):

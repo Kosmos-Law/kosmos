@@ -2,6 +2,7 @@ from django.core.exceptions import ObjectDoesNotExist
 
 import apps.contacts.google as google
 from apps.contacts.access import (
+    UNCLASSIFIED,
     can_see_trust,
     matters_for_user,
     relationships_for_user,
@@ -47,7 +48,7 @@ def get_list_data(request):
     if kind is not None:
         contacts = Contact.objects.referral_sources()
         if kind:
-            contacts = contacts.filter(source_type=kind)
+            contacts = contacts.filter(source_type="" if kind == UNCLASSIFIED else kind)
     elif client_status:
         contacts = Contact.objects.by_client_status(client_status)
     elif selected_folder:

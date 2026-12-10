@@ -145,7 +145,7 @@ def build_referrals_context(request):
             in_firm[firm.pk][source.pk].add(referral)
 
     kinds = dict(SOURCE_TYPES)
-    gone = "No longer a source"
+    gone = "Unclassified"
     source_rows = _ranked(
         tally.row(
             source=contacts[pk],
