@@ -1,5 +1,6 @@
 """Intakes as service functions, for the remote MCP server's intake tools
-(apps/mcp/tools.py): list and read, edit an intake's fields, and post a note.
+(apps/mcp/tools.py): list and read, edit an intake's fields, post a note, and record who
+referred it.
 
 Each function takes the acting user and refuses with an ApiError, as the
 matter functions in apps/ai/api.py do. Intakes are firm-wide behind one
@@ -14,12 +15,14 @@ from datetime import date, time
 
 from django.core.exceptions import ValidationError
 from django.core.validators import validate_email
+from django.db import transaction
 from django.utils import timezone
 
 from apps.accounts.api_auth import ApiError
+from apps.contacts.models import SOURCE_TYPES, Contact
 from apps.intakes.access import can_see_intakes, contact_for_intake
 from apps.intakes.forms import IntakeForm, NoteForm
-from apps.intakes.models import Intake, Note
+from apps.intakes.models import Intake, Note, Referral
 from apps.matters.models import PracticeArea
 from config.helpers import normalize_phone
 
@@ -32,6 +35,9 @@ NOTE_LIMIT = 50_000
 STATUSES = [value for value, _label in IntakeForm.Meta.STATUSES]
 CHANNELS = [value for value, _label in IntakeForm.Meta.CHANNELS]
 NOTE_TYPES = [value for value, _label in NoteForm.Meta.TYPES]
+SOURCE_KINDS = [value for value, _label in SOURCE_TYPES]
+REFERRAL_NOTES_LIMIT = 5_000
+SOURCE_MATCHES = 8
 
 # What update_intake may change, in the order the changes are reported.
 EDITABLE_FIELDS = (
@@ -354,4 +360,172 @@ def create_note(user, intake_id, entry):
     return {
         "id": note.id,
         "message": f"- Added {note_type} note [note:{note.id}] to intake {intake.name}",
+    }
+
+
+def _source_line(contact):
+    firm = f", {contact.source_firm.name}" if contact.source_firm_id else ""
+    return f"[contact:{contact.id}] {contact.name}{firm}"
+
+
+def _source_or_400(user, entry):
+    """The referral source the entry names: an existing one by id or by
+    exact name, or a new one made from new_source_name and
+    new_source_type. Returns (source, created)."""
+    sources = Contact.objects.referral_sources().select_related("source_firm")
+    given = [k for k in ("source_id", "source_name", "new_source_name") if k in entry]
+    if len(given) != 1:
+        raise ApiError(
+            400,
+            "Name the source one way: source_id, source_name, or "
+            "new_source_name with new_source_type.",
+        )
+    if "source_id" in entry:
+        value = entry["source_id"]
+        if isinstance(value, bool) or not isinstance(value, int):
+            raise ApiError(400, "source_id must be a contact id.")
+        source = sources.filter(pk=value).first()
+        if source is None:
+            if Contact.objects.filter(pk=value).exists():
+                raise ApiError(
+                    400,
+                    f"[contact:{value}] is not marked as a referral source. "
+                    "Someone marks it in Kosmos (the contact's Referral "
+                    "source field) first.",
+                )
+            raise ApiError(404, "No such contact.")
+        return source, False
+    if "source_name" in entry:
+        name = _string(entry, "source_name")
+        if not name:
+            raise ApiError(400, "source_name is blank.")
+        exact = list(sources.filter(name__iexact=name)[:SOURCE_MATCHES])
+        if len(exact) == 1:
+            return exact[0], False
+        if exact:
+            raise ApiError(
+                400,
+                f"More than one referral source is named {name}; pass "
+                "source_id: " + "; ".join(_source_line(c) for c in exact) + ".",
+            )
+        near = list(
+            sources.filter(name__icontains=name).order_by("name")[:SOURCE_MATCHES]
+        )
+        hint = (
+            " Close: " + "; ".join(_source_line(c) for c in near) + "." if near else ""
+        )
+        other = Contact.objects.filter(name__iexact=name, source_type="").first()
+        if other is not None:
+            hint += (
+                f" [contact:{other.id}] {other.name} is a contact but not "
+                "marked as a referral source; someone marks it in Kosmos "
+                "first."
+            )
+        raise ApiError(
+            400,
+            f"No referral source is named {name}.{hint} To add a new "
+            "source, pass new_source_name and new_source_type, on the "
+            "user's direction.",
+        )
+    name = _string(entry, "new_source_name")
+    if not 2 <= len(name) <= 100:
+        raise ApiError(400, "new_source_name must be 2 to 100 characters.")
+    kind = entry.get("new_source_type")
+    if kind not in SOURCE_KINDS:
+        raise ApiError(
+            400, f"new_source_type must be one of: {', '.join(SOURCE_KINDS)}."
+        )
+    existing = sources.filter(name__iexact=name).first()
+    if existing is not None:
+        raise ApiError(
+            400,
+            f"A referral source is already named {name}: "
+            f"{_source_line(existing)}. Pass its source_id.",
+        )
+    source = Contact(user=user, name=name, source_type=kind)
+    _save_as(user, source)
+    return source, True
+
+
+def set_referral(user, intake_id, entry):
+    """Record who referred the intake, as the Referred By dialog does: one
+    referral an intake, so this replaces the one there. The source is an
+    existing referral source or a new one; the firm defaults to the
+    source's own, the date to the referral's or the intake's, the notes to
+    the referral's."""
+    from apps.intakes import referrals
+
+    intake = _intake_or_404(user, intake_id)
+    entry = _entry_or_400(entry)
+    known = {
+        "source_id",
+        "source_name",
+        "new_source_name",
+        "new_source_type",
+        "firm_id",
+        "date",
+        "notes",
+    }
+    unknown = sorted(set(entry) - known)
+    if unknown:
+        raise ApiError(400, f"Unknown field: {', '.join(unknown)}.")
+    if "new_source_type" in entry and "new_source_name" not in entry:
+        raise ApiError(400, "new_source_type goes with new_source_name.")
+    target = referrals.intake_target(intake)
+    current = target.referral
+
+    referred = current.date if current else None
+    if "date" in entry:
+        try:
+            referred = date.fromisoformat(_string(entry, "date"))
+        except ValueError:
+            raise ApiError(400, "date must be YYYY-MM-DD.")
+    referred = referred or intake.date or timezone.localdate()
+
+    notes = current.notes if current else ""
+    if "notes" in entry:
+        notes = _string(entry, "notes")
+        if len(notes) > REFERRAL_NOTES_LIMIT:
+            raise ApiError(
+                400, f"notes must be {REFERRAL_NOTES_LIMIT:,} characters or fewer."
+            )
+
+    with transaction.atomic():
+        source, created = _source_or_400(user, entry)
+        if "firm_id" in entry and entry["firm_id"] is not None:
+            value = entry["firm_id"]
+            if isinstance(value, bool) or not isinstance(value, int):
+                raise ApiError(400, "firm_id must be a contact id.")
+            firm = referrals.firms().filter(pk=value).first()
+            if firm is None:
+                raise ApiError(
+                    400,
+                    "firm_id must be a referral source with no firm of its own.",
+                )
+        elif "firm_id" in entry:
+            firm = None
+        else:
+            firm = source.source_firm
+        before = current.label if current else None
+        referral = referrals.record(
+            target,
+            source,
+            firm,
+            referred,
+            notes,
+            save=lambda obj: _save_as(user, obj),
+        )
+    label = Referral.objects.select_related("source", "firm").get(pk=referral.pk).label
+    made = (
+        f" (added {_source_line(source)} as a new referral source)" if created else ""
+    )
+    if before and before != label:
+        message = f"- Referred by on intake {intake.name}: {before} -> {label}{made}"
+    else:
+        message = f"- Intake {intake.name} referred by {label}, {referred}{made}"
+    return {
+        "id": referral.id,
+        "source_id": source.id,
+        "created_source": created,
+        "message": message,
     }
