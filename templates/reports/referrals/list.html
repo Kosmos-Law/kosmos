@@ -5,32 +5,102 @@ then by kind of source, over the range
 of referral dates chosen. Billed and collected are each referred matter's
 to date, whenever billed.
 {% endcomment %}
-<div class="toolbar">
-  <div class="toolbar-left">
-    <div class="mode-pills" role="group" aria-label="Referral dates">
-      {% for key, label in ranges.items %}
-        <button type="button"
-                class="mode-pill{% if key == range %} active{% endif %}"
-                hx-post="{% url 'reports:referrals-range' key %}">{{ label }}</button>
-      {% endfor %}
+{# By Firm, By Source and By Kind are shown one at a time (reportView) #}
+<div x-data="reportView('referrals', [{% if firm_rows %}'firm', {% endif %}'source', 'kind'])">
+  <div class="toolbar">
+    <div class="toolbar-left">
+      <div class="mode-pills" role="group" aria-label="Referral dates">
+        {% for key, label in ranges.items %}
+          <button type="button"
+                  class="mode-pill{% if key == range %} active{% endif %}"
+                  hx-post="{% url 'reports:referrals-range' key %}">{{ label }}</button>
+        {% endfor %}
+      </div>
+      {% if source_rows %}
+        <div class="chart-toggle" role="group" aria-label="Group by">
+          {% if firm_rows %}
+            <button type="button"
+                    :class="{ 'toggle-active': view === 'firm' }"
+                    :aria-pressed="view === 'firm'"
+                    @click="setView('firm')">By Firm</button>
+          {% endif %}
+          <button type="button"
+                  :class="{ 'toggle-active': view === 'source' }"
+                  :aria-pressed="view === 'source'"
+                  @click="setView('source')">By Source</button>
+          <button type="button"
+                  :class="{ 'toggle-active': view === 'kind' }"
+                  :aria-pressed="view === 'kind'"
+                  @click="setView('kind')">By Kind</button>
+        </div>
+      {% endif %}
     </div>
   </div>
-</div>
-{% if source_rows %}
-  <p class="referrals-report-summary">
-    {{ totals.referrals }} referral{{ totals.referrals|pluralize }}
-    · {{ totals.matter_count }} became matter{{ totals.matter_count|pluralize }} ({{ totals.conversion }}%)
-    · ${{ totals.billed|floatformat:2|intcomma }} billed
-    · ${{ totals.collected|floatformat:2|intcomma }} collected
-  </p>
-  {% if firm_rows %}
-    <h2 class="reports-section-heading">By Firm</h2>
-    <div class="table-container">
-      <table class="table referrals-report-table referrals-report-firms">
+  {% if source_rows %}
+    <p class="referrals-report-summary">
+      {{ totals.referrals }} referral{{ totals.referrals|pluralize }}
+      · {{ totals.matter_count }} became matter{{ totals.matter_count|pluralize }} ({{ totals.conversion }}%)
+      · ${{ totals.billed|floatformat:2|intcomma }} billed
+      · ${{ totals.collected|floatformat:2|intcomma }} collected
+    </p>
+    {% if firm_rows %}
+      <div class="table-container" x-cloak x-show="view === 'firm'">
+        <table class="table referrals-report-table referrals-report-firms">
+          <thead>
+            <tr>
+              <th class="referrals-report-name">Firm</th>
+              <th class="numeric referrals-report-kind">People</th>
+              <th class="numeric">Referrals</th>
+              <th class="numeric">Matters</th>
+              <th class="numeric">Converted</th>
+              <th class="numeric">Billed</th>
+              <th class="numeric">Collected</th>
+              <th class="numeric">Last</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for firm in firm_rows %}
+              <tr class="referrals-report-firm">
+                <td class="referrals-report-name">
+                  <a href="{% url 'contacts:detail-referrals' firm.source.id %}">{{ firm.name }}</a>
+                </td>
+                <td class="numeric">{{ firm.people_count }}</td>
+                <td class="numeric">{{ firm.referrals }}</td>
+                <td class="numeric">{{ firm.matter_count }}</td>
+                <td class="numeric">{{ firm.conversion }}%</td>
+                <td class="numeric">${{ firm.billed|floatformat:2|intcomma }}</td>
+                <td class="numeric">${{ firm.collected|floatformat:2|intcomma }}</td>
+                <td class="numeric">{{ firm.last|date:"Y-m-d"|default:"—" }}</td>
+              </tr>
+              {% for person in firm.people %}
+                <tr class="referrals-report-person">
+                  <td class="referrals-report-name">
+                    {% if person.is_firm %}
+                      <span class="referrals-report-itself">The firm itself</span>
+                    {% else %}
+                      <a href="{% url 'contacts:detail-referrals' person.source.id %}">{{ person.name }}</a>
+                    {% endif %}
+                  </td>
+                  <td></td>
+                  <td class="numeric">{{ person.referrals }}</td>
+                  <td class="numeric">{{ person.matter_count }}</td>
+                  <td class="numeric">{{ person.conversion }}%</td>
+                  <td class="numeric">${{ person.billed|floatformat:2|intcomma }}</td>
+                  <td class="numeric">${{ person.collected|floatformat:2|intcomma }}</td>
+                  <td class="numeric">{{ person.last|date:"Y-m-d"|default:"—" }}</td>
+                </tr>
+              {% endfor %}
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% endif %}
+    <div class="table-container" x-cloak x-show="view === 'source'">
+      <table class="table referrals-report-table">
         <thead>
           <tr>
-            <th class="referrals-report-name">Firm</th>
-            <th class="numeric referrals-report-kind">People</th>
+            <th class="referrals-report-name">Source</th>
+            <th class="referrals-report-kind">Kind</th>
             <th class="numeric">Referrals</th>
             <th class="numeric">Matters</th>
             <th class="numeric">Converted</th>
@@ -40,133 +110,81 @@ to date, whenever billed.
           </tr>
         </thead>
         <tbody>
-          {% for firm in firm_rows %}
-            <tr class="referrals-report-firm">
+          {% for row in source_rows %}
+            <tr>
               <td class="referrals-report-name">
-                <a href="{% url 'contacts:detail-referrals' firm.source.id %}">{{ firm.name }}</a>
+                <a href="{% url 'contacts:detail-referrals' row.source.id %}">{{ row.source.name }}</a>
               </td>
-              <td class="numeric">{{ firm.people_count }}</td>
-              <td class="numeric">{{ firm.referrals }}</td>
-              <td class="numeric">{{ firm.matter_count }}</td>
-              <td class="numeric">{{ firm.conversion }}%</td>
-              <td class="numeric">${{ firm.billed|floatformat:2|intcomma }}</td>
-              <td class="numeric">${{ firm.collected|floatformat:2|intcomma }}</td>
-              <td class="numeric">{{ firm.last|date:"Y-m-d"|default:"—" }}</td>
+              <td>{{ row.kind }}</td>
+              <td class="numeric">{{ row.referrals }}</td>
+              <td class="numeric">{{ row.matter_count }}</td>
+              <td class="numeric">{{ row.conversion }}%</td>
+              <td class="numeric">${{ row.billed|floatformat:2|intcomma }}</td>
+              <td class="numeric">${{ row.collected|floatformat:2|intcomma }}</td>
+              <td class="numeric">{{ row.last|date:"Y-m-d"|default:"—" }}</td>
             </tr>
-            {% for person in firm.people %}
-              <tr class="referrals-report-person">
-                <td class="referrals-report-name">
-                  {% if person.is_firm %}
-                    <span class="referrals-report-itself">The firm itself</span>
-                  {% else %}
-                    <a href="{% url 'contacts:detail-referrals' person.source.id %}">{{ person.name }}</a>
-                  {% endif %}
-                </td>
-                <td></td>
-                <td class="numeric">{{ person.referrals }}</td>
-                <td class="numeric">{{ person.matter_count }}</td>
-                <td class="numeric">{{ person.conversion }}%</td>
-                <td class="numeric">${{ person.billed|floatformat:2|intcomma }}</td>
-                <td class="numeric">${{ person.collected|floatformat:2|intcomma }}</td>
-                <td class="numeric">{{ person.last|date:"Y-m-d"|default:"—" }}</td>
-              </tr>
-            {% endfor %}
+          {% endfor %}
+          <tr class="totals-row">
+            <td>
+              <strong>Total</strong>
+            </td>
+            <td></td>
+            <td class="numeric">
+              <strong>{{ totals.referrals }}</strong>
+            </td>
+            <td class="numeric">
+              <strong>{{ totals.matter_count }}</strong>
+            </td>
+            <td class="numeric">
+              <strong>{{ totals.conversion }}%</strong>
+            </td>
+            <td class="numeric">
+              <strong>${{ totals.billed|floatformat:2|intcomma }}</strong>
+            </td>
+            <td class="numeric">
+              <strong>${{ totals.collected|floatformat:2|intcomma }}</strong>
+            </td>
+            <td></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="table-container" x-cloak x-show="view === 'kind'">
+      <table class="table referrals-report-table">
+        <thead>
+          <tr>
+            <th class="referrals-report-name">Kind</th>
+            <th class="numeric">Sources</th>
+            <th class="numeric">Referrals</th>
+            <th class="numeric">Matters</th>
+            <th class="numeric">Converted</th>
+            <th class="numeric">Billed</th>
+            <th class="numeric">Collected</th>
+            <th class="numeric">Last</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in kind_rows %}
+            <tr>
+              <td class="referrals-report-name">{{ row.kind }}</td>
+              <td class="numeric">{{ row.sources }}</td>
+              <td class="numeric">{{ row.referrals }}</td>
+              <td class="numeric">{{ row.matter_count }}</td>
+              <td class="numeric">{{ row.conversion }}%</td>
+              <td class="numeric">${{ row.billed|floatformat:2|intcomma }}</td>
+              <td class="numeric">${{ row.collected|floatformat:2|intcomma }}</td>
+              <td class="numeric">{{ row.last|date:"Y-m-d"|default:"—" }}</td>
+            </tr>
           {% endfor %}
         </tbody>
       </table>
     </div>
+    <p class="referrals-report-note">
+      Billed and Collected are each referred matter's totals to date: its issued invoices, net of comps and discounts, and its payments.
+    </p>
+  {% else %}
+    <div class="contact-empty-state">
+      <p>No referrals dated in {{ range_label|lower }}.</p>
+    </div>
   {% endif %}
-  <h2 class="reports-section-heading">By Source</h2>
-  <div class="table-container">
-    <table class="table referrals-report-table">
-      <thead>
-        <tr>
-          <th class="referrals-report-name">Source</th>
-          <th class="referrals-report-kind">Kind</th>
-          <th class="numeric">Referrals</th>
-          <th class="numeric">Matters</th>
-          <th class="numeric">Converted</th>
-          <th class="numeric">Billed</th>
-          <th class="numeric">Collected</th>
-          <th class="numeric">Last</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for row in source_rows %}
-          <tr>
-            <td class="referrals-report-name">
-              <a href="{% url 'contacts:detail-referrals' row.source.id %}">{{ row.source.name }}</a>
-            </td>
-            <td>{{ row.kind }}</td>
-            <td class="numeric">{{ row.referrals }}</td>
-            <td class="numeric">{{ row.matter_count }}</td>
-            <td class="numeric">{{ row.conversion }}%</td>
-            <td class="numeric">${{ row.billed|floatformat:2|intcomma }}</td>
-            <td class="numeric">${{ row.collected|floatformat:2|intcomma }}</td>
-            <td class="numeric">{{ row.last|date:"Y-m-d"|default:"—" }}</td>
-          </tr>
-        {% endfor %}
-        <tr class="totals-row">
-          <td>
-            <strong>Total</strong>
-          </td>
-          <td></td>
-          <td class="numeric">
-            <strong>{{ totals.referrals }}</strong>
-          </td>
-          <td class="numeric">
-            <strong>{{ totals.matter_count }}</strong>
-          </td>
-          <td class="numeric">
-            <strong>{{ totals.conversion }}%</strong>
-          </td>
-          <td class="numeric">
-            <strong>${{ totals.billed|floatformat:2|intcomma }}</strong>
-          </td>
-          <td class="numeric">
-            <strong>${{ totals.collected|floatformat:2|intcomma }}</strong>
-          </td>
-          <td></td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
-  <h2 class="reports-section-heading">By Kind</h2>
-  <div class="table-container">
-    <table class="table referrals-report-table">
-      <thead>
-        <tr>
-          <th class="referrals-report-name">Kind</th>
-          <th class="numeric">Sources</th>
-          <th class="numeric">Referrals</th>
-          <th class="numeric">Matters</th>
-          <th class="numeric">Converted</th>
-          <th class="numeric">Billed</th>
-          <th class="numeric">Collected</th>
-          <th class="numeric">Last</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for row in kind_rows %}
-          <tr>
-            <td class="referrals-report-name">{{ row.kind }}</td>
-            <td class="numeric">{{ row.sources }}</td>
-            <td class="numeric">{{ row.referrals }}</td>
-            <td class="numeric">{{ row.matter_count }}</td>
-            <td class="numeric">{{ row.conversion }}%</td>
-            <td class="numeric">${{ row.billed|floatformat:2|intcomma }}</td>
-            <td class="numeric">${{ row.collected|floatformat:2|intcomma }}</td>
-            <td class="numeric">{{ row.last|date:"Y-m-d"|default:"—" }}</td>
-          </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  </div>
-  <p class="referrals-report-note">
-    Billed and Collected are each referred matter's totals to date: its issued invoices, net of comps and discounts, and its payments.
-  </p>
-{% else %}
-  <div class="contact-empty-state">
-    <p>No referrals dated in {{ range_label|lower }}.</p>
-  </div>
-{% endif %}
+</div>

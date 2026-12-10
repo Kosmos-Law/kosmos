@@ -176,17 +176,6 @@
   min-width: 20rem;
 }
 
-/* Standard spacing for a section heading above a report table/chart: clear air
-   above to separate it from the prior block, snug below to its content. */
-.reports-section-heading {
-  margin: 2rem 0 0.75rem;
-}
-
-/* Donut-card headings sit at the top of their card, so drop the top margin. */
-.intake-donut-card .reports-section-heading {
-  margin-top: 0;
-}
-
 /* Clients report: a top-clients donut to the left of the breakdown table,
    wrapping on narrow screens. */
 .clients-section {
@@ -216,23 +205,19 @@
   border-right: solid 1px var(--border-medium) !important;
 }
 
-/* Intakes report: two distribution donuts side by side under the volume bar,
-   wrapping on narrow screens. */
-.intake-donut-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2rem;
-  margin-bottom: 2rem;
+/* Intakes report: Outcomes and Practice Areas are each a donut beside its
+   month-by-month table (.wip-section), the table taking the room left.
+   The tables run months across (.activity-table), their numbers are
+   counts, so the columns need less room than the money ones. Where the
+   six months no longer fit beside the donut, the table drops below it and
+   takes the full width, before it has to scroll sideways. */
+.wip-section .intake-table {
+  flex: 1;
+  min-width: min(100%, 56rem);
 }
 
-.intake-donut-card {
-  flex: 1 1 18rem;
-  min-width: 18rem;
-}
-
-.intake-donut {
-  position: relative;
-  height: 300px;
+.intake-table .table.activity-table .numeric {
+  min-width: 5.5rem;
 }
 
 /* Give the matter/user name column the slack; keep the numeric columns tight. */

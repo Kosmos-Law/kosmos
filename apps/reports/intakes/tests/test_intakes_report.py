@@ -45,6 +45,34 @@ def test_every_intake_is_in_both_tables():
     assert this_month["practice_areas"]["Retired Zed"] == 1
 
 
+def test_the_tables_run_months_across_and_areas_down():
+    today = timezone.localdate()
+    busy = PracticeArea.objects.create(name="Zed Busy", is_active=True)
+    quiet = PracticeArea.objects.create(name="Aardvark Quiet", is_active=True)
+    for name in ("One", "Two"):
+        Intake.objects.create(name=name, date=today, status="Open", practice_area=busy)
+    Intake.objects.create(
+        name="Three", date=today, status="Accepted", practice_area=quiet
+    )
+    Intake.objects.create(name="Four", date=today, status="Open")
+
+    context = _context()
+
+    rows = {row["label"]: row for row in context["area_rows"]}
+    labels = list(rows)
+    # The busiest first, whatever its name; no area last
+    assert labels.index("Zed Busy") < labels.index("Aardvark Quiet")
+    assert labels[-1] == UNSPECIFIED
+    assert len(rows["Zed Busy"]["cells"]) == len(context["months"])
+    assert rows["Zed Busy"]["cells"][-1] == {"count": 2, "pct": 50.0}
+    assert rows["Zed Busy"]["total"] == 2
+    assert rows["Zed Busy"]["pct"] == 50.0
+    assert context["month_totals"][-1] == 4
+    outcomes = {row["label"]: row for row in context["outcome_rows"]}
+    assert outcomes["Open"]["total"] == 3
+    assert outcomes["Accepted"]["cells"][-1] == {"count": 1, "pct": 25.0}
+
+
 def test_an_empty_window_still_shows_the_firms_practice_areas():
     PracticeArea.objects.create(name="Maritime Zed", is_active=True)
 

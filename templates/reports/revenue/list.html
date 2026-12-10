@@ -1,90 +1,102 @@
 {% load humanize %}
-<div class="toolbar">
-  <div class="toolbar-left">
-    <div class="period-nav">
-      <button type="button"
-              class="period-nav-arrow"
-              hx-post="{% url 'reports:revenue-period' %}"
-              hx-vals='{"direction": "prev"}'
-              aria-label="Previous month">
-        <i class="icon-chevron-left"></i>
-      </button>
-      <span class="period-nav-label">{{ period_label }}</span>
-      <button type="button"
-              class="period-nav-arrow"
-              hx-post="{% url 'reports:revenue-period' %}"
-              hx-vals='{"direction": "next"}'
-              {% if not can_go_next %}disabled{% endif %}
-              aria-label="Next month">
-        <i class="icon-chevron-right"></i>
-      </button>
+{# The chart and the table are shown one at a time (reportView) #}
+<div x-data="reportView('revenue', ['chart', 'table'])">
+  <div class="toolbar">
+    <div class="toolbar-left">
+      <div class="period-nav">
+        <button type="button"
+                class="period-nav-arrow"
+                hx-post="{% url 'reports:revenue-period' %}"
+                hx-vals='{"direction": "prev"}'
+                aria-label="Previous month">
+          <i class="icon-chevron-left"></i>
+        </button>
+        <span class="period-nav-label">{{ period_label }}</span>
+        <button type="button"
+                class="period-nav-arrow"
+                hx-post="{% url 'reports:revenue-period' %}"
+                hx-vals='{"direction": "next"}'
+                {% if not can_go_next %}disabled{% endif %}
+                aria-label="Next month">
+          <i class="icon-chevron-right"></i>
+        </button>
+      </div>
+      <div class="chart-toggle" role="group" aria-label="Show">
+        <button type="button"
+                :class="{ 'toggle-active': view === 'chart' }"
+                :aria-pressed="view === 'chart'"
+                @click="setView('chart')">Chart</button>
+        <button type="button"
+                :class="{ 'toggle-active': view === 'table' }"
+                :aria-pressed="view === 'table'"
+                @click="setView('table')">Table</button>
+      </div>
     </div>
   </div>
-</div>
-<div class="activity-chart-canvas-wrap">
-  <canvas id="revenue-chart" data-chart-data="revenue-chart-data"></canvas>
-</div>
-{{ chart_payload|json_script:"revenue-chart-data" }}
-<script>
+  <div class="activity-chart-canvas-wrap" x-cloak x-show="view === 'chart'">
+    <canvas id="revenue-chart" data-chart-data="revenue-chart-data"></canvas>
+  </div>
+  {{ chart_payload|json_script:"revenue-chart-data" }}
+  <script>
   window.KosmosActivityChart &&
     window.KosmosActivityChart.render('revenue-chart', 'revenue-chart-data',
       { dimension: 'user', metric: 'fees', metricLabel: 'Revenue ($)' });
-</script>
-<br />
-<div class="table-container">
-  <table class="table activity-table">
-    <thead>
-      <tr>
-        <th>User</th>
-        {% for m in months %}<th class="numeric">{{ m.name }}</th>{% endfor %}
-        <th class="numeric">Total</th>
-      </tr>
-    </thead>
-    <tbody>
-      {% for row in revenue_rows %}
+  </script>
+  <div class="table-container" x-cloak x-show="view === 'table'">
+    <table class="table activity-table">
+      <thead>
         <tr>
-          <td>
-            <strong>{{ row.label }}</strong>
-          </td>
-          {% for cell in row.cells %}
-            <td class="numeric">
-              {% if cell.amount %}
-                ${{ cell.amount|floatformat:2|intcomma }}
-                <br>
-                <small class="text-muted">{{ cell.pct|floatformat:1 }}%</small>
-              {% else %}
-                -
-              {% endif %}
+          <th>User</th>
+          {% for m in months %}<th class="numeric">{{ m.name }}</th>{% endfor %}
+          <th class="numeric">Total</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in revenue_rows %}
+          <tr>
+            <td>
+              <strong>{{ row.label }}</strong>
             </td>
-          {% endfor %}
-          <td class="numeric">
-            <strong>${{ row.total|floatformat:2|intcomma }}</strong>
-            <br>
-            <small class="text-muted">{{ row.pct|floatformat:1 }}%</small>
-          </td>
-        </tr>
-      {% empty %}
-        <tr>
-          <td colspan="{{ months|length|add:2 }}" class="empty-entries">No revenue in this period.</td>
-        </tr>
-      {% endfor %}
-    </tbody>
-    {% if revenue_rows %}
-      <tfoot>
-        <tr class="table-total">
-          <td>
-            <strong>Total</strong>
-          </td>
-          {% for mt in month_totals %}
+            {% for cell in row.cells %}
+              <td class="numeric">
+                {% if cell.amount %}
+                  ${{ cell.amount|floatformat:2|intcomma }}
+                  <br>
+                  <small class="text-muted">{{ cell.pct|floatformat:1 }}%</small>
+                {% else %}
+                  -
+                {% endif %}
+              </td>
+            {% endfor %}
             <td class="numeric">
-              <strong>${{ mt.amount|floatformat:2|intcomma }}</strong>
+              <strong>${{ row.total|floatformat:2|intcomma }}</strong>
+              <br>
+              <small class="text-muted">{{ row.pct|floatformat:1 }}%</small>
             </td>
-          {% endfor %}
-          <td class="numeric">
-            <strong>${{ grand_total|floatformat:2|intcomma }}</strong>
-          </td>
-        </tr>
-      </tfoot>
-    {% endif %}
-  </table>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="{{ months|length|add:2 }}" class="empty-entries">No revenue in this period.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+      {% if revenue_rows %}
+        <tfoot>
+          <tr class="table-total">
+            <td>
+              <strong>Total</strong>
+            </td>
+            {% for mt in month_totals %}
+              <td class="numeric">
+                <strong>${{ mt.amount|floatformat:2|intcomma }}</strong>
+              </td>
+            {% endfor %}
+            <td class="numeric">
+              <strong>${{ grand_total|floatformat:2|intcomma }}</strong>
+            </td>
+          </tr>
+        </tfoot>
+      {% endif %}
+    </table>
+  </div>
 </div>
