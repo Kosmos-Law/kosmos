@@ -1,5 +1,5 @@
-"""Referral sources: contacts marked with a source type, kept and listed
-for the users who see intakes."""
+"""Referral sources: contacts on a referral or given a source kind, kept
+and listed for the users who see intakes."""
 
 import pytest
 from django.urls import reverse
@@ -208,3 +208,54 @@ def test_without_intakes_there_is_no_sources_tab(client, no_intakes):
     body = client.get(reverse("contacts:index")).content.decode()
     assert "tab = 'sources'" not in body
     assert "tab = 'clients'" in body
+
+
+# -----------------------------------------------------
+# a source by its referrals, with no kind
+# -----------------------------------------------------
+
+
+@pytest.fixture
+def referrer():
+    from apps.intakes.models import Intake, Referral
+
+    plain = Contact.objects.create(name="Pat Plain")
+    firm = Contact.objects.create(name="Plain & Co")
+    Referral.objects.create(
+        intake=Intake.objects.create(name="Ada Lovelace"),
+        source=plain,
+        firm=firm,
+        date="2026-12-01",
+    )
+    return plain
+
+
+def test_a_contact_on_a_referral_is_listed_unclassified(client, intake_user, referrer):
+    _source("Ann Attorney")
+    _set(client, contacts_client_status="Sources-unclassified")
+
+    page = client.get(reverse("contacts:index"))
+
+    # The firm the source was at is a source too
+    assert [c.name for c in page.context["contacts"]] == ["Pat Plain", "Plain & Co"]
+    kinds = {value: count for value, _, count in page.context["source_kinds"]}
+    assert kinds["Sources-unclassified"] == 2
+    assert page.context["sources_total"] == 3
+
+
+def test_no_unclassified_list_without_one(client, intake_user):
+    _source("Ann Attorney")
+    page = client.get(reverse("contacts:index"))
+    assert "Sources-unclassified" not in {v for v, _, _ in page.context["source_kinds"]}
+
+
+def test_the_form_keeps_the_firm_of_a_source_with_no_kind(intake_user, referrer):
+    firm = Contact.objects.get(name="Plain & Co")
+    form = ContactForm(
+        {"name": "Pat Plain", "source_type": "", "source_firm": firm.pk},
+        instance=referrer,
+        user=intake_user,
+    )
+    assert form.fields["source_type"].choices[0] == ("", "Yes, unclassified")
+    form.is_valid()
+    assert form.cleaned_data["source_firm"] == firm

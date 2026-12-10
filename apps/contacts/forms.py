@@ -77,6 +77,7 @@ class ContactForm(forms.ModelForm):
     def __init__(self, *args, user=None, **kwargs):
         super().__init__(*args, **kwargs)
         self.renderer = CustomFormRendererCompact()
+        self.refers = False
         # Referral sources are kept by those who see intakes; for anyone
         # else (or a caller that names no user) the field is left out, and
         # an edit leaves the contact's value as it was
@@ -84,7 +85,17 @@ class ContactForm(forms.ModelForm):
             del self.fields["source_type"]
             del self.fields["source_firm"]
         else:
-            self.fields["source_type"].choices = [("", "No")] + list(SOURCE_TYPES)
+            # A contact already on a referral is a source whatever is
+            # chosen here: for it the blank choice is "no kind", not "no"
+            self.refers = bool(
+                self.instance.pk
+                and (
+                    self.instance.referrals.exists()
+                    or self.instance.firm_referrals.exists()
+                )
+            )
+            blank = "Yes, unclassified" if self.refers else "No"
+            self.fields["source_type"].choices = [("", blank)] + list(SOURCE_TYPES)
             # A firm is itself a source, and not one that has a firm of its own
             firms = Contact.objects.referral_sources().filter(source_firm__isnull=True)
             if self.instance.pk:
@@ -96,9 +107,9 @@ class ContactForm(forms.ModelForm):
 
     def clean(self):
         cleaned = super().clean()
-        # Only a source has a firm; a firm's members cannot become a firm's
+        # Only a source (a kind, or already on a referral) has a firm; a firm's members cannot become a firm's
         if "source_firm" in cleaned:
-            if not cleaned.get("source_type"):
+            if not cleaned.get("source_type") and not self.refers:
                 cleaned["source_firm"] = None
             elif cleaned["source_firm"] and self.instance.pk:
                 if self.instance.firm_members.exists():

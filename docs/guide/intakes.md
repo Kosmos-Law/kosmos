@@ -133,10 +133,12 @@ intake page has no assessment or chat of its own.
 - **Notes** go in under your name, with the type and time you give.
   Claude can add a note but cannot change or delete one.
 - **Referred by**: "The Lovelace intake was referred by Ann Attorney".
-  Claude picks the referral source with that name, and replaces the
-  referrer already there. If nobody has that name it says so and lists
-  the close ones; tell it to add a new source, and what kind, if that is
-  what you mean. Claude cannot remove a referral.
+  Claude picks the contact with that name, any contact, and replaces
+  the referrer already there. If nobody has that name, or two contacts
+  do, it says so and lists them; tell it to add a new contact, and what
+  kind of source, if that is what you mean. Say the kind ("she's a real
+  estate agent") and Claude records it on the contact. Claude cannot
+  remove a referral.
 
 There is no step to confirm in Kosmos: the change is made as soon as
 Claude reports it. Claude cannot add or delete an intake, or send
@@ -162,15 +164,17 @@ email.
 
 ## Record who referred an intake
 
-**Referred by** names the referral source who sent the intake, one source
-an intake. A source is a contact marked with a **Referral source** kind
-(see Contacts, "Mark a referral source").
+**Referred by** names the contact who sent the intake, one an intake.
+Any contact can be chosen; being named here is what makes a contact a
+referral source (see Contacts, "Mark a referral source").
 
 1. On the intake page, click the value beside **Referred by** (**Add** when
    there is none). **Referred By** opens.
-2. Under **Source**, type part of the source's name and click the match.
-   For someone not yet a source, click **Add a new source** and enter the
-   **Name** and the kind; Kosmos adds the contact, marked as a source.
+2. Under **Source**, type part of the contact's name and click the match.
+   Before you type, the list shows the contacts who are sources already;
+   as you type it searches every contact, sources first (a handshake
+   marks them). For someone not yet a contact, click **Add a new source**
+   and enter the **Name** and the kind; Kosmos adds the contact.
 3. **Firm** fills in with the source's firm. Change it if the referral
    came while they were somewhere else, or choose one for a source with no
    firm yet (the source then keeps it for later referrals).

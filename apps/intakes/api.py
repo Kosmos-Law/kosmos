@@ -365,14 +365,19 @@ def create_note(user, intake_id, entry):
 
 def _source_line(contact):
     firm = f", {contact.source_firm.name}" if contact.source_firm_id else ""
-    return f"[contact:{contact.id}] {contact.name}{firm}"
+    known = " (a referral source)" if getattr(contact, "is_source", False) else ""
+    return f"[contact:{contact.id}] {contact.name}{firm}{known}"
 
 
 def _source_or_400(user, entry):
-    """The referral source the entry names: an existing one by id or by
-    exact name, or a new one made from new_source_name and
+    """The contact the entry names as the referrer: any contact, by id or
+    by exact name, or a new one made from new_source_name and
     new_source_type. Returns (source, created)."""
-    sources = Contact.objects.referral_sources().select_related("source_firm")
+    contacts = (
+        Contact.objects.with_source_flag()
+        .select_related("source_firm")
+        .order_by("-is_source", "name")
+    )
     given = [k for k in ("source_id", "source_name", "new_source_name") if k in entry]
     if len(given) != 1:
         raise ApiError(
@@ -384,47 +389,31 @@ def _source_or_400(user, entry):
         value = entry["source_id"]
         if isinstance(value, bool) or not isinstance(value, int):
             raise ApiError(400, "source_id must be a contact id.")
-        source = sources.filter(pk=value).first()
+        source = contacts.filter(pk=value).first()
         if source is None:
-            if Contact.objects.filter(pk=value).exists():
-                raise ApiError(
-                    400,
-                    f"[contact:{value}] is not marked as a referral source. "
-                    "Someone marks it in Kosmos (the contact's Referral "
-                    "source field) first.",
-                )
             raise ApiError(404, "No such contact.")
         return source, False
     if "source_name" in entry:
         name = _string(entry, "source_name")
         if not name:
             raise ApiError(400, "source_name is blank.")
-        exact = list(sources.filter(name__iexact=name)[:SOURCE_MATCHES])
+        exact = list(contacts.filter(name__iexact=name)[:SOURCE_MATCHES])
         if len(exact) == 1:
             return exact[0], False
         if exact:
             raise ApiError(
                 400,
-                f"More than one referral source is named {name}; pass "
+                f"More than one contact is named {name}; pass "
                 "source_id: " + "; ".join(_source_line(c) for c in exact) + ".",
             )
-        near = list(
-            sources.filter(name__icontains=name).order_by("name")[:SOURCE_MATCHES]
-        )
+        near = list(contacts.filter(name__icontains=name)[:SOURCE_MATCHES])
         hint = (
             " Close: " + "; ".join(_source_line(c) for c in near) + "." if near else ""
         )
-        other = Contact.objects.filter(name__iexact=name, source_type="").first()
-        if other is not None:
-            hint += (
-                f" [contact:{other.id}] {other.name} is a contact but not "
-                "marked as a referral source; someone marks it in Kosmos "
-                "first."
-            )
         raise ApiError(
             400,
-            f"No referral source is named {name}.{hint} To add a new "
-            "source, pass new_source_name and new_source_type, on the "
+            f"No contact is named {name}.{hint} To add a new contact as "
+            "the source, pass new_source_name and new_source_type, on the "
             "user's direction.",
         )
     name = _string(entry, "new_source_name")
@@ -435,11 +424,11 @@ def _source_or_400(user, entry):
         raise ApiError(
             400, f"new_source_type must be one of: {', '.join(SOURCE_KINDS)}."
         )
-    existing = sources.filter(name__iexact=name).first()
+    existing = contacts.filter(name__iexact=name).first()
     if existing is not None:
         raise ApiError(
             400,
-            f"A referral source is already named {name}: "
+            f"A contact is already named {name}: "
             f"{_source_line(existing)}. Pass its source_id.",
         )
     source = Contact(user=user, name=name, source_type=kind)
@@ -449,8 +438,9 @@ def _source_or_400(user, entry):
 
 def set_referral(user, intake_id, entry):
     """Record who referred the intake, as the Referred By dialog does: one
-    referral an intake, so this replaces the one there. The source is an
-    existing referral source or a new one; the firm defaults to the
+    referral an intake, so this replaces the one there. The source is any
+    contact, or a new one; source_type sets the kind on a contact that has
+    none or another; the firm defaults to the
     source's own, the date to the referral's or the intake's, the notes to
     the referral's."""
     from apps.intakes import referrals
@@ -462,6 +452,7 @@ def set_referral(user, intake_id, entry):
         "source_name",
         "new_source_name",
         "new_source_type",
+        "source_type",
         "firm_id",
         "date",
         "notes",
@@ -471,6 +462,14 @@ def set_referral(user, intake_id, entry):
         raise ApiError(400, f"Unknown field: {', '.join(unknown)}.")
     if "new_source_type" in entry and "new_source_name" not in entry:
         raise ApiError(400, "new_source_type goes with new_source_name.")
+    kind = entry.get("source_type")
+    if "source_type" in entry:
+        if "new_source_name" in entry:
+            raise ApiError(400, "A new source's kind is new_source_type.")
+        if kind not in SOURCE_KINDS:
+            raise ApiError(
+                400, f"source_type must be one of: {', '.join(SOURCE_KINDS)}."
+            )
     target = referrals.intake_target(intake)
     current = target.referral
 
@@ -492,6 +491,13 @@ def set_referral(user, intake_id, entry):
 
     with transaction.atomic():
         source, created = _source_or_400(user, entry)
+        kinds = dict(SOURCE_TYPES)
+        kind_note = ""
+        if kind and kind != source.source_type:
+            was = kinds.get(source.source_type, "none")
+            source.source_type = kind
+            _save_as(user, source)
+            kind_note = f" ({source.name}'s kind: {was} -> {kinds[kind]})"
         if "firm_id" in entry and entry["firm_id"] is not None:
             value = entry["firm_id"]
             if isinstance(value, bool) or not isinstance(value, int):
@@ -500,7 +506,8 @@ def set_referral(user, intake_id, entry):
             if firm is None:
                 raise ApiError(
                     400,
-                    "firm_id must be a referral source with no firm of its own.",
+                    "firm_id must be a firm already on a referral or marked "
+                    "as a source, with no firm of its own.",
                 )
         elif "firm_id" in entry:
             firm = None
@@ -518,7 +525,7 @@ def set_referral(user, intake_id, entry):
     label = Referral.objects.select_related("source", "firm").get(pk=referral.pk).label
     made = (
         f" (added {_source_line(source)} as a new referral source)" if created else ""
-    )
+    ) + kind_note
     if before and before != label:
         message = f"- Referred by on intake {intake.name}: {before} -> {label}{made}"
     else:

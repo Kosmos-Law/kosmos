@@ -200,19 +200,29 @@ The intake a contact was created from is kept.
 ## Mark a referral source
 
 A referral source is a contact who sends the firm work: an attorney, a
-real estate agent, a former client, another professional. If you can see
-intakes, the contact form has a **Referral source** field. Choose what
-kind of source the contact is (**Attorney**, **Real estate agent**,
-**Former client**, **Professional** or **Other**), or **No**.
+real estate agent, a former client, another professional. Any contact
+can be named as who referred an intake or a matter, and being named on a
+referral is what makes a contact a source, as being the client on a
+matter is what makes one a client. Nothing has to be marked first.
+
+If you can see intakes, the contact form has a **Referral source** field
+for the kind of source the contact is (**Attorney**, **Real estate
+agent**, **Former client**, **Professional** or **Other**). The kind is
+what the Referrals report groups by. Setting one also lists a contact as
+a source before their first referral. For a contact with no referrals
+the blank choice is **No**; for one already on a referral it is **Yes,
+unclassified**, since the referrals make it a source either way.
 
 A source is listed on the **Sources** tab, under **All** and under its
-kind, whatever folder it is in, and its page shows a handshake badge beside the client badge (point
+kind (**Unclassified** for a source with no kind; the entry shows only
+when there is one), whatever folder it is in, and its page shows a handshake badge beside the client badge (point
 at it for the source's kind). It stays
 an ordinary contact otherwise: it can be on matters, in a folder, or a
 client.
 
 A source who works at a firm, such as an attorney at a law firm, can have a
-**Firm**. Mark the firm itself as a source too, then choose it in the
+**Firm**. The firm is a source too (give it a kind, or it becomes one the
+first time a referral names it); choose it in the
 person's **Firm** field (the field shows once the contact is a source). A
 firm can't have a firm of its own. Each referral remembers the firm the
 person was at when it was made, so if they move to another firm, change
@@ -224,8 +234,7 @@ matter it became (each a link), and its status (the matter's, or the
 intake's while there is no matter). A referral's notes show under the
 intake. A line above the table counts the referrals, how many became
 matters, and the date of the last one. Matters you can't see are left
-out. A contact that is no longer a source keeps the tab while it has
-referrals.
+out.
 
 A firm's Referrals tab lists its own referrals and its people's, with a
 **Referred by** column (**The firm** when no one person referred).

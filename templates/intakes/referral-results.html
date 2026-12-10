@@ -1,17 +1,19 @@
-{# The sources matching the Referred By search: click one to pick it #}
+{# The contacts matching the Referred By search, sources first: click one to pick it #}
 <ul class="referral-results-list">
   {% for source in sources %}
     <li>
       <button type="button"
               class="referral-result"
               @click="sourceId = '{{ source.id }}'; sourceName = '{{ source.name|escapejs }}'; firmId = '{{ source.source_firm_id|default:'' }}'">
-        <i class="icon-handshake"></i>
+        <i class="{% if source.is_source %}icon-handshake{% else %}icon-user{% endif %}"></i>
         <span class="referral-result-name">{{ source.name }}</span>
         <span class="referral-result-kind">
           {% if source.source_firm %}
             {{ source.source_firm.name }}
+          {% elif source.is_source %}
+            {{ source.source_kind_label }}
           {% else %}
-            {{ source.get_source_type_display }}
+            Contact
           {% endif %}
         </span>
       </button>
@@ -19,7 +21,7 @@
   {% empty %}
     <li class="referral-results-empty">
       {% if q %}
-        No source matches “{{ q }}”.
+        No contact matches “{{ q }}”.
       {% else %}
         No referral sources yet.
       {% endif %}

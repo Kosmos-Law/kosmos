@@ -8,6 +8,7 @@ import apps.contacts.google as google
 from apps.contacts.access import (
     CLIENT_LISTS,
     CLIENT_ROW_GUARD_MSG,
+    UNCLASSIFIED,
     already_assigned,
     assignable_roles,
     is_client_mirror,
@@ -35,7 +36,7 @@ def source_list_kept(request, contact):
     kind = source_kind(request.session.get("contacts_client_status"))
     if kind is None or not contact.is_referral_source:
         return False
-    if kind and kind != contact.source_type:
+    if kind and kind != (contact.source_type or UNCLASSIFIED):
         request.session["contacts_client_status"] = source_list_for(contact)
     request.session["contacts_selected_folder_id"] = None
     return True

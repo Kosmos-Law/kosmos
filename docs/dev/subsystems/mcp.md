@@ -256,10 +256,13 @@ went with the Assessment the same day
 - **Referred by**: `set_referral` writes the intake's one `Referral`
   through `referrals.record()`, the function the Referred By dialog
   saves with, so the firm rule and the hand-off to the intake's matter
-  are the dialog's. The source is an existing referral source (by id, or
-  by exact name; a near miss or a duplicate name is a 400 listing the
-  candidates) or a new contact made from `new_source_name` and
-  `new_source_type`. A contact not marked as a source is refused. The
+  are the dialog's. The source is any contact (by id, or by exact name;
+  a near miss or a duplicate name is a 400 listing the candidates,
+  sources first) or a new contact made from `new_source_name` and
+  `new_source_type`, refused when a contact already has the name.
+  `source_type` sets the kind on the contact named. "Is a source" is
+  derived, not stored: `ContactQuerySet.referral_sources()` is a contact
+  on a referral (as source or firm) or with a `source_type`. The
   firm defaults to the source's own, the date to the referral's and then
   the intake's, the notes to the referral's. There is no clearing a
   referral from Claude.

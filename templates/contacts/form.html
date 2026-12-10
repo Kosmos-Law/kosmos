@@ -20,13 +20,15 @@
             hx-target="{{ modal_target|default:'#htmx-modal-container' }}"
             hx-swap="{{ modal_swap|default:'innerHTML' }}"
             class="contacts-form-grid"
-            x-data="{ sourceType: '{{ form.source_type.value|default:''|escapejs }}' }">
+            x-data="{ sourceType: '{{ form.source_type.value|default:''|escapejs }}', refers: {{ form.refers|yesno:'true,false' }} }">
         {% csrf_token %}
         {% if intake_id %}<input type="hidden" name="intake_id" value="{{ intake_id }}" />{% endif %}
         <div class="contacts-form-left form-compact col2">
           {% for field in form %}
             {% if field.name == 'source_firm' %}
-              <div class="form-group field-source_firm" x-show="sourceType" x-cloak>
+              <div class="form-group field-source_firm"
+                   x-show="sourceType || refers"
+                   x-cloak>
                 <label for="{{ field.id_for_label }}">{{ field.label }}</label>
                 <div>{{ field }}{{ field.errors }}</div>
               </div>
