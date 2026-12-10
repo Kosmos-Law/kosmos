@@ -1,13 +1,14 @@
 """The intake service functions behind the MCP server's intake tools:
-the permission, the reads, and the three writes."""
+the permission, the reads, and the writes."""
 
 from datetime import date, time
 
 import pytest
 
 from apps.accounts.api_auth import ApiError
+from apps.contacts.models import Contact
 from apps.intakes import api
-from apps.intakes.models import Intake, Note, UserIntakeView
+from apps.intakes.models import Intake, Note, Referral, UserIntakeView
 from apps.matters.models import PracticeArea
 
 pytestmark = pytest.mark.django_db
@@ -40,6 +41,7 @@ class TestPermission:
             (api.read_intake, (user, intake.id)),
             (api.update_intake, (user, intake.id, {"status": "Pending"})),
             (api.create_note, (user, intake.id, {"details": "x"})),
+            (api.set_referral, (user, intake.id, {"source_name": "x"})),
         ):
             assert refusal(call, *args).status == 403
         intake.refresh_from_db()
@@ -240,3 +242,112 @@ class TestNote:
     def test_refusals(self, user, intake, entry):
         assert refusal(api.create_note, user, intake.id, entry).status == 400
         assert not Note.objects.exists()
+
+
+class TestReferral:
+    @pytest.fixture
+    def firm(self):
+        return Contact.objects.create(name="Campbell & Brannon", source_type="attorney")
+
+    @pytest.fixture
+    def ann(self, firm):
+        return Contact.objects.create(
+            name="Ann Attorney", source_type="attorney", source_firm=firm
+        )
+
+    def test_sets_by_exact_name_with_the_sources_firm_and_the_intakes_date(
+        self, user, intake, ann, firm
+    ):
+        result = api.set_referral(user, intake.id, {"source_name": "ann attorney"})
+        referral = Referral.objects.get(intake=intake)
+        assert (referral.source, referral.firm) == (ann, firm)
+        assert referral.date == date(2026, 12, 1)
+        assert referral.created_by == user
+        assert referral.history.first().history_user == user
+        assert "Ann Attorney, Campbell & Brannon" in result["message"]
+        assert "Referred by: Ann Attorney" in api.read_intake(user, intake.id)["text"]
+
+    def test_replaces_the_one_there_and_keeps_its_date_and_notes(
+        self, user, intake, ann, firm
+    ):
+        Referral.objects.create(
+            intake=intake, source=firm, date=date(2026, 11, 20), notes="At lunch."
+        )
+        result = api.set_referral(user, intake.id, {"source_id": ann.id})
+        referral = Referral.objects.get(intake=intake)
+        assert referral.source == ann
+        assert (referral.date, referral.notes) == (date(2026, 11, 20), "At lunch.")
+        assert "Campbell & Brannon -> Ann Attorney" in result["message"]
+
+    def test_date_notes_and_no_firm_as_given(self, user, intake, ann):
+        api.set_referral(
+            user,
+            intake.id,
+            {
+                "source_id": ann.id,
+                "firm_id": None,
+                "date": "2026-12-05",
+                "notes": "Met at the closing.",
+            },
+        )
+        referral = Referral.objects.get(intake=intake)
+        assert referral.firm is None
+        assert (referral.date, referral.notes) == (
+            date(2026, 12, 5),
+            "Met at the closing.",
+        )
+
+    def test_adds_a_new_source_only_when_asked(self, user, intake):
+        missing = refusal(
+            api.set_referral, user, intake.id, {"source_name": "Bo Agent"}
+        )
+        assert missing.status == 400 and "new_source_name" in missing.message
+        assert not Contact.objects.filter(name="Bo Agent").exists()
+
+        result = api.set_referral(
+            user,
+            intake.id,
+            {"new_source_name": "Bo Agent", "new_source_type": "agent"},
+        )
+        bo = Contact.objects.get(name="Bo Agent")
+        assert bo.source_type == "agent" and result["created_source"] is True
+        assert Referral.objects.get(intake=intake).source == bo
+
+    def test_a_contact_that_is_not_a_source_is_refused(self, user, intake):
+        plain = Contact.objects.create(name="Pat Plain")
+        by_id = refusal(api.set_referral, user, intake.id, {"source_id": plain.id})
+        by_name = refusal(
+            api.set_referral, user, intake.id, {"source_name": "Pat Plain"}
+        )
+        assert by_id.status == 400 and "not marked" in by_id.message
+        assert f"[contact:{plain.id}]" in by_name.message
+        assert not Referral.objects.exists()
+
+    def test_an_ambiguous_name_lists_the_candidates(self, user, intake, ann):
+        twin = Contact.objects.create(name="Ann Attorney", source_type="other")
+        error = refusal(
+            api.set_referral, user, intake.id, {"source_name": "Ann Attorney"}
+        )
+        assert f"[contact:{ann.id}]" in error.message
+        assert f"[contact:{twin.id}]" in error.message
+
+    @pytest.mark.parametrize(
+        "entry",
+        [
+            {},
+            {"source_id": 1, "source_name": "x"},
+            {"source_id": "7"},
+            {"source_id": 999_999},
+            {"new_source_name": "Bo Agent"},
+            {"new_source_name": "Bo Agent", "new_source_type": "lawyer"},
+            {"source_name": "Ann Attorney", "new_source_type": "agent"},
+            {"source_name": "Ann Attorney", "date": "12/05/2026"},
+            {"source_name": "Ann Attorney", "firm_id": 999_999},
+            {"source_name": "Ann Attorney", "notes": "x" * 5_001},
+            {"source_name": "Ann Attorney", "matter": 3},
+        ],
+    )
+    def test_refusals_change_nothing(self, user, intake, ann, entry):
+        assert refusal(api.set_referral, user, intake.id, entry).status in (400, 404)
+        assert not Referral.objects.exists()
+        assert Contact.objects.count() == 2

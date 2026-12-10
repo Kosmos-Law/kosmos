@@ -169,6 +169,58 @@ def _parse_date(value):
         return None
 
 
+def intake_target(intake):
+    """An intake as what a referral hangs from, for a caller that already
+    holds it (the MCP tool, apps/intakes/api.py)."""
+    return Target(
+        "intake",
+        intake,
+        referral_for_intake(intake),
+        intake.date,
+        "intakeDetailChanged",
+    )
+
+
+def record(target, source, firm, date, notes, save=None):
+    """Write the target's referral: its one record, made or changed. The
+    dialog and the MCP tool both end here, inside their own transaction.
+    save, when given, saves the record in place of its own save() (the MCP
+    tool's, which names the acting user)."""
+    if firm and firm.pk == source.pk:
+        firm = None
+    if firm and source.source_firm_id is None and not source.firm_members.exists():
+        # Set once: the source's later referrals fill it in
+        source.source_firm = firm
+        source.save(update_fields=["source_firm"])
+
+    referral = target.referral
+    if referral is None and target.kind == "matter":
+        # A matter's client may have come through an intake not yet
+        # marked referred: the referral is the intake's too
+        intake_id = target.obj.client.intake_id if target.obj.client else None
+        if intake_id:
+            existing = Referral.objects.filter(intake_id=intake_id).first()
+            if existing is None:
+                referral = Referral(intake_id=intake_id)
+            elif existing.matter_id is None:
+                referral = existing
+    if referral is None:
+        referral = Referral(**{target.kind: target.obj})
+    if target.kind == "matter":
+        referral.matter = target.obj
+    referral.source = source
+    referral.firm = firm
+    referral.date = date
+    referral.notes = notes
+    if save:
+        save(referral)
+    else:
+        referral.save()
+    if target.kind == "intake":
+        link_existing_matter(referral)
+    return referral
+
+
 def _save(request, target):
     """Save the referral: the source picked, or a new source made from the
     name and kind given."""
@@ -210,35 +262,7 @@ def _save(request, target):
             )
             if source is None:
                 return refuse("Choose a source, or add a new one.")
-        if firm and firm.pk == source.pk:
-            firm = None
-        if firm and source.source_firm_id is None and not source.firm_members.exists():
-            # Set once: the source's later referrals fill it in
-            source.source_firm = firm
-            source.save(update_fields=["source_firm"])
-
-        referral = target.referral
-        if referral is None and target.kind == "matter":
-            # A matter's client may have come through an intake not yet
-            # marked referred: the referral is the intake's too
-            intake_id = target.obj.client.intake_id if target.obj.client else None
-            if intake_id:
-                existing = Referral.objects.filter(intake_id=intake_id).first()
-                if existing is None:
-                    referral = Referral(intake_id=intake_id)
-                elif existing.matter_id is None:
-                    referral = existing
-        if referral is None:
-            referral = Referral(**{target.kind: target.obj})
-        if target.kind == "matter":
-            referral.matter = target.obj
-        referral.source = source
-        referral.firm = firm
-        referral.date = date
-        referral.notes = notes
-        referral.save()
-        if target.kind == "intake":
-            link_existing_matter(referral)
+        record(target, source, firm, date, notes)
 
     return HttpResponse(status=204, headers={"HX-Trigger": target.changed})
 

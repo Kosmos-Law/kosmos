@@ -179,6 +179,7 @@ class TestProtocol:
         listed = result(rpc(access_token, "tools/list"))["tools"]
         assert {t["name"] for t in listed if t["annotations"]["destructiveHint"]} == {
             "update_intake",
+            "set_intake_referral",
         }
         assert all(
             not t["annotations"]["readOnlyHint"]
@@ -372,6 +373,7 @@ class TestTools:
             ("read_intake", {"intake_id": intake.id}),
             ("update_intake", {"intake_id": intake.id, "status": "Pending"}),
             ("add_intake_note", {"intake_id": intake.id, "details": "x"}),
+            ("set_intake_referral", {"intake_id": intake.id, "source_name": "x"}),
         ):
             outcome = call(access_token, tool, **arguments)
             assert outcome["isError"] is True, tool
@@ -432,6 +434,20 @@ class TestTools:
         assert f"[note:{note.id}]" in text(outcome)
         assert (note.user, note.type) == (user, "Call Out")
         assert note.details == "Called back; wants a consult."
+
+    def test_set_intake_referral(self, access_token):
+        from apps.contacts.models import Contact
+
+        intake = Intake.objects.create(name="Ada Lovelace")
+        Contact.objects.create(name="Ann Attorney", source_type="attorney")
+        outcome = call(
+            access_token,
+            "set_intake_referral",
+            intake_id=intake.id,
+            source_name="Ann Attorney",
+        )
+        assert "referred by Ann Attorney" in text(outcome)
+        assert intake.referral.source.name == "Ann Attorney"
 
     def test_the_retired_assessment_tool_is_gone(self, access_token):
         listed = result(rpc(access_token, "tools/list"))["tools"]

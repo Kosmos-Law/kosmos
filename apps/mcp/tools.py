@@ -9,8 +9,8 @@ ledger and trust position), invoices, the matter's hybrid keyword and
 semantic material search, and the practice-wide search; writes are
 narrow: create-only timeline facts, witnesses, tasks, time entries,
 events and contacts, and marking a task complete (a reversible update).
-Intakes are the one record Claude edits: their fields and their notes
-(added, never changed). Money
+Intakes are the one record Claude edits: their fields, their notes
+(added, never changed) and who referred them. Money
 reads require the user's financial permission in Kosmos, intakes the
 Intakes permission.
 """
@@ -324,6 +324,25 @@ def add_intake_note(user, args):
         "time": _str(args, "time", False),
     }
     return _call(intakes_api.create_note, user, _int(args, "intake_id"), entry)[
+        "message"
+    ]
+
+
+def set_intake_referral(user, args):
+    entry = {
+        name: args[name]
+        for name in (
+            "source_id",
+            "source_name",
+            "new_source_name",
+            "new_source_type",
+            "firm_id",
+            "date",
+            "notes",
+        )
+        if name in args
+    }
+    return _call(intakes_api.set_referral, user, _int(args, "intake_id"), entry)[
         "message"
     ]
 
@@ -798,6 +817,44 @@ TOOLS = [
         add_intake_note,
         read_only=False,
     ),
+    Tool(
+        "set_intake_referral",
+        "Record who referred an intake (its Referred by field): a referral "
+        "source, which is a contact marked as one. Applies immediately "
+        "and REPLACES the referrer already on the intake (there is one "
+        "per intake); only call on the user's explicit direction, and "
+        "read_intake first.\n\n"
+        "Name the source exactly one way. source_id: a referral source's "
+        "[contact:ID]. source_name: its exact name; no match is refused "
+        "with the close ones listed, more than one with their ids. "
+        "new_source_name with new_source_type (attorney, agent = real "
+        "estate agent, client = former client, professional, other): adds "
+        "a NEW contact as a referral source, so use it only when the user "
+        "says the source is new, never to get past a refused name. A "
+        "contact not marked as a referral source is refused: someone "
+        "marks it in Kosmos first.\n\n"
+        "firm_id is the firm the source was at, a referral source with no "
+        "firm of its own; left out, the source's own firm is used; null "
+        "records none. date (YYYY-MM-DD) defaults to the date already on "
+        "the referral, then the intake's open date. notes are the "
+        "referral's own notes; left out, they stay as they are.",
+        _schema(
+            {
+                "intake_id": _INTAKE_ID,
+                "source_id": {"type": "integer"},
+                "source_name": {"type": "string"},
+                "new_source_name": {"type": "string"},
+                "new_source_type": {"type": "string", "enum": intakes_api.SOURCE_KINDS},
+                "firm_id": {"type": ["integer", "null"]},
+                "date": {"type": "string", "description": "YYYY-MM-DD"},
+                "notes": {"type": "string"},
+            },
+            ["intake_id"],
+        ),
+        set_intake_referral,
+        read_only=False,
+        destructive=True,
+    ),
 ]
 
 TOOLS_BY_NAME = {tool.name: tool for tool in TOOLS}
@@ -810,7 +867,7 @@ INSTRUCTIONS = (
     "the overview section, and to search_matter. Intakes (prospective "
     "clients) are separate from matters: list_intakes or search_kosmos "
     "finds one, read_intake reads it. The add_* tools create records "
-    "immediately, complete_task changes one, and update_intake "
-    "overwrites what is on an intake: call them only when the user asks "
-    "for the change."
+    "immediately, complete_task changes one, and update_intake and "
+    "set_intake_referral overwrite what is on an intake: call them only "
+    "when the user asks for the change."
 )

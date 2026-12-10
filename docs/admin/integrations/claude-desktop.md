@@ -74,12 +74,12 @@ instructions, e.g.:
 
 ## What Claude can write
 
-Nine writes, each made only when the user asks for it. Claude asks
+Ten writes, each made only when the user asks for it. Claude asks
 before calling a write tool unless the user has chosen "always allow"
 for it in Claude's connector settings. Seven are on the matter side and
 overwrite nothing: each creates one record or, for complete_task,
-changes one status. Two are on intakes, and one of those, the edit,
-replaces what is there.
+changes one status. Three are on intakes, and two of those, the edit
+and the referrer, replace what is there.
 
 - **Timeline facts and witnesses**: added to a matter, with the same
   validation the in-app chat applied.
@@ -106,8 +106,13 @@ replaces what is there.
     - **Post a note**, under the connected user's name, with a type
       (Comment, Call In, Call Out and the rest) and a date and time.
       Notes are added only; Claude cannot edit or delete one.
+    - **Record who referred it**: an existing referral source, by name
+      or id, or a new one the user asks Claude to add. This replaces
+      the referrer already on the intake. A contact that is not marked
+      as a referral source is refused, and Claude cannot remove a
+      referral.
 
-  Claude cannot create or delete an intake, change who referred it, or
+  Claude cannot create or delete an intake, or
   send it an email or a form. Every edit is recorded in the intake's
   history under the connected user, with the values before it.
 

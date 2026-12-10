@@ -132,6 +132,11 @@ intake page has no assessment or chat of its own.
   with the old value beside the new one.
 - **Notes** go in under your name, with the type and time you give.
   Claude can add a note but cannot change or delete one.
+- **Referred by**: "The Lovelace intake was referred by Ann Attorney".
+  Claude picks the referral source with that name, and replaces the
+  referrer already there. If nobody has that name it says so and lists
+  the close ones; tell it to add a new source, and what kind, if that is
+  what you mean. Claude cannot remove a referral.
 
 There is no step to confirm in Kosmos: the change is made as soon as
 Claude reports it. Claude cannot add or delete an intake, or send

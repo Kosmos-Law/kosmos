@@ -3,7 +3,9 @@
 > Later the same day the Assessment was retired and `write_intake_assessment`
 > removed with it: see [The intake Assessment and the intake chat are
 > retired](2026-12-09-intake-assessment-and-chat-retired.md). What follows
-> is the record as written.
+> is the record as written. Added that day too: Claude may also set
+> who referred an intake (`set_intake_referral`), which the list of things
+> left out below still names.
 
 Until now Claude could find an intake in the practice-wide search and do
 nothing more with it: the result carried an `[intake:ID]` handle that no
