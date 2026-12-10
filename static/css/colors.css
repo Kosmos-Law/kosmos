@@ -185,6 +185,10 @@
   --button-toolbar: var(--color-primary);
   --btn-secondary-bg: var(--blue-50);
   --btn-success-bg: var(--lime-100);
+  /* The words on the success fill: a theme that fills it with a strong
+     colour says its own, so the pages without the look's stylesheet (the
+     logged-out ones) are legible too */
+  --btn-success-color: var(--button-secondary-color);
   --btn-danger-bg: var(--red-100);
 
   /* ==========================================================================
@@ -522,6 +526,7 @@
   --button-border: var(--prism-neutral-300);
   --btn-secondary-bg: var(--prism-neutral-0);
   --btn-success-bg: var(--prism-blue-700);
+  --btn-success-color: var(--prism-neutral-0);
   --btn-danger-bg: var(--prism-red-100);
 
   /* Fields: white in the hairline, the blue when focused */
@@ -724,6 +729,7 @@
      that finishes the job is the green (their words: genmaicha.css) */
   --btn-secondary-bg: var(--stone-50);
   --btn-success-bg: var(--genmaicha-green);
+  --btn-success-color: var(--genmaicha-on-green);
   --btn-danger-bg: var(--stone-50);
 
   /* Selection */

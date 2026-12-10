@@ -73,7 +73,7 @@
   background: var(--btn-success-bg);
   border-color: color-mix(in oklch, var(--btn-success-bg) 80%, var(--color-darker));
   box-shadow: none;
-  color: var(--button-secondary-color);
+  color: var(--btn-success-color);
 }
 
 .btn-success i {

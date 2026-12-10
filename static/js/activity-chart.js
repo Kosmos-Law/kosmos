@@ -180,7 +180,8 @@ window.KosmosActivityChart = (function () {
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       const fam = (Chart.defaults.font && Chart.defaults.font.family) || "sans-serif";
-      const unit = opts.unit || "$";
+      // "" is a plain count (the intake donuts), so only a missing unit is "$"
+      const unit = opts.unit == null ? "$" : opts.unit;
       const center =
         (unit === "$" ? "$" : "") + Math.round(total).toLocaleString();
       ctx.font = "600 16px " + fam;

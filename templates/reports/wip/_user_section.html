@@ -1,22 +1,9 @@
 {% load humanize %}
 {% comment %}
-WIP by-user section (donut + table). Shared by the WIP report and the admin
-dashboard. Requires: user_rows, totals, user_donut.
+WIP by-user section (donut + table), shown while the WIP report's toggle is
+on By User (reportView, in list.html). Requires: user_rows, totals, user_donut.
 {% endcomment %}
-<div class="toolbar" x-data="donutToggle('wip-user-chart')">
-  <div class="toolbar-left">
-    <h2>{{ wip_heading|default:"WIP by User" }}</h2>
-    <div class="chart-toggle" role="group" aria-label="Metric">
-      <button type="button"
-              :class="{ 'toggle-active': metric === 'gross' }"
-              @click="setMetric('gross')">Gross</button>
-      <button type="button"
-              :class="{ 'toggle-active': metric === 'net' }"
-              @click="setMetric('net')">Net</button>
-    </div>
-  </div>
-</div>
-<div class="wip-section">
+<div class="wip-section" x-cloak x-show="view === 'user'">
   <div class="wip-donut">
     <canvas id="wip-user-chart" data-donut-data="wip-user-data"></canvas>
   </div>

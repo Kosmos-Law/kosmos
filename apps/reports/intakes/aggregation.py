@@ -63,6 +63,25 @@ def _monthly_table(months, columns, counts, key):
     return rows, totals
 
 
+def _rows_by_month(labels, table, key, totals, total_all):
+    """The monthly table turned on its side, as the other reports' tables
+    are: a row for each label, a column for each month. The months are a
+    fixed six however many practice areas a firm has, so the table grows
+    down the page and not across it. A cell's share is of its month."""
+    return [
+        {
+            "label": label,
+            "cells": [
+                {"count": row[key][label], "pct": row["percentages"].get(label)}
+                for row in table
+            ],
+            "total": totals.get(label, 0),
+            "pct": round(totals.get(label, 0) / total_all * 100, 1) if total_all else 0,
+        }
+        for label in labels
+    ]
+
+
 def build_intakes_context(request):
     end, current_first = resolve_end(request.session.get("intakes_end"))
     months = _window_months(end)
@@ -105,6 +124,24 @@ def build_intakes_context(request):
     total_intakes = sum(row["total"] for row in intake_data)
     percentages_by_practice_area = _percentages(totals_by_practice_area, total_intakes)
     percentages_by_status = _percentages(totals_by_status, total_intakes)
+
+    # The tables as the page shows them: months across. Practice areas run
+    # from the busiest down (the donut's order), no area last; outcomes keep
+    # the form's order.
+    area_rows = _rows_by_month(
+        sorted(
+            practice_areas,
+            key=lambda a: (a == UNSPECIFIED, -totals_by_practice_area.get(a, 0), a),
+        ),
+        intake_data,
+        "practice_areas",
+        totals_by_practice_area,
+        total_intakes,
+    )
+    outcome_rows = _rows_by_month(
+        statuses, status_data, "statuses", totals_by_status, total_intakes
+    )
+    month_totals = [row["total"] for row in intake_data]
 
     # --- Month-over-month volume bar (0 for empty months) ---
     counts_by_month = {
@@ -164,6 +201,10 @@ def build_intakes_context(request):
         "percentages_by_status": percentages_by_status,
         "practice_areas": practice_areas,
         "intake_statuses": statuses,
+        "months": months,
+        "month_totals": month_totals,
+        "area_rows": area_rows,
+        "outcome_rows": outcome_rows,
         "flow_chart": flow_chart,
         "practice_donut": practice_donut,
         "conversion_donut": conversion_donut,

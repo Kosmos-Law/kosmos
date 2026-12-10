@@ -638,9 +638,13 @@ document.addEventListener('alpine:init', () => {
   Alpine.data('donutToggle', (canvasId) => ({
     metric: 'net',
 
+    // One donut's id, or several that share the one toggle (the WIP
+    // report's By User and By Matter donuts)
+    canvasIds: [].concat(canvasId),
+
     init() {
       const last = window.KosmosActivityChart &&
-        window.KosmosActivityChart._donutStateFor(canvasId);
+        window.KosmosActivityChart._donutStateFor(this.canvasIds[0]);
       if (last) {
         this.metric = last.metric;
       }
@@ -648,8 +652,39 @@ document.addEventListener('alpine:init', () => {
 
     setMetric(m) {
       this.metric = m;
-      window.KosmosActivityChart &&
-        window.KosmosActivityChart.updateDonut(canvasId, { metric: m });
+      if (!window.KosmosActivityChart) return;
+      this.canvasIds.forEach((id) =>
+        window.KosmosActivityChart.updateDonut(id, { metric: m }));
+    },
+  }));
+
+  /**
+   * Which section of a report is on the page (its chart or its table, By
+   * User or By Matter): the sections are shown one at a time from a button
+   * group, not stacked down the page. `views` lists them, the first being
+   * the default. The choice is kept per report on this device, so it holds
+   * across the report's HTMX re-swaps and the next visit.
+   */
+  Alpine.data('reportView', (key, views) => ({
+    view: views[0],
+
+    init() {
+      let saved = null;
+      try {
+        saved = localStorage.getItem('report-view:' + key);
+      } catch (e) {
+        saved = null;
+      }
+      if (views.includes(saved)) this.view = saved;
+    },
+
+    setView(v) {
+      this.view = v;
+      try {
+        localStorage.setItem('report-view:' + key, v);
+      } catch (e) {
+        /* private mode: the choice lasts until the next swap */
+      }
     },
   }));
 

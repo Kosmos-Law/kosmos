@@ -1,85 +1,98 @@
 {% load humanize %}
-{% include "reports/wip/_user_section.html" %}
-<div class="toolbar" x-data="donutToggle('wip-matter-chart')">
-  <div class="toolbar-left">
-    <h2>WIP by Matter</h2>
-    <div class="chart-toggle" role="group" aria-label="Metric">
-      <button type="button"
-              :class="{ 'toggle-active': metric === 'gross' }"
-              @click="setMetric('gross')">Gross</button>
-      <button type="button"
-              :class="{ 'toggle-active': metric === 'net' }"
-              @click="setMetric('net')">Net</button>
+{# By User and By Matter are shown one at a time (reportView), each a donut beside its table; Gross / Net turns both donuts #}
+<div x-data="reportView('wip', ['user', 'matter'])">
+  <div class="toolbar"
+       x-data="donutToggle(['wip-user-chart', 'wip-matter-chart'])">
+    <div class="toolbar-left">
+      <div class="chart-toggle" role="group" aria-label="Group by">
+        <button type="button"
+                :class="{ 'toggle-active': view === 'user' }"
+                :aria-pressed="view === 'user'"
+                @click="setView('user')">By User</button>
+        <button type="button"
+                :class="{ 'toggle-active': view === 'matter' }"
+                :aria-pressed="view === 'matter'"
+                @click="setView('matter')">By Matter</button>
+      </div>
+      <div class="chart-toggle" role="group" aria-label="Metric">
+        <button type="button"
+                :class="{ 'toggle-active': metric === 'gross' }"
+                @click="setMetric('gross')">Gross</button>
+        <button type="button"
+                :class="{ 'toggle-active': metric === 'net' }"
+                @click="setMetric('net')">Net</button>
+      </div>
     </div>
   </div>
-</div>
-<div class="wip-section">
-  <div class="wip-donut">
-    <canvas id="wip-matter-chart" data-donut-data="wip-matter-data"></canvas>
-  </div>
-  <div class="table-container wip-table">
-    <table class="table">
-      <thead>
-        <tr>
-          <th>Matter</th>
-          <th class="numeric">Hours</th>
-          <th class="numeric">Gross</th>
-          <th class="numeric">Comp</th>
-          <th class="numeric">Net</th>
-          <th class="numeric">% of net</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for row in matter_rows %}
+  {% include "reports/wip/_user_section.html" %}
+  <div class="wip-section" x-cloak x-show="view === 'matter'">
+    <div class="wip-donut">
+      <canvas id="wip-matter-chart" data-donut-data="wip-matter-data"></canvas>
+    </div>
+    <div class="table-container wip-table">
+      <table class="table">
+        <thead>
           <tr>
-            <td>
-              <a href="{% url 'matters:detail' id=row.matter_id %}">
-                <strong>{{ row.label }}</strong>
-              </a>
-            </td>
-            <td class="numeric">{{ row.hours|floatformat:1 }}h</td>
-            <td class="numeric">${{ row.gross|floatformat:2|intcomma }}</td>
-            <td class="numeric">${{ row.comp|floatformat:2|intcomma }}</td>
-            <td class="numeric">
-              <strong>${{ row.net|floatformat:2|intcomma }}</strong>
-            </td>
-            <td class="numeric">{{ row.pct|floatformat:1 }}%</td>
+            <th>Matter</th>
+            <th class="numeric">Hours</th>
+            <th class="numeric">Gross</th>
+            <th class="numeric">Comp</th>
+            <th class="numeric">Net</th>
+            <th class="numeric">% of net</th>
           </tr>
-        {% empty %}
-          <tr>
-            <td colspan="6" class="empty-entries">No work in progress.</td>
-          </tr>
-        {% endfor %}
-      </tbody>
-      {% if matter_rows %}
-        <tfoot>
-          <tr class="table-total">
-            <td>
-              <strong>Total</strong>
-            </td>
-            <td class="numeric">
-              <strong>{{ totals.hours|floatformat:1 }}h</strong>
-            </td>
-            <td class="numeric">
-              <strong>${{ totals.gross|floatformat:2|intcomma }}</strong>
-            </td>
-            <td class="numeric">
-              <strong>${{ totals.comp|floatformat:2|intcomma }}</strong>
-            </td>
-            <td class="numeric">
-              <strong>${{ totals.net|floatformat:2|intcomma }}</strong>
-            </td>
-            <td class="numeric">
-              <strong>100.0%</strong>
-            </td>
-          </tr>
-        </tfoot>
-      {% endif %}
-    </table>
+        </thead>
+        <tbody>
+          {% for row in matter_rows %}
+            <tr>
+              <td>
+                <a href="{% url 'matters:detail' id=row.matter_id %}">
+                  <strong>{{ row.label }}</strong>
+                </a>
+              </td>
+              <td class="numeric">{{ row.hours|floatformat:1 }}h</td>
+              <td class="numeric">${{ row.gross|floatformat:2|intcomma }}</td>
+              <td class="numeric">${{ row.comp|floatformat:2|intcomma }}</td>
+              <td class="numeric">
+                <strong>${{ row.net|floatformat:2|intcomma }}</strong>
+              </td>
+              <td class="numeric">{{ row.pct|floatformat:1 }}%</td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="6" class="empty-entries">No work in progress.</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+        {% if matter_rows %}
+          <tfoot>
+            <tr class="table-total">
+              <td>
+                <strong>Total</strong>
+              </td>
+              <td class="numeric">
+                <strong>{{ totals.hours|floatformat:1 }}h</strong>
+              </td>
+              <td class="numeric">
+                <strong>${{ totals.gross|floatformat:2|intcomma }}</strong>
+              </td>
+              <td class="numeric">
+                <strong>${{ totals.comp|floatformat:2|intcomma }}</strong>
+              </td>
+              <td class="numeric">
+                <strong>${{ totals.net|floatformat:2|intcomma }}</strong>
+              </td>
+              <td class="numeric">
+                <strong>100.0%</strong>
+              </td>
+            </tr>
+          </tfoot>
+        {% endif %}
+      </table>
+    </div>
   </div>
-</div>
-{{ matter_donut|json_script:"wip-matter-data" }}
-<script>
+  {{ matter_donut|json_script:"wip-matter-data" }}
+  <script>
   window.KosmosActivityChart &&
     window.KosmosActivityChart.renderDonut('wip-matter-chart', 'wip-matter-data', { metric: 'net' });
-</script>
+  </script>
+</div>
