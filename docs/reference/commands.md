@@ -56,6 +56,13 @@ Which of these an operator needs, and when, is covered in
 |---|---|
 | `adopt_google_contacts` | Give the former firm-wide Google Contacts token (GOOGLE_DATA_DIR/contact_tokens.json) and the contacts copied through it to one user. |
 
+## demo
+
+| Command | What it does |
+|---|---|
+| `demo_build` | Demo mode: bring the home database's schema up to date, rebuild the seeded template from it, and drop the sandboxes cloned from the old one when the schema changed. Run at deploy and nightly, so the seed's dates stay around today. |
+| `demo_reap` | Demo mode: drop the sandboxes that have sat idle or lived too long. Run every few minutes (a new visitor also reaps on arrival). |
+
 ## intakes
 
 | Command | What it does |

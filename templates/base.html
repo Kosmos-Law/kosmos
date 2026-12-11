@@ -111,6 +111,10 @@
     {% endif %}
   </script>
   <script src="{% static_v 'js/theme-boot.js' %}"></script>
+  {% if demo_mode %}
+    <script src="{% static_v 'js/demo-embed.js' %}"
+            data-origins="{{ demo_frame_origins }}"></script>
+  {% endif %}
 </head>
 <body class="{% if env == 'dev' %}env-dev {% endif %}{% block body_class %}{% endblock body_class %}"
       hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>

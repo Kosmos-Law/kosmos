@@ -550,3 +550,60 @@ INTAKE_FORM_LINK_MAX_AGE = env.int(
 # e.g. payment links in emails sent via async_task. Blank → fall back to the
 # sending request's host when available.
 PUBLIC_BASE_URL = env("PUBLIC_BASE_URL", default="")
+
+# Demo mode (apps/demo, docs/admin/demo.md): a public instance of made-up
+# data in which every visitor gets a private copy of a seeded database,
+# signed in already, and thrown away once idle. DB_NAME is the home
+# database (schema only; nothing is served from it), `manage.py demo_build`
+# seeds DEMO_TEMPLATE_DB from it, and each sandbox is a clone of that. The
+# database role needs CREATEDB. Everything that would reach outside the
+# server is off whatever else the environment says.
+DEMO_MODE = env.bool("DEMO_MODE", default=False)
+if DEMO_MODE:
+    INSTALLED_APPS.append("apps.demo")
+    MIDDLEWARE.insert(
+        MIDDLEWARE.index("django.middleware.security.SecurityMiddleware") + 1,
+        "apps.demo.middleware.SandboxMiddleware",
+    )
+    MIDDLEWARE.insert(
+        MIDDLEWARE.index("django.contrib.auth.middleware.AuthenticationMiddleware") + 1,
+        "apps.demo.middleware.DemoUserMiddleware",
+    )
+    _demo_db = DATABASES["default"]
+    DEMO_TEMPLATE_DB = env("DEMO_TEMPLATE_DB", default="") or (
+        f"{_demo_db['NAME']}_seed"
+    )
+    DEMO_SANDBOX_PREFIX = f"{_demo_db['NAME']}_s_"
+    # A sandbox goes when it has not been used for this long, or has
+    # lived this long whatever its use.
+    DEMO_IDLE_MINUTES = env.int("DEMO_IDLE_MINUTES", default=30)
+    DEMO_MAX_AGE_HOURS = env.int("DEMO_MAX_AGE_HOURS", default=8)
+    # Room for this many at once, and this many from one address.
+    DEMO_MAX_SANDBOXES = env.int("DEMO_MAX_SANDBOXES", default=40)
+    DEMO_MAX_PER_ADDRESS = env.int("DEMO_MAX_PER_ADDRESS", default=3)
+    # The origins that may frame the demo (the landing page), e.g.
+    # https://kosmos.law. They must be on the demo's own site (the same
+    # registrable domain), or the browser withholds its cookies.
+    DEMO_FRAME_ANCESTORS = env.list("DEMO_FRAME_ANCESTORS", default=[])
+    DEMO_STATE_DIR = BASE_DIR / ".demo"
+    # The connection is pointed at a different database every request.
+    _demo_db["CONN_MAX_AGE"] = 0
+    # Sessions live in the sandbox and go with it.
+    SESSION_ENGINE = "django.contrib.sessions.backends.db"
+    SESSION_COOKIE_AGE = DEMO_MAX_AGE_HOURS * 3600
+    # Files and cache entries are kept apart by sandbox.
+    STORAGES["default"] = {"BACKEND": "apps.demo.storage.SandboxStorage"}
+    for _cache in CACHES.values():
+        _cache["KEY_FUNCTION"] = "apps.demo.sandbox.cache_key"
+    # Nothing leaves the server: no mail, no notifications, no payment
+    # processor, no AI provider, no webhooks, no accounting connection.
+    EMAIL_BACKEND = "django.core.mail.backends.dummy.EmailBackend"
+    EMAIL_NOTIFICATIONS = False
+    PAYMENT_PROCESSOR = "fake"
+    SEMANTIC_AUTO_INDEX = False
+    ANTHROPIC_API_KEY = GEMINI_API_KEY = ""
+    KOSMOS_SEAM_KEY = MAILGUN_WEBHOOK_SIGNING_KEY = ""
+    QUICKBOOKS_CLIENT_ID = QUICKBOOKS_CLIENT_SECRET = ""
+    LAWPAY_PUBLIC_KEY = LAWPAY_SECRET_KEY = ""
+    STRIPE_PUBLISHABLE_KEY = STRIPE_SECRET_KEY = STRIPE_WEBHOOK_SECRET = ""
+    CONFIDO_API_KEY = CONFIDO_WEBHOOK_SECRET = ""
