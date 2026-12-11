@@ -32,6 +32,10 @@ APPEARANCE = {
     "aurora": ("on", "off"),
 }
 
+# The navigation layout the start page may ask for (?nav=): the demo
+# user's own setting, kept in the sandbox (Settings > Appearance).
+NAV_LAYOUTS = ("vertical", "horizontal")
+
 # Served without a sandbox: they read no visitor's data.
 OPEN_PREFIXES = ("/static/", "/health/live/")
 
@@ -65,6 +69,12 @@ NO_UPLOADS = "The demo does not take uploaded files."
 
 def _address(request):
     return request.headers.get("X-Real-IP") or request.META.get("REMOTE_ADDR", "")
+
+
+def _set_nav_layout(sandbox_id, layout):
+    """Give the sandbox's demo user the sidebar or the top bar."""
+    with sandbox.activated(sandbox_id):
+        get_user_model().objects.filter(email=DEMO_USER_EMAIL).update(nav_layout=layout)
 
 
 def _safe_next(value):
@@ -140,7 +150,8 @@ class SandboxMiddleware:
 
     def _start(self, request, sandbox_id):
         """Give the visitor a sandbox (a new one with ?fresh=1), set the
-        theme the embedding page asked for, and send them in."""
+        theme and the navigation layout the embedding page asked for, and
+        send them in."""
         if sandbox_id and request.GET.get("fresh"):
             sandbox.drop(sandbox_id)
             sandbox_id = None
@@ -149,6 +160,8 @@ class SandboxMiddleware:
                 sandbox_id = sandbox.create(_address(request))
             except sandbox.Busy:
                 return _page(request, status=503, busy=True)
+        if request.GET.get("nav") in NAV_LAYOUTS:
+            _set_nav_layout(sandbox_id, request.GET["nav"])
         appearance = {
             key: request.GET[key]
             for key, allowed in APPEARANCE.items()
