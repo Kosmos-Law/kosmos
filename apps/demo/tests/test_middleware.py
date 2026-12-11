@@ -30,6 +30,11 @@ def demo(settings, monkeypatch):
     monkeypatch.setattr(sandbox, "activated", activated)
     monkeypatch.setattr(sandbox, "create", lambda address: SANDBOX)
     monkeypatch.setattr(sandbox, "drop", lambda sandbox_id: served.append("dropped"))
+    monkeypatch.setattr(
+        middleware,
+        "_set_nav_layout",
+        lambda sandbox_id, layout: served.append(("nav", sandbox_id, layout)),
+    )
     handler = middleware.SandboxMiddleware(lambda request: HttpResponse("app"))
     return handler, served
 
@@ -85,6 +90,19 @@ def test_start_makes_a_sandbox_and_sets_the_cookie(demo):
     # The app's theme script runs before the choice is written: its
     # first-visit migration would otherwise undo it.
     assert body.index("js/theme-boot.js") < body.index("demo-appearance').textContent")
+
+
+def test_start_sets_the_navigation_layout_asked_for(demo):
+    handler, served = demo
+    handler(_request("/demo/start/?nav=horizontal"))
+    assert served == [("nav", SANDBOX, "horizontal")]
+
+
+def test_start_ignores_a_navigation_layout_it_does_not_know(demo):
+    handler, served = demo
+    handler(_request("/demo/start/?nav=diagonal"))
+    handler(_request("/demo/start/"))
+    assert served == []
 
 
 def test_start_fresh_drops_the_old_sandbox(demo):

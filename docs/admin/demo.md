@@ -116,5 +116,7 @@ add `X-Frame-Options` to the demo's responses; the application sends
 
 Point the frame at `/demo/start/`. It takes `theme` (`genmaicha`,
 `cosmic`, `prism`), `scheme` (`light`, `dark`, `adapt`), `sky` and
-`aurora` to set the look, `next` for the page to open on, and `fresh=1`
-to throw the visitor's copy away and start another.
+`aurora` to set the look, `nav` (`vertical` for the sidebar, `horizontal`
+for the top bar) to set the navigation layout, `next` for the page to
+open on, and `fresh=1` to throw the visitor's copy away and start
+another.
