@@ -131,3 +131,15 @@ variable belongs to stays off or falls back until it is set.
 | `CONFIDO_TRUST_BANK_ACCOUNT_ID` | empty | Confido bank account id that trust deposits go to. |
 | `CONFIDO_API_BASE` | `https://api.sandbox.gravity-legal.com/v2` | Confido API endpoint. The default is the sandbox; for live payments set https://api.gravity-legal.com/v2 |
 | `CONFIDO_HOSTED_FIELDS_URL` | `https://js.sandbox.gravity-legal.com/hosted-fields.js` | Confido hosted-fields script. The default is the sandbox; for live payments set https://js.gravity-legal.com/hosted-fields.js |
+
+## Demo mode
+
+| Variable | Default | Description |
+|---|---|---|
+| `DEMO_MODE` | `False` | Run this instance as a public demo: every visitor gets a private, throwaway copy of a seeded database, signed in already, with everything that reaches outside the server switched off. Never set it on an instance that holds real data. See Run a public demo in the admin docs. (boolean) |
+| `DEMO_FRAME_ANCESTORS` | empty | The origins allowed to frame the demo, comma-separated (the landing page, e.g. https://kosmos.law). They must share the demo's registrable domain. (comma-separated list) |
+| `DEMO_TEMPLATE_DB` | empty | The seeded database each visitor's copy is cloned from; `manage.py demo_build` makes it. Defaults to DB_NAME with _seed added. |
+| `DEMO_IDLE_MINUTES` | `30` | Minutes a visitor's copy may sit unused before it is dropped. (integer) |
+| `DEMO_MAX_AGE_HOURS` | `8` | Hours a visitor's copy may live, however much it is used. (integer) |
+| `DEMO_MAX_SANDBOXES` | `40` | How many visitors' copies may exist at once. (integer) |
+| `DEMO_MAX_PER_ADDRESS` | `3` | How many copies one address may hold at once. (integer) |

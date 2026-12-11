@@ -40,6 +40,7 @@ nav = [
       { "Backup and restore" = "admin/backup.md" },
       { "Upgrading" = "admin/upgrading.md" },
       { "Troubleshooting" = "admin/troubleshooting.md" },
+      { "Run a public demo" = "admin/demo.md" },
     ] },
     { "Access and security" = [
       { "Users and permissions" = "admin/users.md" },

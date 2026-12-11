@@ -1,0 +1,117 @@
+{% comment %}
+  Demo mode's one page of its own (apps/demo/middleware.py), rendered
+  before any database is chosen, so it stands alone: no base template, no
+  stylesheet, no request context. It is the way in (it sets the theme the
+  embedding page asked for and goes on), the offer of a fresh demo when
+  there is none, and the refusal of what the demo leaves out.
+{% endcomment %}
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Kosmos demo</title>
+    <style>
+      html {
+        color-scheme: dark;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        background: #2e3440;
+        color: #d8dee9;
+        font: 1rem/1.6 system-ui, sans-serif;
+      }
+
+      main {
+        max-width: 28rem;
+        padding: 2rem;
+        text-align: center;
+      }
+
+      h1 {
+        margin: 0 0 0.5rem;
+        font-size: 1.25rem;
+        font-weight: 500;
+        color: #eceff4;
+      }
+
+      p {
+        margin: 0 0 1.5rem;
+      }
+
+      a {
+        display: inline-block;
+        padding: 0.5rem 1.25rem;
+        border-radius: 0.5rem;
+        background: #eceff4;
+        color: #2e3440;
+        font-weight: 500;
+        text-decoration: none;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      {% if entering %}
+        <p>Starting the demo…</p>
+        {{ appearance|json_script:"demo-appearance" }}
+        {{ next|json_script:"demo-next" }}
+        <script>
+          (function () {
+            var appearance = JSON.parse(document.getElementById('demo-appearance').textContent);
+            try {
+              Object.keys(appearance).forEach(function (key) {
+                localStorage.setItem(key, appearance[key]);
+              });
+              // The app sends a browser to the dash once a day
+              // (daily-dash-check.js). A demo opens where it was asked to.
+              var now = new Date();
+              localStorage.setItem(
+                'dailyDashCheckDate',
+                now.getFullYear() + '-' +
+                  String(now.getMonth() + 1).padStart(2, '0') + '-' +
+                  String(now.getDate()).padStart(2, '0')
+              );
+            } catch (e) {
+              /* storage unavailable: the app's defaults stand */
+            }
+            location.replace(JSON.parse(document.getElementById('demo-next').textContent));
+          })();
+        </script>
+        <noscript><a href="{{ next }}">Open the demo</a></noscript>
+      {% elif busy %}
+        <h1>The demo is full</h1>
+        <p>Every seat is taken right now. Try again in a few minutes.</p>
+        <a href="{{ start_path }}">Try again</a>
+      {% elif message %}
+        <h1>{{ message }}</h1>
+        <p>
+          The demo runs on made-up data and leaves out what would reach outside it: sign-in, integrations, notifications and uploads.
+        </p>
+        <a href="{% url 'home' %}">Back to the demo</a>
+      {% else %}
+        <h1>
+          {% if expired %}
+            This demo has ended
+          {% else %}
+            Kosmos demo
+          {% endif %}
+        </h1>
+        <p>
+          {% if expired %}It was idle for a while, and its changes were discarded.{% endif %}
+          A demo is a private copy of a made-up law firm. Change anything: it is yours alone, and it is thrown away when you leave.
+        </p>
+        {% if expired %}
+          <a href="{{ start_path }}">Start a new demo</a>
+        {% else %}
+          <a href="{{ start_path }}">Start the demo</a>
+        {% endif %}
+      {% endif %}
+    </main>
+  </body>
+</html>

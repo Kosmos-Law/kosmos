@@ -1,5 +1,6 @@
 from datetime import timedelta
 
+from django.conf import settings
 from django.core.cache import cache
 from django.db import DatabaseError, connection
 from django.http import JsonResponse
@@ -73,6 +74,9 @@ def worker_looks_down():
     fine for a read-only health check: at worst one process notices a
     minute later than another.
     """
+    if settings.DEMO_MODE:
+        # The demo runs no worker, by design (apps/demo).
+        return False
     running = cache.get(WORKER_STATUS_CACHE_KEY)
     if running is None:
         running = worker_is_running()
