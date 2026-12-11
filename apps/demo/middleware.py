@@ -36,13 +36,21 @@ APPEARANCE = {
 OPEN_PREFIXES = ("/static/", "/health/live/")
 
 # Refused. Each of these either reaches out of the server on the visitor's
-# say-so (a key, a server address, an OAuth client), or is the sign-in
-# machinery the demo has no use for.
+# say-so (a key, a server address, an OAuth client), is the sign-in
+# machinery the demo has no use for, takes requests from other machines
+# (the token APIs, the webhooks), or belongs to a module the seed leaves
+# switched off (the case builder, Accounting) along with the switches.
 BLOCKED_PREFIXES = (
     "/accounts/",
     "/admin/",
     "/mcp/",
     "/.well-known/",
+    "/api/",
+    "/webhooks/",
+    "/case/",
+    "/accounting/",
+    "/settings/accounting/",
+    "/settings/features/",
     "/settings/claude/",
     "/settings/integrations/",
     "/settings/google/",

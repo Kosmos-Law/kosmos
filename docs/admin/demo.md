@@ -24,7 +24,9 @@ is its own checkout, its own database role and its own `config/.env`.
   webhook or accounting connection is read from the environment. The
   pages where a visitor could name a server or paste a key (Settings >
   Integrations, Claude, Notifications and Security, and the MCP and
-  OAuth endpoints) are refused, and so is any upload.
+  OAuth endpoints) are refused, and so are the token APIs, the webhooks
+  and any upload. The case builder and Accounting are off in the seed,
+  and their pages and switches (Settings > Features) are refused too.
 - **It ends.** A copy is dropped after `DEMO_IDLE_MINUTES` without a
   request, or `DEMO_MAX_AGE_HOURS` after it was made. At most
   `DEMO_MAX_SANDBOXES` exist at once and `DEMO_MAX_PER_ADDRESS` per

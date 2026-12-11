@@ -100,7 +100,16 @@ def test_start_only_goes_on_to_a_path_of_its_own(demo, target):
 
 @pytest.mark.parametrize(
     "path",
-    ["/accounts/login/", "/settings/integrations/", "/settings/claude/", "/mcp/sse"],
+    [
+        "/accounts/login/",
+        "/settings/integrations/",
+        "/settings/claude/",
+        "/settings/features/",
+        "/mcp/sse",
+        "/api/inbound-email/",
+        "/webhooks/stripe/",
+        "/case/3/documents/",
+    ],
 )
 def test_what_reaches_outside_is_refused(demo, path):
     handler, served = demo
