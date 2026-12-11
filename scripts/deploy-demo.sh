@@ -21,6 +21,10 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 restart=${DEMO_RESTART:-systemctl --user restart kosmos-demo.service}
+# Run over ssh, the shell is not a login shell: uv may not be on PATH, and
+# systemctl --user needs to be told where the user's bus is.
+uv=$(command -v uv || echo "$HOME/.local/bin/uv")
+export XDG_RUNTIME_DIR=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}
 
 if ! grep -q '^DEMO_MODE=True' config/.env; then
   echo "config/.env does not set DEMO_MODE=True: this is not a demo instance." >&2
@@ -45,7 +49,7 @@ if [ -n "$ref" ]; then
 else
   git pull --ff-only
 fi
-uv sync --frozen --no-dev
+"$uv" sync --frozen --no-dev
 .venv/bin/python manage.py demo_build
 $restart
 echo "Demo deployed: $before -> $(git rev-parse --short HEAD)${ref:+ ($ref)}."
