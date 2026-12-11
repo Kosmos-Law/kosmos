@@ -82,6 +82,9 @@ def test_start_makes_a_sandbox_and_sets_the_cookie(demo):
     body = response.content.decode()
     assert '"theme": "prism"' in body and '"scheme": "dark"' in body
     assert "bogus" not in body
+    # The app's theme script runs before the choice is written: its
+    # first-visit migration would otherwise undo it.
+    assert body.index("js/theme-boot.js") < body.index("demo-appearance').textContent")
 
 
 def test_start_fresh_drops_the_old_sandbox(demo):

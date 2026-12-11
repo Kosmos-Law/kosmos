@@ -5,6 +5,7 @@
   embedding page asked for and goes on), the offer of a fresh demo when
   there is none, and the refusal of what the demo leaves out.
 {% endcomment %}
+{% load static %}
 <!DOCTYPE html>
 <html lang="en">
   <head>
@@ -61,6 +62,13 @@
         <p>Starting the demo…</p>
         {{ appearance|json_script:"demo-appearance" }}
         {{ next|json_script:"demo-next" }}
+        {% comment %}
+          The app's own theme script first: on a browser new to the app it
+          moves old settings along and, in doing so, resets some (a first
+          Prism is held to light, a first Cosmic loses its sky). What the
+          embedding page asked for is written after it, so it stands.
+        {% endcomment %}
+        <script src="{% static 'js/theme-boot.js' %}"></script>
         <script>
           (function () {
             var appearance = JSON.parse(document.getElementById('demo-appearance').textContent);
