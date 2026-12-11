@@ -204,13 +204,17 @@
 
 /* A shooting star is drawn like the stars: a head that burns near white
    with its colour in the glow around it, and a tail that narrows to
-   nothing behind it, all in a faint haze. The span carries the haze (a
-   drop shadow, which takes in the tail and head both), ::before the
-   tail, and ::after the head. */
+   nothing behind it: ::before the tail, and ::after the head. The span
+   has no filter (it once carried a drop shadow for haze): a filter on
+   the moving element can make a browser paint the streak afresh each
+   frame, and the flight stutters. As it is, the flight is a transform
+   and an opacity on a layer of its own, which the compositor moves
+   without repainting. */
 .kosmic-shooting-star {
   position: absolute;
   height: 7px;
   opacity: 0;
+  will-change: transform, opacity;
 }
 
 .kosmic-shooting-star::before,
@@ -265,7 +269,6 @@
   top: 11%;
   left: -6%;
   width: 130px;
-  filter: drop-shadow(0 0 2px color-mix(in oklch, var(--nord4) 55%, transparent));
   /* 80s cycle: the streak itself takes 2.1s, the rest is the gap. */
   animation: kosmic-shoot 80s linear 2s infinite;
 }
@@ -277,7 +280,6 @@
   top: 14%;
   right: -6%;
   width: 100px;
-  filter: drop-shadow(0 0 2px color-mix(in oklch, var(--nord13) 50%, transparent));
   /* Half a cycle off the other, so the two never arrive in pairs. */
   animation: kosmic-shoot-rtl 80s linear 42s infinite;
 }
@@ -305,7 +307,6 @@
   top: 74%;
   left: -6%;
   width: 110px;
-  filter: drop-shadow(0 0 2px color-mix(in oklch, var(--nord8) 50%, transparent));
   /* 120s cycle; the streak takes 2.1s, as the others do. */
   animation: kosmic-shoot-low 120s linear 22s infinite;
 }
