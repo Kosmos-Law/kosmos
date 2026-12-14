@@ -1,6 +1,6 @@
 """The tools the remote MCP server offers Claude: one per service function
-in apps/ai/api.py, apps/search/api.py and apps/intakes/api.py, which own
-all access control,
+in apps/ai/api.py, apps/search/api.py, apps/intakes/api.py and
+apps/contacts/api.py, which own all access control,
 ranking and formatting. This module only describes the tools (name,
 description, JSON schema) and turns their results into text.
 
@@ -9,8 +9,8 @@ ledger and trust position), invoices, the matter's hybrid keyword and
 semantic material search, and the practice-wide search; writes are
 narrow: create-only timeline facts, witnesses, tasks, time entries,
 events and contacts, and marking a task complete (a reversible update).
-Intakes are the one record Claude edits: their fields, their notes
-(added, never changed) and who referred them. Money
+Two records Claude edits: an intake (its fields, its notes, added and
+never changed, and who referred it) and a contact's details. Money
 reads require the user's financial permission in Kosmos, intakes the
 Intakes permission.
 """
@@ -20,6 +20,7 @@ from typing import Callable
 
 from apps.accounts.api_auth import ApiError
 from apps.ai import api
+from apps.contacts import api as contacts_api
 from apps.intakes import api as intakes_api
 from apps.search.api import search_practice
 
@@ -296,6 +297,20 @@ def add_contact(user, args):
     return payload["message"]
 
 
+def read_contact(user, args):
+    return _call(contacts_api.read_contact, user, _int(args, "contact_id"))["text"]
+
+
+def update_contact(user, args):
+    contact_id = _int(args, "contact_id")
+    # Passed through as given, as update_intake's are: a blank string or
+    # null clears a field. The service validates.
+    entry = {k: v for k, v in args.items() if k != "contact_id"}
+    if not entry:
+        raise InvalidArguments("Name at least one field to change.")
+    return _call(contacts_api.update_contact, user, contact_id, entry)["message"]
+
+
 def list_intakes(user, args):
     status = _str(args, "status", False) or "Open"
     return _call(intakes_api.list_intakes, user, status)["text"]
@@ -378,6 +393,15 @@ _INTAKE_ID = {
     "description": "The intake's id, from list_intakes or search_kosmos.",
 }
 _CLEARABLE = {"type": ["string", "null"]}
+_CONTACT_ID = {
+    "type": "integer",
+    "description": "The contact's id, from a [contact:ID] handle: a "
+    "matter's contacts section, search_kosmos, read_intake or add_contact.",
+}
+_PHONE_LABEL = {
+    "type": ["string", "null"],
+    "enum": [*contacts_api.PHONE_LABELS, "", None],
+}
 
 
 @dataclass(frozen=True)
@@ -734,6 +758,59 @@ TOOLS = [
         read_only=False,
     ),
     Tool(
+        "read_contact",
+        "Read one contact from the firm's address book in full, by its "
+        "[contact:ID] id: company, both emails, the three phone numbers "
+        "with their labels, address, website and notes, each under the "
+        "name update_contact takes for it. The lists elsewhere (a "
+        "matter's contacts section, search_kosmos) show only the first "
+        "email and phone.",
+        _schema({"contact_id": _CONTACT_ID}, ["contact_id"]),
+        read_contact,
+    ),
+    Tool(
+        "update_contact",
+        "Edit a contact's details in the firm's address book. Applies "
+        "immediately and overwrites what is there, for everyone and on "
+        "every matter the contact is on; only call on the user's explicit "
+        "direction, and read_contact first. Pass only the fields to "
+        "change: every field left out stays as it is. One invalid value "
+        "refuses the whole edit and changes nothing. The result lists "
+        "each change, old to new.\n\n"
+        "name is 2-50 characters and may not be another contact's name. "
+        "company and notes are under 50 and 250 characters. phone, phone2 "
+        "and phone3 are 10-digit US numbers, each with a label "
+        "(phone_label, phone2_label, phone3_label: Mobile, Home, Work, "
+        "Fax or Other). An empty string or null clears any field but the "
+        "name. Never guess contact details: change only what the user "
+        "or the record states. To add a number or an email beside the "
+        "ones there, use a slot read_contact shows blank; do not "
+        "overwrite one unless asked. This does not change the contact's "
+        "role on a matter, its folder or its referral details.",
+        _schema(
+            {
+                "contact_id": _CONTACT_ID,
+                "name": {"type": "string"},
+                "company": _CLEARABLE,
+                "email": _CLEARABLE,
+                "email2": _CLEARABLE,
+                "phone": _CLEARABLE,
+                "phone_label": _PHONE_LABEL,
+                "phone2": _CLEARABLE,
+                "phone2_label": _PHONE_LABEL,
+                "phone3": _CLEARABLE,
+                "phone3_label": _PHONE_LABEL,
+                "address": _CLEARABLE,
+                "website": _CLEARABLE,
+                "notes": _CLEARABLE,
+            },
+            ["contact_id"],
+        ),
+        update_contact,
+        read_only=False,
+        destructive=True,
+    ),
+    Tool(
         "list_intakes",
         "List the firm's intakes (prospective clients not yet accepted) of "
         "one status, newest first, each with its [intake:ID] handle, open "
@@ -873,7 +950,8 @@ INSTRUCTIONS = (
     "the overview section, and to search_matter. Intakes (prospective "
     "clients) are separate from matters: list_intakes or search_kosmos "
     "finds one, read_intake reads it. The add_* tools create records "
-    "immediately, complete_task changes one, and update_intake and "
-    "set_intake_referral overwrite what is on an intake: call them only "
-    "when the user asks for the change."
+    "immediately, complete_task changes one, update_intake and "
+    "set_intake_referral overwrite what is on an intake, and "
+    "update_contact overwrites a contact's details (read_contact shows "
+    "them in full): call them only when the user asks for the change."
 )

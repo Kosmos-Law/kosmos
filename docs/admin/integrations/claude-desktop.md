@@ -10,7 +10,7 @@ It also reads the firm's intakes, for a user with the Intakes
 permission. Writes are narrow and deliberate: on a matter Claude only
 adds records (timeline facts, witnesses, tasks, time entries, events,
 contacts) and ticks a task; on an intake it can also edit the fields
-and post a note. Access is per user: Claude signs in as the user, through
+and post a note, and it can edit a contact's details. Access is per user: Claude signs in as the user, through
 Kosmos's own sign-in, and sees exactly what that user can see.
 Deactivating the user, or disconnecting under Settings → Claude, ends the
 access at once.
@@ -74,12 +74,13 @@ instructions, e.g.:
 
 ## What Claude can write
 
-Ten writes, each made only when the user asks for it. Claude asks
+Eleven writes, each made only when the user asks for it. Claude asks
 before calling a write tool unless the user has chosen "always allow"
 for it in Claude's connector settings. Seven are on the matter side and
 overwrite nothing: each creates one record or, for complete_task,
 changes one status. Three are on intakes, and two of those, the edit
-and the referrer, replace what is there.
+and the referrer, replace what is there. The eleventh edits a contact's
+details, and replaces what is there too.
 
 - **Timeline facts and witnesses**: added to a matter, with the same
   validation the in-app chat applied.
@@ -97,6 +98,17 @@ and the referrer, replace what is there.
   the user asks for it on their own calendar.
 - **Contacts**: added to the address book, and optionally put on a matter
   with a role and a group. A contact with the same name is not duplicated.
+    - **Edit a contact**: name, company, the two emails, the three phone
+      numbers and their labels, address, website and notes. Only the
+      fields the user names change, the rules are the contact form's
+      (a rename to another contact's name is refused as well), and one
+      invalid value refuses the whole edit. Claude reports each change
+      as old to new, the edit is in the contact's history under the
+      connected user, and every user's copy in Google Contacts takes
+      it, as when the contact is edited on its page. The change is to
+      the firm's one address-book entry, so it shows on every matter
+      the contact is on. Claude cannot delete a contact, move it to a
+      folder, change its role on a matter or its referral details.
 - **Intakes** (users with the Intakes permission only):
     - **Edit an intake**: name, status, importance, open date, channel,
       practice area, phone, email, value and the two addresses. Only the

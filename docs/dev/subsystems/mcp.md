@@ -4,8 +4,9 @@ Claude reaches Kosmos through a remote MCP server that Kosmos itself
 serves at `/mcp`, behind an OAuth 2.1 authorization server that is also
 Kosmos's own (`apps/mcp`). The tools call the same service functions as
 the token-authenticated JSON APIs in `apps/ai/api.py` (under `case/api/`)
-and `apps/search/api.py`; the intake tools call `apps/intakes/api.py`,
-which has no JSON views. User-facing setup is in the operator guide:
+and `apps/search/api.py`; the intake tools call `apps/intakes/api.py`
+and the two contact tools `apps/contacts/api.py`, neither of which has
+JSON views. User-facing setup is in the operator guide:
 [Claude](../../admin/integrations/claude-desktop.md).
 
 Access is per user. An MCP request carries a bearer token that a user
@@ -21,7 +22,7 @@ not accept it.
 | Module | Holds |
 |---|---|
 | `apps/mcp/server.py` | The MCP endpoint: bearer check, the JSON-RPC dispatch (`initialize`, `ping`, `tools/list`, `tools/call`), the 401 that starts sign-in |
-| `apps/mcp/tools.py` | The twenty tools: descriptions, JSON schemas, and the text each makes of a service function's result |
+| `apps/mcp/tools.py` | The twenty-two tools: descriptions, JSON schemas, and the text each makes of a service function's result |
 | `apps/mcp/oauth.py` | The authorization server: metadata documents, registration, the consent screen, the token and revocation endpoints, redirect-URI and PKCE checks |
 | `apps/mcp/models.py` | `McpClient`, `McpAuthorizationCode`, `McpConnection`, `McpToken` |
 | `apps/mcp/urls.py` | The well-known documents at the root, `/mcp`, `/mcp/oauth/*` |
@@ -31,6 +32,7 @@ not accept it.
 | `apps/ai/api.py` | The service functions over a matter (`list_matters`, `read_section`, `read_document`, `read_email_thread`, `search_materials`, `read_conversation`, `read_invoice`, `create_fact`, `create_witness`, `create_task`, `create_time_entry`, `create_event`, `complete_task`, `create_contact`) and the JSON views over them |
 | `apps/search/api.py` | `search_practice()` and its JSON view |
 | `apps/intakes/api.py` | The service functions over an intake (`list_intakes`, `read_intake`, `update_intake`, `create_note`, `set_referral`); no JSON views |
+| `apps/contacts/api.py` | The service functions over an address-book contact (`read_contact`, `update_contact`); no JSON views |
 | `apps/settings/claude/views.py` | Settings → Claude: the connector address, the connections and Disconnect, the API token |
 | `apps/ai/context.py` | The section formatters the matter API reuses |
 
@@ -158,7 +160,8 @@ that do not fit the schema are a JSON-RPC `-32602`.
 `find_matter`, `read_matter`, `search_matter`, `search_kosmos`,
 `read_document`, `read_email_thread`, `read_conversation`,
 `read_invoice`, `add_fact`, `add_witness`, `add_task`, `add_time_entry`,
-`add_event`, `complete_task`, `add_contact`, `list_intakes`,
+`add_event`, `complete_task`, `add_contact`, `read_contact`,
+`update_contact`, `list_intakes`,
 `read_intake`, `update_intake`, `add_intake_note`,
 `set_intake_referral`. Long reads
 truncate at `READ_TRUNCATE_CHARS` (40k) with an explicit marker. All
@@ -182,22 +185,27 @@ a 403, since the matter's existence is already known to the caller. The
 activity section is open to every user who can see the matter, as the
 Activity screens are. Intakes need `perm_intakes` (or an admin), as
 `/intakes/` does: without it the practice-wide search leaves them out
-and every intake tool is a 403; an unknown intake id is a 404. Inactive users are refused at the token check, on both
+and every intake tool is a 403; an unknown intake id is a 404. The
+address book is the firm's, so `read_contact` and `update_contact` ask
+for no permission, as the contacts page asks for none; an unknown
+contact id is a 404. Inactive users are refused at the token check, on both
 the bearer and the `X-Kosmos-Token` paths. See the
 [permissions reference](../../reference/permissions.md).
 
 ## Write access
 
-Ten writes. Seven are on the matter side, none destructive: six create
-a row and the seventh marks a task complete, which the tasks page can
-undo. Three are on intakes, where Claude may also overwrite: an
+Eleven writes. Seven are on the matter side, none destructive: six
+create a row and the seventh marks a task complete, which the tasks page
+can undo. Three are on intakes, where Claude may also overwrite: an
 intake's fields (`update_intake`) and who referred it
-(`set_intake_referral`), the two tools annotated
-`destructiveHint: true`, and a note, which is only ever added. Nothing
+(`set_intake_referral`), and a note, which is only ever added. The
+eleventh overwrites a contact's details (`update_contact`). The three
+overwriting tools are the ones annotated `destructiveHint: true`. Nothing
 on the money side (invoices, payments, trust) and nothing that sends
 mail is reachable. The records are [Claude's writes stay
 create-shaped](../../decisions/2026-10-30-claude-writes-stay-create-shaped.md)
-and [Claude edits intakes](../../decisions/2026-12-09-claude-edits-intakes.md);
+[Claude edits intakes](../../decisions/2026-12-09-claude-edits-intakes.md)
+and [Claude edits a contact's details](../../decisions/2026-12-10-claude-edits-contacts.md);
 the third intake write that record describes, `write_intake_assessment`,
 went with the Assessment the same day
 ([record](../../decisions/2026-12-09-intake-assessment-and-chat-retired.md)).
@@ -240,6 +248,24 @@ went with the Assessment the same day
   resolved before anything is created, so a bad name leaves no orphan,
   and a refusal lists the names to choose from. `already_assigned()`
   stops a duplicate party row.
+- **Contact details**: `update_contact` changes the fields the entry
+  names (`EDITABLE_FIELDS` in `apps/contacts/api.py`: name, company,
+  both emails, the three phones and their labels, address, website,
+  notes) and no others; the folder, the referral fields and the
+  contact's place on a matter are not among them. The rules are
+  `ContactForm`'s own: the form is run over the whole contact, on a
+  copy, and only the named fields are read back or can refuse the
+  edit, so a stored value the form would no longer take does not block
+  a change to another field. Beyond the form, a rename to a name
+  another contact holds is a 400 (`create_contact` and
+  `set_referral` find contacts by name). One bad value saves nothing;
+  an empty string or null clears any field but the name; the message
+  lists each change old to new. The save names the acting user on
+  `user`, `updated_by` and the history row, then calls
+  `google.refresh_copies()`, as the contact page's edit does, so every
+  user's copy in Google Contacts is replaced. `read_contact` shows
+  each field under the name `update_contact` takes for it; the lists
+  elsewhere show only the first email and phone.
 - **Intake fields**: `update_intake` changes the fields the entry names
   (`EDITABLE_FIELDS`: the intake form's fields and importance) and no
   others. The intake form's rules are applied by hand, not through
@@ -274,6 +300,10 @@ went with the Assessment the same day
 
 ## Things that bite
 
+- **A new contact form field is not editable from Claude until it is
+  added** to `EDITABLE_FIELDS` in `apps/contacts/api.py` and to
+  `update_contact`'s schema in `tools.py`. Its validation comes with it,
+  from `ContactForm`.
 - **A new intake form field is not editable from Claude until it is
   added** to `EDITABLE_FIELDS` and `_cleaned()` in `apps/intakes/api.py`
   and to `update_intake`'s schema in `tools.py` (the schema refuses
