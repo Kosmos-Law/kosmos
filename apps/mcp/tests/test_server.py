@@ -178,6 +178,7 @@ class TestProtocol:
     def test_only_the_overwriting_tools_are_marked_destructive(self, access_token):
         listed = result(rpc(access_token, "tools/list"))["tools"]
         assert {t["name"] for t in listed if t["annotations"]["destructiveHint"]} == {
+            "update_contact",
             "update_intake",
             "set_intake_referral",
         }
@@ -356,6 +357,48 @@ class TestTools:
         again = call(access_token, "add_contact", name="dana whitfield")
         assert "Already in contacts" in text(again)
         assert Contact.objects.filter(name__iexact="dana whitfield").count() == 1
+
+    def test_read_and_update_contact(self, access_token, user):
+        contact = Contact.objects.create(
+            name="Dana Whitfield", email="dana@whitfield.example", phone1="404.555.0100"
+        )
+        read = text(call(access_token, "read_contact", contact_id=contact.id))
+        assert "email: dana@whitfield.example" in read and "phone2: (blank)" in read
+        outcome = call(
+            access_token,
+            "update_contact",
+            contact_id=contact.id,
+            company="Whitfield Law",
+            email=None,
+        )
+        assert "- company: (blank) -> Whitfield Law" in text(outcome)
+        contact.refresh_from_db()
+        assert (contact.company, contact.email) == ("Whitfield Law", None)
+        assert contact.phone1 == "404.555.0100"
+        assert contact.user == user
+
+    def test_update_contact_refusal_changes_nothing(self, access_token):
+        contact = Contact.objects.create(name="Dana Whitfield")
+        outcome = call(
+            access_token,
+            "update_contact",
+            contact_id=contact.id,
+            company="Whitfield Law",
+            phone="555",
+        )
+        assert outcome["isError"] is True
+        assert "phone:" in outcome["content"][0]["text"]
+        contact.refresh_from_db()
+        assert contact.company is None
+
+    def test_update_contact_with_no_fields_is_invalid_params(self, access_token):
+        contact = Contact.objects.create(name="Dana Whitfield")
+        body = rpc(
+            access_token,
+            "tools/call",
+            {"name": "update_contact", "arguments": {"contact_id": contact.id}},
+        ).json()
+        assert body["error"]["code"] == -32602
 
     def test_list_and_read_intake(self, access_token):
         intake = Intake.objects.create(name="Ada Lovelace", email="ada@example.com")
