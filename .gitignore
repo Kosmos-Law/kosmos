@@ -39,3 +39,4 @@ logs/*
 # The files watcher stages OCR output here (FILES_OCR_SCRATCH)
 
 # Claude Code sessions: harness state and scratch folders (SESSIONS_HOME)
+.demo/

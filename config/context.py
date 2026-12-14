@@ -12,7 +12,13 @@ def env(request):
         # base.html shows admins a banner when mail goes to the server log
         # instead of out (console mode). A development machine (DEBUG on)
         # expects that, so it stays quiet there.
-        "email_not_delivering": not settings.DEBUG and not email_delivers(),
+        "email_not_delivering": not settings.DEBUG
+        and not settings.DEMO_MODE
+        and not email_delivers(),
+        # Demo mode (apps/demo): base.html loads the script that lets the
+        # framing page set the theme, for the origins allowed to frame it.
+        "demo_mode": settings.DEMO_MODE,
+        "demo_frame_origins": " ".join(getattr(settings, "DEMO_FRAME_ANCESTORS", [])),
     }
 
 

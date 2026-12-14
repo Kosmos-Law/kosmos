@@ -51,6 +51,10 @@ def topic(user):
 def push(user, title, message, *, priority=3, tags=(), click=None, actions=()):
     """Publish one message to the user's ntfy topic. Returns
     {"success": bool, "error": str}."""
+    if settings.DEMO_MODE:
+        # A demo (apps/demo) pushes nowhere: the server address is the
+        # user's to set, and a visitor is the user.
+        return {"success": False, "error": "Notifications are off in the demo."}
     body = {
         "topic": topic(user),
         "title": settings.NOTIFY_TITLE_PREFIX + title,
