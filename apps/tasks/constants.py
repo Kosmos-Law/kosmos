@@ -73,8 +73,16 @@ def status_is_custom(value):
     return set(coerce_status(value) or ACTIVE_STATUSES) != set(ACTIVE_STATUSES)
 
 
-# A task description is at least this long, in the forms and in quick add.
+# A task description is at least this long and at most this long,
+# wherever one is typed or sent: the task form, quick add, and Claude's
+# add_task and update_task. The longest is the column's width
+# (Task.description); a test holds the two together.
 DESCRIPTION_MIN_LENGTH = 4
+DESCRIPTION_MAX_LENGTH = 200
+
+# A task note's words, on the note form and from Claude. The column is
+# unbounded; this is the form's limit.
+NOTE_MAX_LENGTH = 300
 
 CHECKLIST_INCOMPLETE_MESSAGE = (
     "Please complete all checklist items before marking this task as done."

@@ -7,9 +7,11 @@ from apps.matters.widgets import MatterSelect
 from apps.tasks.access import can_change_due_date, matters_for_task_form
 from apps.tasks.constants import (
     BULK_STATUS_CHOICES,
+    DESCRIPTION_MAX_LENGTH,
     DESCRIPTION_MIN_LENGTH,
     FORM_STATUS_CHOICES,
     NO_CHANGE,
+    NOTE_MAX_LENGTH,
 )
 from apps.tasks.models import Task, TaskNote
 from config.settings import CustomFormRendererCompact
@@ -110,8 +112,10 @@ class TaskForm(forms.ModelForm):
             raise ValidationError(
                 f"Description must be {DESCRIPTION_MIN_LENGTH} or more characters."
             )
-        if len(description) > 200:
-            raise ValidationError("Description is limited to 200 characters.")
+        if len(description) > DESCRIPTION_MAX_LENGTH:
+            raise ValidationError(
+                f"Description is limited to {DESCRIPTION_MAX_LENGTH} characters."
+            )
         return description
 
 
@@ -172,7 +176,7 @@ class TaskNoteForm(forms.ModelForm):
                 attrs={
                     "class": "span3",
                     "rows": "4",
-                    "maxlength": "300",
+                    "maxlength": str(NOTE_MAX_LENGTH),
                     "placeholder": "",
                 }
             ),
@@ -184,6 +188,6 @@ class TaskNoteForm(forms.ModelForm):
 
     def clean_details(self):
         details = self.cleaned_data.get("details", "")
-        if details and len(details) > 300:
-            raise ValidationError("Note is limited to 300 characters.")
+        if details and len(details) > NOTE_MAX_LENGTH:
+            raise ValidationError(f"Note is limited to {NOTE_MAX_LENGTH} characters.")
         return details

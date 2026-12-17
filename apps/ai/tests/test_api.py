@@ -548,7 +548,7 @@ class TestContactsSection:
         groups, roles = text.split("Groups add_contact may use on this matter: ")[
             1
         ].split(". Roles: ")
-        assert "Adversary" in groups and "Client" not in groups
+        assert "Adversary" in groups and "Client" in groups
         assert "Counsel" in roles and "Client" not in roles
 
 
@@ -863,11 +863,51 @@ class TestContactCreate:
                 "name": "Dana Whitfield",
                 "matter_id": matter.id,
                 "role": "Counsel",
-                "group": "Client",
+                "group": "Friends",
             },
         )
         assert response.status_code == 400
         assert "Adversary" in response.json()["error"]
+        assert "Client" in response.json()["error"]
+
+    def test_a_contact_on_the_client_s_side_goes_in_the_client_group(
+        self, api, matter, parties
+    ):
+        from apps.matters.models import Group, Relationship
+
+        response = post_json(
+            api,
+            "/case/api/contacts/",
+            {
+                "name": "Dana Whitfield",
+                "matter_id": matter.id,
+                "role": "Counsel",
+                "group": "client",
+            },
+        )
+        assert response.status_code == 201, response.content
+        rel = Relationship.objects.get(contact__name="Dana Whitfield")
+        assert rel.group == Group.objects.client_group()
+        assert rel.role.name == "Counsel"
+        # The matter's own client is untouched
+        matter.refresh_from_db()
+        assert matter.client.name == "Test Client"
+
+    def test_the_client_role_itself_is_not_given(self, api, matter, parties):
+        from apps.contacts.models import Contact
+
+        response = post_json(
+            api,
+            "/case/api/contacts/",
+            {
+                "name": "Dana Whitfield",
+                "matter_id": matter.id,
+                "role": "Client",
+                "group": "Client",
+            },
+        )
+        assert response.status_code == 400
+        assert not Contact.objects.filter(name="Dana Whitfield").exists()
 
     @pytest.mark.parametrize(
         "bad, needle",

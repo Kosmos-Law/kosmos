@@ -64,7 +64,12 @@ from apps.mail.ai import format_email_thread, group_by_thread, thread_subject
 from apps.matters.ledger.get_ledger_data import get_ledger_data
 from apps.matters.models import Group, Matter, Relationship
 from apps.matters.rates.models import Rate
-from apps.tasks.constants import CHECKLIST_INCOMPLETE_MESSAGE, STATUS_COMPLETE
+from apps.tasks.constants import (
+    CHECKLIST_INCOMPLETE_MESSAGE,
+    DESCRIPTION_MAX_LENGTH,
+    DESCRIPTION_MIN_LENGTH,
+    STATUS_COMPLETE,
+)
 from apps.tasks.models import Task
 from apps.tasks.services import create_task_from_ai_entry
 from apps.trust.available import client_trust_available, trust_available_severity
@@ -684,9 +689,12 @@ def _hours_or_400(value):
 
 def _assignable_groups(matter):
     """The groups a party may be put in on this matter: the firm's and the
-    matter's own, less the system Client group (the client is set on the
-    matter)."""
-    return Group.objects.for_matter(matter).exclude(is_system=True)
+    matter's own, the Client group among them, as the Assign Contact
+    dialog offers. People on the client's side (a representative, an
+    insurer, an additional client) go in the Client group under one of
+    the assignable roles; the client itself is the system Client role,
+    which is set on the matter and is not among those roles."""
+    return Group.objects.for_matter(matter)
 
 
 # ---------------------------------------------------------------------------
@@ -865,6 +873,15 @@ def create_task(user, entry):
     duplicate matter name resolved to a different matter.
     """
     entry = _entry_or_400(entry)
+    # Refused, not cut to fit: the caller rewrites a description that is
+    # too long rather than finding half of it on the task
+    length = len(str(entry.get("description") or "").strip())
+    if not DESCRIPTION_MIN_LENGTH <= length <= DESCRIPTION_MAX_LENGTH:
+        raise ApiError(
+            400,
+            f"description must be {DESCRIPTION_MIN_LENGTH} to "
+            f"{DESCRIPTION_MAX_LENGTH} characters (this is {length}).",
+        )
     matter = None
     if entry.get("matter_id") is not None:
         try:
@@ -883,7 +900,7 @@ def create_task(user, entry):
         user,
     )
     if task is None:
-        raise ApiError(400, "description is required (at least 4 characters).")
+        raise ApiError(400, "description is required.")
     if matter and task.matter_id != matter.id:
         task.matter = matter
         task.save(update_fields=["matter"])

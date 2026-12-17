@@ -221,7 +221,12 @@ went with the Assessment the same day
   (validation, matter scoping of cited ids, name dedup): exactly what
   the in-app chat's fenced blocks can do, no more.
 - **Tasks**: `create_task` reuses `create_task_from_ai_entry()`,
-  assigned to the acting user; the matter is authorized here, because
+  assigned to the acting user. A description outside
+  `DESCRIPTION_MIN_LENGTH` to `DESCRIPTION_MAX_LENGTH`
+  (`apps/tasks/constants.py`: 4 to 200, the column's width and the task
+  form's limit) is a 400 that gives the length sent; it is never cut to
+  fit. The tool schemas carry the same numbers. The matter is authorized
+  in `create_task`, because
   the service resolves by name without an access check, and the task is
   re-pointed after creation in case a duplicate name resolved elsewhere.
   `complete_task` sets `STATUS_COMPLETE` through the model's `save()`,
@@ -280,7 +285,11 @@ went with the Assessment the same day
   the contact form's normalisation (`normalize_phone()`, lower-cased
   email). With `matter_id` it also puts the contact on the matter as a
   `Relationship`, which needs a `role` from `assignable_roles()` and a
-  `group` from the matter's groups less the system Client group; both are
+  `group` from the matter's groups (`Group.objects.for_matter()`, the
+  Client group included, as the Assign Contact dialog offers: a
+  representative, an insurer or an additional client goes there; the
+  system Client role, which marks the matter's own client, is not in
+  `assignable_roles()`); both are
   resolved before anything is created, so a bad name leaves no orphan,
   and a refusal lists the names to choose from. `already_assigned()`
   stops a duplicate party row.
