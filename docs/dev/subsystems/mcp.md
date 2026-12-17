@@ -4,9 +4,9 @@ Claude reaches Kosmos through a remote MCP server that Kosmos itself
 serves at `/mcp`, behind an OAuth 2.1 authorization server that is also
 Kosmos's own (`apps/mcp`). The tools call the same service functions as
 the token-authenticated JSON APIs in `apps/ai/api.py` (under `case/api/`)
-and `apps/search/api.py`; the intake tools call `apps/intakes/api.py`
-and the two contact tools `apps/contacts/api.py`, neither of which has
-JSON views. User-facing setup is in the operator guide:
+and `apps/search/api.py`; the intake tools call `apps/intakes/api.py`,
+the two contact tools `apps/contacts/api.py` and five task tools
+`apps/tasks/api.py`, none of which has JSON views. User-facing setup is in the operator guide:
 [Claude](../../admin/integrations/claude-desktop.md).
 
 Access is per user. An MCP request carries a bearer token that a user
@@ -22,7 +22,7 @@ not accept it.
 | Module | Holds |
 |---|---|
 | `apps/mcp/server.py` | The MCP endpoint: bearer check, the JSON-RPC dispatch (`initialize`, `ping`, `tools/list`, `tools/call`), the 401 that starts sign-in |
-| `apps/mcp/tools.py` | The twenty-two tools: descriptions, JSON schemas, and the text each makes of a service function's result |
+| `apps/mcp/tools.py` | The twenty-seven tools: descriptions, JSON schemas, and the text each makes of a service function's result |
 | `apps/mcp/oauth.py` | The authorization server: metadata documents, registration, the consent screen, the token and revocation endpoints, redirect-URI and PKCE checks |
 | `apps/mcp/models.py` | `McpClient`, `McpAuthorizationCode`, `McpConnection`, `McpToken` |
 | `apps/mcp/urls.py` | The well-known documents at the root, `/mcp`, `/mcp/oauth/*` |
@@ -33,6 +33,7 @@ not accept it.
 | `apps/search/api.py` | `search_practice()` and its JSON view |
 | `apps/intakes/api.py` | The service functions over an intake (`list_intakes`, `read_intake`, `update_intake`, `create_note`, `set_referral`); no JSON views |
 | `apps/contacts/api.py` | The service functions over an address-book contact (`read_contact`, `update_contact`); no JSON views |
+| `apps/tasks/api.py` | The service functions over a task (`list_tasks`, `read_task`, `update_task`, `create_note`, `update_note`); no JSON views |
 | `apps/settings/claude/views.py` | Settings → Claude: the connector address, the connections and Disconnect, the API token |
 | `apps/ai/context.py` | The section formatters the matter API reuses |
 
@@ -160,7 +161,8 @@ that do not fit the schema are a JSON-RPC `-32602`.
 `find_matter`, `read_matter`, `search_matter`, `search_kosmos`,
 `read_document`, `read_email_thread`, `read_conversation`,
 `read_invoice`, `add_fact`, `add_witness`, `add_task`, `add_time_entry`,
-`add_event`, `complete_task`, `add_contact`, `read_contact`,
+`add_event`, `complete_task`, `list_tasks`, `read_task`, `update_task`,
+`add_task_note`, `update_task_note`, `add_contact`, `read_contact`,
 `update_contact`, `list_intakes`,
 `read_intake`, `update_intake`, `add_intake_note`,
 `set_intake_referral`. Long reads
@@ -188,24 +190,28 @@ Activity screens are. Intakes need `perm_intakes` (or an admin), as
 and every intake tool is a 403; an unknown intake id is a 404. The
 address book is the firm's, so `read_contact` and `update_contact` ask
 for no permission, as the contacts page asks for none; an unknown
-contact id is a 404. Inactive users are refused at the token check, on both
+contact id is a 404. The task tools follow `apps/tasks/access.py`: a
+task on a matter needs that matter, a task on none is the firm's, and
+one out of reach is a 404, as is a note on it. Inactive users are refused at the token check, on both
 the bearer and the `X-Kosmos-Token` paths. See the
 [permissions reference](../../reference/permissions.md).
 
 ## Write access
 
-Eleven writes. Seven are on the matter side, none destructive: six
+Fourteen writes. Seven are on the matter side, none destructive: six
 create a row and the seventh marks a task complete, which the tasks page
-can undo. Three are on intakes, where Claude may also overwrite: an
+can undo. Three are on tasks: `update_task` and `update_task_note`
+overwrite, `add_task_note` adds. Three are on intakes, where Claude may also overwrite: an
 intake's fields (`update_intake`) and who referred it
 (`set_intake_referral`), and a note, which is only ever added. The
-eleventh overwrites a contact's details (`update_contact`). The three
+fourteenth overwrites a contact's details (`update_contact`). The five
 overwriting tools are the ones annotated `destructiveHint: true`. Nothing
 on the money side (invoices, payments, trust) and nothing that sends
 mail is reachable. The records are [Claude's writes stay
 create-shaped](../../decisions/2026-10-30-claude-writes-stay-create-shaped.md)
-[Claude edits intakes](../../decisions/2026-12-09-claude-edits-intakes.md)
-and [Claude edits a contact's details](../../decisions/2026-12-10-claude-edits-contacts.md);
+[Claude edits intakes](../../decisions/2026-12-09-claude-edits-intakes.md),
+[Claude edits a contact's details](../../decisions/2026-12-10-claude-edits-contacts.md)
+and [Claude edits tasks and their notes](../../decisions/2026-12-17-claude-edits-tasks.md);
 the third intake write that record describes, `write_intake_assessment`,
 went with the Assessment the same day
 ([record](../../decisions/2026-12-09-intake-assessment-and-chat-retired.md)).
@@ -223,6 +229,36 @@ went with the Assessment the same day
   (`can_complete_task()`) applies as on the tasks page, a task already
   complete is reported rather than failed, and a task on a matter the
   user cannot see is a 404.
+- **Task fields**: `update_task` (`apps/tasks/api.py`) changes the
+  fields the entry names (`EDITABLE_FIELDS`: description, status, due,
+  importance, matter_id, assigned_to) and no others; `date_completed`
+  is the model's to stamp. The task form's rules are applied by hand,
+  as an intake's are, because `TaskForm` wants every field at once. The
+  page's guards are asked of the task as it stands, and only for a
+  field that would change: `can_complete_task()` before Complete (400),
+  `can_change_due_date()` before a new date (403, with the page's
+  message). `matter_id` must be in `matters_for_task_form()`, the
+  form's own list (the user's active matters, and the one the task is
+  on), or null for Admin. `assigned_to` is one active user by full
+  name or username, case ignored; no match, or two, is a 400 listing
+  the names. One refusal saves nothing; the message lists each change
+  old to new. The save runs inside `_acting_as(user)`, which sets the
+  thread's current user for its length: `AuditMixin` then names the
+  user, and `Task.save()` stamps `assigned_by` on a hand-over exactly
+  as a request would.
+- **Task notes**: `create_note` files one `TaskNote` under the acting
+  user, dated now, within the note form's 300 characters (a longer one
+  is refused, not cut). `update_note` replaces a note's `details` only:
+  author, date and time stay, the message returns the words replaced,
+  and the history row keeps them. Any user who can reach the task may
+  reword any note on it, as `tasks_edit_note` allows. There is no
+  delete.
+- **Task reads**: `list_tasks` is the acting user's own unfinished
+  tasks, matter or none, capped at `LIST_CAP`; it exists because a
+  task on no matter appears in no matter's tasks section and the
+  practice search does not index tasks. `read_task` shows each field
+  under the name `update_task` takes and the notes with `[note:ID]`
+  handles.
 - **Time entries**: `create_time_entry` takes a narrative, hours and an
   optional date and category (one of the matter's `ActivityCategory`
   rows, by name). The matter must be hourly, as the time form requires.
@@ -304,6 +340,13 @@ went with the Assessment the same day
   added** to `EDITABLE_FIELDS` in `apps/contacts/api.py` and to
   `update_contact`'s schema in `tools.py`. Its validation comes with it,
   from `ContactForm`.
+- **A task rule added to the page must be added to `update_task`.**
+  `apps/tasks/api.py` applies the task form's rules and the page's
+  guards by hand (`_cleaned()`, then the checklist and due-date checks);
+  a new guard in `apps/tasks/views.py` or `TaskForm` does not reach
+  Claude on its own. Saving a task outside `_acting_as()` leaves
+  `assigned_by` unstamped, because `Task.save()` reads the thread's
+  current user and an MCP request's is anonymous.
 - **A new intake form field is not editable from Claude until it is
   added** to `EDITABLE_FIELDS` and `_cleaned()` in `apps/intakes/api.py`
   and to `update_intake`'s schema in `tools.py` (the schema refuses

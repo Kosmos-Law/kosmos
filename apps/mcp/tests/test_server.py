@@ -181,6 +181,8 @@ class TestProtocol:
             "update_contact",
             "update_intake",
             "set_intake_referral",
+            "update_task",
+            "update_task_note",
         }
         assert all(
             not t["annotations"]["readOnlyHint"]
@@ -357,6 +359,63 @@ class TestTools:
         again = call(access_token, "add_contact", name="dana whitfield")
         assert "Already in contacts" in text(again)
         assert Contact.objects.filter(name__iexact="dana whitfield").count() == 1
+
+    def test_list_read_and_update_task(self, access_token, user, matter):
+        task = Task.objects.create(
+            user=user, matter=matter, description="Call the clerk", status="Pending"
+        )
+        assert f"[task:{task.id}]" in text(call(access_token, "list_tasks"))
+        outcome = call(
+            access_token,
+            "update_task",
+            task_id=task.id,
+            due="2026-12-20",
+            matter_id=None,
+        )
+        assert "- due: (blank) -> 2026-12-20" in text(outcome)
+        assert "- matter: Test Matter -> Admin" in text(outcome)
+        task.refresh_from_db()
+        assert task.matter is None and task.updated_by == user
+        read = text(call(access_token, "read_task", task_id=task.id))
+        assert "due: 2026-12-20" in read and "matter: Admin" in read
+
+    def test_update_task_refusal_changes_nothing(self, access_token, user):
+        task = Task.objects.create(user=user, description="Call the clerk")
+        outcome = call(
+            access_token, "update_task", task_id=task.id, importance=6, status="Done"
+        )
+        assert outcome["isError"] is True
+        assert "Unknown status" in outcome["content"][0]["text"]
+        task.refresh_from_db()
+        assert task.importance == 4
+
+    def test_update_task_with_no_fields_is_invalid_params(self, access_token, user):
+        task = Task.objects.create(user=user, description="Call the clerk")
+        response = rpc(
+            access_token,
+            "tools/call",
+            {"name": "update_task", "arguments": {"task_id": task.id}},
+        )
+        assert response.json()["error"]["code"] == -32602
+
+    def test_add_and_update_task_note(self, access_token, user):
+        task = Task.objects.create(user=user, description="Call the clerk")
+        added = text(
+            call(access_token, "add_task_note", task_id=task.id, details="Rang once")
+        )
+        note = task.notes.get()
+        assert f"[note:{note.id}]" in added and note.user == user
+        assert f"[note:{note.id}]" in text(
+            call(access_token, "read_task", task_id=task.id)
+        )
+        edited = text(
+            call(
+                access_token, "update_task_note", note_id=note.id, details="Rang twice"
+            )
+        )
+        assert "It read: Rang once" in edited
+        note.refresh_from_db()
+        assert note.details == "Rang twice"
 
     def test_read_and_update_contact(self, access_token, user):
         contact = Contact.objects.create(

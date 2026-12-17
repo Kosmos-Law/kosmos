@@ -9,8 +9,8 @@ earlier AI conversations, invoices) and searches across the practice.
 It also reads the firm's intakes, for a user with the Intakes
 permission. Writes are narrow and deliberate: on a matter Claude only
 adds records (timeline facts, witnesses, tasks, time entries, events,
-contacts) and ticks a task; on an intake it can also edit the fields
-and post a note, and it can edit a contact's details. Access is per user: Claude signs in as the user, through
+contacts) and edits a task and its notes; on an intake it can also edit
+the fields and post a note, and it can edit a contact's details. Access is per user: Claude signs in as the user, through
 Kosmos's own sign-in, and sees exactly what that user can see.
 Deactivating the user, or disconnecting under Settings → Claude, ends the
 access at once.
@@ -74,19 +74,40 @@ instructions, e.g.:
 
 ## What Claude can write
 
-Eleven writes, each made only when the user asks for it. Claude asks
+Fourteen writes, each made only when the user asks for it. Claude asks
 before calling a write tool unless the user has chosen "always allow"
 for it in Claude's connector settings. Seven are on the matter side and
 overwrite nothing: each creates one record or, for complete_task,
-changes one status. Three are on intakes, and two of those, the edit
-and the referrer, replace what is there. The eleventh edits a contact's
-details, and replaces what is there too.
+changes one status. Three are on tasks: the edit and the rewording of a
+note replace what is there, and a new note does not. Three are on
+intakes, and two of those, the edit and the referrer, replace what is
+there. The fourteenth edits a contact's details, and replaces what is
+there too.
 
 - **Timeline facts and witnesses**: added to a matter, with the same
   validation the in-app chat applied.
 - **Tasks**: added, assigned to the user who connected; and marked
   complete, which the Tasks page can undo. A task with an unfinished
   checklist is refused, as on the Tasks page.
+    - **Edit a task**: its description, status, due date, importance,
+      matter (or none, for an Admin task) and who holds it. Only the
+      fields the user names change, one invalid value refuses the whole
+      edit, and Claude reports each change as old to new. The Tasks
+      page's rules hold: Complete is refused while the checklist is
+      unfinished, the due date of a task someone else assigned stays
+      the assignor's to move, the matter must be one the user can see,
+      and handing a task to someone else records the connected user as
+      its assignor. A name that matches no one user is refused with
+      the names to choose from. Claude cannot delete a task or change
+      its checklist.
+    - **Task notes**: a note is posted as the connected user, dated
+      now, within the page's 300 characters. Claude can also reword a
+      note, anyone's, as any user can on the task's page; the note
+      keeps its author and date, Claude reports the words it replaced,
+      and the note's history keeps them. Claude cannot delete a note.
+    - Claude finds a task in a matter's tasks section, or in the
+      connected user's own list of unfinished tasks, and reads one in
+      full with its notes.
 - **Time entries**: logged on an hourly matter as the connected user, at
   that user's rate for the matter (Claude cannot set a rate). The entry
   carries a "Needs approval" badge on the Activity tab until the user
