@@ -1,6 +1,6 @@
 """The tools the remote MCP server offers Claude: one per service function
-in apps/ai/api.py, apps/search/api.py, apps/intakes/api.py and
-apps/contacts/api.py, which own all access control,
+in apps/ai/api.py, apps/search/api.py, apps/intakes/api.py,
+apps/contacts/api.py and apps/tasks/api.py, which own all access control,
 ranking and formatting. This module only describes the tools (name,
 description, JSON schema) and turns their results into text.
 
@@ -9,8 +9,9 @@ ledger and trust position), invoices, the matter's hybrid keyword and
 semantic material search, and the practice-wide search; writes are
 narrow: create-only timeline facts, witnesses, tasks, time entries,
 events and contacts, and marking a task complete (a reversible update).
-Two records Claude edits: an intake (its fields, its notes, added and
-never changed, and who referred it) and a contact's details. Money
+Three records Claude edits: an intake (its fields, its notes, added and
+never changed, and who referred it), a contact's details, and a task
+(its fields and its notes, added and reworded). Money
 reads require the user's financial permission in Kosmos, intakes the
 Intakes permission.
 """
@@ -23,6 +24,7 @@ from apps.ai import api
 from apps.contacts import api as contacts_api
 from apps.intakes import api as intakes_api
 from apps.search.api import search_practice
+from apps.tasks import api as tasks_api
 
 READ_TRUNCATE_CHARS = 40_000
 
@@ -281,6 +283,34 @@ def complete_task(user, args):
     return _call(api.complete_task, user, _int(args, "task_id"))["message"]
 
 
+def list_tasks(user, args):
+    return _call(tasks_api.list_tasks, user)["text"]
+
+
+def read_task(user, args):
+    return _truncate(_call(tasks_api.read_task, user, _int(args, "task_id"))["text"])
+
+
+def update_task(user, args):
+    task_id = _int(args, "task_id")
+    # Passed through as given, as update_intake's are: null clears the
+    # due date, and takes the task off its matter. The service validates.
+    entry = {k: v for k, v in args.items() if k != "task_id"}
+    if not entry:
+        raise InvalidArguments("Name at least one field to change.")
+    return _call(tasks_api.update_task, user, task_id, entry)["message"]
+
+
+def add_task_note(user, args):
+    entry = {"details": _str(args, "details")}
+    return _call(tasks_api.create_note, user, _int(args, "task_id"), entry)["message"]
+
+
+def update_task_note(user, args):
+    entry = {"details": _str(args, "details")}
+    return _call(tasks_api.update_note, user, _int(args, "note_id"), entry)["message"]
+
+
 def add_contact(user, args):
     entry = {
         "name": _str(args, "name"),
@@ -398,6 +428,11 @@ _CONTACT_ID = {
     "description": "The contact's id, from a [contact:ID] handle: a "
     "matter's contacts section, search_kosmos, read_intake or add_contact.",
 }
+_TASK_ID = {
+    "type": "integer",
+    "description": "The task's id, from a [task:ID] handle: list_tasks or "
+    "a matter's tasks section.",
+}
 _PHONE_LABEL = {
     "type": ["string", "null"],
     "enum": [*contacts_api.PHONE_LABELS, "", None],
@@ -447,7 +482,8 @@ TOOLS = [
         "(billing setup and hourly "
         "rates), activity (time entries, expenses, and flat fees with "
         "category coding), events, tasks (capped at 20, with [task:ID] "
-        "handles for complete_task), proceedings, "
+        "handles for read_task, update_task and complete_task), "
+        "proceedings, "
         "settlement, documents (metadata manifest; use read_document for a "
         "document's full text), highlights (excerpts with [hl:ID] handles "
         "usable as add_fact sources), timeline (the facts chronology), "
@@ -726,6 +762,98 @@ TOOLS = [
         read_only=False,
     ),
     Tool(
+        "list_tasks",
+        "List the user's own unfinished tasks, on every matter and on none "
+        "(Admin), soonest due first, each with its [task:ID] handle, "
+        "status, importance (P1-P7), due date and matter. Capped at "
+        f"{tasks_api.LIST_CAP}. A matter's tasks, whoever holds them, are "
+        "in read_matter's tasks section.",
+        _schema({}, []),
+        list_tasks,
+    ),
+    Tool(
+        "read_task",
+        "Read one task in full, by its [task:ID] id: description, status, "
+        "due date, importance, matter, who holds it and who assigned it, "
+        "each under the name update_task takes for it, then its notes, "
+        "newest first, with the [note:ID] handles update_task_note takes.",
+        _schema({"task_id": _TASK_ID}, ["task_id"]),
+        read_task,
+    ),
+    Tool(
+        "update_task",
+        "Edit a task. Applies immediately and overwrites what is there; "
+        "only call on the user's explicit direction. Pass only the fields "
+        "to change: every field left out stays as it is. One invalid "
+        "value refuses the whole edit and changes nothing. The result "
+        "lists each change, old to new.\n\n"
+        "description is 4-200 characters. status is Pending, In progress, "
+        "On hold or Complete; Complete is refused while the task's "
+        "checklist is unfinished, and any other status reopens a completed "
+        "task. due is an ISO date (YYYY-MM-DD), or null to clear it; the "
+        "due date of a task someone else assigned to the user is refused, "
+        "because it is the assignor's to move. importance is 1-7 (4 = "
+        "normal). matter_id moves the task to another open matter, or "
+        "null makes it a general Admin task. assigned_to hands the task "
+        "to another user, by full name or username exactly; a name that "
+        "matches no one is refused with the names to choose from. Never "
+        "guess who a task should go to. This does not delete a task or "
+        "change its checklist.",
+        _schema(
+            {
+                "task_id": _TASK_ID,
+                "description": {"type": "string"},
+                "status": {"type": "string", "enum": tasks_api.STATUSES},
+                "due": {"type": ["string", "null"], "description": "YYYY-MM-DD"},
+                "importance": _IMPORTANCE,
+                "matter_id": {"type": ["integer", "null"]},
+                "assigned_to": {"type": "string"},
+            },
+            ["task_id"],
+        ),
+        update_task,
+        read_only=False,
+        destructive=True,
+    ),
+    Tool(
+        "add_task_note",
+        "Post one note on a task, as the user, dated now. Creates "
+        "immediately; only call on the user's explicit direction. details "
+        f"is the note's words, at most {tasks_api.NOTE_LIMIT} characters "
+        "(a longer one is refused, not cut). Markdown is rendered.",
+        _schema(
+            {"task_id": _TASK_ID, "details": {"type": "string"}},
+            ["task_id", "details"],
+        ),
+        add_task_note,
+        read_only=False,
+    ),
+    Tool(
+        "update_task_note",
+        "Replace the words of one task note, by the [note:ID] id read_task "
+        "shows. Applies immediately and overwrites what is there, whoever "
+        "wrote it; only call on the user's explicit direction, and "
+        "read_task first. details is the whole new text, at most "
+        f"{tasks_api.NOTE_LIMIT} characters: to add to a note, pass the old "
+        "words with the new. The note keeps its author, date and time; the "
+        "result gives the words it replaced. To record something new, "
+        "prefer add_task_note.",
+        _schema(
+            {
+                "note_id": {
+                    "type": "integer",
+                    "description": "The note's id, from a [note:ID] handle "
+                    "in read_task.",
+                },
+                "details": {"type": "string"},
+            },
+            ["note_id", "details"],
+        ),
+        update_task_note,
+        read_only=False,
+        destructive=True,
+    ),
+    Tool(
         "add_contact",
         "Add one contact to the firm's address book, and optionally put it "
         "on a matter. Creates immediately; only call on the user's explicit "
@@ -951,7 +1079,10 @@ INSTRUCTIONS = (
     "clients) are separate from matters: list_intakes or search_kosmos "
     "finds one, read_intake reads it. The add_* tools create records "
     "immediately, complete_task changes one, update_intake and "
-    "set_intake_referral overwrite what is on an intake, and "
+    "set_intake_referral overwrite what is on an intake, "
     "update_contact overwrites a contact's details (read_contact shows "
-    "them in full): call them only when the user asks for the change."
+    "them in full), and update_task and update_task_note overwrite a "
+    "task's fields and a note on it (list_tasks finds the user's tasks, "
+    "read_task shows one with its notes): call them only when the user "
+    "asks for the change."
 )

@@ -559,7 +559,7 @@ class TestTasksSection:
         )
         text = section_text(api, matter, "tasks")
         assert f"[task:{task.id}] [Pending] P4: Call the expert" in text
-        assert "Use complete_task" in text
+        assert "complete_task to mark one complete" in text
 
 
 class TestTimeEntryCreate:

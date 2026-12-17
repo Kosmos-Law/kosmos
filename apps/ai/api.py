@@ -175,7 +175,10 @@ def _format_tasks(matter):
         if task.user:
             line += f" - {task.user.full_name}"
         lines.append(line)
-    lines.append("Use complete_task with a task id to mark one complete.")
+    lines.append(
+        "Use read_task with a task id for its notes, update_task to edit "
+        "one, complete_task to mark one complete."
+    )
     return "\n".join(lines)
 
 

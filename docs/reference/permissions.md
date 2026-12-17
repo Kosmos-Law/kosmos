@@ -154,7 +154,7 @@ through each application's own access module:
 
 | Area | What a restricted user gets | Location |
 |---|---|---|
-| Tasks (`/tasks/…`, the matter Tasks tab, the daily digest) | Tasks on their matters and tasks on no matter; another matter's task is refused (403); the form's matter list is theirs | `apps/tasks/access.py` |
+| Tasks (`/tasks/…`, the matter Tasks tab, the daily digest, Claude's task tools) | Tasks on their matters and tasks on no matter; another matter's task is refused (403); the form's matter list is theirs | `apps/tasks/access.py`; `apps/tasks/api.py` |
 | Calendar (`/events/…`, the matter Events tab, the calendar feed) | Events on their matters and events on no matter; another matter's event is refused (403) | `apps/calendar/access.py` |
 | A contact's matters, and assigning a contact to a matter | Only their matters are listed; assigning to or removing from another matter is refused (403) | `apps/contacts/access.py` |
 | Time, expense and flat-fee entries | Entries on their matters | `apps/activity/access.py` |
