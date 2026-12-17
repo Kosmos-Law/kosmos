@@ -433,6 +433,12 @@ _TASK_ID = {
     "description": "The task's id, from a [task:ID] handle: list_tasks or "
     "a matter's tasks section.",
 }
+_TASK_DESCRIPTION = {
+    "type": "string",
+    "minLength": tasks_api.DESCRIPTION_MIN_LENGTH,
+    "maxLength": tasks_api.DESCRIPTION_MAX_LENGTH,
+}
+_NOTE_DETAILS = {"type": "string", "minLength": 1, "maxLength": tasks_api.NOTE_LIMIT}
 _PHONE_LABEL = {
     "type": ["string", "null"],
     "enum": [*contacts_api.PHONE_LABELS, "", None],
@@ -672,13 +678,18 @@ TOOLS = [
     Tool(
         "add_task",
         "Add one task, assigned to the user's own account. Creates "
-        "immediately; only call on the user's explicit direction. due is an "
+        "immediately; only call on the user's explicit direction. "
+        f"description is {tasks_api.DESCRIPTION_MIN_LENGTH}-"
+        f"{tasks_api.DESCRIPTION_MAX_LENGTH} characters and is refused when "
+        "longer, not cut: write it as one short line naming the thing to "
+        "do, as a lawyer would jot it, and put any detail in a note with "
+        "add_task_note. due is an "
         "ISO date (YYYY-MM-DD); importance is 1-7 (4 = normal). Pass "
         "matter_id to file the task under a matter, or omit it for a general "
         "Admin task.",
         _schema(
             {
-                "description": {"type": "string"},
+                "description": _TASK_DESCRIPTION,
                 "matter_id": _MATTER_ID,
                 "due": {"type": "string", "description": "YYYY-MM-DD"},
                 "importance": _IMPORTANCE,
@@ -787,7 +798,9 @@ TOOLS = [
         "to change: every field left out stays as it is. One invalid "
         "value refuses the whole edit and changes nothing. The result "
         "lists each change, old to new.\n\n"
-        "description is 4-200 characters. status is Pending, In progress, "
+        f"description is {tasks_api.DESCRIPTION_MIN_LENGTH}-"
+        f"{tasks_api.DESCRIPTION_MAX_LENGTH} characters, one short line; "
+        "detail belongs in a note. status is Pending, In progress, "
         "On hold or Complete; Complete is refused while the task's "
         "checklist is unfinished, and any other status reopens a completed "
         "task. due is an ISO date (YYYY-MM-DD), or null to clear it; the "
@@ -802,7 +815,7 @@ TOOLS = [
         _schema(
             {
                 "task_id": _TASK_ID,
-                "description": {"type": "string"},
+                "description": _TASK_DESCRIPTION,
                 "status": {"type": "string", "enum": tasks_api.STATUSES},
                 "due": {"type": ["string", "null"], "description": "YYYY-MM-DD"},
                 "importance": _IMPORTANCE,
@@ -822,7 +835,7 @@ TOOLS = [
         f"is the note's words, at most {tasks_api.NOTE_LIMIT} characters "
         "(a longer one is refused, not cut). Markdown is rendered.",
         _schema(
-            {"task_id": _TASK_ID, "details": {"type": "string"}},
+            {"task_id": _TASK_ID, "details": _NOTE_DETAILS},
             ["task_id", "details"],
         ),
         add_task_note,
@@ -845,7 +858,7 @@ TOOLS = [
                     "description": "The note's id, from a [note:ID] handle "
                     "in read_task.",
                 },
-                "details": {"type": "string"},
+                "details": _NOTE_DETAILS,
             },
             ["note_id", "details"],
         ),
@@ -866,7 +879,12 @@ TOOLS = [
         "put the contact on a matter pass matter_id with role and group, "
         "both by name from the matter's contacts section (roles such as "
         "Counsel, Adversary, Judge, Expert - Testifying; groups are the "
-        "matter's sides, such as Adversary, Court, Other). A wrong role or "
+        "matter's sides, such as Client, Adversary, Court, Other). Someone "
+        "on the client's side (a representative, an insurer, the client's "
+        "own counsel, an additional client) goes in the Client group under "
+        "the role that fits. The matter's client itself is set on the "
+        "matter in Kosmos, so there is no plain Client role to give. A "
+        "wrong role or "
         "group is refused with the list to choose from.",
         _schema(
             {

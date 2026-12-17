@@ -22,11 +22,10 @@ def quick_add_refusal(description):
     """
     from django.http import HttpResponse
 
-    from apps.tasks.constants import DESCRIPTION_MIN_LENGTH
-    from apps.tasks.models import Task
+    from apps.tasks.constants import DESCRIPTION_MAX_LENGTH, DESCRIPTION_MIN_LENGTH
     from utils.toasts import toast_error
 
-    limit = Task._meta.get_field("description").max_length
+    limit = DESCRIPTION_MAX_LENGTH
     length = len(description.strip())
     if length < DESCRIPTION_MIN_LENGTH:
         message = (
@@ -290,12 +289,20 @@ def refresh_date_preset(filter_data, today, presets=None):
 
 
 def create_task_from_ai_entry(entry, requesting_user):
-    """Create a Task from an AI-emitted entry dict; None when unusable."""
-    from apps.tasks.constants import STATUS_PENDING
+    """Create a Task from an AI-emitted entry dict; None when unusable.
+
+    A description too short or too long is unusable: it is never cut to
+    fit, which would file half a sentence under the user's name.
+    """
+    from apps.tasks.constants import (
+        DESCRIPTION_MAX_LENGTH,
+        DESCRIPTION_MIN_LENGTH,
+        STATUS_PENDING,
+    )
     from apps.tasks.models import Task
 
-    description = str(entry.get("description") or "").strip()[:200]
-    if len(description) < 4:
+    description = str(entry.get("description") or "").strip()
+    if not DESCRIPTION_MIN_LENGTH <= len(description) <= DESCRIPTION_MAX_LENGTH:
         return None
 
     return Task.objects.create(

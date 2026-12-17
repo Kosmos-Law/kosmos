@@ -261,3 +261,41 @@ class TestNotes:
             refusal(api.update_note, limited, note.id, {"details": "Hi"}).status == 404
         )
         assert refusal(api.update_note, user, 999999, {"details": "Hi"}).status == 404
+
+
+class TestLimits:
+    """One limit wherever a description or a note is typed or sent."""
+
+    def test_the_description_limit_is_the_column_s_width(self):
+        from apps.tasks.constants import DESCRIPTION_MAX_LENGTH
+        from apps.tasks.forms import TaskForm
+
+        assert Task._meta.get_field("description").max_length == DESCRIPTION_MAX_LENGTH
+        widget = TaskForm().fields["description"].widget
+        assert widget.attrs["maxlength"] == str(DESCRIPTION_MAX_LENGTH)
+
+    def test_the_note_limit_is_the_note_form_s(self):
+        from apps.tasks.constants import NOTE_MAX_LENGTH
+        from apps.tasks.forms import TaskNoteForm
+
+        widget = TaskNoteForm().fields["details"].widget
+        assert widget.attrs["maxlength"] == str(NOTE_MAX_LENGTH) == str(api.NOTE_LIMIT)
+
+    def test_claude_s_tools_state_the_same_limits(self):
+        from apps.mcp.tools import TOOLS_BY_NAME
+
+        for name in ("add_task", "update_task"):
+            schema = TOOLS_BY_NAME[name].input_schema["properties"]["description"]
+            assert (schema["minLength"], schema["maxLength"]) == (4, 200)
+        for name in ("add_task_note", "update_task_note"):
+            schema = TOOLS_BY_NAME[name].input_schema["properties"]["details"]
+            assert schema["maxLength"] == 300
+
+    def test_a_new_task_s_description_is_refused_not_cut(self, user):
+        from apps.ai.api import create_task
+
+        error = refusal(create_task, user, {"description": "x" * 201})
+        assert error.status == 400 and "this is 201" in error.message
+        assert refusal(create_task, user, {"description": "abc"}).status == 400
+        assert not Task.objects.exists()
+        assert create_task(user, {"description": "x" * 200})["id"]

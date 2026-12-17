@@ -26,7 +26,9 @@ from .access import can_change_due_date, matters_for_task_form
 from .constants import (
     ACTIVE_STATUSES,
     CHECKLIST_INCOMPLETE_MESSAGE,
+    DESCRIPTION_MAX_LENGTH,
     DESCRIPTION_MIN_LENGTH,
+    NOTE_MAX_LENGTH,
     STATUS_CHOICES,
     STATUS_COMPLETE,
     due_date_locked_message,
@@ -39,7 +41,7 @@ NOTE_404 = "No such task note, or you do not have access to it."
 STATUSES = [value for value, _label in STATUS_CHOICES]
 LIST_CAP = 50
 NOTES_CAP = 50
-NOTE_LIMIT = 300
+NOTE_LIMIT = NOTE_MAX_LENGTH
 
 # What update_task may change, in the order the changes are reported.
 EDITABLE_FIELDS = (
@@ -236,9 +238,11 @@ def _cleaned(task, user, entry):
         if not isinstance(value, str):
             raise ApiError(400, "description must be text.")
         value = value.strip()
-        if not DESCRIPTION_MIN_LENGTH <= len(value) <= 200:
+        if not DESCRIPTION_MIN_LENGTH <= len(value) <= DESCRIPTION_MAX_LENGTH:
             raise ApiError(
-                400, f"description must be {DESCRIPTION_MIN_LENGTH} to 200 characters."
+                400,
+                f"description must be {DESCRIPTION_MIN_LENGTH} to "
+                f"{DESCRIPTION_MAX_LENGTH} characters (this is {len(value)}).",
             )
         # As Task.save() stores it, so an unchanged one compares equal
         new["description"] = value[:1].upper() + value[1:]

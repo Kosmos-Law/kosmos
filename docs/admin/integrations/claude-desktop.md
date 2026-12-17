@@ -119,6 +119,9 @@ there too.
   the user asks for it on their own calendar.
 - **Contacts**: added to the address book, and optionally put on a matter
   with a role and a group. A contact with the same name is not duplicated.
+  The group may be the Client group, for someone on the client's side
+  (a representative, an insurer, an additional client); the matter's
+  client itself is still set on the matter in Kosmos.
     - **Edit a contact**: name, company, the two emails, the three phone
       numbers and their labels, address, website and notes. Only the
       fields the user names change, the rules are the contact form's
