@@ -1,6 +1,5 @@
 """The event form opens short: the fields seldom filled wait under More
-options, which starts open only when one of them holds something. Party
-and Type are off the form; an event keeps the ones it has."""
+options. Party is one of them, and may be left unset."""
 
 from datetime import date
 
@@ -29,6 +28,7 @@ def test_a_new_event_shows_five_fields_and_keeps_the_rest_folded():
     assert _names(form.more_fields) == [
         "status",
         "end_date",
+        "party",
         "location",
         "meeting_url",
         "details",
@@ -36,8 +36,8 @@ def test_a_new_event_shows_five_fields_and_keeps_the_rest_folded():
     assert not form.more_open
     html = form.render()
     assert html.count('<details class="form-more event-section span3"') == 2
-    assert 'name="party"' not in html
-    assert 'name="event_type"' not in html
+    assert 'name="party"' in html
+    assert '<option value="" selected>Not set</option>' in html
 
 
 def test_a_new_event_opens_with_matter_empty():
@@ -90,22 +90,45 @@ def test_more_options_opens_on_an_error_inside_it():
     assert form.more_open
 
 
-def test_saving_leaves_party_and_type_alone():
+def test_saving_sets_party():
     event = Event.objects.create(
         date=date(2030, 3, 4),
         description="Hearing on motion",
         party="Client",
-        event_type="Zoom",
     )
     form = EventForm(
-        {"date": "2030-03-05", "status": "Complete", "description": "Hearing moved"},
+        {
+            "date": "2030-03-05",
+            "status": "Complete",
+            "description": "Hearing moved",
+            "party": "Opposing",
+        },
         instance=event,
     )
     assert form.is_valid(), form.errors
     form.save()
     event.refresh_from_db()
-    assert (event.party, event.event_type, event.status) == (
-        "Client",
-        "Zoom",
-        "Complete",
+    assert (event.party, event.status) == ("Opposing", "Complete")
+
+
+def test_party_left_unset_saves_as_none():
+    form = EventForm(
+        {"date": "2030-03-05", "status": "Pending", "description": "Hearing moved"}
     )
+    assert form.is_valid(), form.errors
+    assert form.save().party is None
+
+
+def test_folded_more_options_names_party():
+    event = Event.objects.create(
+        date=date(2030, 3, 4), description="Response due", party="Opposing"
+    )
+    assert EventForm(instance=event).more_summary == "Party"
+
+
+def test_a_party_from_outside_the_list_survives_the_form():
+    event = Event.objects.create(
+        date=date(2030, 3, 4), description="Deposition", party="Acme Corp"
+    )
+    html = EventForm(instance=event).render()
+    assert '<option value="Acme Corp" selected>Acme Corp</option>' in html

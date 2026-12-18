@@ -66,18 +66,13 @@ here. Context from apps.calendar.views.events_detail.
             <a href="{{ event.meeting_url }}"
                class="btn btn-success"
                target="_blank"
-               rel="noopener noreferrer">Join {{ event.event_type|default:"meeting" }}</a>
+               rel="noopener noreferrer">Join Meeting</a>
             <a href="{{ event.meeting_url }}"
                class="event-detail-link"
                target="_blank"
                rel="noopener noreferrer"
                title="{{ event.meeting_url }}">{{ meeting_host|default:event.meeting_url }}</a>
           </div>
-        </div>
-      {% elif event.event_type %}
-        <div class="event-detail-row">
-          <i class="icon-video" aria-hidden="true"></i>
-          <div>{{ event.event_type }}</div>
         </div>
       {% endif %}
       {% if event.location %}

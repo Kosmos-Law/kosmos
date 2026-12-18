@@ -1029,3 +1029,82 @@ document.addEventListener('htmx:afterSettle', function() {
     section.open = true;
   });
 });
+
+// The event form's End time keeps up with its Start time: an empty End is
+// an hour after Start, and when Start moves, End moves with it, so the
+// event keeps its length. The length is read when Start takes the focus,
+// not as it is typed, so a Start that passes late hours on its way does
+// not shorten the event against the end of the day. An End before its
+// Start (a timed event over several days) is left alone.
+(function() {
+  const HOUR = 60;
+  const LAST_MINUTE = 23 * 60 + 59;
+
+  function minutes(value) {
+    const match = /^(\d{2}):(\d{2})/.exec(value || '');
+    return match ? Number(match[1]) * 60 + Number(match[2]) : null;
+  }
+
+  function clock(total) {
+    const capped = Math.min(total, LAST_MINUTE);
+    return String(Math.floor(capped / 60)).padStart(2, '0') + ':' + String(capped % 60).padStart(2, '0');
+  }
+
+  function fields(form) {
+    return {
+      start: form.querySelector('input[name="start_time"]'),
+      end: form.querySelector('input[name="end_time"]'),
+    };
+  }
+
+  // The length End keeps from Start: what it is now, or an hour when
+  // there is no End yet; null when End is not after Start
+  function length(start, end) {
+    const from = minutes(start.value);
+    const to = minutes(end.value);
+    if (to === null) return HOUR;
+    if (from === null) return null;
+    return to > from ? to - from : null;
+  }
+
+  function follow(start, end, kept) {
+    const from = minutes(start.value);
+    if (from === null || kept === null) return;
+    if (from >= LAST_MINUTE) return;
+    end.value = clock(from + kept);
+    end.dataset.followed = end.value;
+  }
+
+  document.addEventListener('focusin', function(event) {
+    const form = event.target.closest && event.target.closest('#event-form');
+    if (!form || event.target.name !== 'start_time') return;
+    const { start, end } = fields(form);
+    if (!end) return;
+    // An End still as it was last set here keeps the length it was set
+    // from: one cut short at the end of the day gets its length back
+    // when Start moves earlier
+    if (start.dataset.kept !== undefined && end.value === end.dataset.followed) return;
+    const kept = length(start, end);
+    start.dataset.kept = kept === null ? '' : String(kept);
+  });
+
+  document.addEventListener('input', function(event) {
+    const form = event.target.closest && event.target.closest('#event-form');
+    if (!form || event.target.name !== 'start_time') return;
+    const { start, end } = fields(form);
+    if (!end) return;
+    // A Start set without ever taking the focus (a script, autofill)
+    if (start.dataset.kept === undefined) start.dataset.kept = String(HOUR);
+    follow(start, end, start.dataset.kept === '' ? null : Number(start.dataset.kept));
+  });
+
+  // A form that opens with a Start and no End (a time slot clicked on
+  // the calendar) shows the hour it would be saved with
+  htmx.onLoad(function(root) {
+    if (!root.querySelector) return;
+    const form = root.matches('#event-form') ? root : root.querySelector('#event-form');
+    if (!form) return;
+    const { start, end } = fields(form);
+    if (start && end && start.value && !end.value) follow(start, end, HOUR);
+  });
+})();

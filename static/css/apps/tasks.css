@@ -1195,8 +1195,10 @@ body.kanban-bulk-dragging .kanban-card.sortable-fallback {
 }
 
 /* A ghost button in a task's cell: "+ Date" where it has no due date
-   (tasks/date-display.html); shown when the row or card is pointed at,
-   always where nothing hovers (a phone) */
+   (tasks/date-display.html), and an event's "+ Party" and "+ Duration"
+   (calendar/event-party.html, event-duration.html); shown when its
+   cell, or on the board its card, is pointed at, always where nothing
+   hovers (a phone). It stays muted when pointed at: it is an offer, not a link */
 .task-ghost {
   align-items: center;
   background: none;
@@ -1209,22 +1211,14 @@ body.kanban-bulk-dragging .kanban-card.sortable-fallback {
   opacity: 0;
   padding: 0;
   text-decoration: none;
-  transition:
-    opacity 0.15s,
-    color 0.15s;
+  transition: opacity 0.15s;
 }
 
-tr:hover .task-ghost,
+td:hover .task-ghost,
 .kanban-card:hover .task-ghost,
 .task-ghost:focus-visible,
 .task-ghost[aria-expanded="true"] {
   opacity: 1;
-}
-
-.task-ghost:hover,
-.task-ghost[aria-expanded="true"] {
-  color: var(--link);
-  text-decoration: none;
 }
 
 @media (hover: none) {

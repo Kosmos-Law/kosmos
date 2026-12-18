@@ -36,10 +36,6 @@
   width: 8rem;
 }
 
-.events-table .location {
-  width: 8rem;
-}
-
 .events-table .party {
   width: 8rem;
 }
@@ -1021,10 +1017,9 @@
   .events-table td.matter { order: 1; }
   .events-table td.description { order: 2; }
   .events-table td.date { order: 3; }
-  .events-table td.location { order: 4; }
-  .events-table td.party { order: 5; }
-  .events-table td.duration { order: 6; }
-  .events-table td.status { order: 7; }
+  .events-table td.party { order: 4; }
+  .events-table td.duration { order: 5; }
+  .events-table td.status { order: 6; }
 
   /* The card is the row: the due fill moves onto it from the cells */
   .events-table tbody tr.hl-yellow {

@@ -28,6 +28,24 @@ class ApiError(Exception):
         self.message = message
 
 
+def active_user_named(name, field="assigned_to"):
+    """One active user by full name or username, case ignored, for a
+    service function handing a record to someone. A name that matches
+    nobody, or more than one, is refused with the names to choose from:
+    nothing is ever handed to a guess."""
+    from apps.accounts.models import CustomUser
+
+    if not isinstance(name, str) or not name.strip():
+        raise ApiError(400, f"{field} must be a user's name.")
+    wanted = name.strip().lower()
+    users = list(CustomUser.objects.filter(is_active=True).order_by("username"))
+    matches = [u for u in users if wanted in (u.full_name.lower(), u.username.lower())]
+    if len(matches) != 1:
+        names = ", ".join(u.full_name for u in users)
+        raise ApiError(400, f"No one user is named {name.strip()}. Users: {names}.")
+    return matches[0]
+
+
 def kosmos_api_auth(view):
     """Token auth for the JSON APIs; sets request.api_user.
 

@@ -22,14 +22,12 @@ def event_entry(event):
             "matter": event.matter.name if event.matter else "",
             "matter_id": event.matter.id if event.matter else None,
             "assignees": event.assignee_names,
-            "event_type": event.event_type or "",
             "location": event.location or "",
             "meeting_url": event.meeting_url,
             "party": event.party or "",
             "status": event.status or "",
             # A Zoom meeting wears a camera in its dot's place on the grid
-            "zoom": event.event_type == "Zoom"
-            or meetings.meeting_type(event.meeting_url) == "Zoom",
+            "zoom": meetings.meeting_type(event.meeting_url) == "Zoom",
         },
     }
     if event.start_time and event.end_time:

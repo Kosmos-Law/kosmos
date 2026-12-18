@@ -1,6 +1,7 @@
 """The tools the remote MCP server offers Claude: one per service function
 in apps/ai/api.py, apps/search/api.py, apps/intakes/api.py,
-apps/contacts/api.py and apps/tasks/api.py, which own all access control,
+apps/contacts/api.py, apps/tasks/api.py and apps/calendar/event_api.py,
+which own all access control,
 ranking and formatting. This module only describes the tools (name,
 description, JSON schema) and turns their results into text.
 
@@ -9,9 +10,10 @@ ledger and trust position), invoices, the matter's hybrid keyword and
 semantic material search, and the practice-wide search; writes are
 narrow: create-only timeline facts, witnesses, tasks, time entries,
 events and contacts, and marking a task complete (a reversible update).
-Three records Claude edits: an intake (its fields, its notes, added and
-never changed, and who referred it), a contact's details, and a task
-(its fields and its notes, added and reworded). Money
+Four records Claude edits: an intake (its fields, its notes, added and
+never changed, and who referred it), a contact's details, a task (its
+fields and its notes, added and reworded) and an event (never a change
+its guests would be emailed about). Money
 reads require the user's financial permission in Kosmos, intakes the
 Intakes permission.
 """
@@ -21,6 +23,7 @@ from typing import Callable
 
 from apps.accounts.api_auth import ApiError
 from apps.ai import api
+from apps.calendar import event_api
 from apps.contacts import api as contacts_api
 from apps.intakes import api as intakes_api
 from apps.search.api import search_practice
@@ -272,11 +275,33 @@ def add_event(user, args):
         "end_time": _str(args, "end_time", False),
         "party": _str(args, "party", False),
         "location": _str(args, "location", False),
-        "event_type": _str(args, "event_type", False),
         "details": _str(args, "details", False),
         "assigned_to_me": _bool(args, "assigned_to_me"),
     }
     return _call(api.create_event, user, entry)["message"]
+
+
+def list_events(user, args):
+    return _call(
+        event_api.list_events,
+        user,
+        _str(args, "start", False),
+        _str(args, "end", False),
+    )["text"]
+
+
+def read_event(user, args):
+    return _truncate(_call(event_api.read_event, user, _int(args, "event_id"))["text"])
+
+
+def update_event(user, args):
+    event_id = _int(args, "event_id")
+    # Passed through as given, as update_task's are: null clears a time or
+    # the end date, and takes the event off its matter. The service validates.
+    entry = {k: v for k, v in args.items() if k != "event_id"}
+    if not entry:
+        raise InvalidArguments("Name at least one field to change.")
+    return _call(event_api.update_event, user, event_id, entry)["message"]
 
 
 def complete_task(user, args):
@@ -428,6 +453,11 @@ _CONTACT_ID = {
     "description": "The contact's id, from a [contact:ID] handle: a "
     "matter's contacts section, search_kosmos, read_intake or add_contact.",
 }
+_EVENT_ID = {
+    "type": "integer",
+    "description": "The event's id, from an [event:ID] handle: list_events "
+    "or a matter's events section.",
+}
 _TASK_ID = {
     "type": "integer",
     "description": "The task's id, from a [task:ID] handle: list_tasks or "
@@ -487,7 +517,9 @@ TOOLS = [
         "handles, and the groups and roles add_contact may use), rates "
         "(billing setup and hourly "
         "rates), activity (time entries, expenses, and flat fees with "
-        "category coding), events, tasks (capped at 20, with [task:ID] "
+        "category coding), events (the next 15 and the last 5, with "
+        "[event:ID] handles for read_event and update_event), tasks "
+        "(capped at 20, with [task:ID] "
         "handles for read_task, update_task and complete_task), "
         "proceedings, "
         "settlement, documents (metadata manifest; use read_document for a "
@@ -735,9 +767,8 @@ TOOLS = [
         "(YYYY-MM-DD); end_date only for an event over several days. "
         "start_time/end_time are HH:MM (24h); a start with no end runs an "
         "hour; omit both for an all-day event. party is who it is with "
-        "(50 characters); location is the place; event_type is Zoom, "
-        "Virtual, Phone, or In-person; details is free text (dial-in, "
-        "agenda). The event goes on the firm's calendar (everyone's) "
+        "(50 characters); location is the place; details is free text "
+        "(dial-in, agenda). The event goes on the firm's calendar (everyone's) "
         "unless assigned_to_me is true, which puts it on the user's own.",
         _schema(
             {
@@ -749,10 +780,6 @@ TOOLS = [
                 "end_time": {"type": "string", "description": "HH:MM"},
                 "party": {"type": "string"},
                 "location": {"type": "string"},
-                "event_type": {
-                    "type": "string",
-                    "enum": ["Zoom", "Virtual", "Phone", "In-person"],
-                },
                 "details": {"type": "string"},
                 "assigned_to_me": {"type": "boolean"},
             },
@@ -760,6 +787,83 @@ TOOLS = [
         ),
         add_event,
         read_only=False,
+    ),
+    Tool(
+        "list_events",
+        "List the calendar events the user may see between two days, "
+        "inclusive: every matter's and the firm's, earliest first, each "
+        "with its [event:ID] handle, day, times, description and matter "
+        "(Firm for an event on none). start defaults to today and end to "
+        f"{event_api.LIST_DEFAULT_DAYS} days after start; both are ISO "
+        f"dates (YYYY-MM-DD). Capped at {event_api.LIST_CAP} events. One "
+        "matter's events are in read_matter's events section.",
+        _schema(
+            {
+                "start": {"type": "string", "description": "YYYY-MM-DD"},
+                "end": {"type": "string", "description": "YYYY-MM-DD"},
+            },
+            [],
+        ),
+        list_events,
+    ),
+    Tool(
+        "read_event",
+        "Read one calendar event in full, by its [event:ID] id: date, "
+        "times, status, matter, who it is assigned to, location, meeting "
+        "link and details, each under the name update_event takes for it, "
+        "then its guests and how each answered.",
+        _schema({"event_id": _EVENT_ID}, ["event_id"]),
+        read_event,
+    ),
+    Tool(
+        "update_event",
+        "Edit a calendar event. Applies immediately and overwrites what "
+        "is there, on everyone's calendar; only call on the user's "
+        "explicit direction, and read_event first. Pass only the fields "
+        "to change: every field left out stays as it is. One invalid "
+        "value refuses the whole edit and changes nothing. The result "
+        "lists each change, old to new.\n\n"
+        "description is 4-255 characters. date is ISO (YYYY-MM-DD); "
+        "end_date only for an event over several days, null for one day. "
+        "start_time and end_time are HH:MM (24h): moving start_time alone "
+        "moves the end with it, keeping the event's length; null for "
+        "start_time makes the event all day. status is Pending, Complete "
+        "or Missed. matter_id moves the event to another open matter, or "
+        "null makes it the firm's. assigned_to is the whole list of users "
+        "the event is for, each by full name or username exactly (a name "
+        "that matches no one is refused with the names to choose from); "
+        "an empty list makes it everyone's. location is the place; "
+        "meeting_url is the link that joins a virtual meeting; details is "
+        "free text and replaces all of what is there, so to add to it "
+        "pass the old words with the new. party is who it is with (50 "
+        "characters). An empty string or null clears location, "
+        "meeting_url, details or party.\n\n"
+        "An event with guests is different: a change to its date, times, "
+        "description, location, meeting link or details would email the "
+        "guests a new invitation, and this tool sends no mail, so that "
+        "change is refused and the user makes it in Kosmos. This does not "
+        "delete an event, invite or remove a guest, or set a reminder.",
+        _schema(
+            {
+                "event_id": _EVENT_ID,
+                "description": {"type": "string", "minLength": 4, "maxLength": 255},
+                "date": {"type": "string", "description": "YYYY-MM-DD"},
+                "end_date": {"type": ["string", "null"], "description": "YYYY-MM-DD"},
+                "start_time": {"type": ["string", "null"], "description": "HH:MM"},
+                "end_time": {"type": ["string", "null"], "description": "HH:MM"},
+                "status": {"type": "string", "enum": event_api.STATUSES},
+                "matter_id": {"type": ["integer", "null"]},
+                "assigned_to": {"type": "array", "items": {"type": "string"}},
+                "location": _CLEARABLE,
+                "meeting_url": _CLEARABLE,
+                "details": _CLEARABLE,
+                "party": _CLEARABLE,
+            },
+            ["event_id"],
+        ),
+        update_event,
+        read_only=False,
+        destructive=True,
     ),
     Tool(
         "complete_task",
@@ -1099,8 +1203,9 @@ INSTRUCTIONS = (
     "immediately, complete_task changes one, update_intake and "
     "set_intake_referral overwrite what is on an intake, "
     "update_contact overwrites a contact's details (read_contact shows "
-    "them in full), and update_task and update_task_note overwrite a "
+    "them in full), update_task and update_task_note overwrite a "
     "task's fields and a note on it (list_tasks finds the user's tasks, "
-    "read_task shows one with its notes): call them only when the user "
-    "asks for the change."
+    "read_task shows one with its notes), and update_event overwrites a "
+    "calendar event (list_events finds events by date, read_event shows "
+    "one in full): call them only when the user asks for the change."
 )

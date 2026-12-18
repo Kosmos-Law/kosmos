@@ -51,18 +51,6 @@ a phone. With nothing pending the section shows nothing.
           {% endif %}
           <p class="event-card-title">{{ event.description }}</p>
           <div class="event-card-meta">
-            {% if event.event_type %}
-              <span class="event-card-type">
-                {% if event.event_type == "Phone" %}
-                  <i class="icon-phone"></i>
-                {% elif event.event_type == "In-person" %}
-                  <i class="icon-map-pin"></i>
-                {% else %}
-                  <i class="icon-video"></i>
-                {% endif %}
-                {{ event.event_type }}
-              </span>
-            {% endif %}
             {% if event.party %}<span>{{ event.party }}</span>{% endif %}
             {% if event.location %}<span class="event-card-location">{{ event.location }}</span>{% endif %}
           </div>

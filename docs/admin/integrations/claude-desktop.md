@@ -9,7 +9,7 @@ earlier AI conversations, invoices) and searches across the practice.
 It also reads the firm's intakes, for a user with the Intakes
 permission. Writes are narrow and deliberate: on a matter Claude only
 adds records (timeline facts, witnesses, tasks, time entries, events,
-contacts) and edits a task and its notes; on an intake it can also edit
+contacts) and edits a task, its notes and a calendar event; on an intake it can also edit
 the fields and post a note, and it can edit a contact's details. Access is per user: Claude signs in as the user, through
 Kosmos's own sign-in, and sees exactly what that user can see.
 Deactivating the user, or disconnecting under Settings → Claude, ends the
@@ -74,14 +74,15 @@ instructions, e.g.:
 
 ## What Claude can write
 
-Fourteen writes, each made only when the user asks for it. Claude asks
+Fifteen writes, each made only when the user asks for it. Claude asks
 before calling a write tool unless the user has chosen "always allow"
 for it in Claude's connector settings. Seven are on the matter side and
 overwrite nothing: each creates one record or, for complete_task,
-changes one status. Three are on tasks: the edit and the rewording of a
+changes one status. One edits a calendar event, and replaces what is
+there. Three are on tasks: the edit and the rewording of a
 note replace what is there, and a new note does not. Three are on
 intakes, and two of those, the edit and the referrer, replace what is
-there. The fourteenth edits a contact's details, and replaces what is
+there. The fifteenth edits a contact's details, and replaces what is
 there too.
 
 - **Timeline facts and witnesses**: added to a matter, with the same
@@ -117,6 +118,23 @@ there too.
 - **Events**: added to a matter's calendar or the firm's, with the same
   rules as the event form. The event is the firm's (everyone's) unless
   the user asks for it on their own calendar.
+    - **Edit an event**: its description, date and times, status,
+      matter (or none, for the firm's), who it is assigned to,
+      location, meeting link and details. Only the fields the user
+      names change, one invalid value refuses the whole edit, and
+      Claude reports each change as old to new. Moving the start alone
+      keeps the event's length. A name that matches no one user is
+      refused with the names to choose from.
+    - **An event with guests**: Claude sends no mail. On the Edit Event
+      dialog, a change to an event's date, times, description,
+      location, meeting link or details emails its guests the new
+      invitation; from Claude that change is refused, and Claude tells
+      the user to make it in Kosmos. Its status, matter and assignees
+      can still be changed. Claude cannot delete an event, invite or
+      remove a guest, or set a reminder.
+    - Claude finds an event in a matter's events section, or by date
+      across every matter the user can see and the firm's own events,
+      and reads one in full with its guests.
 - **Contacts**: added to the address book, and optionally put on a matter
   with a role and a group. A contact with the same name is not duplicated.
   The group may be the Client group, for someone on the client's side

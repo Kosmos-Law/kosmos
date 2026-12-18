@@ -305,8 +305,6 @@ def post_invitation(user, invitation):
     event.meeting_url = (
         invitation.meeting_url if len(invitation.meeting_url) <= URL_LIMIT else ""
     )
-    if event.meeting_url and not event.event_type:
-        event.event_type = meetings.meeting_type(event.meeting_url)
     event.details = invitation.details
     event.organizer_name = _fit(invitation.organizer_name, "organizer_name")
     event.organizer_email = (

@@ -272,16 +272,11 @@ def format_events(matter) -> str:
     if not all_events:
         return "No events scheduled."
 
-    lines = []
-    for event in all_events:
-        line = f"- [{event.date}] {event.description}"
-        if event.party:
-            line += f" with {event.party}"
-        if event.location:
-            line += f" ({event.location})"
-        lines.append(line)
+    # Each with its [event:ID] handle, day and times, as list_events shows
+    # one; read_event and update_event take the handle
+    from apps.calendar.event_api import event_line
 
-    return "\n".join(lines)
+    return "\n".join(event_line(event, matter=False) for event in all_events)
 
 
 def format_time_entries(matter, include_billing=False) -> str:

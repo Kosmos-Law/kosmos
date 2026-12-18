@@ -10,8 +10,8 @@ days, inclusive, as a list of objects:
     date, end_date (the last day of an event over several days, else
     null), start_time and end_time ("HH:MM:SS" or null),
     all_day, matter, assignees (the short names of who it is assigned to;
-    empty for the firm's event), location, status, event_type, url (the
-    event in Kosmos), and the firm's time_zone, which the times are in.
+    empty for the firm's event), location, status, url (the event in
+    Kosmos), and the firm's time_zone, which the times are in.
 """
 
 from datetime import datetime, timedelta
@@ -62,7 +62,6 @@ def event_row(event, request):
         "details": event.details,
         "organizer": event.organizer_email,
         "status": event.status or "",
-        "event_type": event.event_type or "",
         "url": request.build_absolute_uri(f"/events/{event.id}/edit"),
     }
 

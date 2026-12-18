@@ -48,6 +48,7 @@ to write one is in [Writing documentation](../dev/writing-docs.md#decision-recor
 
 - [An event's location is one short line (2026-07-07)](2026-07-07-event-location-is-one-short-line.md), replaced by
 - [An event's meeting has fields of its own (2026-10-16)](2026-10-16-event-meeting-fields.md)
+- [An event has no Type, and Party is optional (2026-12-18)](2026-12-18-event-type-removed.md)
 - [Client forms replace the website questionnaire (2026-07-25)](2026-07-25-client-forms-replace-the-website-questionnaire.md)
 - [Intake email: forwarding rules and canned replies (2026-07-28)](2026-07-28-intake-email-rules.md)
 - [The Gmail mirror: one mailbox per user, Gmail is the archive (2026-07-31)](2026-07-31-gmail-mirror-per-user-mailboxes.md)
@@ -92,6 +93,7 @@ to write one is in [Writing documentation](../dev/writing-docs.md#decision-recor
 - [Any contact can refer; "is a source" is derived (2026-12-10)](2026-12-10-any-contact-can-refer.md)
 - [Claude edits a contact's details (2026-12-10)](2026-12-10-claude-edits-contacts.md)
 - [Claude edits tasks and their notes (2026-12-17)](2026-12-17-claude-edits-tasks.md)
+- [Claude edits events, and sends no mail (2026-12-17)](2026-12-17-claude-edits-events.md)
 - [Research Chat (retired 2026-08-16)](research-chat-retired.md)
 
 ## Notes, drafts and documents
