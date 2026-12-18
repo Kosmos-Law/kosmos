@@ -49,7 +49,7 @@ it.
 
 | Order | Rule (list in the source) | Path | Who passes |
 |---|---|---|---|
-| 0 | Pattern (`AI_PATTERN`) | The conversation routes under `/case/ai/…` (left over from the retired intake chat, currently unused); the drafts companion under `/case/drafts/` | Everyone when an AI provider key is set; nobody (404) when none is |
+| 0 | Pattern (`AI_PATTERN`) | The conversation routes under `/case/ai/…` (left over from the retired intake chat, currently unused); the drafts companion under `/case/drafts/`; the intake Assessment's run at `/intakes/<id>/assess` | Everyone when an AI provider key is set; nobody (404) when none is |
 | 0 | Pattern (`CASE_FILE_PATTERN`, less `CASE_FILE_EXEMPT`) | Everything under `/case/` except the MCP matter API under `/case/api/` | Everyone while the firm's case file is on (Settings > Features); nobody (404) when an administrator has switched it off |
 | 2 | Prefix (`ADMIN_ONLY_PATHS`) | `/settings/users/` | Admin role only |
 | 2 | Prefix (`ADMIN_ONLY_PATHS`) | `/settings/permissions/` | Admin role only |
@@ -73,7 +73,7 @@ The patterns as written in the source:
 and for rule 0:
 
 ```
-AI_PATTERN  ^/case/(\d+/)?(tab/)?ai/|^/case/drafts/
+AI_PATTERN  ^/case/(\d+/)?(tab/)?ai/|^/case/drafts/|^/intakes/\d+/assess
 ```
 
 What sits under each path:

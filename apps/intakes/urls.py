@@ -1,6 +1,7 @@
 from django.urls import path
 
 from apps.intakes.api_views import receive_inquiry, receive_intake, search_intakes
+from apps.intakes.assess import assess
 from apps.intakes.client_forms.views import (
     form_builder,
     form_builder_save,
@@ -67,6 +68,7 @@ urlpatterns = [
     path("intakes/list/", intakes_list, name="list"),
     path("intakes/<int:id>/", detail_index, name="detail-index"),
     path("intakes/<int:id>/detail/", detail, name="detail"),
+    path("intakes/<int:id>/assess", assess, name="assess"),
     path("intakes/<int:id>/send-email", send_email_modal, name="send-email"),
     path("intakes/<int:id>/send-email/send", send_email, name="send-email-send"),
     path("intakes/add", add, name="add"),

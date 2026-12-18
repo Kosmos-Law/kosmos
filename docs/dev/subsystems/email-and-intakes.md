@@ -63,9 +63,9 @@ marks a row from before per-user mailboxes, awaiting `adopt_gmail_account`.
 choices are Open, Pending, Accepted, Referred Out, Client Declined,
 Unresponsive, Not the Client), `importance` (1 to 7), `source`, contact fields, the
 disputed property and its `value`, and `practice_area` (`SET_NULL`). The
-`assessment` and `assessed_at` columns are dormant: they keep what the
-retired Assessment pane wrote, and nothing reads or writes them
-([record](../../decisions/2026-12-09-intake-assessment-and-chat-retired.md)).
+`assessment` and `assessed_at` columns hold the current AI read the
+Assessment pane shows; each run overwrites them
+([record](../../decisions/2026-12-18-intake-assessment-restored.md)).
 `Intake.save()` deletes the
 intake's `UserIntakeView` rows when it leaves Open, since the new-note
 badge only applies to open intakes. **Note** (`app_intake_note`) is the
@@ -241,11 +241,23 @@ flags open intakes with notes by someone else since then. `detail_index`
 shows the notes (through `render_markdown()`), the linked contact and the
 forms card (`submissions_for_intake()`). `send_email` (`apps/intakes/send.py`)
 sends a template email as plain text, Reply-To the firm's intake inbox,
-and records it as an "Email Out" note. The page has no AI of its own: the
-Assessment pane and the intake chat were retired on 2026-12-09
-([record](../../decisions/2026-12-09-intake-assessment-and-chat-retired.md)),
-and AI help on an intake comes from Claude through the
-[MCP server](mcp.md)'s intake tools.
+and records it as an "Email Out" note.
+
+The Assessment pane (`apps/intakes/assess.py`, shown only when
+`ai_enabled`) is the page's one AI feature. `assess` posts to
+`/intakes/<id>/assess`; `run_assessment()` makes one fast-tier call over
+the intake's fields and every note, stores the sections as markdown in
+`assessment`, stamps `assessed_at`, and sets `importance` when the reply
+takes a position. A failed call leaves the stored assessment alone and
+shows the error in the pane. Success triggers `intakeDetailChanged` so
+the priority row catches up. Inbound email runs the same function on a
+new intake. The pane and the intake chat were retired on 2026-12-09
+([record](../../decisions/2026-12-09-intake-assessment-and-chat-retired.md));
+the pane was restored on 2026-12-18
+([record](../../decisions/2026-12-18-intake-assessment-restored.md)), and
+the chat was not. Other AI help on an intake comes from Claude through
+the [MCP server](mcp.md)'s intake tools, which do not touch the
+Assessment.
 
 ### Converting an intake
 
