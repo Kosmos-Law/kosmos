@@ -52,6 +52,7 @@ class PermissionMiddleware:
     AI_PATTERN = re.compile(
         r"^/case/(\d+/)?(tab/)?ai/"
         r"|^/case/drafts/"
+        r"|^/intakes/\d+/assess"
     )
 
     # Where matter membership is enforced from the URL alone. /matters/

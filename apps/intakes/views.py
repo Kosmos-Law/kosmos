@@ -7,6 +7,7 @@ from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from apps.intakes.access import contact_for_intake
+from apps.intakes.assess import assessment_html
 from apps.intakes.client_forms.models import submissions_for_intake
 from apps.intakes.filter_intakes import ORDER_FIELDS, IntakeFilter
 from apps.intakes.forms import IntakeForm, NoteForm
@@ -168,6 +169,7 @@ def detail_index(request, id):
         "contact": contact,
         "practice_areas": practice_areas,
         "submissions": submissions_for_intake(intake),
+        "assessment_html": assessment_html(intake),
     }
 
     return render(request, "intakes/detail-index.html", context)
@@ -196,6 +198,7 @@ def detail(request, id):
         "contact": contact,
         "practice_areas": practice_areas,
         "submissions": submissions_for_intake(intake),
+        "assessment_html": assessment_html(intake),
     }
     return render(request, "intakes/detail.html", context)
 

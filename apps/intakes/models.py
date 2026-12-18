@@ -32,8 +32,8 @@ class Intake(AuditMixin, models.Model):
     # it is a referral source, a contact
     channel = models.CharField(max_length=50, null=True)
     status = models.CharField(max_length=50, default="Open")
-    # Dormant: the AI read the retired Assessment tab showed (2026-12-09).
-    # Nothing reads or writes them; the columns keep what was written.
+    # The current AI read on this intake (the Assessment pane). Overwritten
+    # on each run; only the latest matters, so no history table.
     assessment = models.TextField(blank=True, default="")
     assessed_at = models.DateTimeField(null=True, blank=True)
     history = HistoricalRecords()

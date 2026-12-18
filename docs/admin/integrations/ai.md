@@ -25,21 +25,20 @@ All variables named here are described in the
 Asking Claude about a matter is not done in Kosmos: people work in
 Claude's own apps, connected to Kosmos over its MCP server (see
 [Claude](claude-desktop.md)). That needs no key here, since it runs on
-each user's own Claude account. That is also where the firm gets AI
-help on an intake: the intake Assessment and the intake chat, which ran
-on these keys, were retired on 2026-12-09. The keys on this page run
-the background features.
+each user's own Claude account. The keys on this page run the
+background features and the intake Assessment. The intake chat, which
+also ran on these keys, was retired on 2026-12-09.
 
 Either key runs the background features:
 
 - the short summaries written for each document after text extraction
   and for each saved case;
-- reading forwarded email into intakes
+- the intake Assessment, and reading forwarded email into intakes
   (see [Intakes from forwarded email](inbound-email.md));
 - AI quick task entry.
 
 These features ask for a model tier rather than a model. The "fast" tier
-(summaries, forwarded email) is Gemini 2.5 Flash or
+(summaries, intake assessments, forwarded email) is Gemini 2.5 Flash or
 Claude Sonnet 4.6. The "deep" tier (Gemini Pro or Claude Sonnet 5) is
 still defined, but nothing uses it now that the intake chat is retired.
 With both keys set the features run on Gemini, the cheaper of the two

@@ -1,5 +1,10 @@
 # The intake Assessment and the intake chat are retired (2026-12-09)
 
+> The Assessment came back on 2026-12-18: see [The intake Assessment is
+> restored](2026-12-18-intake-assessment-restored.md). The intake chat and
+> `write_intake_assessment` stayed retired. What follows is the record as
+> written.
+
 [The AI chat is retired](2026-10-30-ai-chat-retired.md) left the intake
 chat to be "decided separately". The firm now does its AI work on
 intakes in Claude Desktop, over the MCP server's intake tools

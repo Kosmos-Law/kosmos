@@ -126,7 +126,8 @@ project entries. On the way in they run in this order:
 4. **`PermissionMiddleware`** (`apps/accounts/middleware.py`). First,
    for every request, it answers 404 on the pages of an optional
    integration that is not set up: `AI_PATTERN` (the leftover conversation
-   routes under `/case/ai/` and the drafts companion) without an AI key; see
+   routes under `/case/ai/`, the drafts companion and the intake
+   Assessment's run) without an AI key; see
    [AI is optional](ai/context.md#ai-is-optional). For a signed-in
    user it then answers 404 on a feature the firm's administrator has
    switched off under Settings > Features: `CASE_FILE_PATTERN` (all of

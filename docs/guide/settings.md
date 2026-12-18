@@ -405,14 +405,14 @@ connection.
 ### AI
 
 AI in Kosmos is optional. Until a provider is set up, Kosmos shows no AI
-anywhere: no **AI** tab on matters, no AI reading of intake email you
-forward, and no **AI** column on documents.
+anywhere: no **AI** tab on matters, no **Assessment** on intakes, no AI
+reading of intake email you forward, and no **AI** column on documents.
 Setting one up turns all of them on for everyone at the firm.
 
 **AI** has a row for **Google Gemini** and one for **Anthropic Claude**.
 One is enough. Either provider runs every AI feature. With both, chats
 offer the models of both, and the work Kosmos does in the background
-(summaries, reading forwarded email) uses Gemini.
+(summaries, intake assessments, reading forwarded email) uses Gemini.
 Search by meaning inside a matter needs Gemini. Without it, search
 matches your words only.
 

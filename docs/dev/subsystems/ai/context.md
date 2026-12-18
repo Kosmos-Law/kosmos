@@ -14,7 +14,10 @@ replaced them, on 2026-10-30
 about a matter are asked in Claude's own apps over the MCP server. The
 intake chat, the last thing to run a conversation in Kosmos, followed on
 2026-12-09 with the intake Assessment
-([record](../../../decisions/2026-12-09-intake-assessment-and-chat-retired.md)).
+([record](../../../decisions/2026-12-09-intake-assessment-and-chat-retired.md));
+the Assessment, a single call and not a conversation, came back on
+2026-12-18
+([record](../../../decisions/2026-12-18-intake-assessment-restored.md)).
 All of it is optional: with no provider key configured, none of it is reachable
 (see [AI is optional](#ai-is-optional)).
 
@@ -92,9 +95,10 @@ Four layers keep a server without a key free of AI:
 
 - **Templates.** The `config.context.integrations` context processor puts
   a lazy `ai_enabled` in every template context (evaluated only when a
-  template reads it). It hides the AI column and bulk menu on Documents.
+  template reads it). It hides the AI column and bulk menu on Documents
+  and the Assessment pane on an intake.
 - **Routes.** `PermissionMiddleware.__call__` matches `AI_PATTERN`
-  (`/case/…/ai/`, `/case/drafts/`) and answers 404 for everyone, admins included,
+  (`/case/…/ai/`, `/case/drafts/`, `/intakes/<id>/assess`) and answers 404 for everyone, admins included,
   when `ai_enabled()` is false, before the permission checks.
 - **The remembered tab.** `tab_available(user, tab)` in
   `apps/case/views.py` says whether a tab can be shown;

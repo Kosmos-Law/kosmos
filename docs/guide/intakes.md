@@ -97,8 +97,10 @@ number.
 
 The three-dot menu has **Edit** (the same form as **Add Intake**), **Send
 email**, and **Add to contacts** or, once that is done, **Open contact**.
-On the right, **Forms** and **Notes** switch between two panes. The page
-opens on **Notes** until you choose the other.
+On the right, **Forms**, **Notes** and **Assessment** switch between three
+panes. The page opens on **Notes** until you choose another.
+**Assessment** appears only when your firm has set up AI (see
+[AI](settings.md#ai)). Without it there are two panes.
 
 ### Notes
 
@@ -118,6 +120,16 @@ Good to know:
   so anything you change in it is lost. Put your own remarks in a separate
   note.
 
+### Assessment
+
+**Assessment** holds an AI review of the intake. The pane and its
+**Assess** button appear only when your firm has set up AI. Click
+**Assess** (it reads **Update** once there is an assessment). Kosmos reads
+the intake's details and every note, and writes a **Summary**, an
+**Analysis**, a **Statute of limitations** section when it sees a concern,
+**Follow-up questions** and **Recommended documents**. It may also change
+the importance. Each run replaces the one before.
+
 ### Work on an intake from Claude
 
 Claude, connected to Kosmos (see
@@ -125,8 +137,8 @@ Claude, connected to Kosmos (see
 intakes and, when you tell it to in so many words, change one: "Mark
 the Lovelace intake Pending and set its value to 250,000" or "Log that I
 called her back and left a message". It needs the same Intakes
-permission you do. This is where AI help on an intake lives now: the
-intake page has no assessment or chat of its own.
+permission you do. Claude does not read or write the **Assessment**
+pane; that is Kosmos's own review.
 
 - **Editing** changes only what you name, and Claude lists each change
   with the old value beside the new one.
@@ -209,7 +221,8 @@ With AI:
   In**. It starts with an **AI summary**, then the forwarded message as it
   was written, or the voicemail transcript. Anything you typed above the
   forwarded message is left out of the note.
-- The importance stays **Normal** until someone changes it.
+- Kosmos then runs an assessment, so **Assessment** is filled in and the
+  importance may already be adjusted.
 
 Without AI, the intake is named after the email's subject ("Unknown
 inquiry" if it has none) and nothing else is filled in. Its first note,
@@ -223,7 +236,7 @@ number, or takes the email's subject as its name. When the email address
 or phone number in a forwarded message matches an existing intake, Kosmos
 adds the message as a note to the newest matching intake and opens no new
 one. The intake's
-details are left alone. If its status was **Unresponsive**,
+details and assessment are left alone. If its status was **Unresponsive**,
 it becomes **Open** again.
 
 Either way, attachments are not kept, and no contact or matter is
@@ -241,7 +254,7 @@ Good to know:
 If your firm's website is connected to Kosmos, an inquiry sent from it
 arrives as a new **Open** intake with the person's name, phone and email,
 and an **Email In** note, with no author, that holds their message. It has
-no source and no practice area. An
+no source, no practice area, and no assessment until you run one. An
 inquiry whose email or phone matches an existing intake is added to that
 intake as a note. A questionnaire completed on the website is filed on its
 intake as a **Client Form** note.
@@ -369,7 +382,7 @@ Kosmos adds no second contact and says, for example, "This intake is
 already in contacts as Elena Rivera. No second contact was added."
 
 Only the name, address, phone and email carry over. Notes, forms, the
-practice area and the property details stay on the intake,
+assessment, the practice area and the property details stay on the intake,
 and its status does not change. Set it to **Accepted** yourself.
 
 ## Close out or delete an intake

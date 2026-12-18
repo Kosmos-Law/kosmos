@@ -90,6 +90,7 @@ to write one is in [Writing documentation](../dev/writing-docs.md#decision-recor
 - [Claude's writes stay create-shaped (2026-10-30)](2026-10-30-claude-writes-stay-create-shaped.md), with one exception:
 - [Claude edits intakes (2026-12-09)](2026-12-09-claude-edits-intakes.md)
 - [The intake Assessment and the intake chat are retired (2026-12-09)](2026-12-09-intake-assessment-and-chat-retired.md)
+- [The intake Assessment is restored (2026-12-18)](2026-12-18-intake-assessment-restored.md)
 - [Any contact can refer; "is a source" is derived (2026-12-10)](2026-12-10-any-contact-can-refer.md)
 - [Claude edits a contact's details (2026-12-10)](2026-12-10-claude-edits-contacts.md)
 - [Claude edits tasks and their notes (2026-12-17)](2026-12-17-claude-edits-tasks.md)
