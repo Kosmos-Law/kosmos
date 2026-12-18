@@ -21,6 +21,8 @@ Microsoft's APIs mirror:
 - `organizer_name` and `organizer_email` record a forwarded
   invitation's ORGANIZER, shown read-only on the event.
 
+(`event_type` was removed on 2026-12-18: see
+[An event has no Type, and Party is optional](2026-12-18-event-type-removed.md).)
 `event_type` is set from the link's host when an invitation posts (Zoom,
 or Virtual for the others). Outgoing invitations and Google get the link
 as the location when there is no place, and `Join: <link>` above the

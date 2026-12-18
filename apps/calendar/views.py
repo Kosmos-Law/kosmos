@@ -24,11 +24,15 @@ from apps.matters.models import Matter
 from utils.toasts import toast_warning
 
 from .events import (
+    EVENT_DAYS,
+    EVENT_DURATIONS,
+    EVENT_PARTIES,
     EVENT_STATUSES,
     SESSION_KEY,
     SHOW_HOLIDAYS_KEY,
     SHOW_TASKS_KEY,
     default_end_time,
+    end_time_after,
     event_filter,
     get_table_data,
     matter_menu_context,
@@ -707,6 +711,76 @@ def events_set_status(request, id, status, matter_id=None):
         event.status = status
         event.save(update_fields=["status"])
     trigger = "matterEventChanged" if matter_id is not None else "eventsChanged"
+    return _event_change_response(trigger)
+
+
+def _row_event(request, id, matter_id):
+    """The event a list row's menu changes, and the trigger that tells
+    its list to re-render: the firm Calendar's, or with a matter its
+    Events tab's."""
+    event = event_for_user(id, request.user)
+    if matter_id is not None and event.matter_id != matter_id:
+        raise Http404("The event is not on this matter.")
+    trigger = "matterEventChanged" if matter_id is not None else "eventsChanged"
+    return event, trigger
+
+
+@login_required
+@require_POST
+def events_set_party(request, id, matter_id=None):
+    """Set one event's party from the party menu on its list row, or
+    clear it with none posted."""
+    event, trigger = _row_event(request, id, matter_id)
+    party = request.POST.get("party", "")
+    if party and party not in EVENT_PARTIES:
+        return HttpResponseBadRequest("Unknown party.")
+    if (event.party or "") != party:
+        event.party = party or None
+        event.save(update_fields=["party"])
+    return _event_change_response(trigger)
+
+
+@login_required
+@require_POST
+def events_set_duration(request, id, matter_id=None):
+    """Set how long an event runs, from the duration menu on its list
+    row. ``minutes`` moves the end time of a timed event on one day;
+    ``days`` moves the last day of an all-day event or one over several
+    days, and one day leaves it with no last day. Guests are told, as
+    when the form moves either."""
+    event, trigger = _row_event(request, id, matter_id)
+    timed_one_day = bool(event.start_time) and not event.end_date
+    try:
+        if "days" in request.POST:
+            days = int(request.POST["days"])
+            minutes = None
+        else:
+            minutes = int(request.POST.get("minutes", ""))
+            days = None
+    except ValueError:
+        return HttpResponseBadRequest("Unknown duration.")
+
+    before = invitations.details(event)
+    if days is not None:
+        if days not in EVENT_DAYS:
+            return HttpResponseBadRequest("Unknown duration.")
+        if timed_one_day:
+            return HttpResponseBadRequest("A timed event on one day runs in hours.")
+        event.end_date = event.date + timedelta(days=days - 1) if days > 1 else None
+    else:
+        if minutes not in EVENT_DURATIONS:
+            return HttpResponseBadRequest("Unknown duration.")
+        if not timed_one_day:
+            return HttpResponseBadRequest(
+                "Only a timed event on one day runs in hours."
+            )
+        end_time = end_time_after(event.start_time, minutes)
+        if end_time is None:
+            return HttpResponseBadRequest("The event would end on the next day.")
+        event.end_time = end_time
+    if before != invitations.details(event):
+        event.save(update_fields=["end_time", "end_date"])
+        invitations.after_change(event, before, request.user)
     return _event_change_response(trigger)
 
 

@@ -5,6 +5,7 @@ from apps.accounts.models import CustomUser
 from apps.matters.widgets import MatterSelect
 from config.settings import CustomFormRendererCompact
 
+from .events import EVENT_PARTIES
 from .models import Event
 from .widgets import CheckSelect
 
@@ -17,8 +18,7 @@ class EventForm(forms.ModelForm):
     class Meta:
         model = Event
         # In the order shown: what nearly every event needs, then the
-        # fields under More options (MORE_FIELDS). Party and Type are off
-        # the form: old events keep theirs
+        # fields under More options (MORE_FIELDS)
         fields = (
             "matter",
             "assignees",
@@ -28,6 +28,7 @@ class EventForm(forms.ModelForm):
             "start_time",
             "end_time",
             "end_date",
+            "party",
             "location",
             "meeting_url",
             "details",
@@ -39,6 +40,10 @@ class EventForm(forms.ModelForm):
             "meeting_url": "Meeting link",
             "details": "Details",
         }
+        # Whose event it is: the client's to meet, the other side's to
+        # await, or everyone's. Blank is allowed, so nothing is claimed
+        # for an event nobody chose a party for
+        PARTIES = (("", "Not set"), *((party, party) for party in EVENT_PARTIES))
         STATUSES = (
             ("Pending", "Pending"),
             ("Complete", "Complete"),
@@ -61,6 +66,7 @@ class EventForm(forms.ModelForm):
             # The assignees ticked in a dropdown of check rows; nobody
             # ticked reads as the firm's
             "assignees": CheckSelect(empty_label="Firm"),
+            "party": forms.Select(choices=PARTIES),
             "status": forms.Select(choices=STATUSES),
             "location": forms.TextInput(
                 attrs={
@@ -86,7 +92,7 @@ class EventForm(forms.ModelForm):
     # The form in two parts (calendar/form-fields.html): the fields
     # seldom filled sit under More options, closed
     template_name = "calendar/form-fields.html"
-    MORE_FIELDS = ("end_date", "location", "meeting_url", "details")
+    MORE_FIELDS = ("end_date", "party", "location", "meeting_url", "details")
 
     def __init__(self, *args, matters=None, **kwargs):
         super().__init__(*args, **kwargs)
@@ -103,6 +109,15 @@ class EventForm(forms.ModelForm):
         )
         if self.status_first:
             self.fields["description"].widget.attrs["class"] = "span2"
+
+        # A party from outside the list (Claude may write any text) is
+        # offered too, so saving the form does not drop it
+        party = self.instance.party
+        if party and party not in dict(self.Meta.PARTIES):
+            self.fields["party"].widget.choices = [
+                *self.Meta.PARTIES,
+                (party, party),
+            ]
 
         # The view passes the matters this user may put an event on. They
         # are set here, before validation, so a posted matter outside the

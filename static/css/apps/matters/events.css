@@ -43,10 +43,6 @@ display
   width: 7rem;
 }
 
-.events-list .location {
-  width: 8rem;
-}
-
 .events-list .status {
   width: 8.75rem;
 }
@@ -58,10 +54,9 @@ display
 @media (width <= 768px) {
   .events-list td.description { order: 1; }
   .events-list td.date { order: 2; }
-  .events-list td.party { order: 3; }
-  .events-list td.duration { order: 4; }
-  .events-list td.location { order: 5; }
-  .events-list td.status { order: 6; }
+  .events-list td.duration { order: 3; }
+  .events-list td.party { order: 4; }
+  .events-list td.status { order: 5; }
 
   .events-list tbody tr.hl-yellow {
     background: var(--past-due-bg) !important;

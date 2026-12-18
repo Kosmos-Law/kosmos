@@ -11,16 +11,14 @@ rules hold here too: an unfinished checklist blocks Complete, and the due
 date of a task someone else assigned is the assignor's to move.
 """
 
-from contextlib import contextmanager
 from datetime import date
 
 from django.db.models import F
 from django.utils import timezone
 
-from apps.accounts.api_auth import ApiError
-from apps.accounts.models import CustomUser
+from apps.accounts.api_auth import ApiError, active_user_named
 from apps.checklists.models import can_complete_task
-from utils.middleware import get_current_user, set_current_user
+from utils.middleware import acting_as
 
 from .access import can_change_due_date, matters_for_task_form
 from .constants import (
@@ -54,23 +52,11 @@ EDITABLE_FIELDS = (
 )
 
 
-@contextmanager
-def _acting_as(user):
-    """Name the acting user for the length of a save. There is no
-    signed-in request behind an MCP call, so the middleware that normally
-    names the user has none to give: the audit fields would stay empty
-    and Task.save() could not tell who handed a task over."""
-    before = get_current_user()
-    set_current_user(user)
-    try:
-        yield
-    finally:
-        set_current_user(before)
-
-
 def _save_as(user, obj):
     obj._history_user = user
-    with _acting_as(user):
+    # Named for the save: Task.save() reads the current user to tell who
+    # handed a task over, and an MCP request has none
+    with acting_as(user):
         obj.save()
 
 
@@ -214,21 +200,6 @@ def read_task(user, task_id):
 # ---------------------------------------------------------------------------
 
 
-def _assignee_or_400(name):
-    """An active user by full name or username, case ignored. A name
-    that matches nobody, or more than one, is refused with the names to
-    choose from: a task is never handed to a guess."""
-    if not isinstance(name, str) or not name.strip():
-        raise ApiError(400, "assigned_to must be a user's name.")
-    wanted = name.strip().lower()
-    users = list(CustomUser.objects.filter(is_active=True).order_by("username"))
-    matches = [u for u in users if wanted in (u.full_name.lower(), u.username.lower())]
-    if len(matches) != 1:
-        names = ", ".join(u.full_name for u in users)
-        raise ApiError(400, f"No one user is named {name.strip()}. Users: {names}.")
-    return matches[0]
-
-
 def _cleaned(task, user, entry):
     """The new value of every editable field the entry names, held to
     the task form's rules. Raises on the first bad one."""
@@ -282,7 +253,7 @@ def _cleaned(task, user, entry):
                 )
             new["matter_id"] = matter
     if "assigned_to" in entry:
-        new["assigned_to"] = _assignee_or_400(entry["assigned_to"])
+        new["assigned_to"] = active_user_named(entry["assigned_to"])
     return new
 
 

@@ -1,0 +1,50 @@
+{% comment %}
+An event's party on its list row, as a menu that sets or clears it: on
+the firm Calendar's list, or with matter_id on a matter's Events tab.
+The list re-renders on the trigger the change sends. A party from
+outside the menu (Claude may write any text) shows as it is. With no
+party, a "+ Party" ghost button, shown when its cell is pointed at
+(.task-ghost, apps/tasks.css).
+{% endcomment %}
+{% if matter_id %}
+  {% url 'calendar:set-party-matter' event.id matter_id as set_url %}
+{% else %}
+  {% url 'calendar:set-party' event.id as set_url %}
+{% endif %}
+<div class="dropdown" x-data="dropdown()">
+  {% if event.party %}
+    <button class="button-link"
+            type="button"
+            x-ref="button"
+            @click="toggle()"
+            :aria-expanded="open"
+            aria-label="Party: {{ event.party }}">{{ event.party }}</button>
+  {% else %}
+    <button class="task-ghost"
+            type="button"
+            x-ref="button"
+            @click="toggle()"
+            :aria-expanded="open"
+            title="Set the party">
+      <i class="icon-plus"></i> Party
+    </button>
+  {% endif %}
+  <ul class="dropdown-menu" x-ref="menu" x-show="open" hx-swap="none">
+    {% for party in event_parties %}
+      <li>
+        <a class="dropdown-item {% if event.party == party %}active{% endif %}"
+           href="#"
+           hx-post="{{ set_url }}"
+           hx-vals='{"party": "{{ party }}"}'>{{ party }}</a>
+      </li>
+    {% endfor %}
+    {% if event.party %}
+      <li>
+        <a class="dropdown-item"
+           href="#"
+           hx-post="{{ set_url }}"
+           hx-vals='{"party": ""}'>Not set</a>
+      </li>
+    {% endif %}
+  </ul>
+</div>

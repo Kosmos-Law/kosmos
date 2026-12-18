@@ -16,13 +16,6 @@
               <i class="icon-chevrons-up-down"></i>
             </button>
           </th>
-          <th class="party">
-            Party
-            <button class="btn-sort {% if current_order == 'party' %}active{% endif %}"
-                    hx-post="{% url 'matters:events-filter-sort' id=matter.id order='party' %}">
-              <i class="icon-chevrons-up-down"></i>
-            </button>
-          </th>
           <th class="description">
             Description
             <button class="btn-sort {% if current_order == 'description' %}active{% endif %}"
@@ -31,7 +24,13 @@
             </button>
           </th>
           <th class="duration">Duration</th>
-          <th class="location">Type</th>
+          <th class="party">
+            Party
+            <button class="btn-sort {% if current_order == 'party' %}active{% endif %}"
+                    hx-post="{% url 'matters:events-filter-sort' id=matter.id order='party' %}">
+              <i class="icon-chevrons-up-down"></i>
+            </button>
+          </th>
           <th class="status">
             Status
             <button class="btn-sort {% if current_order == 'status' %}active{% endif %}"
@@ -53,26 +52,19 @@
               {% if event.end_date %}<span class="event-end-date">to {{ event.end_date|date:"Y-m-d" }}</span>{% endif %}
               {% if event.start_time %}{{ event.start_time|time:"g:i A" }}{% endif %}
             </td>
-            <td class="party">{{ event.party|default:"" }}</td>
             <td class="description card-desc">
               <a href="#"
                  hx-get="{% url 'calendar:detail-origin' id=event.id origin='matters' %}"
                  hx-target="#htmx-modal-container"
                  hx-trigger="click">{{ event.description }}</a>
             </td>
-            <td class="duration">
-              {% if event.duration_days %}
-                {{ event.duration_days }} days
-              {% elif event.duration %}
-                {{ event.duration }} hr{{ event.duration|pluralize }}
-              {% endif %}
-            </td>
-            <td class="location">{{ event.event_type|default:"" }}</td>
+            <td class="duration">{% include "calendar/event-duration.html" with matter_id=matter.id %}</td>
+            <td class="party">{% include "calendar/event-party.html" with matter_id=matter.id %}</td>
             <td class="status">{% include "calendar/event-status.html" with matter_id=matter.id %}</td>
           </tr>
         {% empty %}
           <tr>
-            <td colspan="7" class="empty-message">No events found for this matter.</td>
+            <td colspan="6" class="empty-message">No events found for this matter.</td>
           </tr>
         {% endfor %}
       </tbody>

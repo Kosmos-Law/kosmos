@@ -65,7 +65,7 @@ checklists intact.
 link), `details` (free text: passcode, dial-ins, agenda),
 `organizer_name` and `organizer_email` (a forwarded invitation's
 organizer; see [the decision](../../decisions/2026-10-16-event-meeting-fields.md)
-and `apps/calendar/meetings.py`), `event_type`, `party`,
+and `apps/calendar/meetings.py`), `party`,
 `status` (Pending, Complete or Missed, free text), `user` (who saved it),
 `assignees` (a many-to-many to users; none means the firm's event), and
 `matter` (`CASCADE`). `ical_uid` and `ical_sequence` tie an event to
@@ -208,8 +208,8 @@ open at a time: Deadline Calculator, Event and More options
 (`calendar/form-fields.html`, split by `EventForm.MORE_FIELDS`), and on
 edit Notifications and Guests. A section rendered open also carries
 `data-open`; `main.js` reopens it after an HTMX swap, when the browser
-has folded it as a second open section of its name. Party and Type are
-off the form and stay on the model.
+has folded it as a second open section of its name. Party is under
+More options and may be left unset.
 
 ### The matter Events tab
 

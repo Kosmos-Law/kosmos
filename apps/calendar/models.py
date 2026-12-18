@@ -9,13 +9,6 @@ from utils.models import AuditMixin, ReminderMixin
 
 
 class Event(AuditMixin, models.Model):
-    EVENT_TYPE_CHOICES = [
-        ("Zoom", "Zoom"),
-        ("Virtual", "Virtual"),
-        ("Phone", "Phone"),
-        ("In-person", "In-person"),
-    ]
-
     user = models.ForeignKey(
         "accounts.CustomUser", on_delete=models.SET_NULL, null=True, blank=True
     )
@@ -34,9 +27,6 @@ class Event(AuditMixin, models.Model):
     end_time = models.TimeField(blank=True, null=True)
     party = models.CharField(max_length=50, blank=True, null=True)
     description = models.CharField(max_length=255, blank=True, null=True)
-    event_type = models.CharField(
-        max_length=50, choices=EVENT_TYPE_CHOICES, blank=True, null=True
-    )
     # The place, as iCalendar's LOCATION: "courthouse & courtroom", an
     # address. A meeting's link is meeting_url, and its passcode and dial-in
     # numbers are in details.

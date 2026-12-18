@@ -64,7 +64,6 @@
             </button>
           </th>
           <th class="duration">Duration</th>
-          <th class="location">Type</th>
           <th class="party">
             Party
             <button class="btn-sort {% if current_order == 'party' %}active{% endif %}"
@@ -110,20 +109,13 @@
                  hx-target="#htmx-modal-container"
                  hx-trigger="click">{{ event.description }}</a>
             </td>
-            <td class="duration">
-              {% if event.duration_days %}
-                {{ event.duration_days }} days
-              {% elif event.duration %}
-                {{ event.duration }} hr{{ event.duration|pluralize }}
-              {% endif %}
-            </td>
-            <td class="location">{{ event.event_type|default:"" }}</td>
-            <td class="party">{{ event.party|default:"" }}</td>
+            <td class="duration">{% include "calendar/event-duration.html" %}</td>
+            <td class="party">{% include "calendar/event-party.html" %}</td>
             <td class="status">{% include "calendar/event-status.html" %}</td>
           </tr>
         {% empty %}
           <tr>
-            <td colspan="8" class="empty-message">No events found.</td>
+            <td colspan="7" class="empty-message">No events found.</td>
           </tr>
         {% endfor %}
       </tbody>

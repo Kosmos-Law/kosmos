@@ -296,17 +296,17 @@ EXPENSES = [
     ("Mediation", "Mediator's fee, client's share", "900.00"),
 ]
 EVENTS = [
-    # description, type, location, start hour, hours long
-    ("Hearing on motion to compel", "In-person", "Courtroom 4B", 9, 1),
-    ("Deposition of plaintiff", "In-person", "Brightline Court Reporting", 10, 4),
-    ("Client meeting", "Zoom", "", 14, 1),
-    ("Mediation", "In-person", "Vance Mediation Services", 9, 6),
-    ("Status conference", "Virtual", "", 11, 1),
-    ("Call with opposing counsel", "Phone", "", 15, 1),
-    ("Calendar call", "In-person", "Courtroom 2A", 9, 2),
-    ("Will signing", "In-person", "Office", 13, 1),
-    ("Expert consultation", "Zoom", "", 16, 1),
-    ("Pretrial conference", "In-person", "Courtroom 4B", 10, 1),
+    # description, location, start hour, hours long
+    ("Hearing on motion to compel", "Courtroom 4B", 9, 1),
+    ("Deposition of plaintiff", "Brightline Court Reporting", 10, 4),
+    ("Client meeting", "", 14, 1),
+    ("Mediation", "Vance Mediation Services", 9, 6),
+    ("Status conference", "", 11, 1),
+    ("Call with opposing counsel", "", 15, 1),
+    ("Calendar call", "Courtroom 2A", 9, 2),
+    ("Will signing", "Office", 13, 1),
+    ("Expert consultation", "", 16, 1),
+    ("Pretrial conference", "Courtroom 4B", 10, 1),
 ]
 INTAKES = [
     # name, status, channel, practice area, value, summary
@@ -591,7 +591,7 @@ def seed():
 
     # The calendar: the week behind and the four ahead.
     for n in range(34):
-        description, kind, location, hour, length = EVENTS[n % len(EVENTS)]
+        description, location, hour, length = EVENTS[n % len(EVENTS)]
         matter = active[(n * 5) % len(active)]
         day = _workday(today + timedelta(days=n - 6), 1)
         Event.objects.create(
@@ -602,7 +602,6 @@ def seed():
             end_time=time(min(hour + length, 18), 0 if n % 3 else 30),
             party=matter.client.name,
             description=description,
-            event_type=kind,
             location=location,
         )
 

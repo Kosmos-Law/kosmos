@@ -1,0 +1,43 @@
+{% comment %}
+An event's length on its list row, as a menu that sets it
+(annotate_durations): on the firm Calendar's list, or with matter_id on
+a matter's Events tab. A timed event on one day chooses hours, and its
+end time moves. An all-day event or one over several days chooses days,
+and its last day moves. With no length (an all-day event on one day, or
+a start with no end), a "+ Duration" ghost button, shown when its cell is pointed at
+(.task-ghost, apps/tasks.css).
+{% endcomment %}
+{% if matter_id %}
+  {% url 'calendar:set-duration-matter' event.id matter_id as set_url %}
+{% else %}
+  {% url 'calendar:set-duration' event.id as set_url %}
+{% endif %}
+<div class="dropdown" x-data="dropdown()">
+  {% if event.duration_label %}
+    <button class="button-link"
+            type="button"
+            x-ref="button"
+            @click="toggle()"
+            :aria-expanded="open"
+            aria-label="Duration: {{ event.duration_label }}">{{ event.duration_label }}</button>
+  {% else %}
+    <button class="task-ghost"
+            type="button"
+            x-ref="button"
+            @click="toggle()"
+            :aria-expanded="open"
+            title="Set the duration">
+      <i class="icon-plus"></i> Duration
+    </button>
+  {% endif %}
+  <ul class="dropdown-menu" x-ref="menu" x-show="open" hx-swap="none">
+    {% for unit, value, chosen, label in event.duration_choices %}
+      <li>
+        <a class="dropdown-item {% if chosen %}active{% endif %}"
+           href="#"
+           hx-post="{{ set_url }}"
+           hx-vals='{"{{ unit }}": "{{ value }}"}'>{{ label }}</a>
+      </li>
+    {% endfor %}
+  </ul>
+</div>

@@ -647,7 +647,6 @@ class TestEventCreate:
                 "start_time": "09:30",
                 "party": "Judge Ortiz",
                 "location": "Courtroom 4B",
-                "event_type": "In-person",
             },
         )
         assert response.status_code == 201, response.content
@@ -698,7 +697,6 @@ class TestEventCreate:
             ({"end_date": "2026-11-11"}, "end_date"),
             ({"start_time": "10:00", "end_time": "09:00"}, "end_time"),
             ({"date": "next tuesday"}, "date"),
-            ({"event_type": "Carrier pigeon"}, "event_type"),
             ({"description": "x"}, "description"),
         ],
     )

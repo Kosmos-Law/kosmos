@@ -87,9 +87,8 @@ three days from now, including one already past, is highlighted.
 | **Date** | The date, the last day of an event over several days, and the start time if the event has one. |
 | **Matter** | The matter name. Click it to open that matter's **Events** tab. |
 | **Description** | Click it to open **Edit Event**. |
-| **Duration** | The length in hours, when the event has a start and end time, or in days for an event over several days. |
-| **Type** | **Zoom**, **Virtual**, **Phone** or **In-person**, if one was chosen. |
-| **Party** | **Client**, **Opposing**, **All** or **Other**. |
+| **Duration** | The length in hours, when the event has a start and end time, or in days for an event over several days. It is a menu. On a timed event choose a length in hours and the end time moves. On an all-day event, or one over several days, choose a number of days and the last day moves. An all-day event on one day has an empty cell, and **+ Duration** appears when you point at the cell. Guests, if the event has any, are sent the change. |
+| **Party** | A menu: **Client**, **Opposing**, **All** or **Other**. With none chosen the cell is empty, and **+ Party** appears when you point at the cell. **Not set** clears it. |
 | **Status** | **Pending**, **Complete** or **Missed**. |
 
 #### Change several events at once
@@ -140,19 +139,20 @@ the rest; while folded, its line names the fields that are filled in.
 |---|---|---|
 | **Date** | Yes | The day of the event, or its first day. |
 | **Start time** | No | Leave both times blank for an all-day event. |
-| **End time** | No | Must be after the start time on a one-day event. If you give a start time only, Kosmos sets the end one hour later, and no later than 11:59 PM. |
+| **End time** | No | Must be after the start time on a one-day event. It fills in an hour after the start time as you enter one, and no later than 11:59 PM. Change the start time afterwards and the end time moves with it, so the event keeps its length. |
 | **Through** | No | Under **More options**. The last day of an event that runs over several days, such as a trial. Leave it blank for an event on one day. With times, the event starts at the start time on its date and ends at the end time on its last day. |
 | **Assigned to** | No | A menu of the active users: tick any number, or nobody for an event that is the firm's, which the button reads as **Firm**. Their initials follow the title on the calendar, and the assignee menu finds the event under each of them. |
 | **Matter** | No | Lists the matters that are **Pending** or **Open**. A matter in another status is listed when you open the form from it. |
 | **Description** | Yes | What the event is. |
 | **Status** | Yes | **Pending** (the default), **Complete** or **Missed**. On **Add Event** it is under **More options**; on **Edit Event** it is beside the description. |
+| **Party** | No | Under **More options**. Whose event it is: **Client**, **Opposing**, **All** or **Other**. It starts at **Not set**. |
 | **Location** | No | Under **More options**. Where it is: a courthouse address and courtroom, an office. 255 characters at most. |
-| **Meeting link** | No | Under **More options**. The link that joins a Zoom, Teams, Meet or Webex meeting. Once the event is saved, **Edit Event** has a **Join** button that opens it. |
+| **Meeting link** | No | Under **More options**. The link that joins a Zoom, Teams, Meet or Webex meeting. Once the event is saved, **Edit Event** has a **Join Meeting** button that opens it. |
 | **Details** | No | Under **More options**. Anything else, as long as you need: the passcode, the meeting ID, the dial-in numbers, an agenda. |
 
 An event posted from a forwarded invitation fills these in from the
 invitation: the meeting link, the invitation's text as **Details**,
-**Zoom** or **Virtual** as its **Type**, and the place, if it names one.
+and the place, if it names one.
 **Edit Event** also shows who sent the invitation, as **Organizer**.
 
 Good to know:

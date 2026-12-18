@@ -973,9 +973,6 @@ def create_time_entry(user, matter_id, entry):
     }
 
 
-EVENT_TYPES = [value for value, _label in Event.EVENT_TYPE_CHOICES]
-
-
 def create_event(user, entry):
     """Create one calendar event, on a matter or (with no matter_id) the
     firm's. Nobody is assigned unless ``assigned_to_me`` is true: an event
@@ -1001,9 +998,6 @@ def create_event(user, entry):
         end = default_end_time(start)
     if start and end and start >= end and not end_date:
         raise ApiError(400, "end_time must be after start_time.")
-    event_type = _text(entry, "event_type", 50) or None
-    if event_type and event_type not in EVENT_TYPES:
-        raise ApiError(400, f"event_type must be one of: {', '.join(EVENT_TYPES)}.")
     event = Event.objects.create(
         user=user,
         matter=matter,
@@ -1014,7 +1008,6 @@ def create_event(user, entry):
         status="Pending",
         party=_text(entry, "party", 50) or None,
         description=description,
-        event_type=event_type,
         location=_text(entry, "location", 255) or None,
         details=_text(entry, "details", 10_000),
     )

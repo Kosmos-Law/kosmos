@@ -18,6 +18,12 @@ SHOW_HOLIDAYS_KEY = "events_show_holidays"
 
 # What an event's status may be: the form's choices and the bulk action's
 EVENT_STATUSES = ("Pending", "Complete", "Missed")
+# Whose event it is: the form's choices and the list row's menu
+EVENT_PARTIES = ("Client", "Opposing", "All", "Other")
+# The lengths the list row's Duration menu offers, in minutes
+EVENT_DURATIONS = (30, 60, 90, 120, 180, 240, 480)
+# The days it offers an all-day event or one over several days
+EVENT_DAYS = (1, 2, 3, 4, 5, 7)
 
 
 def selected_events_key(matter_id=None):
@@ -44,6 +50,7 @@ def selection_context(request, events, matter_id=None):
         "selected_events": selected,
         "selected_events_invited": invited,
         "event_statuses": EVENT_STATUSES,
+        "event_parties": EVENT_PARTIES,
         "all_selected": all_visible_selected(selected, [e.id for e in events]),
     }
 
@@ -168,22 +175,66 @@ def toolbar_context(request, filter=None):
     }
 
 
+def hours_label(hours):
+    """A length in hours as the lists say it: 1 hr, 1.5 hrs, 0.25 hrs."""
+    return f"{round(hours, 2):g} hr{'' if hours == 1 else 's'}"
+
+
 def annotate_durations(events):
     """Set each event's duration for a list's Duration column: ``duration_days``
     for an event over several days, ``duration`` in hours for a timed event
-    on one day, neither for an all-day event."""
+    on one day, neither for an all-day event on one day.
+    ``duration_label`` is the duration in words, empty when it has none.
+    ``duration_choices`` is what the row's Duration menu offers, each a
+    (unit, value, chosen, label): for a timed event on one day, the
+    lengths in minutes that end the day they start; for an all-day event
+    or one over several days, the days it may run."""
     for event in events:
         event.duration = None
         event.duration_days = None
+        event.duration_label = ""
         if event.end_date:
             event.duration_days = (event.end_date - event.date).days + 1
+            event.duration_label = f"{event.duration_days} days"
         elif event.start_time and event.end_time:
             # Combine times with a date to do time arithmetic
             start = datetime.combine(datetime.min, event.start_time)
             end = datetime.combine(datetime.min, event.end_time)
             # Convert to hours (as a float for fractional hours)
             event.duration = (end - start).total_seconds() / 3600
+            event.duration_label = hours_label(event.duration)
+
+        if event.start_time and not event.end_date:
+            event.duration_choices = [
+                (
+                    "minutes",
+                    minutes,
+                    event.duration == minutes / 60,
+                    hours_label(minutes / 60),
+                )
+                for minutes in EVENT_DURATIONS
+                if end_time_after(event.start_time, minutes)
+            ]
+        else:
+            days_now = event.duration_days or 1
+            event.duration_choices = [
+                (
+                    "days",
+                    days,
+                    days == days_now,
+                    "1 day" if days == 1 else f"{days} days",
+                )
+                for days in EVENT_DAYS
+            ]
     return events
+
+
+def end_time_after(start_time, minutes):
+    """The time that many minutes after the start, or None when it would
+    fall on the next day: an event has one date."""
+    start = datetime.combine(datetime.min, start_time)
+    end = start + timedelta(minutes=minutes)
+    return end.time() if end.date() == start.date() else None
 
 
 def default_end_time(start_time):

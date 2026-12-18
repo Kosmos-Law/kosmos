@@ -183,6 +183,7 @@ class TestProtocol:
             "set_intake_referral",
             "update_task",
             "update_task_note",
+            "update_event",
         }
         assert all(
             not t["annotations"]["readOnlyHint"]
@@ -359,6 +360,70 @@ class TestTools:
         again = call(access_token, "add_contact", name="dana whitfield")
         assert "Already in contacts" in text(again)
         assert Contact.objects.filter(name__iexact="dana whitfield").count() == 1
+
+    def test_list_read_and_update_event(self, access_token, user, matter):
+        from datetime import date, time
+
+        event = Event.objects.create(
+            matter=matter,
+            date=date(2026, 12, 20),
+            start_time=time(10, 0),
+            end_time=time(11, 0),
+            description="Status hearing",
+            status="Pending",
+        )
+        handle = f"[event:{event.id}]"
+        listed = text(
+            call(access_token, "list_events", start="2026-12-01", end="2026-12-31")
+        )
+        assert handle in listed
+        section = text(
+            call(access_token, "read_matter", matter_id=matter.id, section="events")
+        )
+        assert f"- {handle} [2026-12-20 10:00-11:00] Status hearing" in section
+        outcome = text(
+            call(
+                access_token,
+                "update_event",
+                event_id=event.id,
+                start_time="14:00",
+                end_date=None,
+                assigned_to=[user.username],
+            )
+        )
+        assert "- start_time: 10:00 -> 14:00" in outcome
+        assert "- end_time: 11:00 -> 15:00" in outcome
+        event.refresh_from_db()
+        assert event.user == user and list(event.assignees.all()) == [user]
+        read = text(call(access_token, "read_event", event_id=event.id))
+        assert "start_time: 14:00" in read
+
+    def test_update_event_refusal_changes_nothing(self, access_token):
+        from datetime import date
+
+        event = Event.objects.create(date=date(2026, 12, 20), description="Closed")
+        outcome = call(
+            access_token,
+            "update_event",
+            event_id=event.id,
+            location="Office",
+            status="Done",
+        )
+        assert outcome["isError"] is True
+        assert "Unknown status" in outcome["content"][0]["text"]
+        event.refresh_from_db()
+        assert event.location is None
+
+    def test_update_event_with_no_fields_is_invalid_params(self, access_token):
+        from datetime import date
+
+        event = Event.objects.create(date=date(2026, 12, 20), description="Closed")
+        response = rpc(
+            access_token,
+            "tools/call",
+            {"name": "update_event", "arguments": {"event_id": event.id}},
+        )
+        assert response.json()["error"]["code"] == -32602
 
     def test_list_read_and_update_task(self, access_token, user, matter):
         task = Task.objects.create(

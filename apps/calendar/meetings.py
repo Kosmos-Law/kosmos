@@ -46,7 +46,7 @@ def _host(url):
 
 
 def meeting_type(url):
-    """The event type for a meeting link: Zoom for Zoom, Virtual for the
+    """The kind of meeting a link joins: Zoom for Zoom, Virtual for the
     other services, None for a link that is no meeting service's."""
     host = _host(url)
     for suffix, kind in MEETING_HOSTS.items():

@@ -12,7 +12,6 @@ pytestmark = pytest.mark.django_db
 
 @pytest.fixture
 def meeting(event):
-    event.event_type = "Zoom"
     event.meeting_url = "https://us02web.zoom.us/j/99370341234?pwd=abc"
     event.location = "100 N Main St, Courtroom 4"
     event.details = (
@@ -30,7 +29,7 @@ def test_the_detail_dialog_shows_the_event(client, meeting):
     assert "File Answer" in body
     # The join link is a link, opening in a new tab
     assert f'href="{meeting.meeting_url}"' in body
-    assert "Join Zoom" in body
+    assert "Join Meeting" in body
     # The details keep their lines, and their links are live
     assert "Passcode: 123456" in body
     assert 'href="https://zoom.us/u/abc"' in body
@@ -84,17 +83,15 @@ def test_a_long_link_in_the_details_has_its_whole_address_as_its_tooltip():
 
 
 @pytest.mark.parametrize(
-    ("event_type", "meeting_url", "zoom"),
+    ("meeting_url", "zoom"),
     [
-        ("Zoom", "", True),
-        ("Virtual", "https://us02web.zoom.us/j/1", True),
-        ("Virtual", "https://teams.microsoft.com/l/x", False),
-        ("In-person", "", False),
+        ("https://us02web.zoom.us/j/1", True),
+        ("https://teams.microsoft.com/l/x", False),
+        ("", False),
     ],
 )
-def test_the_feed_marks_a_zoom_meeting(event, event_type, meeting_url, zoom):
+def test_the_feed_marks_a_zoom_meeting(event, meeting_url, zoom):
     from apps.calendar.feed import event_entry
 
-    event.event_type = event_type
     event.meeting_url = meeting_url
     assert event_entry(event)["extendedProps"]["zoom"] is zoom

@@ -3,11 +3,9 @@ kept on the event and sent out again in the firm's own invitations;
 the links typed into locations before there was a field for them are
 moved into it."""
 
-import importlib
 from datetime import date, time
 
 import pytest
-from django.apps import apps as django_apps
 from django.urls import reverse
 
 from apps.calendar import invitations, meetings
@@ -116,7 +114,6 @@ def test_a_posted_invitation_is_a_zoom_event_with_its_organizer(user):
     event.refresh_from_db()
     assert outcome == "created"
     assert event.meeting_url == ZOOM_LINK
-    assert event.event_type == "Zoom"
     assert event.details == "Passcode: 1234"
     assert event.location is None
     assert event.organizer_email == "oc@example.org"
@@ -171,37 +168,6 @@ def test_a_new_link_or_text_is_a_change_the_guests_hear_of(meeting):
     before = invitations.details(meeting)
     meeting.details = "Passcode: 9999"
     assert invitations.details(meeting) != before
-
-
-# --- the move ----------------------------------------------------------------
-
-
-def test_links_typed_into_locations_are_moved():
-    glued = Event.objects.create(
-        date=date(2030, 3, 4),
-        description="Hearing",
-        location=f"Join Zoom Meeting{ZOOM_LINK}Meeting ID: 812 3456 7890Passcode: 1234",
-    )
-    bare = Event.objects.create(
-        date=date(2030, 3, 4), description="Call", location=MEET_LINK
-    )
-    place = Event.objects.create(
-        date=date(2030, 3, 4), description="Trial", location="Courtroom 4"
-    )
-
-    move = importlib.import_module("apps.calendar.migrations.0011_move_meeting_links")
-    move.move_links(django_apps, None)
-
-    for event in (glued, bare, place):
-        event.refresh_from_db()
-    assert glued.meeting_url == ZOOM_LINK
-    assert (
-        glued.details == "Join Zoom Meeting\nMeeting ID: 812 3456 7890\nPasscode: 1234"
-    )
-    assert glued.location is None
-    assert glued.event_type == "Zoom"
-    assert (bare.meeting_url, bare.location, bare.details) == (MEET_LINK, None, "")
-    assert (place.meeting_url, place.location) == ("", "Courtroom 4")
 
 
 # --- the form ----------------------------------------------------------------
