@@ -183,6 +183,7 @@ nav = [
       { "Claude Desktop: packaging roadmap" = "decisions/claude-desktop-roadmap.md" },
       { "Claude connects over a remote MCP server with OAuth (2026-10-30)" = "decisions/2026-10-30-claude-connects-over-remote-mcp.md" },
       { "Claude edits intakes (2026-12-09)" = "decisions/2026-12-09-claude-edits-intakes.md" },
+      { "Claude works the matter record, and deletes when told to (2026-12-21)" = "decisions/2026-12-21-claude-works-the-matter-record.md" },
       { "2026-10-30: Saved case law is retired" = "decisions/2026-10-30-case-law-retired.md" },
       { "Research Chat (retired 2026-08-16)" = "decisions/research-chat-retired.md" },
     ] },

@@ -74,16 +74,13 @@ instructions, e.g.:
 
 ## What Claude can write
 
-Fifteen writes, each made only when the user asks for it. Claude asks
-before calling a write tool unless the user has chosen "always allow"
-for it in Claude's connector settings. Seven are on the matter side and
-overwrite nothing: each creates one record or, for complete_task,
-changes one status. One edits a calendar event, and replaces what is
-there. Three are on tasks: the edit and the rewording of a
-note replace what is there, and a new note does not. Three are on
-intakes, and two of those, the edit and the referrer, replace what is
-there. The fifteenth edits a contact's details, and replaces what is
-there too.
+Thirty-two writes, each made only when the user asks for it. Claude
+asks before calling a write tool unless the user has chosen "always
+allow" for it in Claude's connector settings. They are of three kinds.
+An add makes one record beside what is there. An edit replaces the
+fields the user names and reports each change as old to new. A delete
+removes one record and reports it as it read. Edits and deletes are the
+ones Claude's settings mark as destructive.
 
 - **Timeline facts and witnesses**: added to a matter, with the same
   validation the in-app chat applied.
@@ -99,8 +96,11 @@ there too.
       the assignor's to move, the matter must be one the user can see,
       and handing a task to someone else records the connected user as
       its assignor. A name that matches no one user is refused with
-      the names to choose from. Claude cannot delete a task or change
-      its checklist.
+      the names to choose from.
+    - **Tick a checklist item**, or untick it. Claude cannot attach,
+      remove or change a checklist.
+    - **Delete a task**, with its notes and its checklist, as the Tasks
+      page's Delete does. Claude reports the task as it read.
     - **Task notes**: a note is posted as the connected user, dated
       now, within the page's 300 characters. Claude can also reword a
       note, anyone's, as any user can on the task's page; the note
@@ -115,6 +115,32 @@ there too.
   (or an admin) selects it and clicks Approve; the Needs Approval choice
   in the date dropdown lists every entry waiting. A draft invoice that
   holds such an entry cannot be approved or sent until the entry is.
+    - **Edit or delete a time entry**: the connected user's own entries
+      only (an administrator's reach is everyone's), and only while the
+      entry is on no invoice, a draft included. An edit changes the
+      narrative, hours, date or category, never the rate, comp or the
+      matter, and puts the "Needs approval" badge back on the entry.
+      Claude finds the user's own entries by date.
+- **Expenses**: recorded on a matter as the connected user, with a
+  description, an amount the user gave, a date and one of the expense
+  form's categories. The expense is unbilled and on no invoice. Claude
+  cannot edit or delete an expense, and cannot add a flat fee.
+- **The matter itself**: its status, work status, description, practice
+  area and jurisdiction. Moving a matter to Complete or Closed does
+  what it does on the page (the end date is stamped, its ongoing
+  proceedings are marked Concluded, its Gmail label link is dropped),
+  and Claude says so; the same tool reopens it. Claude cannot open a
+  new matter, rename one, change its client or its billing fields, or
+  delete one.
+- **Proceedings**: added with a filing date, forum and case number
+  (and a nickname, status and whether it is the primary one), edited
+  field by field, and deleted. A matter's first proceeding is its
+  primary one, nicknamed Main, as on the form. A case number already
+  on the matter is not added twice. Documents filed under a deleted
+  proceeding stay and lose the link.
+- **Settlement entries**: an offer, demand or authorization with its
+  amount, date, time, medium and notes; added, edited and deleted. The
+  amount is the one the user gives.
 - **Events**: added to a matter's calendar or the firm's, with the same
   rules as the event form. The event is the firm's (everyone's) unless
   the user asks for it on their own calendar.
@@ -130,8 +156,11 @@ there too.
       location, meeting link or details emails its guests the new
       invitation; from Claude that change is refused, and Claude tells
       the user to make it in Kosmos. Its status, matter and assignees
-      can still be changed. Claude cannot delete an event, invite or
-      remove a guest, or set a reminder.
+      can still be changed. Claude cannot invite or remove a guest,
+      or set a reminder.
+    - **Delete an event**, as the Edit Event dialog's Delete does,
+      unless its guests would be emailed a cancellation: that event is
+      refused and deleted in Kosmos.
     - Claude finds an event in a matter's events section, or by date
       across every matter the user can see and the firm's own events,
       and reads one in full with its guests.
@@ -150,8 +179,17 @@ there too.
       it, as when the contact is edited on its page. The change is to
       the firm's one address-book entry, so it shows on every matter
       the contact is on. Claude cannot delete a contact, move it to a
-      folder, change its role on a matter or its referral details.
+      folder or change its referral details.
+    - **A contact's place on a matter**: Claude can put a contact
+      already in the address book on a matter, change its role or
+      group there, and take it off the matter. The contact stays in
+      the address book. The matter's own client is not changed this
+      way.
 - **Intakes** (users with the Intakes permission only):
+    - **Open an intake**, with a name and whatever else the user
+      gives; the status starts Open and the open date today. The users
+      who asked to hear of new intakes are emailed, as when one is
+      added on the page.
     - **Edit an intake**: name, status, importance, open date, channel,
       practice area, phone, email, value and the two addresses. Only the
       fields the user names change, the rules are the intake form's, and
@@ -166,12 +204,12 @@ there too.
       intake. Claude can set the contact's kind of source at the same
       time, and cannot remove a referral.
 
-  Claude cannot create or delete an intake, or
-  send it an email or a form. Every edit is recorded in the intake's
+  Claude cannot delete an intake, or send it an email or a form. It
+  reads the Assessment and does not write it. Every edit is recorded in the intake's
   history under the connected user, with the values before it.
 
-Nothing on the money side (invoices, payments, trust) and nothing that
-sends mail can be changed from Claude.
+Nothing on the money side (invoices, payments, trust, rates) can be
+changed from Claude, and nothing it does sends mail outside the firm.
 
 ## Troubleshooting
 

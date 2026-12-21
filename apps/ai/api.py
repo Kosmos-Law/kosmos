@@ -35,6 +35,7 @@ from django.views.decorators.http import require_GET, require_http_methods
 
 from apps.accounts.access import filter_matters_for_user
 from apps.accounts.api_auth import ApiError, kosmos_api_auth
+from apps.activity.api import time_line
 from apps.activity.expenses.models import ExpenseEntry
 from apps.activity.flat_fees.models import FlatFeeEntry
 from apps.activity.models import ActivityCategory
@@ -56,7 +57,11 @@ from apps.calendar.events import default_end_time
 from apps.calendar.models import Event
 from apps.case.models import Document, Fact, Highlight
 from apps.checklists.models import can_complete_task
-from apps.contacts.access import already_assigned, assignable_roles
+from apps.contacts.access import (
+    already_assigned,
+    assignable_roles,
+    is_client_mirror,
+)
 from apps.contacts.models import Contact
 from apps.invoicing.invoices.models import Invoice
 from apps.invoicing.requests.models import PaymentRequest
@@ -128,13 +133,19 @@ def _format_contacts(matter):
     and roles add_contact may use on this matter."""
     relationships = (
         Relationship.objects.filter(matter=matter)
-        .select_related("contact", "role", "group")
+        .select_related("contact", "role", "group", "matter")
         .order_by("group__order", "contact__name")
     )
     lines = []
     for rel in relationships:
         contact = rel.contact
         line = f"- [contact:{contact.id}] {contact.name} ({rel.role.name}, {rel.group.name})"
+        # The row that mirrors the matter's client is set on the matter,
+        # so it carries no handle for the party tools
+        if is_client_mirror(rel):
+            line += " (the matter's client)"
+        else:
+            line += f" [party:{rel.id}]"
         if contact.company:
             line += f" - {contact.company}"
         if contact.email:
@@ -145,7 +156,9 @@ def _format_contacts(matter):
     if not lines:
         lines.append("No contacts assigned.")
     lines.append(
-        "Groups add_contact may use on this matter: "
+        "A [party:ID] is the contact's place on this matter in that role, "
+        "for update_matter_contact and remove_matter_contact. Groups "
+        "add_contact and assign_contact may use on this matter: "
         + ", ".join(g.name for g in _assignable_groups(matter))
         + ". Roles: "
         + ", ".join(r.name for r in assignable_roles())
@@ -227,20 +240,9 @@ def _format_activity(matter):
         total_hours = 0
         total_fees = 0
         for entry in entries:
-            user_name = entry.user.get_full_name() if entry.user else "Unknown"
             fee = entry.hours * entry.rate if entry.rate else 0
-            category = f" [{entry.category.name}]" if entry.category else ""
-            line = (
-                f"- [{entry.date}]{category} {entry.actions} — "
-                f"{entry.hours}h @ ${entry.rate}/hr (${fee:,.2f}) by {user_name}"
-            )
-            if entry.comp:
-                line += " [COMP]"
-            if entry.needs_approval:
-                line += " [NEEDS APPROVAL]"
-            if entry.invoice:
-                line += f" [Invoice #{entry.invoice.id}, {entry.invoice.status}]"
-            lines.append(line)
+            # With the [time:ID] handle update_time_entry takes
+            lines.append(time_line(entry))
             total_hours += entry.hours
             if not entry.comp:
                 total_fees += fee

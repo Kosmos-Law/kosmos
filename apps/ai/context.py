@@ -33,7 +33,9 @@ from django.utils import timezone
 from apps.accounts.models import CustomUser
 from apps.activity.time.models import TimeEntry
 from apps.calendar.models import Event
+from apps.matters.proceedings.api import proceeding_line
 from apps.matters.proceedings.models import Proceeding
+from apps.matters.settlement.api import entry_line as settlement_line
 from apps.matters.settlement.models import SettlementEntry
 from apps.settings.models import Firm
 from apps.tasks.models import Task
@@ -181,6 +183,7 @@ def format_matter_overview(matter) -> str:
         f"Work Status: {matter.work_status or 'Not set'}",
         f"Practice Area: {matter.practice_area.name if matter.practice_area else 'Not specified'}",
         f"Description: {matter.description or 'No description'}",
+        f"Jurisdiction: {matter.jurisdiction or 'Not set'}",
         f"Start Date: {matter.date_start}",
         f"Client Reference: {matter.client_reference_id or 'None'}",
     ]
@@ -218,15 +221,8 @@ def format_proceedings(matter) -> str:
     if not proceedings:
         return "No court proceedings."
 
-    lines = []
-    for proc in proceedings:
-        primary = " [PRIMARY]" if proc.primary else ""
-        lines.append(
-            f"- {proc.forum}: Case #{proc.case_number}{primary}\n"
-            f"  Filed: {proc.date_filed}, Status: {proc.status}"
-        )
-
-    return "\n".join(lines)
+    # With the [proceeding:ID] handles Claude's proceeding tools take
+    return "\n".join(proceeding_line(proc) for proc in proceedings)
 
 
 def format_tasks(matter) -> str:
@@ -370,12 +366,5 @@ def format_settlement(matter) -> str:
     if not entries:
         return "No settlement information."
 
-    lines = []
-    for entry in entries:
-        when = f"{entry.date} {entry.time:%H:%M}" if entry.time else f"{entry.date}"
-        line = f"- [{when}] {entry.type}: ${entry.amount:,.2f}"
-        if entry.notes:
-            line += f" - {entry.notes}"
-        lines.append(line)
-
-    return "\n".join(lines)
+    # With the [settlement:ID] handles Claude's settlement tools take
+    return "\n".join(settlement_line(entry) for entry in entries)

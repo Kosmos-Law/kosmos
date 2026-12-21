@@ -373,3 +373,58 @@ class TestReferral:
         assert refusal(api.set_referral, user, intake.id, entry).status in (400, 404)
         assert not Referral.objects.exists()
         assert Contact.objects.count() == 2
+
+
+class TestCreate:
+    def test_the_form_s_defaults(self, user):
+        result = api.create_intake(
+            user, {"name": "Grace Hopper", "phone": "4045550111"}
+        )
+        intake = Intake.objects.get(pk=result["id"])
+        assert (intake.status, intake.channel, intake.importance) == (
+            "Open",
+            "Unknown",
+            4,
+        )
+        assert intake.date is not None
+        assert intake.phone == "4045550111"
+        assert intake.created_by == user
+        assert f"[intake:{intake.id}] Grace Hopper" in result["message"]
+
+    def test_the_users_who_asked_are_told_and_the_creator_is_not(self, user):
+        from django.core import mail
+
+        from apps.accounts.models import CustomUser
+
+        user.notify_new_intakes = True
+        user.save()
+        CustomUser.objects.create(
+            username="dana", email="dana@example.com", notify_new_intakes=True
+        )
+        api.create_intake(user, {"name": "Grace Hopper"})
+        assert [m.to for m in mail.outbox] == [["dana@example.com"]]
+
+    def test_refusals_save_nothing(self, user):
+        assert (
+            refusal(api.create_intake, user, {"email": "g@example.com"}).status == 400
+        )
+        assert (
+            refusal(api.create_intake, user, {"name": "G", "status": "Nope"}).status
+            == 400
+        )
+        assert (
+            refusal(api.create_intake, user, {"name": "Grace", "notes": "x"}).status
+            == 400
+        )
+        user.perm_intakes = False
+        user.save()
+        assert refusal(api.create_intake, user, {"name": "Grace Hopper"}).status == 403
+        assert not Intake.objects.exists()
+
+
+def test_read_intake_shows_the_assessment_when_there_is_one(user, intake):
+    assert "## Assessment" not in api.read_intake(user, intake.id)["text"]
+    intake.assessment = "Likely a boundary dispute; worth a call."
+    intake.save()
+    text = api.read_intake(user, intake.id)["text"]
+    assert "## Assessment\nLikely a boundary dispute; worth a call." in text

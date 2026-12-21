@@ -177,14 +177,33 @@ class TestProtocol:
 
     def test_only_the_overwriting_tools_are_marked_destructive(self, access_token):
         listed = result(rpc(access_token, "tools/list"))["tools"]
-        assert {t["name"] for t in listed if t["annotations"]["destructiveHint"]} == {
+        destructive = {t["name"] for t in listed if t["annotations"]["destructiveHint"]}
+        assert destructive == {
             "update_contact",
             "update_intake",
             "set_intake_referral",
             "update_task",
             "update_task_note",
             "update_event",
+            "update_matter",
+            "update_proceeding",
+            "update_settlement_entry",
+            "update_matter_contact",
+            "update_time_entry",
+            "delete_task",
+            "delete_event",
+            "delete_proceeding",
+            "delete_settlement_entry",
+            "delete_time_entry",
+            "remove_matter_contact",
         }
+        # Every edit and every delete is one of them, and no add
+        for tool in listed:
+            name = tool["name"]
+            if name.startswith(("update_", "delete_", "remove_")):
+                assert name in destructive, name
+            if name.startswith(("add_", "assign_", "read_", "list_")):
+                assert name not in destructive, name
         assert all(
             not t["annotations"]["readOnlyHint"]
             for t in listed
@@ -653,3 +672,217 @@ class TestTools:
             },
         ).json()
         assert body["error"]["code"] == -32602
+
+
+class TestTheMatterRecordTools:
+    """One call through the endpoint for each family added on 2026-12-21;
+    the rules are tested with the service functions."""
+
+    def test_a_proceeding_added_edited_and_deleted(self, access_token, matter):
+        from apps.matters.proceedings.models import Proceeding
+
+        added = text(
+            call(
+                access_token,
+                "add_proceeding",
+                matter_id=matter.id,
+                date_filed="2026-11-02",
+                forum="Cobb Superior",
+                case_number="26CV0001",
+            )
+        )
+        made = Proceeding.objects.get()
+        assert f"[proceeding:{made.id}] Main: Cobb Superior" in added
+        section = text(
+            call(
+                access_token, "read_matter", matter_id=matter.id, section="proceedings"
+            )
+        )
+        assert f"[proceeding:{made.id}]" in section and "[PRIMARY]" in section
+        edited = text(
+            call(
+                access_token,
+                "update_proceeding",
+                proceeding_id=made.id,
+                status="Stayed",
+            )
+        )
+        assert "- status: Ongoing -> Stayed" in edited
+        nothing_named = rpc(
+            access_token,
+            "tools/call",
+            {"name": "update_proceeding", "arguments": {"proceeding_id": made.id}},
+        ).json()
+        assert nothing_named["error"]["code"] == -32602
+        assert "It read:" in text(
+            call(access_token, "delete_proceeding", proceeding_id=made.id)
+        )
+        assert not Proceeding.objects.exists()
+
+    def test_an_unknown_field_is_a_protocol_error(self, access_token, matter):
+        response = rpc(
+            access_token,
+            "tools/call",
+            {
+                "name": "update_matter",
+                "arguments": {"matter_id": matter.id, "name": "Renamed"},
+            },
+        )
+        body = response.json()
+        refused = "error" in body or body["result"]["isError"]
+        assert refused
+        matter.refresh_from_db()
+        assert matter.name == "Test Matter"
+
+    def test_a_settlement_entry(self, access_token, matter):
+        from apps.matters.settlement.models import SettlementEntry
+
+        added = text(
+            call(
+                access_token,
+                "add_settlement_entry",
+                matter_id=matter.id,
+                type="Demand",
+                amount=25000,
+                date="2026-12-01",
+            )
+        )
+        row = SettlementEntry.objects.get()
+        assert f"[settlement:{row.id}] [2026-12-01] Demand: $25,000.00" in added
+        section = text(
+            call(access_token, "read_matter", matter_id=matter.id, section="settlement")
+        )
+        assert f"[settlement:{row.id}]" in section
+        assert "$25,000.00 -> $20,000.00" in text(
+            call(
+                access_token,
+                "update_settlement_entry",
+                settlement_id=row.id,
+                amount=20000,
+            )
+        )
+        text(call(access_token, "delete_settlement_entry", settlement_id=row.id))
+        assert not SettlementEntry.objects.exists()
+
+    def test_a_party_assigned_moved_and_removed(self, access_token, matter, user):
+        role = Role.objects.create(name="Adjuster")
+        Group.objects.create(name="Insurers", order=5)
+        Group.objects.create(name="Adverse", order=6)
+        contact = Contact.objects.create(user=user, name="Opal Posing")
+        text(
+            call(
+                access_token,
+                "assign_contact",
+                matter_id=matter.id,
+                contact_id=contact.id,
+                role="Adjuster",
+                group="Insurers",
+            )
+        )
+        party = Relationship.objects.get(contact=contact)
+        section = text(
+            call(access_token, "read_matter", matter_id=matter.id, section="contacts")
+        )
+        assert f"Opal Posing (Adjuster, Insurers) [party:{party.id}]" in section
+        assert "(the matter's client)" in section
+        moved = text(
+            call(
+                access_token,
+                "update_matter_contact",
+                party_id=party.id,
+                group="Adverse",
+            )
+        )
+        assert "Adjuster in Insurers -> Adjuster in Adverse" in moved
+        text(call(access_token, "remove_matter_contact", party_id=party.id))
+        assert not Relationship.objects.filter(role=role).exists()
+
+    def test_update_matter(self, access_token, matter):
+        outcome = text(
+            call(
+                access_token,
+                "update_matter",
+                matter_id=matter.id,
+                work_status="Brief due Friday",
+            )
+        )
+        assert "-> Brief due Friday" in outcome
+        overview = text(
+            call(access_token, "read_matter", matter_id=matter.id, section="overview")
+        )
+        assert "Work Status: Brief due Friday" in overview
+
+    def test_time_listed_edited_and_deleted(self, access_token, matter, user):
+        entry = TimeEntry.objects.create(
+            user=user,
+            matter=matter,
+            date=timezone.localdate(),
+            actions="Draft motion",
+            hours=1,
+            rate=300,
+        )
+        assert f"[time:{entry.id}]" in text(call(access_token, "list_time_entries"))
+        assert f"[time:{entry.id}]" in text(
+            call(access_token, "read_matter", matter_id=matter.id, section="activity")
+        )
+        assert "- hours: 1.0 -> 1.5" in text(
+            call(access_token, "update_time_entry", time_id=entry.id, hours=1.5)
+        )
+        text(call(access_token, "delete_time_entry", time_id=entry.id))
+        assert not TimeEntry.objects.exists()
+
+    def test_an_expense(self, access_token, matter):
+        from apps.activity.expenses.models import ExpenseEntry
+
+        outcome = text(
+            call(
+                access_token,
+                "add_expense",
+                matter_id=matter.id,
+                description="Complaint filing fee",
+                amount=402,
+                category="Filing Fee",
+            )
+        )
+        assert "($402.00)" in outcome
+        assert ExpenseEntry.objects.get().user is not None
+
+    def test_a_task_deleted_and_a_checklist_item_ticked(
+        self, access_token, matter, user
+    ):
+        from apps.checklists.models import Checklist, ChecklistItem
+
+        task = Task.objects.create(
+            user=user, matter=matter, description="File the answer", status="Pending"
+        )
+        item = ChecklistItem.objects.create(
+            checklist=Checklist.objects.create(task=task, name="Steps"),
+            description="Draft it",
+        )
+        assert "Ticked Draft it" in text(
+            call(access_token, "check_task_item", item_id=item.id)
+        )
+        assert "Unticked Draft it" in text(
+            call(access_token, "check_task_item", item_id=item.id, done=False)
+        )
+        assert "its checklist" in text(
+            call(access_token, "delete_task", task_id=task.id)
+        )
+        assert not Task.objects.exists()
+
+    def test_an_event_deleted(self, access_token, matter, user):
+        event = Event.objects.create(
+            user=user,
+            matter=matter,
+            date=timezone.localdate(),
+            description="Status hearing",
+            status="Pending",
+        )
+        assert "Status hearing" in text(
+            call(access_token, "delete_event", event_id=event.id)
+        )
+        assert not Event.objects.exists()
+
+    def test_an_intake_opened(self, access_token):
+        outcome = text(call(access_token, "add_intake", name="Grace Hopper"))
+        assert f"[intake:{Intake.objects.get().id}] Grace Hopper" in outcome

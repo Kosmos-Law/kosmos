@@ -1,19 +1,26 @@
 """The tools the remote MCP server offers Claude: one per service function
 in apps/ai/api.py, apps/search/api.py, apps/intakes/api.py,
-apps/contacts/api.py, apps/tasks/api.py and apps/calendar/event_api.py,
+apps/contacts/api.py, apps/tasks/api.py, apps/calendar/event_api.py,
+apps/activity/api.py and the matter-side modules (apps/matters/matter_api.py,
+proceedings/api.py, settlement/api.py, contacts/api.py),
 which own all access control,
 ranking and formatting. This module only describes the tools (name,
 description, JSON schema) and turns their results into text.
 
 Reads cover every section of a matter (including its AI conversations,
 ledger and trust position), invoices, the matter's hybrid keyword and
-semantic material search, and the practice-wide search; writes are
-narrow: create-only timeline facts, witnesses, tasks, time entries,
-events and contacts, and marking a task complete (a reversible update).
-Four records Claude edits: an intake (its fields, its notes, added and
-never changed, and who referred it), a contact's details, a task (its
-fields and its notes, added and reworded) and an event (never a change
-its guests would be emailed about). Money
+semantic material search, and the practice-wide search. Writes are of
+three kinds. Adds make one record beside what is there: timeline facts,
+witnesses, tasks, time entries, expenses, events, contacts (and a
+contact's place on a matter), proceedings, settlement entries, intakes
+and notes. Edits overwrite the fields named and report each old value:
+an intake, a contact's details, a task and its notes, an event, a
+matter's descriptive fields, a proceeding, a settlement entry, a party's
+role and group, and the user's own uninvoiced time. Deletes remove one
+record and report it as it read: a task, an event, a proceeding, a
+settlement entry, a party row, an uninvoiced time entry. Edits and
+deletes are annotated destructive. Nothing sends mail to anyone outside
+the firm, and invoices, payments, trust and rates stay read-only. Money
 reads require the user's financial permission in Kosmos, intakes the
 Intakes permission.
 """
@@ -22,10 +29,15 @@ from dataclasses import dataclass
 from typing import Callable
 
 from apps.accounts.api_auth import ApiError
+from apps.activity import api as activity_api
 from apps.ai import api
 from apps.calendar import event_api
 from apps.contacts import api as contacts_api
 from apps.intakes import api as intakes_api
+from apps.matters import matter_api
+from apps.matters.contacts import api as parties_api
+from apps.matters.proceedings import api as proceedings_api
+from apps.matters.settlement import api as settlement_api
 from apps.search.api import search_practice
 from apps.tasks import api as tasks_api
 
@@ -418,6 +430,146 @@ def set_intake_referral(user, args):
     ]
 
 
+def _named(args, *skip):
+    """The arguments as given, less the ids that say which record: null
+    and a blank string stay distinct from absent, for the service to
+    read as "clear this"."""
+    return {k: v for k, v in args.items() if k not in skip}
+
+
+def _edit(args, id_name):
+    entry = _named(args, id_name)
+    if not entry:
+        raise InvalidArguments("Name at least one field to change.")
+    return entry
+
+
+def add_intake(user, args):
+    return _call(intakes_api.create_intake, user, _named(args))["message"]
+
+
+def update_matter(user, args):
+    return _call(
+        matter_api.update_matter,
+        user,
+        _int(args, "matter_id"),
+        _edit(args, "matter_id"),
+    )["message"]
+
+
+def add_proceeding(user, args):
+    return _call(
+        proceedings_api.create_proceeding,
+        user,
+        _int(args, "matter_id"),
+        _named(args, "matter_id"),
+    )["message"]
+
+
+def update_proceeding(user, args):
+    return _call(
+        proceedings_api.update_proceeding,
+        user,
+        _int(args, "proceeding_id"),
+        _edit(args, "proceeding_id"),
+    )["message"]
+
+
+def delete_proceeding(user, args):
+    return _call(proceedings_api.delete_proceeding, user, _int(args, "proceeding_id"))[
+        "message"
+    ]
+
+
+def add_settlement_entry(user, args):
+    return _call(
+        settlement_api.create_entry,
+        user,
+        _int(args, "matter_id"),
+        _named(args, "matter_id"),
+    )["message"]
+
+
+def update_settlement_entry(user, args):
+    return _call(
+        settlement_api.update_entry,
+        user,
+        _int(args, "settlement_id"),
+        _edit(args, "settlement_id"),
+    )["message"]
+
+
+def delete_settlement_entry(user, args):
+    return _call(settlement_api.delete_entry, user, _int(args, "settlement_id"))[
+        "message"
+    ]
+
+
+def assign_contact(user, args):
+    return _call(
+        parties_api.assign_contact,
+        user,
+        _int(args, "matter_id"),
+        _named(args, "matter_id"),
+    )["message"]
+
+
+def update_matter_contact(user, args):
+    return _call(
+        parties_api.update_party, user, _int(args, "party_id"), _edit(args, "party_id")
+    )["message"]
+
+
+def remove_matter_contact(user, args):
+    return _call(parties_api.remove_party, user, _int(args, "party_id"))["message"]
+
+
+def list_time_entries(user, args):
+    return _call(
+        activity_api.list_time_entries,
+        user,
+        _str(args, "start", False),
+        _str(args, "end", False),
+    )["text"]
+
+
+def update_time_entry(user, args):
+    return _call(
+        activity_api.update_time_entry,
+        user,
+        _int(args, "time_id"),
+        _edit(args, "time_id"),
+    )["message"]
+
+
+def delete_time_entry(user, args):
+    return _call(activity_api.delete_time_entry, user, _int(args, "time_id"))["message"]
+
+
+def add_expense(user, args):
+    return _call(
+        activity_api.create_expense,
+        user,
+        _int(args, "matter_id"),
+        _named(args, "matter_id"),
+    )["message"]
+
+
+def delete_task(user, args):
+    return _call(tasks_api.delete_task, user, _int(args, "task_id"))["message"]
+
+
+def check_task_item(user, args):
+    done = args.get("done", True)
+    if not isinstance(done, bool):
+        raise InvalidArguments("done must be true or false.")
+    return _call(tasks_api.check_item, user, _int(args, "item_id"), done)["message"]
+
+
+def delete_event(user, args):
+    return _call(event_api.delete_event, user, _int(args, "event_id"))["message"]
+
+
 # ---------------------------------------------------------------------------
 # Descriptions and schemas: what Claude reads to decide what to call
 # ---------------------------------------------------------------------------
@@ -469,6 +621,56 @@ _TASK_DESCRIPTION = {
     "maxLength": tasks_api.DESCRIPTION_MAX_LENGTH,
 }
 _NOTE_DETAILS = {"type": "string", "minLength": 1, "maxLength": tasks_api.NOTE_LIMIT}
+_DATE = {"type": "string", "description": "YYYY-MM-DD"}
+_PROCEEDING_ID = {
+    "type": "integer",
+    "description": "The proceeding's id, from a [proceeding:ID] handle: a "
+    "matter's proceedings section or search_kosmos.",
+}
+_PROCEEDING_FIELDS = {
+    "date_filed": _DATE,
+    "forum": {"type": "string", "maxLength": 150},
+    "case_number": {"type": "string", "maxLength": 50},
+    "nickname": {"type": ["string", "null"], "maxLength": 50},
+    "status": {"type": "string", "enum": proceedings_api.STATUSES},
+    "primary": {"type": "boolean"},
+}
+_SETTLEMENT_ID = {
+    "type": "integer",
+    "description": "The entry's id, from a [settlement:ID] handle in a "
+    "matter's settlement section.",
+}
+_SETTLEMENT_FIELDS = {
+    "type": {"type": "string", "enum": settlement_api.TYPES},
+    "amount": {"type": "number", "minimum": 0},
+    "date": _DATE,
+    "time": {"type": ["string", "null"], "description": "HH:MM"},
+    "medium": {"type": ["string", "null"], "enum": [*settlement_api.MEDIA, "", None]},
+    "notes": {"type": ["string", "null"], "maxLength": settlement_api.NOTES_LIMIT},
+}
+_PARTY_ID = {
+    "type": "integer",
+    "description": "The party row's id, from a [party:ID] handle in a "
+    "matter's contacts section.",
+}
+_TIME_ID = {
+    "type": "integer",
+    "description": "The time entry's id, from a [time:ID] handle: "
+    "list_time_entries or a matter's activity section.",
+}
+_INTAKE_FIELDS = {
+    "name": {"type": "string"},
+    "status": {"type": "string", "enum": intakes_api.STATUSES},
+    "importance": _IMPORTANCE,
+    "date": _DATE,
+    "channel": {"type": "string", "enum": intakes_api.CHANNELS},
+    "practice_area": {"type": "string"},
+    "phone": {"type": "string"},
+    "email": {"type": "string"},
+    "value": {"type": "integer"},
+    "address": {"type": "string"},
+    "disputed_property": {"type": "string"},
+}
 _PHONE_LABEL = {
     "type": ["string", "null"],
     "enum": [*contacts_api.PHONE_LABELS, "", None],
@@ -482,8 +684,9 @@ class Tool:
     input_schema: dict
     run: Callable
     read_only: bool = True
-    # Overwrites something a person may have written (an edit, a
-    # replacement), as against adding a record beside what is there.
+    # Overwrites or removes something a person may have written (an
+    # edit, a replacement, a delete), as against adding a record beside
+    # what is there.
     destructive: bool = False
 
     def listing(self):
@@ -514,15 +717,17 @@ TOOLS = [
         "Read one section of a matter's record (resolve the id with "
         "find_matter first).\n\n"
         "Sections: overview, contacts (the parties with [contact:ID] "
-        "handles, and the groups and roles add_contact may use), rates "
-        "(billing setup and hourly "
-        "rates), activity (time entries, expenses, and flat fees with "
-        "category coding), events (the next 15 and the last 5, with "
+        "handles, a [party:ID] for each one's place on the matter, and "
+        "the groups and roles add_contact and assign_contact may use), "
+        "rates (billing setup and hourly "
+        "rates), activity (time entries with [time:ID] handles, expenses, "
+        "and flat fees with category coding), events (the next 15 and the last 5, with "
         "[event:ID] handles for read_event and update_event), tasks "
         "(capped at 20, with [task:ID] "
         "handles for read_task, update_task and complete_task), "
-        "proceedings, "
-        "settlement, documents (metadata manifest; use read_document for a "
+        "proceedings (with [proceeding:ID] handles), "
+        "settlement (offers, demands and authorizations with "
+        "[settlement:ID] handles), documents (metadata manifest; use read_document for a "
         "document's full text), highlights (excerpts with [hl:ID] handles "
         "usable as add_fact sources), timeline (the facts chronology), "
         "witnesses, emails (thread manifest, most recent activity first; "
@@ -1188,6 +1393,341 @@ TOOLS = [
         read_only=False,
         destructive=True,
     ),
+    Tool(
+        "add_intake",
+        "Open one new intake (a prospective client). Creates immediately, "
+        "and the firm's users who asked to hear of new intakes are emailed "
+        "about it, as when one is added in Kosmos; only call on the user's "
+        "explicit direction, and search_kosmos for the person first so an "
+        "intake is not opened twice.\n\n"
+        "name is required (2-50 characters). status defaults to Open, date "
+        "(the open date) to today, channel to Unknown, importance to 4. "
+        "practice_area is by name; phone is a 10-digit US number; value is "
+        "the disputed value in whole dollars. Use add_intake_note for what "
+        "the person said, and set_intake_referral for who referred them.",
+        _schema(_INTAKE_FIELDS, ["name"]),
+        add_intake,
+        read_only=False,
+    ),
+    Tool(
+        "update_matter",
+        "Edit a matter's descriptive fields. Applies immediately and "
+        "OVERWRITES what is there; only call on the user's explicit "
+        "direction, and read the overview section first.\n\n"
+        "Pass only the fields to change. work_status is the one-line note "
+        "on where the work stands; description says what the matter is; "
+        "practice_area is by name (a refusal lists them); jurisdiction is "
+        "free text; an empty string or null clears any of those three "
+        "texts. status is Pending, Open, Complete or Closed: moving a "
+        "matter to Complete or Closed ends work on it (Kosmos stamps the "
+        "end date, marks its ongoing proceedings Concluded and drops its "
+        "Gmail label link), and the other matter tools read open matters "
+        "only, so change status only when the user says to in so many "
+        "words. This tool alone reaches a matter of any status (ids from "
+        "search_kosmos), so it can reopen one. The client, the name and "
+        "the billing fields are not editable here. The result lists each "
+        "change as old -> new.",
+        _schema(
+            {
+                "matter_id": _MATTER_ID,
+                "status": {"type": "string", "enum": list(matter_api.Matter.STATUSES)},
+                "work_status": {"type": ["string", "null"], "maxLength": 255},
+                "description": {"type": ["string", "null"], "maxLength": 255},
+                "practice_area": {"type": "string"},
+                "jurisdiction": {"type": ["string", "null"], "maxLength": 100},
+            },
+            ["matter_id"],
+        ),
+        update_matter,
+        read_only=False,
+        destructive=True,
+    ),
+    Tool(
+        "add_proceeding",
+        "Add one court proceeding (a case in a court or other forum) to a "
+        "matter. Creates immediately; only call on the user's explicit "
+        "direction, and read the proceedings section first: a proceeding "
+        "with the same case number already on the matter is reported, not "
+        "added again.\n\n"
+        "date_filed (YYYY-MM-DD), forum (the court, e.g. Fulton Superior) "
+        "and case_number are required; never guess a filing date or a "
+        "case number. status is Ongoing (the default), Concluded, Stayed "
+        "or Dismissed. nickname is a short label (Main, Appeal, "
+        "Garnishment). primary marks the matter's main proceeding and "
+        "unmarks its others; a matter's first proceeding is primary and "
+        "nicknamed Main unless told otherwise.",
+        _schema(
+            {"matter_id": _MATTER_ID, **_PROCEEDING_FIELDS},
+            ["matter_id", "date_filed", "forum", "case_number"],
+        ),
+        add_proceeding,
+        read_only=False,
+    ),
+    Tool(
+        "update_proceeding",
+        "Edit a proceeding's fields, by its [proceeding:ID]. Applies "
+        "immediately and OVERWRITES what is there; only call on the "
+        "user's explicit direction, and read the proceedings section "
+        "first.\n\n"
+        "Pass only the fields to change: date_filed, forum, case_number, "
+        "nickname (an empty string or null clears it), status (Ongoing, "
+        "Concluded, Stayed, Dismissed), primary (true makes it the "
+        "matter's primary proceeding and unmarks the others). The result "
+        "lists each change as old -> new.",
+        _schema(
+            {"proceeding_id": _PROCEEDING_ID, **_PROCEEDING_FIELDS},
+            ["proceeding_id"],
+        ),
+        update_proceeding,
+        read_only=False,
+        destructive=True,
+    ),
+    Tool(
+        "delete_proceeding",
+        "DELETE one proceeding from a matter, by its [proceeding:ID]. "
+        "Applies immediately and is not undone from Claude; only call "
+        "when the user says to delete it, and prefer update_proceeding "
+        "(a status of Concluded or Dismissed) for a case that has ended. "
+        "Documents filed under the proceeding stay and lose the link. The "
+        "result gives the proceeding as it read.",
+        _schema({"proceeding_id": _PROCEEDING_ID}, ["proceeding_id"]),
+        delete_proceeding,
+        read_only=False,
+        destructive=True,
+    ),
+    Tool(
+        "add_settlement_entry",
+        "Record one step of a matter's settlement negotiation: an Offer, a "
+        "Demand or an Authorization, with its amount. Creates immediately; "
+        "only call on the user's explicit direction, with the amount the "
+        "user gave (never work one out), and read the settlement section "
+        "first to avoid recording one twice.\n\n"
+        "type and amount (dollars) are required. date defaults to today; "
+        "time (HH:MM) orders the entries of one day; medium is Email, In "
+        f"Person, Letter or Phone; notes is {settlement_api.NOTES_LIMIT} "
+        "characters at most and is refused when longer, not cut.",
+        _schema(
+            {"matter_id": _MATTER_ID, **_SETTLEMENT_FIELDS},
+            ["matter_id", "type", "amount"],
+        ),
+        add_settlement_entry,
+        read_only=False,
+    ),
+    Tool(
+        "update_settlement_entry",
+        "Edit a settlement entry, by its [settlement:ID]. Applies "
+        "immediately and OVERWRITES what is there; only call on the "
+        "user's explicit direction, and read the settlement section "
+        "first.\n\n"
+        "Pass only the fields to change: type, amount, date, time, "
+        "medium, notes (null or an empty string clears time, medium or "
+        "notes). The result lists each change as old -> new.",
+        _schema(
+            {"settlement_id": _SETTLEMENT_ID, **_SETTLEMENT_FIELDS},
+            ["settlement_id"],
+        ),
+        update_settlement_entry,
+        read_only=False,
+        destructive=True,
+    ),
+    Tool(
+        "delete_settlement_entry",
+        "DELETE one settlement entry, by its [settlement:ID]. Applies "
+        "immediately and is not undone from Claude; only call when the "
+        "user says to delete it. The result gives the entry as it read.",
+        _schema({"settlement_id": _SETTLEMENT_ID}, ["settlement_id"]),
+        delete_settlement_entry,
+        read_only=False,
+        destructive=True,
+    ),
+    Tool(
+        "assign_contact",
+        "Put a contact who is already in the address book on a matter, in "
+        "one role and one group. Creates the party row immediately; only "
+        "call on the user's explicit direction. Use add_contact instead "
+        "for a person who is not in the address book yet.\n\n"
+        "contact_id is a [contact:ID] (search_kosmos finds one). role and "
+        "group are by name, from the lists at the foot of the matter's "
+        "contacts section; a refusal lists them. A contact may hold "
+        "several roles on a matter; the same role in the same group twice "
+        "is reported, not doubled. The matter's own client is set on the "
+        "matter in Kosmos, not here.",
+        _schema(
+            {
+                "matter_id": _MATTER_ID,
+                "contact_id": _CONTACT_ID,
+                "role": {"type": "string"},
+                "group": {"type": "string"},
+            },
+            ["matter_id", "contact_id", "role", "group"],
+        ),
+        assign_contact,
+        read_only=False,
+    ),
+    Tool(
+        "update_matter_contact",
+        "Change the role, the group, or both, of a contact on a matter, "
+        "by the [party:ID] in the matter's contacts section. Applies "
+        "immediately and REPLACES the role or group named; only call on "
+        "the user's explicit direction. role and group are by name, from "
+        "the lists at the foot of the contacts section. The row for the "
+        "matter's own client has no [party:ID] and is refused. To change "
+        "the contact's details use update_contact.",
+        _schema(
+            {
+                "party_id": _PARTY_ID,
+                "role": {"type": "string"},
+                "group": {"type": "string"},
+            },
+            ["party_id"],
+        ),
+        update_matter_contact,
+        read_only=False,
+        destructive=True,
+    ),
+    Tool(
+        "remove_matter_contact",
+        "Take a contact off a matter in one role, by the [party:ID] in "
+        "the matter's contacts section. Applies immediately; only call "
+        "when the user says to remove them. The contact stays in the "
+        "address book and in any other role it holds on the matter; a "
+        "contact removed from the matter's Client group is also dropped "
+        "from its billing contacts. The matter's own client cannot be "
+        "removed here.",
+        _schema({"party_id": _PARTY_ID}, ["party_id"]),
+        remove_matter_contact,
+        read_only=False,
+        destructive=True,
+    ),
+    Tool(
+        "list_time_entries",
+        "List the user's own time entries on a span of days, on every "
+        "matter the user can see, newest first: the last fourteen days "
+        "when no dates are given. start and end are ISO dates "
+        f"(YYYY-MM-DD), inclusive, at most {activity_api.LIST_RANGE_DAYS} "
+        "days apart. Each line carries the [time:ID] handle "
+        "update_time_entry and delete_time_entry take, the hours, rate "
+        "and fee, and whether the entry needs approval or is on an "
+        "invoice. A matter's activity section shows everyone's entries on "
+        "that matter.",
+        _schema({"start": _DATE, "end": _DATE}),
+        list_time_entries,
+    ),
+    Tool(
+        "update_time_entry",
+        "Edit one of the user's own time entries, by its [time:ID]. "
+        "Applies immediately and OVERWRITES what is there; only call on "
+        "the user's explicit direction.\n\n"
+        "Pass only the fields to change: actions (the billing narrative, "
+        "written in full), hours (0.1 to 99.9, rounded to a tenth), date "
+        "(YYYY-MM-DD), category (one of the matter's activity categories "
+        "by name; null clears it). The rate, comp and the matter are not "
+        "changed here. An entry on an invoice, draft or sent, is refused, "
+        "and so is another user's entry unless the user is an "
+        "administrator. The entry is marked as needing approval again. "
+        "The result lists each change as old -> new.",
+        _schema(
+            {
+                "time_id": _TIME_ID,
+                "actions": {"type": "string"},
+                "hours": {"type": "number", "minimum": 0.1, "maximum": 99.9},
+                "date": _DATE,
+                "category": {"type": ["string", "null"]},
+            },
+            ["time_id"],
+        ),
+        update_time_entry,
+        read_only=False,
+        destructive=True,
+    ),
+    Tool(
+        "delete_time_entry",
+        "DELETE one of the user's own time entries, by its [time:ID]. "
+        "Applies immediately and is not undone from Claude; only call "
+        "when the user says to delete it. An entry on an invoice, draft "
+        "or sent, is refused, and so is another user's entry unless the "
+        "user is an administrator. The result gives the entry as it read.",
+        _schema({"time_id": _TIME_ID}, ["time_id"]),
+        delete_time_entry,
+        read_only=False,
+        destructive=True,
+    ),
+    Tool(
+        "add_expense",
+        "Record one expense the firm paid on a matter (a filing fee, a "
+        "process server, postage), as the user. Creates immediately, "
+        "unbilled and on no invoice; only call on the user's explicit "
+        "direction, with the amount the user gave (never estimate one), "
+        "and read the activity section first to avoid recording it "
+        "twice.\n\n"
+        "description (written in full) and amount (dollars, at most "
+        f"{activity_api.EXPENSE_LIMIT}) are required. date is ISO "
+        "(YYYY-MM-DD), today if omitted. category is the kind shown on "
+        "the invoice; leave it out when none fits.",
+        _schema(
+            {
+                "matter_id": _MATTER_ID,
+                "description": {"type": "string"},
+                "amount": {"type": "number", "exclusiveMinimum": 0},
+                "date": _DATE,
+                "category": {
+                    "type": "string",
+                    "enum": activity_api.EXPENSE_CATEGORIES,
+                },
+            },
+            ["matter_id", "description", "amount"],
+        ),
+        add_expense,
+        read_only=False,
+    ),
+    Tool(
+        "delete_task",
+        "DELETE one task, by its [task:ID], with its notes and its "
+        "checklist. Applies immediately and is not undone from Claude; "
+        "only call when the user says to delete it. For a task that is "
+        "finished use complete_task, and for one that is set aside "
+        "prefer update_task with a status of On hold. The result gives "
+        "the task as it read.",
+        _schema({"task_id": _TASK_ID}, ["task_id"]),
+        delete_task,
+        read_only=False,
+        destructive=True,
+    ),
+    Tool(
+        "check_task_item",
+        "Tick one item on a task's checklist, or untick it, by the "
+        "[item:ID] read_task shows. Applies immediately and can be "
+        "reversed with done=false; only call on the user's explicit "
+        "direction. done defaults to true. A task cannot be marked "
+        "Complete while its checklist has unticked items.",
+        _schema(
+            {
+                "item_id": {
+                    "type": "integer",
+                    "description": "The item's id, from an [item:ID] handle "
+                    "in read_task.",
+                },
+                "done": {"type": "boolean"},
+            },
+            ["item_id"],
+        ),
+        check_task_item,
+        read_only=False,
+    ),
+    Tool(
+        "delete_event",
+        "DELETE one calendar event, by its [event:ID]. Applies "
+        "immediately and is not undone from Claude; only call when the "
+        "user says to delete it; an event that happened or was missed "
+        "keeps its place on the record with update_event's status "
+        "instead. An event whose guests would be emailed a "
+        "cancellation is refused: Claude sends no mail, so that one is "
+        "deleted in Kosmos. The result gives the event as it read.",
+        _schema({"event_id": _EVENT_ID}, ["event_id"]),
+        delete_event,
+        read_only=False,
+        destructive=True,
+    ),
 ]
 
 TOOLS_BY_NAME = {tool.name: tool for tool in TOOLS}
@@ -1199,13 +1739,12 @@ INSTRUCTIONS = (
     "the practice), then pass its matter_id to read_matter, starting with "
     "the overview section, and to search_matter. Intakes (prospective "
     "clients) are separate from matters: list_intakes or search_kosmos "
-    "finds one, read_intake reads it. The add_* tools create records "
-    "immediately, complete_task changes one, update_intake and "
-    "set_intake_referral overwrite what is on an intake, "
-    "update_contact overwrites a contact's details (read_contact shows "
-    "them in full), update_task and update_task_note overwrite a "
-    "task's fields and a note on it (list_tasks finds the user's tasks, "
-    "read_task shows one with its notes), and update_event overwrites a "
-    "calendar event (list_events finds events by date, read_event shows "
-    "one in full): call them only when the user asks for the change."
+    "finds one, read_intake reads it. The add_* tools and assign_contact "
+    "create records immediately, complete_task and check_task_item make a "
+    "change the user can reverse, the update_* tools and "
+    "set_intake_referral overwrite what is on a record (the read tools "
+    "and a matter's sections show the record first, with the handle each "
+    "tool takes), and the delete_* tools and remove_matter_contact remove "
+    "one record for good: call any of them only when the user asks for "
+    "that change, and a delete only when the user says to delete."
 )

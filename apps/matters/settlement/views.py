@@ -90,7 +90,9 @@ def add(request, id):
 @matter_access_required
 def edit(request, id, entry_id):
     matter = get_object_or_404(Matter, pk=id)
-    entry = get_object_or_404(SettlementEntry, pk=entry_id)
+    # The entry must be this matter's: the access check above was made
+    # against the matter in the URL.
+    entry = get_object_or_404(SettlementEntry, pk=entry_id, matter_id=matter.id)
 
     # if applicable, process any post data submitted by user
     if request.method == "POST":
@@ -128,7 +130,7 @@ def edit(request, id, entry_id):
 @login_required
 @matter_access_required
 def delete(request, matter_id, entry_id):
-    entry = get_object_or_404(SettlementEntry, pk=entry_id)
+    entry = get_object_or_404(SettlementEntry, pk=entry_id, matter_id=matter_id)
     entry.delete()
 
     return HttpResponse(status=204, headers={"HX-Trigger": "matterSettlementChanged"})

@@ -1,5 +1,6 @@
 """The task service functions behind the MCP server's list_tasks,
-read_task, update_task, add_task_note and update_task_note tools.
+read_task, update_task, delete_task, check_task_item, add_task_note and
+update_task_note tools.
 Adding a task and marking one complete are create_task and complete_task
 in apps/ai/api.py.
 
@@ -17,7 +18,7 @@ from django.db.models import F
 from django.utils import timezone
 
 from apps.accounts.api_auth import ApiError, active_user_named
-from apps.checklists.models import can_complete_task
+from apps.checklists.models import Checklist, ChecklistItem, can_complete_task
 from utils.middleware import acting_as
 
 from .access import can_change_due_date, matters_for_task_form
@@ -35,6 +36,7 @@ from .models import Task, TaskNote
 
 TASK_404 = "No such task, or you do not have access to it."
 NOTE_404 = "No such task note, or you do not have access to it."
+ITEM_404 = "No such checklist item, or you do not have access to it."
 
 STATUSES = [value for value, _label in STATUS_CHOICES]
 LIST_CAP = 50
@@ -123,6 +125,27 @@ def _task_line(task):
     return f"{line} [{_matter_label(task)}]"
 
 
+def _checklist_lines(task):
+    """The task's checklist, each item with the [item:ID] handle
+    check_task_item takes; nothing for a task without one."""
+    try:
+        checklist = task.checklist
+    except Checklist.DoesNotExist:
+        return []
+    items = list(checklist.items.all())
+    countable = [item for item in items if item.item_type == "item"]
+    done = sum(1 for item in countable if item.is_complete)
+    lines = ["", f"## Checklist: {checklist.name} ({done} of {len(countable)} done)"]
+    for item in items:
+        indent = "  " * item.depth
+        if item.item_type != "item":
+            lines.append(f"{indent}{item.description}:")
+        else:
+            box = "x" if item.is_complete else " "
+            lines.append(f"{indent}- [item:{item.id}] [{box}] {item.description}")
+    return lines
+
+
 # ---------------------------------------------------------------------------
 # Reads
 # ---------------------------------------------------------------------------
@@ -173,6 +196,7 @@ def read_task(user, task_id):
         lines.append(f"completed: {task.date_completed}")
     if not can_complete_task(task):
         lines.append("checklist: unfinished (blocks Complete)")
+    lines += _checklist_lines(task)
 
     notes = task.notes.select_related("user")
     total = notes.count()
@@ -396,3 +420,73 @@ def update_note(user, note_id, entry):
         "message": f"Updated note [note:{note.id}] on task {task.description} "
         f"[{_matter_label(task)}].\nIt read: {_shown(old)}",
     }
+
+
+# ---------------------------------------------------------------------------
+# The checklist
+# ---------------------------------------------------------------------------
+
+
+def check_item(user, item_id, done=True):
+    """Tick one item of a task's checklist, or untick it, as a click on
+    the item does. The item is reached through its task. Ticking stamps
+    the acting user and the time; unticking clears both."""
+    item = (
+        ChecklistItem.objects.select_related("checklist__task__matter")
+        .filter(pk=_as_id(item_id), item_type="item")
+        .first()
+    )
+    if item is None:
+        raise ApiError(404, ITEM_404)
+    task = item.checklist.task
+    if task.matter_id and not user.has_matter_access(task.matter):
+        raise ApiError(404, ITEM_404)
+    if not isinstance(done, bool):
+        raise ApiError(400, "done must be true or false.")
+    where = f"on task {task.description} [task:{task.id}]"
+    if item.is_complete == done:
+        return {
+            "id": item.id,
+            "changed": False,
+            "message": f"Nothing to change: {item.description} is already "
+            f"{'done' if done else 'not done'} {where}.",
+        }
+    item.is_complete = done
+    item.completed_by = user if done else None
+    item.completed_at = timezone.now() if done else None
+    item.save()
+    left = item.checklist.items.filter(item_type="item", is_complete=False).count()
+    return {
+        "id": item.id,
+        "changed": True,
+        "message": f"- {'Ticked' if done else 'Unticked'} {item.description} "
+        f"[item:{item.id}] {where}. "
+        + (f"{left} left on the checklist." if left else "The checklist is finished."),
+    }
+
+
+# ---------------------------------------------------------------------------
+# The delete
+# ---------------------------------------------------------------------------
+
+
+def delete_task(user, task_id):
+    """Delete one task, with its notes and its checklist, as the tasks
+    page's Delete does. The message gives the task as it read and what
+    went with it; the task's history keeps the row."""
+    task = _task_or_404(user, task_id)
+    was = _task_line(task)
+    notes = task.notes.count()
+    has_checklist = Checklist.objects.filter(task=task).exists()
+    task._history_user = user
+    with acting_as(user):
+        task.delete()
+    message = f"Deleted task. It read:\n{was}"
+    went = []
+    if notes:
+        went.append(f"{notes} note{'s' if notes != 1 else ''}")
+    if has_checklist:
+        went.append("its checklist")
+    if went:
+        message += f"\nDeleted with it: {' and '.join(went)}."
+    return {"deleted": True, "message": message}

@@ -1,5 +1,5 @@
 """The event service functions behind the MCP server's list_events,
-read_event and update_event tools. Adding an event is create_event in
+read_event, update_event and delete_event tools. Adding an event is create_event in
 apps/ai/api.py; the JSON feed another app overlays on its own calendar
 is apps/calendar/api.py.
 
@@ -481,3 +481,26 @@ def update_event(user, event_id, entry):
         "message": f"Updated event {event.description} [event:{event.id}] "
         f"[{_matter_label(event)}]:\n" + "\n".join(changes),
     }
+
+
+def delete_event(user, event_id):
+    """Delete one event, as the Edit Event dialog's Delete does, with one
+    difference: the dialog emails the guests that it is off first, and
+    Claude sends no mail, so an event whose guests would be told is
+    refused and left to the dialog. The message gives the event as it
+    read; the event's history keeps the row."""
+    event = _event_or_404(user, event_id)
+    if _told_guests(event):
+        count = event.guests.count()
+        raise ApiError(
+            409,
+            f"This event has {count} guest{'s' if count != 1 else ''} who "
+            "would be emailed that it is cancelled. Claude sends no mail: "
+            "delete it in Kosmos, on the event's Edit dialog. Nothing was "
+            "deleted.",
+        )
+    was = event_line(event)
+    event._history_user = user
+    with acting_as(user):
+        event.delete()
+    return {"deleted": True, "message": f"Deleted event. It read:\n{was}"}

@@ -545,9 +545,10 @@ class TestContactsSection:
         text = section_text(api, matter, "contacts")
         assert f"[contact:{contact.id}] Test Client (Counsel, Adversary)" in text
         assert "- Test Company [client@example.com]" in text
-        groups, roles = text.split("Groups add_contact may use on this matter: ")[
-            1
-        ].split(". Roles: ")
+        assert "(Counsel, Adversary) [party:" in text
+        groups, roles = text.split(
+            "Groups add_contact and assign_contact may use on this matter: "
+        )[1].split(". Roles: ")
         assert "Adversary" in groups and "Client" in groups
         assert "Counsel" in roles and "Client" not in roles
 

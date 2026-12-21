@@ -95,6 +95,7 @@ to write one is in [Writing documentation](../dev/writing-docs.md#decision-recor
 - [Claude edits a contact's details (2026-12-10)](2026-12-10-claude-edits-contacts.md)
 - [Claude edits tasks and their notes (2026-12-17)](2026-12-17-claude-edits-tasks.md)
 - [Claude edits events, and sends no mail (2026-12-17)](2026-12-17-claude-edits-events.md)
+- [Claude works the matter record, and deletes when told to (2026-12-21)](2026-12-21-claude-works-the-matter-record.md), which makes edits ordinary and ends the count of exceptions
 - [Research Chat (retired 2026-08-16)](research-chat-retired.md)
 
 ## Notes, drafts and documents

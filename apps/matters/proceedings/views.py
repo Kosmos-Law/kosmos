@@ -112,7 +112,11 @@ def edit(request, id, proceeding_id):
     matter = get_object_or_404(Matter, pk=id)
     proceeding = Proceeding.objects.filter(matter=matter.id).order_by("-id").first()
 
-    proceeding_for_edits = get_object_or_404(Proceeding, pk=proceeding_id)
+    # The proceeding must be this matter's: the access check above was
+    # made against the matter in the URL.
+    proceeding_for_edits = get_object_or_404(
+        Proceeding, pk=proceeding_id, matter_id=matter.id
+    )
 
     # if applicable, process any post data submitted by user
     if request.method == "POST":
@@ -163,7 +167,7 @@ def set_primary(request, id, proceeding_id):
 @login_required
 @matter_access_required
 def delete(request, matter_id, proceeding_id):
-    proceeding = get_object_or_404(Proceeding, pk=proceeding_id)
+    proceeding = get_object_or_404(Proceeding, pk=proceeding_id, matter_id=matter_id)
     proceeding.delete()
 
     return HttpResponse(status=204, headers={"HX-Trigger": "matterProceedingChanged"})
