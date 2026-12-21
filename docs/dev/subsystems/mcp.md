@@ -5,9 +5,10 @@ serves at `/mcp`, behind an OAuth 2.1 authorization server that is also
 Kosmos's own (`apps/mcp`). The tools call the same service functions as
 the token-authenticated JSON APIs in `apps/ai/api.py` (under `case/api/`)
 and `apps/search/api.py`; the intake tools call `apps/intakes/api.py`,
-the two contact tools `apps/contacts/api.py`, five task tools
-`apps/tasks/api.py` and three event tools `apps/calendar/event_api.py`,
-none of which has JSON views. User-facing setup is in the operator guide:
+the two contact tools `apps/contacts/api.py`, seven task tools
+`apps/tasks/api.py`, four event tools `apps/calendar/event_api.py`, four
+activity tools `apps/activity/api.py` and ten matter-record tools the
+modules under `apps/matters/`, none of which has JSON views. User-facing setup is in the operator guide:
 [Claude](../../admin/integrations/claude-desktop.md).
 
 Access is per user. An MCP request carries a bearer token that a user
@@ -23,7 +24,7 @@ not accept it.
 | Module | Holds |
 |---|---|
 | `apps/mcp/server.py` | The MCP endpoint: bearer check, the JSON-RPC dispatch (`initialize`, `ping`, `tools/list`, `tools/call`), the 401 that starts sign-in |
-| `apps/mcp/tools.py` | The thirty tools: descriptions, JSON schemas, and the text each makes of a service function's result |
+| `apps/mcp/tools.py` | The forty-eight tools: descriptions, JSON schemas, and the text each makes of a service function's result |
 | `apps/mcp/oauth.py` | The authorization server: metadata documents, registration, the consent screen, the token and revocation endpoints, redirect-URI and PKCE checks |
 | `apps/mcp/models.py` | `McpClient`, `McpAuthorizationCode`, `McpConnection`, `McpToken` |
 | `apps/mcp/urls.py` | The well-known documents at the root, `/mcp`, `/mcp/oauth/*` |
@@ -32,10 +33,15 @@ not accept it.
 | `apps/matters/api.py` | The matters API (matters and proceedings as fields) and `matters_api_auth`, which takes a bearer token issued for that API |
 | `apps/ai/api.py` | The service functions over a matter (`list_matters`, `read_section`, `read_document`, `read_email_thread`, `search_materials`, `read_conversation`, `read_invoice`, `create_fact`, `create_witness`, `create_task`, `create_time_entry`, `create_event`, `complete_task`, `create_contact`) and the JSON views over them |
 | `apps/search/api.py` | `search_practice()` and its JSON view |
-| `apps/intakes/api.py` | The service functions over an intake (`list_intakes`, `read_intake`, `update_intake`, `create_note`, `set_referral`); no JSON views |
+| `apps/intakes/api.py` | The service functions over an intake (`list_intakes`, `read_intake`, `create_intake`, `update_intake`, `create_note`, `set_referral`); no JSON views |
 | `apps/contacts/api.py` | The service functions over an address-book contact (`read_contact`, `update_contact`); no JSON views |
-| `apps/tasks/api.py` | The service functions over a task (`list_tasks`, `read_task`, `update_task`, `create_note`, `update_note`); no JSON views |
-| `apps/calendar/event_api.py` | The service functions over a calendar event (`list_events`, `read_event`, `update_event`); no JSON views (`apps/calendar/api.py` is the feed another app overlays) |
+| `apps/tasks/api.py` | The service functions over a task (`list_tasks`, `read_task`, `update_task`, `delete_task`, `check_item`, `create_note`, `update_note`); no JSON views |
+| `apps/calendar/event_api.py` | The service functions over a calendar event (`list_events`, `read_event`, `update_event`, `delete_event`); no JSON views (`apps/calendar/api.py` is the feed another app overlays) |
+| `apps/activity/api.py` | The service functions over time and expenses (`list_time_entries`, `update_time_entry`, `delete_time_entry`, `create_expense`) and `time_line()`, which the activity section prints; no JSON views |
+| `apps/matters/matter_api.py` | `update_matter`, and what the matter-side modules share: `matter_or_404()`, `on_open_matter()`, `save_as()`, `delete_as()` |
+| `apps/matters/proceedings/api.py` | `create_proceeding`, `update_proceeding`, `delete_proceeding`, and `proceeding_line()`, which the proceedings section prints |
+| `apps/matters/settlement/api.py` | `create_entry`, `update_entry`, `delete_entry`, and `entry_line()`, which the settlement section prints |
+| `apps/matters/contacts/api.py` | A contact's place on a matter: `assign_contact`, `update_party`, `remove_party` |
 | `apps/settings/claude/views.py` | Settings → Claude: the connector address, the connections and Disconnect, the API token |
 | `apps/ai/context.py` | The section formatters the matter API reuses |
 
@@ -168,15 +174,24 @@ that do not fit the schema are a JSON-RPC `-32602`.
 `add_task_note`, `update_task_note`, `add_contact`, `read_contact`,
 `update_contact`, `list_intakes`,
 `read_intake`, `update_intake`, `add_intake_note`,
-`set_intake_referral`. Long reads
+`set_intake_referral`, `add_intake`, `update_matter`, `add_proceeding`,
+`update_proceeding`, `delete_proceeding`, `add_settlement_entry`,
+`update_settlement_entry`, `delete_settlement_entry`, `assign_contact`,
+`update_matter_contact`, `remove_matter_contact`, `list_time_entries`,
+`update_time_entry`, `delete_time_entry`, `add_expense`, `delete_task`,
+`check_task_item`, `delete_event`. Long reads
 truncate at `READ_TRUNCATE_CHARS` (40k) with an explicit marker. All
 intelligence lives in the service functions; `tools.py` only describes
 and formats. `initialize` also returns `instructions` telling the model
 to resolve a matter once and read the overview first. The contacts and
 tasks sections are manifests with `[contact:ID]` and `[task:ID]`
 handles (the contacts section also names the groups and roles
-`add_contact` may use on the matter); they are formatted in `api.py`,
-not shared with `apps/ai/context.py`.
+`add_contact` and `assign_contact` may use on the matter, and gives
+each party row but the client's own a `[party:ID]`); they are formatted
+in `api.py`, not shared with `apps/ai/context.py`. The other handles a
+write tool takes are printed by the module that owns the record:
+`[proceeding:ID]`, `[settlement:ID]`, `[time:ID]`, and `[item:ID]` for a
+checklist item in `read_task`.
 
 ## Access
 
@@ -197,29 +212,38 @@ contact id is a 404. The task tools follow `apps/tasks/access.py`: a
 task on a matter needs that matter, a task on none is the firm's, and
 one out of reach is a 404, as is a note on it. The event tools follow
 `apps/calendar/access.py` the same way: an event on a matter needs that
-matter, an event on none is the firm's. Inactive users are refused at the token check, on both
+matter, an event on none is the firm's. The matter-record tools
+(proceedings, settlement, parties) reach a row through its matter, which
+must be open and the user's (`on_open_matter()`); `update_matter` alone
+reaches a matter of any status. A time entry follows its matter and,
+to be changed, must also be the acting user's own or the user an
+administrator. An expense goes on a matter the expense form offers
+(`matters_for_entry_form()`). Inactive users are refused at the token check, on both
 the bearer and the `X-Kosmos-Token` paths. See the
 [permissions reference](../../reference/permissions.md).
 
 ## Write access
 
-Fifteen writes. Seven are on the matter side, none destructive: six
-create a row and the seventh marks a task complete, which the tasks page
-can undo. One overwrites a calendar event (`update_event`). Three are
-on tasks: `update_task` and `update_task_note`
-overwrite, `add_task_note` adds. Three are on intakes, where Claude may also overwrite: an
-intake's fields (`update_intake`) and who referred it
-(`set_intake_referral`), and a note, which is only ever added. The
-fifteenth overwrites a contact's details (`update_contact`). The six
-overwriting tools are the ones annotated `destructiveHint: true`. Nothing
-on the money side (invoices, payments, trust) and nothing that sends
-mail is reachable. The records are [Claude's writes stay
-create-shaped](../../decisions/2026-10-30-claude-writes-stay-create-shaped.md)
+Thirty-two writes, of three kinds, which the tool's name gives. An
+`add_*` (and `assign_contact`) makes one record beside what is there.
+An `update_*` (and `set_intake_referral`) overwrites the fields named
+and reports each old value. A `delete_*` (and `remove_matter_contact`)
+removes one record and reports it as it read. `complete_task` and
+`check_task_item` are changes the page undoes with a click. The
+seventeen edits and deletes are the ones annotated `destructiveHint:
+true`, and a test holds the names to that rule. Invoices, payments,
+trust and rates are read-only, and nothing sends mail outside the firm.
+The records are [Claude's writes stay
+create-shaped](../../decisions/2026-10-30-claude-writes-stay-create-shaped.md),
 [Claude edits intakes](../../decisions/2026-12-09-claude-edits-intakes.md),
 [Claude edits a contact's details](../../decisions/2026-12-10-claude-edits-contacts.md),
-[Claude edits tasks and their notes](../../decisions/2026-12-17-claude-edits-tasks.md)
-and [Claude edits events, and sends no mail](../../decisions/2026-12-17-claude-edits-events.md);
-the third intake write that record describes, `write_intake_assessment`,
+[Claude edits tasks and their notes](../../decisions/2026-12-17-claude-edits-tasks.md),
+[Claude edits events, and sends no mail](../../decisions/2026-12-17-claude-edits-events.md)
+and [Claude works the matter record, and deletes when told
+to](../../decisions/2026-12-21-claude-works-the-matter-record.md), which
+made edits ordinary and added the deletes;
+the third intake write the intakes record describes,
+`write_intake_assessment`,
 went with the Assessment the same day
 ([record](../../decisions/2026-12-09-intake-assessment-and-chat-retired.md)).
 
@@ -264,7 +288,13 @@ went with the Assessment the same day
   author, date and time stay, the message returns the words replaced,
   and the history row keeps them. Any user who can reach the task may
   reword any note on it, as `tasks_edit_note` allows. There is no
-  delete.
+  delete of a note.
+- **Task delete and the checklist**: `delete_task` deletes the task as
+  `tasks_delete` does, notes and checklist with it, and says what went.
+  `check_item` sets one checklist item done or not (never a section
+  heading), stamping `completed_by` and `completed_at` as a click on
+  the item does; it takes `done` and does not toggle, so a repeated
+  call changes nothing.
 - **Task reads**: `list_tasks` is the acting user's own unfinished
   tasks, matter or none, capped at `LIST_CAP`; it exists because a
   task on no matter appears in no matter's tasks section and the
@@ -312,6 +342,52 @@ went with the Assessment the same day
   Status, matter, assignees, party and type are not among what guests
   are told and still change. With no calendar address nobody would be
   emailed by the dialog either, so the edit goes through.
+- **Event delete**: `delete_event` deletes as `events_delete` does,
+  except that the dialog first calls `invitations.send_cancellation()`.
+  When the firm can invite and the event has guests the delete is a
+  409 that sends the user to the dialog, by the same test
+  (`_told_guests()`) the edit uses.
+- **Matter fields**: `update_matter` (`apps/matters/matter_api.py`)
+  changes status, work status, description, practice area (by name,
+  from the Overview's list) and jurisdiction. The save is
+  `Matter.save()`, so leaving Pending or Open stamps `date_end`,
+  concludes the proceedings in progress and clears `gmail_label_name`;
+  the message counts the proceedings and says so. The matter's `user`
+  becomes the acting user, as the Edit Matter form leaves it.
+- **Proceedings**: `create_proceeding` wants a filing date, a forum
+  and a case number, defaults the status to Ongoing, and makes a
+  matter's first proceeding primary and nicknamed Main, as the Add
+  Proceeding form starts it. A case number already on the matter is
+  reported, not doubled. `update_proceeding` is the strict edit;
+  `primary: true` unmarks the matter's others in `Proceeding.save()`.
+  `delete_proceeding` counts what was filed under the proceeding
+  through the model's reverse relations (documents, `SET_NULL`), so
+  the core does not import the case builder to say it.
+- **Settlement entries**: `create_entry` wants a type and an amount
+  and defaults the date to today; `update_entry` is the strict edit;
+  `delete_entry` gives the entry as it read. Notes are held to the
+  column's 50 characters and refused when longer.
+- **Parties**: `assign_contact` puts an existing contact on a matter
+  with a role from `assignable_roles()` and a group from
+  `Group.objects.for_matter()`, by name; `already_assigned()` stops a
+  duplicate. `update_party` and `remove_party` refuse the client
+  mirror row (`is_client_mirror()`, 403) as the Contacts tab does, and
+  a removal runs the signal that drops the contact from the matter's
+  billing contacts.
+- **Time edits**: `update_time_entry` changes `actions`, `hours`,
+  `date` and `category` and nothing else, and sets `needs_approval`.
+  It and `delete_time_entry` are tighter than `time_edit` on purpose:
+  the entry must be the acting user's own (or the user an
+  administrator: 403 otherwise), and on no invoice at all (409), where
+  the page stops only at a finalized one.
+- **Expenses**: `create_expense` makes one `ExpenseEntry`, unbilled,
+  with the form's category list and the column's limit ($9,999.99).
+  The shorthand the form expands ("ff ") is not expanded.
+- **New intakes**: `create_intake` reuses `_cleaned()` over a blank
+  intake with the form's defaults, then calls `notify_new_intake()`,
+  as the Add Intake form does, so the users who asked are emailed.
+  `read_intake` shows `Intake.assessment` when there is one; nothing
+  writes it from here.
 - **Event reads**: `list_events` is every event the user may see on a
   span of days (default thirty from today, at most `LIST_RANGE_DAYS`),
   an event over several days counted on each; it exists because the
@@ -384,6 +460,18 @@ went with the Assessment the same day
   and the values before the edit.
 
 ## Things that bite
+
+- **A new write tool is named for what it does.** `add_`, `assign_`,
+  `update_`, `delete_` or `remove_`: a test in
+  `apps/mcp/tests/test_server.py` requires every `update_`, `delete_`
+  and `remove_` tool to be marked destructive and no `add_` tool to be.
+- **A row reached by its own id must be checked against its matter.**
+  The matter-record modules do it in `on_open_matter()`. The
+  Proceedings and Settlement pages did not until 2026-12-21: they
+  checked the matter in the URL and loaded the row by id alone.
+- **A rule added to the proceeding, settlement, time or expense form
+  must be added to its service module**, as with tasks and intakes
+  below: each applies its form's rules by hand.
 
 - **A new contact form field is not editable from Claude until it is
   added** to `EDITABLE_FIELDS` in `apps/contacts/api.py` and to

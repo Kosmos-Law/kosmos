@@ -1,6 +1,6 @@
 """Intakes as service functions, for the remote MCP server's intake tools
-(apps/mcp/tools.py): list and read, edit an intake's fields, post a note, and record who
-referred it.
+(apps/mcp/tools.py): list and read, open a new intake, edit an intake's
+fields, post a note, and record who referred it.
 
 Each function takes the acting user and refuses with an ApiError, as the
 matter functions in apps/ai/api.py do. Intakes are firm-wide behind one
@@ -160,6 +160,15 @@ def read_intake(user, intake_id):
     if contact is not None:
         lines.append(f"In contacts as: [contact:{contact.id}] {contact.name}")
 
+    if intake.assessment:
+        when = (
+            f" (written {timezone.localtime(intake.assessed_at):%Y-%m-%d})"
+            if intake.assessed_at
+            else ""
+        )
+        # The Assessment pane's AI read: shown, never written from here
+        lines += ["", f"## Assessment{when}", intake.assessment.strip()]
+
     notes = list(
         Note.objects.filter(intake=intake)
         .select_related("user")
@@ -277,6 +286,37 @@ def _shown(value):
     if value is None or value == "":
         return "(blank)"
     return str(value)
+
+
+def create_intake(user, entry):
+    """Open one new intake, as the Add Intake form does: a name is
+    required, the status defaults to Open, the open date to today, the
+    channel to Unknown and the importance to 4. The firm's users who
+    asked to hear of new intakes are emailed, as they are when one is
+    added on the page."""
+    from apps.intakes.notify import notify_new_intake
+
+    _require_intakes(user)
+    entry = _entry_or_400(entry)
+    unknown = sorted(set(entry) - set(EDITABLE_FIELDS))
+    if unknown:
+        raise ApiError(
+            400,
+            f"Unknown field: {', '.join(unknown)}. "
+            f"Fields: {', '.join(EDITABLE_FIELDS)}.",
+        )
+    if not str(entry.get("name") or "").strip():
+        raise ApiError(400, "name is required.")
+    intake = Intake(status="Open", date=timezone.localdate(), channel="Unknown")
+    new = _cleaned(intake, {k: v for k, v in entry.items() if v is not None})
+    for field, value in new.items():
+        setattr(intake, field, value)
+    _save_as(user, intake)
+    notify_new_intake(intake, creator=user)
+    return {
+        "id": intake.id,
+        "message": "Opened intake:\n" + _intake_line(intake),
+    }
 
 
 def update_intake(user, intake_id, entry):

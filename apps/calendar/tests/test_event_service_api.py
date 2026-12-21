@@ -328,3 +328,28 @@ def test_told_to_guests_is_what_an_invitation_tells(hearing):
     assert sorted(map(str, told)) == sorted(
         str(getattr(hearing, name)) for name in api.TOLD_TO_GUESTS
     )
+
+
+class TestDelete:
+    def test_the_message_gives_the_event_as_it_read(self, user, hearing):
+        result = api.delete_event(user, hearing.id)
+        assert "[2026-12-20 10:00-11:30] Status hearing" in result["message"]
+        assert not Event.objects.exists()
+
+    def test_an_event_whose_guests_would_be_emailed_is_refused(self, user, invited):
+        error = refusal(api.delete_event, user, invited.id)
+        assert error.status == 409 and "1 guest" in error.message
+        assert Event.objects.filter(pk=invited.id).exists()
+        assert mail.outbox == []
+
+    def test_with_no_calendar_address_nobody_would_be_emailed(
+        self, user, hearing, settings
+    ):
+        settings.CALENDAR_INBOUND_ADDRESS = ""
+        EventGuest.objects.create(event=hearing, email="guest@elsewhere.example")
+        assert api.delete_event(user, hearing.id)["deleted"]
+        assert mail.outbox == []
+
+    def test_an_event_out_of_reach_is_a_404(self, limited, hearing):
+        assert refusal(api.delete_event, limited, hearing.id).status == 404
+        assert Event.objects.filter(pk=hearing.id).exists()

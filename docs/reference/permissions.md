@@ -158,6 +158,8 @@ through each application's own access module:
 | Calendar (`/events/…`, the matter Events tab, the calendar feed, Claude's event tools) | Events on their matters and events on no matter; another matter's event is refused (403) | `apps/calendar/access.py`; `apps/calendar/event_api.py` |
 | A contact's matters, and assigning a contact to a matter | Only their matters are listed; assigning to or removing from another matter is refused (403) | `apps/contacts/access.py` |
 | Time, expense and flat-fee entries | Entries on their matters | `apps/activity/access.py` |
+| Claude's matter-record tools (`update_matter`, the proceeding, settlement and party tools) | Their matters only; another matter's row is a 404 | `apps/matters/matter_api.py` and the `api.py` beside each |
+| Claude's time tools (`list_time_entries`, `update_time_entry`, `delete_time_entry`) and `add_expense` | Entries on their matters, and to change one it must also be their own (an administrator: anyone's) and on no invoice | `apps/activity/api.py` |
 
 Not checked against matter membership (sign-in only):
 
@@ -194,7 +196,7 @@ Not checked against `perm_financial`:
 |---|---|---|
 | Middleware: `/intakes/…`, `/settings/intake-emails/…` | `apps/accounts/middleware.py` | 403 |
 | Intakes in token search (`/search/api/`) | `apps/search/api.py` | Intakes omitted |
-| Claude's intake tools (`list_intakes`, `read_intake`, `update_intake`, `add_intake_note`, `set_intake_referral`) | `apps/intakes/api.py` | 403, relayed to Claude as a tool error |
+| Claude's intake tools (`list_intakes`, `read_intake`, `add_intake`, `update_intake`, `add_intake_note`, `set_intake_referral`) | `apps/intakes/api.py` | 403, relayed to Claude as a tool error |
 | Intakes in in-app search results, and the search window's Intakes tab | `apps/search/views.py` | Intakes omitted, tab not shown |
 
 ### Reports (`perm_reports`)

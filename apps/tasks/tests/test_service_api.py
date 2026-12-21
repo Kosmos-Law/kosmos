@@ -299,3 +299,65 @@ class TestLimits:
         assert refusal(create_task, user, {"description": "abc"}).status == 400
         assert not Task.objects.exists()
         assert create_task(user, {"description": "x" * 200})["id"]
+
+
+class TestChecklist:
+    @pytest.fixture
+    def items(self, task):
+        checklist = Checklist.objects.create(task=task, name="Steps")
+        ChecklistItem.objects.create(
+            checklist=checklist, description="Filing", item_type="section", order=0
+        )
+        first = ChecklistItem.objects.create(
+            checklist=checklist, description="Draft it", order=1, depth=1
+        )
+        second = ChecklistItem.objects.create(
+            checklist=checklist, description="File it", order=2, depth=1
+        )
+        return first, second
+
+    def test_read_task_shows_the_items_with_handles(self, user, task, items):
+        first, second = items
+        text = api.read_task(user, task.id)["text"]
+        assert "## Checklist: Steps (0 of 2 done)" in text
+        assert "Filing:" in text
+        assert f"  - [item:{first.id}] [ ] Draft it" in text
+
+    def test_tick_and_untick(self, user, task, items):
+        first, second = items
+        result = api.check_item(user, first.id)
+        first.refresh_from_db()
+        assert first.is_complete and first.completed_by == user and first.completed_at
+        assert "1 left on the checklist" in result["message"]
+        assert api.check_item(user, first.id)["changed"] is False
+        assert "finished" in api.check_item(user, second.id)["message"]
+        assert api.update_task(user, task.id, {"status": "Complete"})["changed"]
+        api.check_item(user, first.id, False)
+        first.refresh_from_db()
+        assert not first.is_complete and first.completed_by is None
+
+    def test_a_section_heading_and_an_item_out_of_reach_are_404s(
+        self, user, limited, task, items
+    ):
+        heading = ChecklistItem.objects.get(item_type="section")
+        assert refusal(api.check_item, user, heading.id).status == 404
+        assert refusal(api.check_item, limited, items[0].id).status == 404
+        assert refusal(api.check_item, user, 0).status == 404
+
+
+class TestDelete:
+    def test_the_task_goes_with_its_notes_and_the_message_says_so(
+        self, user, task, note
+    ):
+        result = api.delete_task(user, task.id)
+        assert (
+            f"[task:{task.id}] [Pending] P4: Read about Mohandas Gandhi"
+            in result["message"]
+        )
+        assert "Deleted with it: 1 note." in result["message"]
+        assert not Task.objects.exists() and not TaskNote.objects.exists()
+        assert Task.history.filter(history_type="-").first().history_user == user
+
+    def test_a_task_out_of_reach_is_a_404(self, limited, task):
+        assert refusal(api.delete_task, limited, task.id).status == 404
+        assert Task.objects.filter(pk=task.id).exists()
