@@ -88,7 +88,9 @@ def add(request, id):
 def edit(request, id, rate_id):
     matter = get_object_or_404(Matter, pk=id)
 
-    rate = get_object_or_404(Rate, pk=rate_id)
+    # The rate must be this matter's: the access check above was made
+    # against the matter in the URL.
+    rate = get_object_or_404(Rate, pk=rate_id, matter_id=matter.id)
 
     # if applicable, process any post data submitted by user
     if request.method == "POST":
@@ -122,7 +124,7 @@ def edit(request, id, rate_id):
 @login_required
 @matter_access_required
 def delete(request, matter_id, rate_id):
-    rate = get_object_or_404(Rate, pk=rate_id)
+    rate = get_object_or_404(Rate, pk=rate_id, matter_id=matter_id)
     rate.delete()
 
     return HttpResponse(status=204, headers={"HX-Trigger": "matterRateChanged"})

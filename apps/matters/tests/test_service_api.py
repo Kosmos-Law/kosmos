@@ -396,7 +396,7 @@ class TestParties:
 
 
 class TestThePagesScopeTheRowToTheMatter:
-    """The Proceedings and Settlement tabs check access to the matter in
+    """The Proceedings, Settlement and Rates tabs check access to the matter in
     the URL, so the row they act on must be that matter's."""
 
     @pytest.fixture
@@ -426,3 +426,18 @@ class TestThePagesScopeTheRowToTheMatter:
         assert client.post(f"{base}/delete").status_code == 404
         entry.refresh_from_db()
         assert entry.type == "Demand" and entry.matter_id != elsewhere.id
+
+    def test_a_rate_of_another_matter(self, client, user, matter, elsewhere):
+        from apps.matters.rates.models import Rate
+
+        rate = Rate.objects.create(user=user, matter=matter, matter_rate=300)
+        base = f"/matters/{elsewhere.id}/rates/{rate.id}"
+        data = {"user": user.id, "matter_rate": "1"}
+        assert client.post(f"{base}/edit", data).status_code == 404
+        assert client.post(f"{base}/delete").status_code == 404
+        rate.refresh_from_db()
+        assert rate.matter_rate == 300
+
+        own = f"/matters/{matter.id}/rates/{rate.id}"
+        assert client.post(f"{own}/delete").status_code == 204
+        assert not Rate.objects.filter(pk=rate.id).exists()

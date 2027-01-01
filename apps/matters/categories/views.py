@@ -6,7 +6,7 @@ import json
 
 from django.contrib.auth.decorators import login_required
 from django.db.models import Max
-from django.http import HttpResponse, JsonResponse
+from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, render
 from django.views.decorators.http import require_POST
 
@@ -16,6 +16,16 @@ from apps.activity.models import ActivityCategory
 from apps.matters.models import Matter
 
 TRIGGER = "matterActivityChanged"
+
+
+def _category_or_404(request, category_id):
+    """The category, when the user may see its matter. These routes name
+    the category alone, so the matter to check is the category's own; a
+    category on a matter out of the user's reach reads as not there."""
+    category = get_object_or_404(ActivityCategory, pk=category_id)
+    if not request.user.has_matter_access(category.matter):
+        raise Http404
+    return category
 
 
 @login_required
@@ -58,7 +68,7 @@ def add_category(request, id):
 
 @login_required
 def edit_category(request, category_id):
-    category = get_object_or_404(ActivityCategory, pk=category_id)
+    category = _category_or_404(request, category_id)
 
     if request.method == "POST":
         form = ActivityCategoriesForm(
@@ -97,7 +107,7 @@ def edit_category(request, category_id):
 
 @login_required
 def delete_category(request, category_id):
-    category = get_object_or_404(ActivityCategory, pk=category_id)
+    category = _category_or_404(request, category_id)
     category.delete()
 
     return HttpResponse(status=204, headers={"HX-Trigger": TRIGGER})
@@ -134,7 +144,7 @@ def categories_reorder(request, id):
 def toggle_claimed(request, category_id):
     """Flip a category's claimed flag from the categories table. Always safe:
     entries live in exactly one category, so no double-counting can result."""
-    category = get_object_or_404(ActivityCategory, pk=category_id)
+    category = _category_or_404(request, category_id)
     category.claimed = not category.claimed
     category.save()
 
