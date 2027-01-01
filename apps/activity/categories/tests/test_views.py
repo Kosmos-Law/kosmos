@@ -347,3 +347,50 @@ class TestCategoryTotalsRollup:
         assert totals["claimed"]["total"] == 100
         assert totals["unclaimed"]["total"] == 310
         assert totals["all"]["total"] == 410
+
+
+class TestACategoryOfAMatterOutOfReach:
+    """The edit, delete and toggle routes name the category alone, so they
+    check the category's own matter."""
+
+    @pytest.fixture
+    def outsider(self):
+        from django.test import Client
+
+        from apps.accounts.models import CustomUser
+
+        user = CustomUser.objects.create(
+            username="lim", email="lim@example.com", perm_all_matters=False
+        )
+        client = Client()
+        client.force_login(user)
+        client.get("/dash/")
+        return client, user
+
+    def urls(self, category):
+        return [
+            reverse(name, kwargs={"category_id": category.id})
+            for name in (
+                "matters:categories-edit",
+                "matters:categories-delete",
+                "matters:categories-toggle-claimed",
+            )
+        ]
+
+    def test_reads_as_not_there(self, outsider, category):
+        client, _ = outsider
+        for url in self.urls(category):
+            response = client.post(url, {"name": "Taken", "claimed": ""})
+            assert response.status_code == 404, url
+        category.refresh_from_db()
+        assert category.name == "General" and category.claimed is True
+
+    def test_a_member_of_the_matter_still_reaches_it(self, outsider, category):
+        client, user = outsider
+        category.matter.members.add(user)
+        url = reverse(
+            "matters:categories-toggle-claimed", kwargs={"category_id": category.id}
+        )
+        assert client.post(url).status_code == 204
+        category.refresh_from_db()
+        assert category.claimed is False
