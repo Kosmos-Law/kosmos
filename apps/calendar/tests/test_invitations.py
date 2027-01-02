@@ -1,5 +1,6 @@
 """Calendar invitations: one forwarded to the firm's calendar address is
-posted as a firm event (updated by revision, removed by cancellation),
+posted as an event, assigned and put on its matter where the invitation
+says enough (updated by revision, removed by cancellation),
 and an event's guests outside the firm are emailed invitations whose
 answers come back to the same address."""
 
@@ -9,13 +10,17 @@ import time as clock
 from datetime import date, time
 
 import pytest
+from django.core.cache import cache
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.mail import EmailMultiAlternatives
+from django.test import Client
 from django.urls import reverse
 
 from apps.accounts.models import CustomUser
 from apps.calendar import invitations
 from apps.calendar.models import Event, EventGuest
+from apps.contacts.models import Contact
+from apps.matters.models import Group, Matter, Relationship, Role
 from apps.settings.models import Firm
 
 pytestmark = pytest.mark.django_db
@@ -29,6 +34,11 @@ def inbound(settings):
     settings.CALENDAR_INBOUND_ADDRESS = ADDRESS
     settings.MAILGUN_WEBHOOK_SIGNING_KEY = KEY
     settings.INTAKE_INBOUND_RECIPIENT = "kosmos-intakes"
+    # The webhook's rate limit counts in the cache, which the tests share:
+    # these posts must not use up what the other inbound tests are allowed
+    cache.clear()
+    yield
+    cache.clear()
 
 
 def ics(body, method="REQUEST", uid="abc123@google.com"):
@@ -97,7 +107,7 @@ def test_an_all_day_span_keeps_its_last_day():
 # --- forwarded in -------------------------------------------------------------
 
 
-def test_a_forwarded_invitation_becomes_a_firm_event(client, user, mailoutbox):
+def test_a_forwarded_invitation_becomes_its_senders_event(client, user, mailoutbox):
     response = _post(client, _signed(**{"attachment-1": _attachment()}))
 
     assert response.status_code == 200
@@ -105,11 +115,16 @@ def test_a_forwarded_invitation_becomes_a_firm_event(client, user, mailoutbox):
     assert event.description == "Deposition of J. Smith"
     assert event.status == "Pending"
     assert event.user == user
-    assert not event.assignees.exists()  # the firm's
+    # it names nobody in the firm, so it is whoever forwarded it's
+    assert list(event.assignees.all()) == [user]
     assert event.matter is None
     assert mailoutbox[-1].to == ["testuser@example.com"]
     assert mailoutbox[-1].subject == "Calendar: invitation posted"
-    assert "Deposition of J. Smith on Mon, Mar 4 at 9:00 AM" in mailoutbox[-1].body
+    body = mailoutbox[-1].body
+    assert "Deposition of J. Smith on Mon, Mar 4 at 9:00 AM" in body
+    assert "Assigned to: Ollie." in body
+    assert "No matter was set." in body
+    assert "http://testserver/events/calendar/?date=2030-03-04" in body
 
 
 def test_a_later_revision_updates_it_and_a_cancellation_removes_it(client, user):
@@ -129,6 +144,221 @@ def test_a_later_revision_updates_it_and_a_cancellation_removes_it(client, user)
     )
     _post(client, _signed(**{"attachment-1": _attachment(cancel)}))
     assert not Event.objects.filter(ical_uid="abc123@google.com").exists()
+
+
+# --- who it is assigned to, and its matter ------------------------------------
+
+
+def _ics(attendees=(), summary="Deposition of J. Smith", uid="abc123@google.com"):
+    lines = "".join(f"ATTENDEE;RSVP=TRUE:mailto:{a}\r\n" for a in attendees)
+    return ics(
+        f"DTSTART:20300304T140000Z\r\nDTEND:20300304T150000Z\r\nSEQUENCE:0\r\n"
+        f"{lines}SUMMARY:{summary}",
+        uid=uid,
+    )
+
+
+def _forward(client, text, **fields):
+    _post(client, _signed(**{"attachment-1": _attachment(text)}, **fields))
+    return Event.objects.get(ical_uid="abc123@google.com")
+
+
+@pytest.fixture
+def paralegal():
+    return CustomUser.objects.create(
+        username="pat", email="Pat@example.com", first_name="Pat", last_name="Lee"
+    )
+
+
+def _contact(email, matter, **fields):
+    contact = Contact.objects.create(name=email, email=email, **fields)
+    Relationship.objects.create(
+        matter=matter,
+        contact=contact,
+        role=Role.objects.client_role(),
+        group=Group.objects.client_group(),
+    )
+    return contact
+
+
+def _matter(name, practice_area, status="Open"):
+    return Matter.objects.create(name=name, status=status, practice_area=practice_area)
+
+
+def test_the_attendees_are_read():
+    invitation = invitations.parse_invitation(
+        _ics(["Pat@Example.com", "oc@example.org", "pat@example.com"])
+    )
+
+    assert invitation.attendees == ("pat@example.com", "oc@example.org")
+
+
+def test_it_is_assigned_to_the_users_it_invites(client, user, paralegal):
+    """The attorney's invitation, forwarded by someone else, is the
+    attorney's: the sender is assigned only when it names nobody here."""
+    event = _forward(client, _ics(["pat@example.com", "oc@example.org"]))
+
+    assert list(event.assignees.all()) == [paralegal]
+
+
+def test_someone_no_longer_active_is_not_assigned(client, user, paralegal):
+    paralegal.is_active = False
+    paralegal.save()
+
+    event = _forward(client, _ics(["pat@example.com"]))
+
+    assert list(event.assignees.all()) == [user]
+
+
+def test_a_matter_named_in_the_title_is_its_matter(
+    client, user, practice_area, mailoutbox
+):
+    smith = _matter("Smith v. Jones", practice_area)
+    _matter("Smith", practice_area)
+
+    event = _forward(client, _ics(summary="Hearing, SMITH v. Jones (motion)"))
+
+    # the longer name is the one meant, not "Smith" as well
+    assert event.matter == smith
+    assert "Matter: Smith v. Jones (named in the invitation's title)." in (
+        mailoutbox[-1].body
+    )
+
+
+def test_a_name_inside_another_word_is_not_the_matter(client, user, practice_area):
+    _matter("Smith", practice_area)
+
+    event = _forward(client, _ics(summary="Meet the blacksmiths"))
+
+    assert event.matter is None
+
+
+def test_two_matters_in_the_title_are_offered_not_chosen(
+    client, user, practice_area, mailoutbox
+):
+    _matter("Smith", practice_area)
+    _matter("Jones", practice_area)
+
+    event = _forward(client, _ics(summary="Smith and Jones call"))
+
+    assert event.matter is None
+    assert "It may belong on: Jones; Smith." in mailoutbox[-1].body
+
+
+def test_the_matter_the_sender_wrote_wins(client, user, practice_area, mailoutbox):
+    _matter("Smith", practice_area)
+    jones = _matter("Jones", practice_area)
+
+    event = _forward(
+        client,
+        _ics(summary="Smith call"),
+        **{"stripped-text": "\n matter: jones \n\nSent from my phone"},
+    )
+
+    assert event.matter == jones
+    assert "Matter: Jones (as you wrote)." in mailoutbox[-1].body
+
+
+def test_a_first_line_that_only_mentions_a_matter_states_nothing(
+    client, user, practice_area
+):
+    """An untouched forward's first line is the mail program's or the
+    organizer's name, so only a line that is the name alone counts."""
+    _matter("Smith", practice_area)
+
+    event = _forward(
+        client,
+        _ics(summary="Call"),
+        **{"body-plain": "From: John Smith <oc@example.org>\nSubject: Call"},
+    )
+
+    assert event.matter is None
+
+
+def test_a_contact_on_one_matter_files_it(client, user, practice_area, mailoutbox):
+    smith = _matter("Smith", practice_area)
+    _contact("client@example.net", smith)
+
+    event = _forward(client, _ics(["client@example.net"], summary="Call"))
+
+    assert event.matter == smith
+    assert "Matter: Smith (from the people invited)." in mailoutbox[-1].body
+
+
+def test_the_matter_with_more_of_the_people_is_chosen(client, user, practice_area):
+    """Opposing counsel is on several matters; the client, who is on one,
+    says which."""
+    smith, jones = _matter("Smith", practice_area), _matter("Jones", practice_area)
+    _contact("oc@example.org", smith)
+    Relationship.objects.create(
+        matter=jones,
+        contact=Contact.objects.get(email="oc@example.org"),
+        role=Role.objects.client_role(),
+        group=Group.objects.client_group(),
+    )
+    _contact("client@example.net", jones)
+
+    # oc@example.org is the organizer of every test invitation
+    event = _forward(client, _ics(["client@example.net"], summary="Call"))
+
+    assert event.matter == jones
+
+
+def test_people_on_several_matters_alike_are_offered(
+    client, user, practice_area, mailoutbox
+):
+    smith, jones = _matter("Smith", practice_area), _matter("Jones", practice_area)
+    _contact("oc@example.org", smith)
+    _contact("oc@example.org", jones)
+
+    event = _forward(client, _ics(summary="Call"))
+
+    assert event.matter is None
+    assert "It may belong on: Jones; Smith." in mailoutbox[-1].body
+
+
+def test_a_closed_matter_is_not_chosen(client, user, practice_area):
+    _matter("Smith", practice_area, status="Closed")
+
+    event = _forward(client, _ics(summary="Smith call"))
+
+    assert event.matter is None
+
+
+def test_a_matter_the_sender_may_not_see_is_neither_chosen_nor_named(
+    user, practice_area, mailoutbox
+):
+    user.perm_all_matters = False
+    user.save()
+    _matter("Smith", practice_area)
+
+    # posted as Mailgun does, signed in as nobody
+    event = _forward(Client(), _ics(summary="Smith call"))
+
+    assert event.matter is None
+    assert "No matter was set.\n" in mailoutbox[-1].body
+    assert "may belong" not in mailoutbox[-1].body
+
+
+def test_a_revision_leaves_the_matter_and_assignees_as_set(
+    client, user, paralegal, practice_area
+):
+    smith, jones = _matter("Smith", practice_area), _matter("Jones", practice_area)
+    event = _forward(client, _ics(summary="Smith call"))
+    assert event.matter == smith
+    event.matter = jones
+    event.save()
+    event.assignees.set([paralegal])
+
+    moved = ics(
+        "DTSTART:20300305T140000Z\r\nDTEND:20300305T150000Z\r\nSEQUENCE:1\r\n"
+        "SUMMARY:Smith call"
+    )
+    event = _forward(client, moved)
+
+    assert event.date == date(2030, 3, 5)
+    assert event.matter == jones
+    assert list(event.assignees.all()) == [paralegal]
 
 
 def test_a_stranger_cannot_post_to_the_calendar(client, user, mailoutbox):

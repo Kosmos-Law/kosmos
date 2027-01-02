@@ -144,7 +144,7 @@ def mailgun_inbound(request):
     # invitation, or a guest's answer to one of the firm's
     recipient = request.POST.get("recipient", "")
     if is_calendar_recipient(recipient):
-        outcome = calendar_inbound(request.POST, request.FILES)
+        outcome = calendar_inbound(request.POST, request.FILES, request)
         logger.info("Calendar address message: %s", outcome)
         return HttpResponse(status=200)
 
