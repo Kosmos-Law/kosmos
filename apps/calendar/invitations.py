@@ -4,9 +4,13 @@ Forwarded in: an invitation is an email with an iCalendar attachment. A
 firm user forwards it to the firm's calendar address
 (settings.CALENDAR_INBOUND_ADDRESS); the shared Mailgun route posts the
 parsed message to the inbound webhook (apps.intakes.inbound), which hands
-it here. The attachment is read and posted as a firm event: no assignees,
-so it is everyone's. The invitation's UID is kept on the event, so a later
-revision of the same invitation updates it and a cancellation removes it.
+it here. The attachment is read and posted as an event. It is assigned to
+the people in the firm the invitation names as attendees, or to whoever
+forwarded it when it names none, and put on a matter when the invitation
+points to one (apps.calendar.filing). The invitation's UID is kept on the
+event, so a later revision of the same invitation updates it and a
+cancellation removes it; neither changes who it is assigned to or its
+matter, which are the firm's to say once it is posted.
 
 Sent out: an event's guests (EventGuest), people outside the firm, are
 emailed an invitation of the same kind (METHOD:REQUEST), which any
@@ -35,6 +39,8 @@ from email.utils import formataddr, parseaddr
 
 from django.conf import settings
 from django.core.mail import EmailMultiAlternatives, send_mail
+from django.db.models import Q
+from django.urls import reverse
 from django.utils import timezone
 from icalendar import (
     Calendar,
@@ -45,9 +51,10 @@ from icalendar import (
 )
 
 from apps.accounts.models import CustomUser
-from apps.calendar import meetings
+from apps.calendar import filing, meetings
 from apps.calendar.events import default_end_time
 from apps.calendar.models import Event
+from utils.links import absolute
 
 logger = logging.getLogger(__name__)
 
@@ -143,6 +150,8 @@ class Invitation:
     details: str = ""
     organizer_name: str = ""
     organizer_email: str = ""
+    # The addresses invited (ATTENDEE), lower case
+    attendees: tuple = ()
 
 
 def _is_calendar(content_type, name):
@@ -217,6 +226,20 @@ def _local(value):
     return value
 
 
+def _attendees(vevent):
+    """The addresses the invitation names as attendees, lower case, each
+    once, in its order."""
+    attendees = vevent.get("ATTENDEE") or []
+    if not isinstance(attendees, list):
+        attendees = [attendees]
+    found = []
+    for attendee in attendees:
+        email = str(attendee).strip().lower().removeprefix("mailto:").strip()
+        if "@" in email and email not in found:
+            found.append(email)
+    return tuple(found)
+
+
 def parse_invitation(text):
     """The first event in iCalendar text, or None when there is none."""
     calendar = Calendar.from_ical(text)
@@ -267,6 +290,7 @@ def parse_invitation(text):
         details=details,
         organizer_name=organizer_name,
         organizer_email=organizer_email,
+        attendees=_attendees(vevent),
     )
 
 
@@ -274,8 +298,40 @@ def _fit(value, field):
     return value[: Event._meta.get_field(field).max_length]
 
 
-def post_invitation(user, invitation):
-    """Put the invitation on the firm's calendar as a firm event.
+def invited_users(invitation):
+    """The active users among the invitation's attendees, by name."""
+    wanted = Q()
+    for email in invitation.attendees[: filing.MOST_ADDRESSES]:
+        wanted |= Q(email__iexact=email)
+    if not wanted:
+        return []
+    return list(
+        CustomUser.objects.filter(wanted, is_active=True).order_by(
+            "first_name", "last_name", "id"
+        )
+    )
+
+
+def outside_addresses(invitation):
+    """The organizer and attendees who are not the firm's: the people the
+    invitation's matter is looked for among."""
+    addresses = [invitation.organizer_email.lower(), *invitation.attendees]
+    return [
+        address
+        for address in addresses[: filing.MOST_ADDRESSES]
+        if address and address != calendar_address() and not firm_member(address)
+    ]
+
+
+def post_invitation(user, invitation, line=""):
+    """Put the invitation on the firm's calendar.
+
+    A new event is assigned to the users the invitation invites, or to the
+    one who forwarded it when it invites none, and filed on the matter it
+    points to, if it points to one (``line`` is the first line the user
+    typed above it, which may name the matter). What was found is left on
+    the event as ``filing``. A revision changes neither: once posted, who
+    it is assigned to and its matter are set in Kosmos.
 
     Returns (outcome, event): 'created' or 'updated' with the event;
     'cancelled' with the event just removed; 'stale' when an older revision
@@ -296,6 +352,11 @@ def post_invitation(user, invitation):
         return "stale", existing
 
     event = existing or Event(user=user, status="Pending", ical_uid=invitation.uid)
+    if existing is None:
+        event.filing = filing.file(
+            user, invitation.summary, outside_addresses(invitation), line
+        )
+        event.matter = event.filing.matter
     event.description = _fit(invitation.summary or "Untitled", "description")
     event.date = invitation.date
     event.end_date = invitation.end_date
@@ -314,6 +375,8 @@ def post_invitation(user, invitation):
     )
     event.ical_sequence = invitation.sequence
     event.save()
+    if existing is None:
+        event.assignees.set(invited_users(invitation) or [user])
     return ("updated" if existing else "created"), event
 
 
@@ -650,11 +713,42 @@ NOTES = {
 }
 
 
-def receive(post, files):
+RULES = {
+    filing.STATED: "as you wrote",
+    filing.TITLE: "named in the invitation's title",
+    filing.PEOPLE: "from the people invited",
+}
+
+
+def posted_note(event, request=None):
+    """What the person who forwarded an invitation is told of the new
+    event: when it is, who it is assigned to, the matter it was put on and
+    why, or the matters it may belong on, and where to change either."""
+    lines = [f"Posted to the firm's calendar: {describe(event)}."]
+    names = event.assignee_names
+    if names:
+        lines.append(f"Assigned to: {', '.join(names)}.")
+    found = getattr(event, "filing", None)
+    if event.matter is not None:
+        why = RULES.get(found.rule if found else "", "")
+        lines.append(f"Matter: {event.matter.name}" + (f" ({why})." if why else "."))
+    elif found is not None and found.candidates:
+        names = "; ".join(matter.name for matter in found.candidates)
+        lines.append(f"No matter was set. It may belong on: {names}.")
+    else:
+        lines.append("No matter was set.")
+    path = f"{reverse('calendar:calendar')}?date={event.date.isoformat()}"
+    url = absolute(path, request)
+    if url != path:
+        lines.append(f"To change the matter or who is assigned, open it: {url}")
+    return "\n".join(lines)
+
+
+def receive(post, files, request=None):
     """A message sent to the calendar address (the webhook has checked its
     signature). A guest's answer to one of the firm's invitations is
     recorded on the guest, whoever sent it; anything else must come from
-    an active firm user and carry an invitation, which is posted as a firm
+    an active firm user and carry an invitation, which is posted as an
     event. The sender hears what happened. Returns the outcome, for the
     log."""
     logger.info("Calendar address message authentication: %s", authentication(post))
@@ -699,8 +793,13 @@ def receive(post, files):
         )
         return "no invitation"
 
-    outcome, event = post_invitation(user, invitation)
-    if outcome in NOTES:
+    # What the user typed above the forward, which may name the matter.
+    # stripped-text is the message without what it quotes
+    line = filing.first_line(post.get("stripped-text") or post.get("body-plain") or "")
+    outcome, event = post_invitation(user, invitation, line)
+    if outcome == "created":
+        notify(user, NOTES[outcome][0], posted_note(event, request))
+    elif outcome in NOTES:
         note_subject, note = NOTES[outcome]
         notify(user, note_subject, note.format(describe(event)))
     return outcome

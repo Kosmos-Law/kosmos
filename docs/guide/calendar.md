@@ -302,14 +302,28 @@ again as an attachment (in most mail programs, **Forward as Attachment**):
 an invitation from Outlook or Teams often has no attachment of its own,
 and an ordinary forward leaves its calendar part behind.
 
-- It is posted as a firm event, with no matter and no one assigned. Open
-  it in **Edit Event** to set the matter and who is attending.
+- It is assigned to the people in the firm the invitation invites. If
+  it invites none of them, it is assigned to you.
+- It is put on a matter when the invitation points to one. Kosmos looks
+  only at matters still being worked that you can see, and tries three
+  things in turn:
+    1. The first line you type above the forwarded invitation, when it
+       is a matter's name and nothing else ("Smith v. Jones").
+    2. A matter's name in the invitation's title.
+    3. The organizer and the people invited, when they are contacts and
+       one matter has more of them than any other.
+- If none of these points to one matter, the event is posted with no
+  matter. Kosmos never guesses between two.
 - The meeting link, the invitation's text and the place come with it, as
   described under [Add an event](#add-an-event), and so does who sent it,
   as **Organizer**.
 - When the organizer changes or cancels the meeting, forward the new
   email too: the event is updated, or removed if cancelled.
-- You get a short email saying what happened.
+- You get a short email saying what happened: who the event is assigned
+  to, the matter it was put on and why, or the matters it may belong on,
+  with a link to the calendar on its day. Open the event there and use
+  **Edit Event** to change the matter or who is attending. A later
+  change from the organizer leaves both as you set them.
 
 You choose what reaches the firm's calendar: an invitation you do not
 forward stays in your own calendar only.
